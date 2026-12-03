@@ -1,5 +1,6 @@
 import { sessionFor, homeFor } from '../auth/model';
 import { usePlatform } from "../platform/context";
+import { useAuth } from '../auth/context';
 import { useMarketplace } from "../platform/useMarketplace";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -77,6 +78,8 @@ export function SearchBar({
 }
 export function Header() {
   const { data } = usePlatform();
+  const auth = useAuth();
+  const session = auth.apiMode ? (auth.session ? { role: auth.session.user.platformRole === 'platform_admin' ? 'admin' : auth.session.memberships.some(m => m.status === 'active') ? 'seller' : 'customer' } : null) : sessionFor(data);
   const [open, setOpen] = useState(false),
     [search, setSearch] = useState("");
   const menuButton = useRef(null);
@@ -115,11 +118,11 @@ export function Header() {
             }}
           />
         </div>
-        <Link className="sign-in" to={sessionFor(data) ? homeFor(sessionFor(data).role) : "/login"}>
+        <Link className="sign-in" to={session ? homeFor(session.role) : "/login"}>
           <UserRound size={18} />
-          {sessionFor(data) ? "My workspace" : "Demo sign in"}
+          {session ? "My workspace" : auth.apiMode ? "Sign in" : "Demo sign in"}
         </Link>
-        {sessionFor(data)?.role === "customer" && <Link
+        {session?.role === "customer" && <Link
           className="cart-link"
           to="/cart"
           aria-label={`Shopping cart, ${items.reduce((n, i) => n + i.quantity, 0)} items`}

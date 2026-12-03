@@ -1,23 +1,9 @@
+import 'dotenv/config';
+import mysql from 'mysql2/promise';
+import { readFileSync } from 'node:fs';
+import { createApp } from './app.js';
 
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-app.use(cors());
-app.use(express.json());
-
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "Matjari API is running!",
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`Matjari API running on port ${PORT}`);
-});
+const serverPublicKey = process.env.DB_SERVER_PUBLIC_KEY_PATH ? readFileSync(process.env.DB_SERVER_PUBLIC_KEY_PATH, 'utf8') : undefined;
+const db = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, waitForConnections: true, connectionLimit: Number(process.env.DB_POOL_SIZE || 10), supportBigNumbers: true, bigNumberStrings: true, ...(serverPublicKey !== undefined && { serverPublicKey }) });
+const app = createApp({ db, jwtSecret: process.env.JWT_SECRET, corsOrigin: process.env.CORS_ORIGIN || false });
+app.listen(Number(process.env.PORT || 5000), () => console.log(`Matjari API running on port ${process.env.PORT || 5000}`));

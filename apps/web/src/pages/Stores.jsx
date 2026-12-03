@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { categories } from "../data/marketplace";
 import { SearchBar, StoreCard, EmptyState } from "../components/Marketplace";
 export default function Stores() {
-  const { stores } = useMarketplace();
+  const { stores, loading, error } = useMarketplace();
   const [params, setParams] = useSearchParams(),
     search = params.get("search") || "",
     category = params.get("category") || "",
@@ -49,8 +49,8 @@ export default function Stores() {
           </select>
         </label>
       </div>
-      <p className="results-count">{result.length} independent stores</p>
-      {result.length ? (
+      {loading && <p role="status">Loading stores…</p>}{error && <p role="alert">{error}</p>}<p className="results-count">{result.length} independent stores</p>
+      {!loading && !error && (result.length ? (
         <div className="store-grid directory-grid">
           {result.slice(0, limit).map((s) => (
             <StoreCard key={s.id} store={s} />
@@ -62,7 +62,7 @@ export default function Stores() {
             Clear filters
           </button>
         </EmptyState>
-      )}
+      ))}
       {limit < result.length && (
         <div className="load-more">
           <button

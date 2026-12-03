@@ -12,23 +12,23 @@ export function Stores() {
       storeId,
       allProducts,
       selectStore,
-      addStore
+      addStore, apiMode, error: loadError, loading
     } = useSeller(),
     navigate = useNavigate(),
     [open, setOpen] = useState(false),
     [error, setError] = useState('');
-  return <><PageHeading title="Your stores. One workspace." description="Independent identities. A connected business."><button className="button" onClick={() => setOpen(true)}><Plus size={17} />Add store</button></PageHeading><div className="seller-store-grid">{stores.filter(s => storeId === 'all' || s.id === storeId).map(s => <article className="seller-card seller-store" key={s.id}><div className="seller-store-art" style={{
+  return <><PageHeading title="Your stores. One workspace." description="Independent identities. A connected business."><button className="button" onClick={() => setOpen(true)}><Plus size={17} />Add store</button></PageHeading>{loadError && <p role="alert" className="seller-error">{loadError}</p>}{loading && <p role="status">Loading stores…</p>}<div className="seller-store-grid">{stores.filter(s => storeId === 'all' || s.id === storeId).map(s => <article className="seller-card seller-store" key={s.id}><div className="seller-store-art" style={{
           background: s.color || '#eaf2ff'
-        }}><Store size={38} /><span>{s.category}</span></div><div className="seller-store-body"><Badge>{s.status}</Badge><h2>{s.name}</h2><p>{s.description || s.category}</p><div className="seller-store-meta"><span>{allProducts.filter(p => p.storeId === s.id).length} products</span><strong>{s.currency}</strong></div><button className="button secondary" onClick={() => {
+        }}><Store size={38} /><span>{s.category}</span></div><div className="seller-store-body"><Badge>{s.status}</Badge><h2>{s.name}</h2><p>{s.description || s.category}</p><div className="seller-store-meta">{!apiMode && <span>{allProducts.filter(p => p.storeId === s.id).length} products</span>}<strong>{s.currency}</strong></div><button className="button secondary" onClick={() => {
             selectStore(s.id);
             navigate('/seller/dashboard');
-          }}>Manage store</button></div></article>)}</div>{open && <Modal title="Create a store" onClose={() => setOpen(false)}><form onSubmit={e => {
+          }}>Manage store</button></div></article>)}</div>{open && <Modal title="Create a store" onClose={() => setOpen(false)}><form onSubmit={async e => {
         e.preventDefault();
         const values = Object.fromEntries(new FormData(e.currentTarget));
-        const error = addStore(values);
+        const error = await addStore(values);
         setError(error);
         if (!error) setOpen(false);
-      }}><Field label="Store name"><input name="name" required autoFocus /></Field><Field label="Unique store slug"><input name="slug" placeholder="my-new-store" required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></Field><Field label="Category"><input name="category" required /></Field><Field label="Description"><input name="description" /></Field><Field label="Currency"><select name="currency">{['USD', 'EUR', 'ILS'].map(c => <option key={c}>{c}</option>)}</select></Field>{error && <p role="alert" className="seller-error">{error}</p>}<button className="button">Create store</button></form></Modal>}</>;
+      }}><Field label="Store name"><input name="name" required autoFocus /></Field><Field label="Unique store slug"><input name="slug" placeholder="my-new-store" required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></Field>{!apiMode && <Field label="Category"><input name="category" required /></Field>}<Field label="Description"><input name="description" /></Field><Field label="Currency"><select name="currency">{['USD', 'EUR', 'ILS'].map(c => <option key={c}>{c}</option>)}</select></Field>{error && <p role="alert" className="seller-error">{error}</p>}<button className="button">Create store</button></form></Modal>}</>;
 }
 function ProductForm({
   product,

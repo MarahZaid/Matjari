@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Store, Package, ShoppingBag, CircleCheck, CirclePause, ArrowUpRight, Activity } from 'lucide-react';
 import { usePlatform } from '../platform/context';
+import { apiMode } from '../services/api';
+import ApiManagement from './ApiManagement';
+import Unfinished from '../components/Unfinished';
 import { PageHeading, Stats, Badge, Modal, Empty, Pager } from '../seller/UI';
 import { money } from '../services/catalog';
 import { summary, counts, group, query, paginate, changeStatus, inRange, currencySales, eventTypes } from './data';
@@ -38,6 +41,7 @@ function Monitoring({ data }) {
 }
 export default function AdminPage({ page }) {
   const {data,setData} = usePlatform();
+  if (apiMode) return page === 'tenants' || page === 'stores' ? <ApiManagement kind={page} /> : <Unfinished title={page === 'dashboard' ? 'Platform overview' : page === 'analytics' ? 'Analytics' : 'System monitoring'} />;
   if (page === 'dashboard') return <Overview data={data} />;
   if (page === 'tenants' || page === 'stores') return <Management data={data} setData={setData} kind={page} />;
   if (page === 'analytics') return <Analytics data={data} />;
