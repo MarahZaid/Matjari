@@ -3,6 +3,7 @@ import { RequireRole, GuestOnly } from './auth/Routes';
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useParams, Link, useLocation, Outlet, Navigate } from "react-router-dom";
 import CartProvider from "./context/CartProvider";
+import { CartContext } from "./context/CartContext";
 import { Header, Footer, EmptyState, LoadingSkeleton } from "./components/Marketplace";
 import { useMarketplace } from "./platform/useMarketplace";
 import DemoControls from "./platform/DemoControls";
@@ -10,6 +11,13 @@ import { Auth, Account, Checkout, Confirmation, Orders as CustomerOrders, OrderD
 import { getStoreBySlug } from "./services/catalog";
 import "./App.css";
 import PlatformProvider from "./platform/Provider";
+import AuthProvider from './auth/Provider';
+import ApiSellerProvider from './seller/ApiProvider';
+import PublicStoresProvider from './platform/PublicStoresProvider';
+import SessionControls from './auth/SessionControls';
+import ApiLogin from './auth/ApiLogin';
+import Unfinished from './components/Unfinished';
+import { apiMode } from './services/api';
 const AdminLayout = lazy(() => import("./admin/Layout"));
 const AdminPage = lazy(() => import("./admin/Pages"));
 import SellerProvider from "./seller/Provider";
@@ -36,11 +44,14 @@ const Catalog = lazy(() => import("./pages/Catalog"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const Cart = lazy(() => import("./pages/Cart"));
 function Storefront() {
-  const { stores } = useMarketplace();
+  const { stores, loading, error } = useMarketplace();
   const {
       slug
     } = useParams(),
     store = getStoreBySlug(slug, stores);
+  if (apiMode && loading) return <p role="status" className="container page">Loading store…</p>;
+  if (apiMode && error) return <p role="alert" className="container page">{error}</p>;
+  if (apiMode && store) return <div className="container page"><h1>{store.name}</h1><p>{store.description}</p><p>Store products are not yet connected to the API.</p></div>;
   return store ? <Catalog key={slug} store={store} /> : <NotFound store />;
 }
 function NotFound({
@@ -77,12 +88,13 @@ function CustomerLayout() {
 }
 function SessionCart({ children }) {
   const { data } = usePlatform();
+  if (apiMode) return <CartContext.Provider value={{ items: [], quantity: () => 0, add: () => {}, update: () => {} }}>{children}</CartContext.Provider>;
   return <CartProvider key={data.session?.userId || 'guest'}>{children}</CartProvider>;
 }
 export default function App() {
   return <BrowserRouter>
-      <PlatformProvider><SessionCart>
-        <ScrollToTop /><DemoControls />
+      <PlatformProvider><AuthProvider><PublicStoresProvider><SessionCart>
+        <ScrollToTop />{apiMode ? <SessionControls /> : <DemoControls />}
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -90,36 +102,36 @@ export default function App() {
           <Suspense fallback={<LoadingSkeleton />}>
             <Routes>
               <Route element={<RequireRole role="admin" />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} />{["dashboard", "tenants", "stores", "analytics", "monitoring"].map(page => <Route key={page} path={page} element={<AdminPage key={page} page={page} />} />)}<Route path="*" element={<NotFound />} /></Route>
-              </Route><Route element={<RequireRole role="seller" />}><Route path="/seller" element={<SellerProvider><SellerLayout /></SellerProvider>}>
+              </Route><Route element={<RequireRole role="seller" />}><Route path="/seller" element={apiMode ? <ApiSellerProvider><SellerLayout /></ApiSellerProvider> : <SellerProvider><SellerLayout /></SellerProvider>}>
                 <Route index element={<Navigate to="dashboard" replace />} />
-                <Route path="dashboard" element={<Dashboard />} />
+                <Route path="dashboard" element={apiMode ? <Unfinished title="Dashboard" /> : <Dashboard />} />
                 <Route path="stores" element={<SellerStores />} />
-                <Route path="products" element={<SellerProducts />} />
-                <Route path="inventory" element={<Inventory />} />
-                <Route path="orders" element={<SellerOrders />} />
-                <Route path="orders/:id" element={<OrderDetails />} />
+                <Route path="products" element={apiMode ? <Unfinished title="Products" /> : <SellerProducts />} />
+                <Route path="inventory" element={apiMode ? <Unfinished title="Inventory" /> : <Inventory />} />
+                <Route path="orders" element={apiMode ? <Unfinished title="Orders" /> : <SellerOrders />} />
+                <Route path="orders/:id" element={apiMode ? <Unfinished title="Order details" /> : <OrderDetails />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
               </Route><Route element={<CustomerLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/stores" element={<Stores />} />
               <Route path="/stores/:slug" element={<Storefront />} />
-              <Route path="/products" element={<Catalog />} />
-              <Route path="/products/:id" element={<ProductDetails />} />
+              <Route path="/products" element={apiMode ? <Unfinished title="Products" /> : <Catalog />} />
+              <Route path="/products/:id" element={apiMode ? <Unfinished title="Product details" /> : <ProductDetails />} />
               <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
-              <Route element={<GuestOnly />}><Route path="/login" element={<Auth key="login" />} />
-              <Route path="/register" element={<Auth key="register" register />} />
-              </Route><Route element={<RequireRole role="customer" />}><Route path="/account" element={<Account />} />
-              <Route path="/account/orders" element={<CustomerOrders />} />
-              <Route path="/account/orders/:id" element={<CustomerOrderDetails />} /><Route path="/account/*" element={<NotFound />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/checkout/confirmation/:reference" element={<Confirmation />} />
-              <Route path="/cart" element={<Cart />} />
+              <Route element={<GuestOnly />}><Route path="/login" element={apiMode ? <ApiLogin /> : <Auth key="login" />} />
+              <Route path="/register" element={apiMode ? <Unfinished title="Registration" /> : <Auth key="register" register />} />
+              </Route><Route element={<RequireRole role="customer" />}><Route path="/account" element={apiMode ? <Unfinished title="Account" /> : <Account />} />
+              <Route path="/account/orders" element={apiMode ? <Unfinished title="Orders" /> : <CustomerOrders />} />
+              <Route path="/account/orders/:id" element={apiMode ? <Unfinished title="Order details" /> : <CustomerOrderDetails />} /><Route path="/account/*" element={<NotFound />} />
+              <Route path="/checkout" element={apiMode ? <Unfinished title="Checkout" /> : <Checkout />} />
+              <Route path="/checkout/confirmation/:reference" element={apiMode ? <Unfinished title="Order confirmation" /> : <Confirmation />} />
+              <Route path="/cart" element={apiMode ? <Unfinished title="Cart" /> : <Cart />} />
               </Route><Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </Suspense>
 
-      </SessionCart></PlatformProvider>
+      </SessionCart></PublicStoresProvider></AuthProvider></PlatformProvider>
     </BrowserRouter>;
 }

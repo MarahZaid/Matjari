@@ -9,9 +9,9 @@ export function StoreSwitcher() {
     tenant,
     stores,
     storeId,
-    selectStore
+    selectStore, tenants, selectTenant, apiMode
   } = useSeller();
-  return <label className="seller-switch"><span>{tenant.name}</span><select aria-label="Active store" value={storeId} onChange={e => selectStore(e.target.value)}><option value="all">All Stores</option>{stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>;
+  return <label className="seller-switch">{apiMode ? <select aria-label="Active tenant" value={tenant.id} onChange={e => selectTenant(e.target.value)}>{tenants.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select> : <span>{tenant.name}</span>}<select aria-label="Active store" value={storeId} onChange={e => selectStore(e.target.value)}><option value="all">All Stores</option>{stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>;
 }
 const navigation = [['dashboard', 'Dashboard', LayoutDashboard], ['stores', 'My Stores', Store], ['products', 'Products', Package], ['inventory', 'Inventory', Boxes], ['orders', 'Orders', ShoppingBag]];
 export default function SellerLayout() {
@@ -20,7 +20,7 @@ export default function SellerLayout() {
       tenant,
       notice,
       setNotice,
-      storeId
+      storeId, apiMode
     } = useSeller(),
     location = useLocation();
   const sidebarRef = useRef(null);
@@ -54,8 +54,8 @@ export default function SellerLayout() {
     };
   }, [open]);
   const title = navigation.find(([path]) => location.pathname.includes(path))?.[1] || 'Dashboard';
-  return <div className="seller-shell"><aside id="seller-navigation" role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label="Merchant navigation" ref={sidebarRef} className={`seller-sidebar ${open ? 'is-open' : ''}`}><div className="seller-brand"><Brand /><button className="seller-mobile" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button></div><span className="seller-eyebrow">MERCHANT WORKSPACE</span><nav aria-label="Seller navigation">{navigation.map(([path, label, Icon]) => <NavLink key={path} to={`/seller/${path}`} onClick={() => setOpen(false)}><Icon size={19} />{label}<ChevronRight size={14} /></NavLink>)}</nav><div className="seller-sidebar-bottom"><div className="seller-note"><ShieldCheck size={22} /><strong>Your business, connected.</strong><p>One workspace for every store you’re building.</p></div><Link to="/">Visit marketplace <ArrowUpRight size={16} /></Link><small>Tenant scoped to your demo account. Sign out to choose another account.</small></div></aside>{open && <button className="seller-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} />}
- <div className="seller-workspace" inert={open}><header className="seller-topbar"><div className="seller-crumb"><button className="seller-mobile" aria-label="Open navigation" aria-controls="seller-navigation" aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={20} /></button><span>Workspace</span><ChevronRight size={14} /><strong>{title}</strong></div><div className="seller-top-right"><StoreSwitcher /><span className="seller-avatar" title="Demo merchant">MZ</span></div></header><main id="main" className="seller-main">{notice && <div role="status" className="seller-feedback">{notice}<button aria-label="Dismiss message" onClick={() => setNotice('')}><X size={16} /></button></div>}<Suspense fallback={<div className="seller-loading" role="status"><span className="sr-only">Loading merchant workspace…</span>{[1,2,3].map(i => <div className="skeleton" key={i}/>)}</div>}><Outlet key={`${tenant.id}-${storeId}`} /></Suspense></main><div className="seller-foot">Matjari Merchant <span>Demo workspace · October 2026</span></div><TeamCredits /></div></div>;
+  return <div className="seller-shell"><aside id="seller-navigation" role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label="Merchant navigation" ref={sidebarRef} className={`seller-sidebar ${open ? 'is-open' : ''}`}><div className="seller-brand"><Brand /><button className="seller-mobile" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20} /></button></div><span className="seller-eyebrow">MERCHANT WORKSPACE</span><nav aria-label="Seller navigation">{navigation.map(([path, label, Icon]) => <NavLink key={path} to={`/seller/${path}`} onClick={() => setOpen(false)}><Icon size={19} />{label}<ChevronRight size={14} /></NavLink>)}</nav><div className="seller-sidebar-bottom"><div className="seller-note"><ShieldCheck size={22} /><strong>Your business, connected.</strong><p>One workspace for every store you’re building.</p></div><Link to="/">Visit marketplace <ArrowUpRight size={16} /></Link><small>{apiMode ? 'Stores are scoped to your active tenant membership.' : 'Tenant scoped to your demo account. Sign out to choose another account.'}</small></div></aside>{open && <button className="seller-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+ <div className="seller-workspace" inert={open}><header className="seller-topbar"><div className="seller-crumb"><button className="seller-mobile" aria-label="Open navigation" aria-controls="seller-navigation" aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={20} /></button><span>Workspace</span><ChevronRight size={14} /><strong>{title}</strong></div><div className="seller-top-right"><StoreSwitcher /><span className="seller-avatar" title={apiMode ? "Merchant" : "Demo merchant"}>MZ</span></div></header><main id="main" className="seller-main">{notice && <div role="status" className="seller-feedback">{notice}<button aria-label="Dismiss message" onClick={() => setNotice('')}><X size={16} /></button></div>}<Suspense fallback={<div className="seller-loading" role="status"><span className="sr-only">Loading merchant workspace…</span>{[1,2,3].map(i => <div className="skeleton" key={i}/>)}</div>}><Outlet key={`${tenant.id}-${storeId}`} /></Suspense></main><div className="seller-foot">Matjari Merchant <span>{apiMode ? "Merchant workspace" : "Demo workspace · October 2026"}</span></div><TeamCredits /></div></div>;
 }
 export function PageHeading({
   eyebrow = 'YOUR WORKSPACE',
