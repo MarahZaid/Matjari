@@ -1,0 +1,14 @@
+.store-cover { display:grid; place-items:center; align-content:center; gap:8px; min-height:180px; color:#315c99; overflow:hidden; background:#e4edfa; }.store-cover-1 { background:#e4eee9; color:#396c5c; }.store-cover-2 { background:#f2e8dc; color:#8a6548; }.store-cover-3 { background:#ebe8f6; color:#675b91; }.store-cover span { font-size:15px; font-weight:700; letter-spacing:.08em; }.store-cover img { display:block; width:100%; height:100%; object-fit:cover; }.seller-cover { height:180px; }.cover-preview { width:100%; height:165px; object-fit:cover; border-radius:9px; margin:12px 0; }.cover-help { font-size:14px; color:var(--muted); }.seller-store-body p { min-height:3em; overflow-wrap:anywhere; }.seller-field textarea { width:100%; min-height:90px; border:1px solid var(--border); border-radius:7px; padding:10px; }.public-store-hero { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--surface); margin-bottom:30px; }.public-store-hero .store-cover { min-height:300px; }.public-store-identity { padding:40px; display:grid; align-content:center; gap:15px; }.public-store-identity p { color:var(--muted); max-width:65ch; white-space:pre-wrap; overflow-wrap:anywhere; }.public-store-products { padding:30px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }.public-store-products p { margin-top:10px; color:var(--muted); }.store-card .store-image .store-cover { height:100%; }.store-card .store-body p { overflow-wrap:anywhere; }
+@media(max-width:700px) { .public-store-hero { grid-template-columns:1fr; }.public-store-hero .store-cover { min-height:200px; }.public-store-identity { padding:24px; } }
+.create-store-fields { border:0; margin:0; padding:0; min-width:0; }
+.seller-dialog .seller-field > span { font-size:16px; }
+.seller-dialog { max-height:calc(100dvh - 24px); overflow-y:auto; }
+.cover-preview-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.cover-preview-actions span { overflow-wrap:anywhere; font-size:14px; color:var(--muted); }
+
+/* An absolutely positioned image fills the frame independently of its intrinsic ratio. */
+.store-cover { position:relative; width:100%; min-height:0; aspect-ratio:16 / 9; }
+.store-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.seller-cover, .cover-preview { height:auto; min-height:0; aspect-ratio:16 / 9; }
+.cover-preview { object-fit:cover; object-position:center; }
+.public-store-hero .store-cover { min-height:0; height:auto; align-self:start; }

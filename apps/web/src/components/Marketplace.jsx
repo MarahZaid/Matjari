@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import { photo } from "../data/marketplace";
 import { money } from "../services/catalog";
+import { apiMode } from '../services/api';
+import StoreCover from './StoreCover';
+import StoreBrand from './StoreBrand';
+import SessionControls from '../auth/SessionControls';
+import ThemeToggle from '../theme/ThemeToggle';
 import { useCart } from "../context/CartContext";
 export function Brand() {
   return (
@@ -118,10 +123,11 @@ export function Header() {
             }}
           />
         </div>
-        <Link className="sign-in" to={session ? homeFor(session.role) : "/login"}>
+        {!auth.apiMode && <Link className="sign-in" to={session ? homeFor(session.role) : "/login"}>
           <UserRound size={18} />
           {session ? "My workspace" : auth.apiMode ? "Sign in" : "Demo sign in"}
-        </Link>
+        </Link>}
+        {auth.apiMode && <><ThemeToggle /><details className="market-account"><summary aria-label="Account menu"><UserRound size={20} /> <span>Account</span></summary><div className="market-account-menu"><SessionControls showTheme={false} /></div></details></>}
         {session?.role === "customer" && <Link
           className="cart-link"
           to="/cart"
@@ -277,16 +283,11 @@ export function StoreCard({ store: s }) {
   return (
     <article className="store-card">
       <Link to={`/stores/${s.slug}`} className="store-image">
-        <Image id={s.image} alt={`${s.name} collection`} />
+        {apiMode ? <StoreCover store={s} /> : <Image id={s.image} alt="" />}
+        <StoreBrand store={s} />
       </Link>
       <div className="store-body">
-        <span className="store-logo" style={{ background: s.color }}>
-          {s.initials}
-        </span>
-        <span className="category-label">{s.category}</span>
-        <h3>
-          <Link to={`/stores/${s.slug}`}>{s.name}</Link>
-        </h3>
+        {s.category && <span className="category-label">{s.category}</span>}
         <p>{s.description}</p>
         <Link to={`/stores/${s.slug}`} className="text-link">
           Visit store <ArrowRight size={16} />

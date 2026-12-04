@@ -4,10 +4,12 @@ import { Building2, Store, Package, ShoppingBag, CircleCheck, CirclePause, Arrow
 import { usePlatform } from '../platform/context';
 import { apiMode } from '../services/api';
 import ApiManagement from './ApiManagement';
+import { Overview as ApiOverview, Users, AuditLogs } from './ApiAdmin';
 import Unfinished from '../components/Unfinished';
 import { PageHeading, Stats, Badge, Modal, Empty, Pager } from '../seller/UI';
 import { money } from '../services/catalog';
 import { summary, counts, group, query, paginate, changeStatus, inRange, currencySales, eventTypes } from './data';
+function IntegrationPending({ title }) { return <><PageHeading eyebrow="PLATFORM CONSOLE" title={title} description="This area is being prepared for a future integration." /><section className="seller-card admin-coming-soon"><span className="admin-kpi-icon"><Activity size={22} /></span><div><span className="admin-coming-label">COMING SOON</span><h2>Integration pending</h2><p>{title} will be available here when its integration is ready.</p></div></section></>; }
 function Chart({ title, description, rows, vertical = false }) {
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return <section className="seller-card"><div className="seller-card-heading"><div><h2>{title}</h2><p>{description}</p></div></div>{rows.length ? <div className={vertical ? 'admin-columns' : 'admin-bars'} role="img" aria-label={`${title}: ${rows.map(([k, n]) => `${k}: ${n}`).join(', ')}`}>{rows.map(([label, value]) => <div key={label}><span>{label.replaceAll('_', ' ')}</span><div className="admin-track"><i style={vertical ? { height: `${value / max * 120}px` } : { width: `${value / max * 100}%` }} /></div><strong>{value}</strong></div>)}</div> : <Empty text="No records in this date range." />}</section>;
@@ -41,7 +43,8 @@ function Monitoring({ data }) {
 }
 export default function AdminPage({ page }) {
   const {data,setData} = usePlatform();
-  if (apiMode) return page === 'tenants' || page === 'stores' ? <ApiManagement kind={page} /> : <Unfinished title={page === 'dashboard' ? 'Platform overview' : page === 'analytics' ? 'Analytics' : 'System monitoring'} />;
+  if (!apiMode && (page === 'users' || page === 'audit-logs')) return <Unfinished title={page === 'users' ? 'Users & memberships' : 'Audit logs'} />;
+  if (apiMode) return page === 'dashboard' ? <ApiOverview /> : page === 'users' ? <Users /> : page === 'audit-logs' ? <AuditLogs /> : page === 'tenants' || page === 'stores' ? <ApiManagement kind={page} /> : <IntegrationPending title={page === 'analytics' ? 'Analytics' : 'System monitoring'} />;
   if (page === 'dashboard') return <Overview data={data} />;
   if (page === 'tenants' || page === 'stores') return <Management data={data} setData={setData} kind={page} />;
   if (page === 'analytics') return <Analytics data={data} />;

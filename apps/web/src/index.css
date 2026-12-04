@@ -282,3 +282,10 @@ input, select, textarea { accent-color: var(--primary); }
 #root .admin-activity small, #root .footer-bottom, #root .footer-credits-project { font-size: 11px; }
 #root .category-card > span { color: #175cd3; }
 :root[data-theme="dark"] #root .category-card > span { background: var(--soft); color: var(--primary); }
+/* Shared readable type scale. Component layouts continue to control spacing. */
+:root { font-size:16px; }
+body { font-size:16px; }
+#root .main-nav, #root .demo-controls { font-size:15px; }
+#root .button, #root input, #root select, #root textarea { font-size:15px; }
+#root .text-link { font-size:14px; }
+#root .customer-page p, #root .customer-page label { font-size:15px; }

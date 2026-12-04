@@ -876,3 +876,30 @@
 
 .seller-loading { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:20px; }
 .seller-loading .skeleton { height:180px; border-radius:12px; }
+/* Workspace typography shared by merchant and platform administration. */
+.seller-shell .seller-heading h1 { font-size:34px; }
+.seller-shell .seller-heading p { font-size:15px; }
+.seller-shell .seller-sidebar nav a { font-size:15px; }
+.seller-shell .seller-crumb { font-size:15px; }
+.seller-shell .seller-card h2 { font-size:20px; }
+.seller-shell .seller-card-heading p { font-size:14px; }
+.seller-shell table { font-size:14px; }
+.seller-shell th { font-size:13px; }
+.seller-shell td small { font-size:13px; }
+.seller-shell button, .seller-shell input, .seller-shell select, .seller-shell textarea { font-size:15px; }
+.seller-shell .seller-badge { font-size:13px; }
+.seller-shell .seller-stat>strong { font-size:34px; }
+.seller-shell .seller-stat>div, .seller-shell .seller-stat>small, .seller-shell .seller-pager, .seller-shell .seller-note p { font-size:13px; }
+@media(max-width:600px) { .seller-shell .seller-heading h1 { font-size:32px; } .seller-shell .seller-crumb { font-size:13px; } }
+/* Seller workspace header: paired tenant and store selectors. */
+#root .seller-workspace-header { height:auto; min-height:90px; padding-block:12px; }
+#root .seller-workspace-header .seller-top-right { display:flex; align-items:center; gap:14px; min-width:0; }
+#root .seller-workspace-header .seller-switch { display:flex; align-items:flex-end; gap:12px; width:auto; min-width:0; }
+#root .seller-workspace-header .seller-switch-field { display:grid; gap:4px; min-width:0; width:190px; }
+#root .seller-workspace-header .seller-switch-field label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; font-weight:600; line-height:1.2; }
+#root .seller-workspace-header .seller-switch-field select, #root .seller-workspace-header .seller-business-name { display:flex; align-items:center; width:100%; max-width:none; height:44px; min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--navy); font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#root .seller-workspace-header .seller-top-right > .theme-toggle, #root .seller-workspace-header .seller-top-right > details, #root .seller-workspace-header .seller-top-right > .seller-avatar { margin-top:19px; flex-shrink:0; }
+@media(max-width:1100px) { #root .seller-workspace-header .seller-switch-field { width:150px; } }
+@media(max-width:900px) { #root .seller-workspace-header { flex-wrap:wrap; gap:12px; } #root .seller-workspace-header .seller-top-right { flex-wrap:wrap; } }
+@media(max-width:600px) { #root .seller-workspace-header { padding:12px 16px; } #root .seller-workspace-header .seller-top-right { width:100%; gap:8px; } #root .seller-workspace-header .seller-switch { flex:1 1 220px; gap:8px; } #root .seller-workspace-header .seller-switch-field { flex:1 1 0; width:auto; } #root .seller-workspace-header .seller-top-right > .theme-toggle, #root .seller-workspace-header .seller-top-right > details, #root .seller-workspace-header .seller-top-right > .seller-avatar { margin-top:19px; } }
+@media(max-width:360px) { #root .seller-workspace-header .seller-switch { flex-basis:100%; } #root .seller-workspace-header .seller-top-right > .theme-toggle, #root .seller-workspace-header .seller-top-right > details, #root .seller-workspace-header .seller-top-right > .seller-avatar { margin-top:0; } }

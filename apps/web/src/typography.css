@@ -1,0 +1,65 @@
+/* Readability scale, applied to shared components rather than browser zoom. */
+:root, body { font-size:18px; line-height:1.6; }
+#root .main-nav, #root .main-nav a, #root .demo-controls, #root .seller-shell .seller-sidebar nav a, #root .seller-sidebar-bottom>a { font-size:17px; }
+#root .main-nav { gap:24px; }
+#root .button, #root button, #root input, #root select, #root textarea,
+#root .seller-shell button, #root .seller-shell input, #root .seller-shell select { font-size:16px; }
+#root .seller-shell button, #root .seller-shell select, #root .seller-shell input { min-height:44px; }
+#root .seller-shell .seller-heading h1, #root .auth-main h1, #root .customer-page h1, #root .page:not(.hero) h1 { font-size:38px; }
+#root .seller-shell .seller-card h2, #root .seller-dialog-heading h2, #root .section-heading h2, #root .customer-page h2 { font-size:24px; }
+#root .seller-shell table, #root .seller-shell td, #root .seller-shell td strong,
+#root .admin-person strong, #root .store-card h3, #root .store-card strong,
+#root .product-card h3, #root .category-card strong { font-size:17px; }
+#root .seller-shell th { font-size:14px; }
+#root .seller-shell th, #root .seller-shell td { padding:17px 20px; }
+#root .seller-shell .seller-badge, #root .seller-badge, #root .admin-count,
+#root .seller-eyebrow, #root .eyebrow, #root .admin-coming-label { font-size:14px; }
+#root .seller-shell .seller-stat>strong, #root .admin-shell .admin-kpi>strong,
+#root .admin-donut strong { font-size:40px; line-height:1.2; }
+#root .seller-shell .seller-heading p, #root .seller-shell .seller-card-heading p,
+#root .seller-shell .seller-stat>small, #root .seller-shell .seller-stat>div,
+#root .seller-shell td small, #root .seller-shell .seller-note p,
+#root .seller-shell .seller-pager, #root .seller-shell .seller-dialog p,
+#root .admin-shell .admin-kpi>div, #root .admin-shell .admin-kpi>small,
+#root .admin-shell .admin-list-heading p, #root .admin-shell .admin-person small,
+#root .admin-shell .admin-cell-sub, #root .admin-shell .admin-field,
+#root .admin-shell .admin-context, #root .admin-shell .admin-status-legend,
+#root .admin-shell .admin-status-group>div:first-child, #root .admin-shell .admin-plan-legend>div,
+#root .admin-shell .admin-pagination>label, #root .admin-shell .admin-muted,
+#root .admin-shell .admin-membership strong, #root .admin-shell .admin-membership small,
+#root .admin-shell .admin-modal-intro, #root .admin-shell .admin-add-membership>p,
+#root .admin-shell .admin-transition, #root .admin-shell .admin-alert,
+#root .auth-subtitle, #root .auth-form label, #root .auth-form small,
+#root .auth-back, #root .auth-switch, #root .auth-footnote,
+#root .hero-copy>p, #root .section-heading p, #root .store-card p,
+#root .product-card p, #root .category-card small, #root .store-card small,
+#root .product-card small, #root .hero-note, #root .sign-in small,
+#root footer p, #root footer a, #root footer small, #root .footer-bottom,
+#root .footer-credits, #root .footer-credits-label, #root .footer-credits-names,
+#root .footer-credits-project, #root .workspace-credits { font-size:15px; line-height:1.55; }
+#root .admin-shell .admin-clear, #root .admin-shell .admin-view-link,
+#root .seller-shell .seller-row-actions button, #root .auth-form input,
+#root .auth-submit { font-size:16px; }
+#root .seller-shell .seller-sidebar { width:280px; }
+#root .seller-shell .seller-sidebar nav a { min-height:48px; line-height:1.35; }
+#root .seller-shell .seller-sidebar-bottom small, #root .seller-shell .seller-eyebrow,
+#root .seller-shell .seller-foot { font-size:14px; }
+#root .seller-shell .seller-pager { gap:14px; flex-wrap:wrap; }
+#root .seller-dialog { width:min(620px, calc(100% - 32px)); }
+#root .auth-form label { font-size:16px; }
+#root .auth-form input { min-height:52px; }
+#root .admin-list-heading, #root .seller-card-heading { gap:16px; }
+#root .admin-person { min-width:220px; }
+#root .admin-kpi { min-height:165px; }
+@media(max-width:900px) { #root .seller-shell .seller-sidebar { width:min(300px, 86vw); } }
+@media(max-width:700px) {
+  #root .seller-shell .seller-heading h1, #root .auth-main h1, #root .customer-page h1, #root .page:not(.hero) h1 { font-size:32px; }
+  #root .seller-shell .seller-card h2, #root .seller-dialog-heading h2, #root .section-heading h2 { font-size:22px; }
+  #root .seller-shell .seller-stat>strong, #root .admin-shell .admin-kpi>strong, #root .admin-donut strong { font-size:34px; }
+  #root .admin-kpi { min-height:0; }
+}
+#root .admin-demo, #root .seller-note strong, #root .admin-date, #root .admin-modal-label,
+#root .auth-kicker, #root .auth-overline, #root .seller-shell .seller-switch>span,
+#root .seller-shell .seller-scope>span:last-child { font-size:14px; }
+#root .category-card strong { overflow-wrap:anywhere; }
+#root .category-card strong { white-space:normal; text-align:center; }
