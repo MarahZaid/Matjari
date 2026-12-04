@@ -14,8 +14,10 @@ import PlatformProvider from "./platform/Provider";
 import AuthProvider from './auth/Provider';
 import ApiSellerProvider from './seller/ApiProvider';
 import PublicStoresProvider from './platform/PublicStoresProvider';
-import SessionControls from './auth/SessionControls';
 import ApiLogin from './auth/ApiLogin';
+import { SellerOverview, SellerStores as ApiSellerStores } from './seller/ApiStores';
+import StoreCover from './components/StoreCover';
+import StoreBrand from './components/StoreBrand';
 import Unfinished from './components/Unfinished';
 import { apiMode } from './services/api';
 const AdminLayout = lazy(() => import("./admin/Layout"));
@@ -51,7 +53,7 @@ function Storefront() {
     store = getStoreBySlug(slug, stores);
   if (apiMode && loading) return <p role="status" className="container page">Loading store…</p>;
   if (apiMode && error) return <p role="alert" className="container page">{error}</p>;
-  if (apiMode && store) return <div className="container page"><h1>{store.name}</h1><p>{store.description}</p><p>Store products are not yet connected to the API.</p></div>;
+  if (apiMode && store) return <div className="container page"><div className="public-store-hero"><div className="public-store-cover"><StoreCover store={store} /><StoreBrand store={store} heading="h1" /></div><div className="public-store-identity"><span className="eyebrow">INDEPENDENT STORE</span><p>{store.description || "This store has not added a description yet."}</p>{store.category && <p>Category: <strong>{store.category}</strong></p>}<p>Currency: <strong>{store.currency}</strong></p></div></div><section className="public-store-products"><h2>Products</h2><p>Products will appear here when the store catalog is connected.</p></section></div>;
   return store ? <Catalog key={slug} store={store} /> : <NotFound store />;
 }
 function NotFound({
@@ -84,7 +86,13 @@ function ScrollToTop() {
   return null;
 }
 function CustomerLayout() {
+  const { pathname } = useLocation();
+  if (apiMode && ['/login', '/register'].includes(pathname)) return <main id="main"><Outlet /></main>;
   return <><Header /><main id="main"><Outlet /></main><Footer /></>;
+}
+function GlobalSessionControls() {
+  const { pathname } = useLocation();
+  return pathname === '/admin' || pathname.startsWith('/admin/') || apiMode ? null : <DemoControls />;
 }
 function SessionCart({ children }) {
   const { data } = usePlatform();
@@ -94,18 +102,18 @@ function SessionCart({ children }) {
 export default function App() {
   return <BrowserRouter>
       <PlatformProvider><AuthProvider><PublicStoresProvider><SessionCart>
-        <ScrollToTop />{apiMode ? <SessionControls /> : <DemoControls />}
+        <ScrollToTop /><GlobalSessionControls />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
 
           <Suspense fallback={<LoadingSkeleton />}>
             <Routes>
-              <Route element={<RequireRole role="admin" />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} />{["dashboard", "tenants", "stores", "analytics", "monitoring"].map(page => <Route key={page} path={page} element={<AdminPage key={page} page={page} />} />)}<Route path="*" element={<NotFound />} /></Route>
+              <Route element={<RequireRole role="admin" />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} />{["dashboard", "tenants", "stores", "users", "audit-logs", "analytics", "monitoring"].map(page => <Route key={page} path={page} element={<AdminPage key={page} page={page} />} />)}<Route path="*" element={<NotFound />} /></Route>
               </Route><Route element={<RequireRole role="seller" />}><Route path="/seller" element={apiMode ? <ApiSellerProvider><SellerLayout /></ApiSellerProvider> : <SellerProvider><SellerLayout /></SellerProvider>}>
                 <Route index element={<Navigate to="dashboard" replace />} />
-                <Route path="dashboard" element={apiMode ? <Unfinished title="Dashboard" /> : <Dashboard />} />
-                <Route path="stores" element={<SellerStores />} />
+                <Route path="dashboard" element={apiMode ? <SellerOverview /> : <Dashboard />} />
+                <Route path="stores" element={apiMode ? <ApiSellerStores /> : <SellerStores />} />
                 <Route path="products" element={apiMode ? <Unfinished title="Products" /> : <SellerProducts />} />
                 <Route path="inventory" element={apiMode ? <Unfinished title="Inventory" /> : <Inventory />} />
                 <Route path="orders" element={apiMode ? <Unfinished title="Orders" /> : <SellerOrders />} />
@@ -120,7 +128,7 @@ export default function App() {
               <Route path="/products/:id" element={apiMode ? <Unfinished title="Product details" /> : <ProductDetails />} />
               <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
               <Route element={<GuestOnly />}><Route path="/login" element={apiMode ? <ApiLogin /> : <Auth key="login" />} />
-              <Route path="/register" element={apiMode ? <Unfinished title="Registration" /> : <Auth key="register" register />} />
+              <Route path="/register" element={apiMode ? <ApiLogin key="register-api" register /> : <Auth key="register" register />} />
               </Route><Route element={<RequireRole role="customer" />}><Route path="/account" element={apiMode ? <Unfinished title="Account" /> : <Account />} />
               <Route path="/account/orders" element={apiMode ? <Unfinished title="Orders" /> : <CustomerOrders />} />
               <Route path="/account/orders/:id" element={apiMode ? <Unfinished title="Order details" /> : <CustomerOrderDetails />} /><Route path="/account/*" element={<NotFound />} />

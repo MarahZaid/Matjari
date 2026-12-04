@@ -1,0 +1,75 @@
+/* The brand is a live layer over either an uploaded cover or a fallback. */
+#root .store-card .store-image,
+.public-store-cover {
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  background:#18283b;
+}
+.store-image > .store-cover,
+.public-store-cover > .store-cover { width:100%; height:100%; min-height:0; }
+.public-store-cover > img,
+.public-store-cover > .image-fallback { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.store-image > .image-fallback { width:100%; height:100%; }
+.store-image .store-cover > svg,
+.store-image .store-cover > span,
+.public-store-cover .store-cover > svg,
+.public-store-cover .store-cover > span { visibility:hidden; }
+.store-brand {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:flex-end;
+  padding:18px;
+  background:linear-gradient(180deg, transparent 4%, rgba(8,17,30,.25) 42%, rgba(8,17,30,.88) 100%);
+  color:#fff;
+  pointer-events:none;
+}
+.store-brand__identity { display:flex; align-items:flex-end; gap:12px; width:100%; min-width:0; }
+.store-brand__monogram {
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  border:1px solid rgba(255,255,255,.5);
+  border-radius:12px;
+  background:var(--store-accent);
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.02em;
+  line-height:1;
+  box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+#root .store-brand .store-brand__name {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  min-width:0;
+  margin:0;
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+  line-height:1.18;
+  text-shadow:0 1px 4px rgba(0,0,0,.7);
+}
+#root .public-store-cover .store-brand { padding:28px; }
+#root .public-store-cover .store-brand__monogram { width:56px; height:56px; flex-basis:56px; font-size:19px; }
+#root .public-store-cover .store-brand__name { font-size:clamp(22px, 2.4vw, 36px); -webkit-line-clamp:4; }
+.store-card .store-body .category-label { display:inline-block; width:fit-content; max-width:100%; text-align:left; }
+@media(max-width:600px) {
+  .store-brand { padding:14px; }
+  #root .public-store-cover .store-brand { padding:18px; }
+  #root .public-store-cover .store-brand__monogram { width:44px; height:44px; flex-basis:44px; font-size:15px; }
+}
+/* Longer names get more lines before truncation, including unbroken words. */
+#root .store-brand--long .store-brand__name,
+#root .public-store-cover .store-brand--long .store-brand__name { font-size:14px; -webkit-line-clamp:6; }
+#root .store-brand--very-long .store-brand__name,
+#root .public-store-cover .store-brand--very-long .store-brand__name { font-size:12px; -webkit-line-clamp:8; }

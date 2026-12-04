@@ -3,6 +3,7 @@ import { useSearchParams, Link } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import { categories } from "../data/marketplace";
 import { filterProducts } from "../services/catalog";
+import StoreBrand from "../components/StoreBrand";
 import {
   Image,
   ProductGrid,
@@ -53,21 +54,13 @@ export default function Catalog({ store }) {
             <span>/</span>
             {store.name}
           </div>
-          <section className="store-banner">
-            <Image
-              id={store.image}
-              width={1600}
-              alt={`${store.name} collection`}
-              eager
-            />
-            <div>
-              <span className="store-logo" style={{ background: store.color }}>
-                {store.initials}
-              </span>
-              <span className="eyebrow">
-                INDEPENDENT STORE · {store.category}
-              </span>
-              <h1>{store.name}</h1>
+          <section className="public-store-hero">
+            <div className="public-store-cover">
+              <Image id={store.image} width={1600} alt="" eager />
+              <StoreBrand store={store} heading="h1" />
+            </div>
+            <div className="public-store-identity">
+              <span className="eyebrow">INDEPENDENT STORE · {store.category}</span>
               <p>{store.description}</p>
             </div>
           </section>

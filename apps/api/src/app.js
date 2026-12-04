@@ -2,6 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { registerAdmin } from './admin.js';
+import { registerStoreManagement } from './store-management.js';
+import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, validCategoryId } from './store-directory.js';
 
 const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
@@ -13,7 +16,31 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '16kb' }));
   app.get('/api/health', (req, res) => res.json({ success: true, message: 'Matjari API is running!' }));
-  app.post('/api/auth/login', async (req, res) => {
+  // Separate bounded per-IP windows; multiple instances need a shared edge limit.
+  function attemptLimiter(action) {
+    const attempts = new Map(), windowMs = 15 * 60 * 1000;
+    return (req, res, next) => {
+      const now = Date.now(), key = req.ip || req.socket.remoteAddress || 'unknown';
+      for (const [address, entry] of attempts) if (entry.reset <= now) attempts.delete(address);
+      let entry = attempts.get(key);
+      if (!entry) {
+        if (attempts.size >= 10000) { res.set('Retry-After', String(windowMs / 1000)); return fail(res, 429, `Too many ${action} attempts. Please try again later.`); }
+        entry = { count: 0, reset: now + windowMs }; attempts.set(key, entry);
+      }
+      if (++entry.count > 5) { res.set('Retry-After', String(Math.ceil((entry.reset - now) / 1000))); return fail(res, 429, `Too many ${action} attempts. Please try again later.`); }
+      next();
+    };
+  }
+  app.post('/api/auth/register', attemptLimiter('registration'), async (req, res) => {
+    const { fullName, email, password, passwordConfirmation } = req.body || {};
+    if (typeof fullName !== 'string' || !fullName.trim() || [...fullName.trim()].length > 160 || typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' || Buffer.byteLength(password, 'utf8') < 12 || Buffer.byteLength(password, 'utf8') > 72 || password !== passwordConfirmation) return fail(res, 400, 'Enter a name, valid email, and matching password of 12–72 UTF-8 bytes.');
+    const hash = await bcrypt.hash(password, 12);
+    try {
+      await db.execute("INSERT INTO users (full_name, email, password_hash, platform_role, status) VALUES (?, ?, ?, 'customer', 'active')", [fullName.trim(), email.trim().toLowerCase(), hash]);
+      res.status(201).json({ message: 'Account created. You can now sign in.' });
+    } catch (e) { if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'An account with this email already exists.'); throw e; }
+  });
+  app.post('/api/auth/login', attemptLimiter('login'), async (req, res) => {
     const { email, password } = req.body || {};
     if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string' || Buffer.byteLength(password, 'utf8') > 72) return fail(res, 400, 'Email and password are required');
     const [rows] = await db.execute('SELECT id, full_name AS fullName, email, password_hash AS passwordHash, platform_role AS platformRole, status FROM users WHERE email = ?', [email.trim()]);
@@ -44,32 +71,35 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
     const [memberships] = await db.execute('SELECT t.id, t.name, t.slug, t.status, m.role FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? ORDER BY t.name, t.id', [req.user.id]);
     res.json({ user: req.user, memberships });
   });
+  registerStoreDirectory(app, db);
   app.get('/api/stores', async (req, res) => {
-    const [rows] = await db.execute(`SELECT ${fields} FROM stores s JOIN tenants t ON t.id = s.tenant_id WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
+    const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
     res.json({ stores: rows });
   });
   app.get('/api/stores/:slug', async (req, res) => {
-    const [rows] = await db.execute(`SELECT ${fields} FROM stores s JOIN tenants t ON t.id = s.tenant_id WHERE s.slug = ? AND s.status = 'active' AND t.status = 'active'`, [req.params.slug]);
+    const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.slug = ? AND s.status = 'active' AND t.status = 'active'`, [req.params.slug]);
     if (!rows[0]) return fail(res, 404, 'Store not found');
     res.json({ store: rows[0] });
   });
   app.get('/api/tenants/:tenantId/stores', auth, membership, async (req, res) => {
-    const [rows] = await db.execute(`SELECT ${fields} FROM stores s WHERE s.tenant_id = ? ORDER BY s.name, s.id`, [req.params.tenantId]);
+    const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s /* category join */ WHERE s.tenant_id = ? ORDER BY s.name, s.id`, [req.params.tenantId]);
     res.json({ stores: rows });
   });
   app.post('/api/tenants/:tenantId/stores', auth, membership, async (req, res) => {
-    const { name, slug, description = '', currency = 'USD' } = req.body || {};
-    if (typeof name !== 'string' || !name.trim() || name.trim().length > 180 || typeof slug !== 'string' || slug.length > 190 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof description !== 'string' || description.length > 65535 || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) return fail(res, 400, 'Invalid store fields');
+    const { name, slug, description = '', currency = 'USD', storeCategoryId = null } = req.body || {};
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 180 || typeof slug !== 'string' || slug.length > 190 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof description !== 'string' || description.length > 65535 || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency) || (storeCategoryId !== null && !validCategoryId(storeCategoryId))) return fail(res, 400, 'Invalid store fields');
     // Lock the tenant and membership again in the transaction so suspension or membership removal cannot race creation.
     const conn = await db.getConnection();
     try {
       await conn.beginTransaction();
       const [members] = await conn.execute('SELECT t.status FROM tenants t JOIN tenant_memberships m ON m.tenant_id = t.id WHERE t.id = ? AND m.user_id = ? FOR UPDATE', [req.params.tenantId, req.user.id]);
       if (!members[0] || members[0].status !== 'active') { await conn.rollback(); return fail(res, 403, 'Active tenant membership required'); }
-      const [result] = await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency) VALUES (?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency]);
-      const [rows] = await conn.execute(`SELECT ${fields} FROM stores s WHERE s.id = ?`, [String(result.insertId)]);
+      const [result] = storeCategoryId === null ? await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency) VALUES (?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency]) : await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency, store_category_id) VALUES (?, ?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency, storeCategoryId]);
+      const storeId = String(result.insertId);
+      const [rows] = await conn.execute(`SELECT ${fields} FROM stores s WHERE s.id = ?`, [storeId]);
+      await conn.execute('INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)', [req.user.id, req.params.tenantId, 'store', storeId, 'store_created', JSON.stringify({})]);
       await conn.commit(); res.status(201).json({ store: rows[0] });
-    } catch (e) { await conn.rollback(); if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Store slug already exists'); throw e; } finally { conn.release(); }
+    } catch (e) { await conn.rollback(); if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Store slug already exists'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res, 400, 'Invalid store category'); if (storeCategoryId !== null && categorySchemaAbsent(e)) return fail(res, 503, 'Store categories are not available until the migration is applied'); throw e; } finally { conn.release(); }
   });
   for (const kind of ['tenants', 'stores']) {
     app.get(`/api/admin/${kind}`, auth, admin, async (req, res) => {
@@ -100,6 +130,8 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
       } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
     });
   }
-  app.use((err, req, res, next) => { console.error(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : 'Internal server error'); });
+  registerStoreManagement(app, db, auth, membership);
+  registerAdmin(app, db, auth, admin);
+  app.use((err, req, res, next) => { console.error(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
 }
