@@ -1,4 +1,6 @@
 import express from 'express';
+import { withTransaction } from './transaction.js';
+import { lockTenantMembership } from './tenant-lock.js';
 import sharp from 'sharp';
 import { validCategoryId, categorySchemaAbsent } from './store-directory.js';
 
@@ -12,13 +14,16 @@ export function registerStoreManagement(app, db, auth, membership) {
   const path = '/api/tenants/:tenantId/stores/:storeId';
   const validate = (req,res,next) => validId(req.params.storeId) ? next() : fail(res,400,'Invalid store ID');
   async function transaction(req,res,operation) {
-    const c = await db.getConnection();
     try {
-      await c.beginTransaction();
-      const [rows] = await c.execute(`SELECT ${fields}, t.status AS tenantStatus FROM stores s JOIN tenants t ON t.id=s.tenant_id JOIN tenant_memberships m ON m.tenant_id=t.id WHERE s.tenant_id=? AND s.id=? AND m.user_id=? FOR UPDATE`,[req.params.tenantId,req.params.storeId,req.user.id]);
-      if (!rows[0] || rows[0].tenantStatus !== 'active') { await c.rollback(); return fail(res,404,'Store not found'); }
-      const result = await operation(c,rows[0]); await c.commit(); res.json(result);
-    } catch(e) { await c.rollback(); if (e.categoryUnavailable) return fail(res,503,'Store categories are not available until the migration is applied'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res,400,'Invalid store category'); if (missingMedia(e)) return unavailable(res); if (e.code === 'ER_DUP_ENTRY') return fail(res,409,'Store slug already exists'); throw e; } finally { c.release(); }
+      const result = await withTransaction(db, async c => {
+        if (!await lockTenantMembership(c, req.params.tenantId, req.user.id)) return { rollback: true, notFound: true };
+        const [rows] = await c.execute(`SELECT ${fields} FROM stores s WHERE s.tenant_id=? AND s.id=? FOR UPDATE`,[req.params.tenantId,req.params.storeId]);
+        if (!rows[0]) return { rollback: true, notFound: true };
+        return { value: await operation(c,rows[0]) };
+      });
+      if (result.notFound) return fail(res,404,'Store not found');
+      res.json(result.value);
+    } catch(e) { if (e.categoryUnavailable) return fail(res,503,'Store categories are not available until the migration is applied'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res,400,'Invalid store category'); if (missingMedia(e)) return unavailable(res); if (e.code === 'ER_DUP_ENTRY') return fail(res,409,'Store slug already exists'); throw e; }
   }
   app.patch(path,auth,membership,validate,async (req,res) => {
     const {name,slug,description,currency,storeCategoryId} = req.body || {}; const hasCategory = Object.hasOwn(req.body || {},'storeCategoryId');

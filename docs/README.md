@@ -29,3 +29,5 @@ Preserved reports record their implementation phase, not a new execution during 
 - [Phase 6: frontend polish and QA](../apps/web/PHASE6.md)
 
 Phase 4's unguarded role controls, legacy cart import and customer selector were replaced by session-based guards. Phase 5's password field was removed in Phase 5.1. Use the current guides for setup and behavior; retain those older statements as historical context.
+
+[DB-102 multi-tenancy and administration evidence](db102/README.md)

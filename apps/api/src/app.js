@@ -3,6 +3,8 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { registerAdmin } from './admin.js';
+import { withTransaction } from './transaction.js';
+import { lockTenantMembership } from './tenant-lock.js';
 import { registerStoreManagement } from './store-management.js';
 import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, validCategoryId } from './store-directory.js';
 
@@ -88,18 +90,20 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
   app.post('/api/tenants/:tenantId/stores', auth, membership, async (req, res) => {
     const { name, slug, description = '', currency = 'USD', storeCategoryId = null } = req.body || {};
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 180 || typeof slug !== 'string' || slug.length > 190 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof description !== 'string' || description.length > 65535 || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency) || (storeCategoryId !== null && !validCategoryId(storeCategoryId))) return fail(res, 400, 'Invalid store fields');
-    // Lock the tenant and membership again in the transaction so suspension or membership removal cannot race creation.
-    const conn = await db.getConnection();
+    // Recheck the locked user, tenant and membership inside the transaction.
     try {
-      await conn.beginTransaction();
-      const [members] = await conn.execute('SELECT t.status FROM tenants t JOIN tenant_memberships m ON m.tenant_id = t.id WHERE t.id = ? AND m.user_id = ? FOR UPDATE', [req.params.tenantId, req.user.id]);
-      if (!members[0] || members[0].status !== 'active') { await conn.rollback(); return fail(res, 403, 'Active tenant membership required'); }
-      const [result] = storeCategoryId === null ? await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency) VALUES (?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency]) : await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency, store_category_id) VALUES (?, ?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency, storeCategoryId]);
-      const storeId = String(result.insertId);
-      const [rows] = await conn.execute(`SELECT ${fields} FROM stores s WHERE s.id = ?`, [storeId]);
-      await conn.execute('INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)', [req.user.id, req.params.tenantId, 'store', storeId, 'store_created', JSON.stringify({})]);
-      await conn.commit(); res.status(201).json({ store: rows[0] });
-    } catch (e) { await conn.rollback(); if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Store slug already exists'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res, 400, 'Invalid store category'); if (storeCategoryId !== null && categorySchemaAbsent(e)) return fail(res, 503, 'Store categories are not available until the migration is applied'); throw e; } finally { conn.release(); }
+      const outcome = await withTransaction(db, async conn => {
+        const allowed = await lockTenantMembership(conn, req.params.tenantId, req.user.id);
+        if (!allowed) return { rollback: true, forbidden: true };
+        const [result] = storeCategoryId === null ? await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency) VALUES (?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency]) : await conn.execute('INSERT INTO stores (tenant_id, name, slug, description, currency, store_category_id) VALUES (?, ?, ?, ?, ?, ?)', [req.params.tenantId, name.trim(), slug, description, currency, storeCategoryId]);
+        const storeId = String(result.insertId);
+        const [rows] = await conn.execute(`SELECT ${fields} FROM stores s WHERE s.id = ?`, [storeId]);
+        await conn.execute('INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)', [req.user.id, req.params.tenantId, 'store', storeId, 'store_created', JSON.stringify({})]);
+        return { store: rows[0] };
+      });
+      if (outcome.forbidden) return fail(res, 403, 'Active tenant membership required');
+      res.status(201).json(outcome);
+    } catch (e) { if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Store slug already exists'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res, 400, 'Invalid store category'); if (storeCategoryId !== null && categorySchemaAbsent(e)) return fail(res, 503, 'Store categories are not available until the migration is applied'); throw e; }
   });
   for (const kind of ['tenants', 'stores']) {
     app.get(`/api/admin/${kind}`, auth, admin, async (req, res) => {
@@ -116,18 +120,34 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
     app.patch(`/api/admin/${kind}/:id/status`, auth, admin, async (req, res) => {
       const status = req.body?.status;
       if (!id(req.params.id) || !['active','suspended'].includes(status)) return fail(res, 400, 'Invalid ID or status');
-      const conn = await db.getConnection();
-      try {
-        await conn.beginTransaction();
+      const result = await withTransaction(db, async conn => {
+        // Match account administration: revocation cannot race this write.
+        const [admins] = await conn.execute("SELECT id, status FROM users WHERE platform_role='platform_admin' ORDER BY id FOR UPDATE");
+        if (!admins.some(a => String(a.id) === String(req.user.id) && a.status === 'active')) return { rollback: true, forbidden: true };
+        // Store writes acquire tenant before store; status changes follow suit.
+        let storeTenantId;
+        if (kind === 'stores') {
+          const [stores] = await conn.execute('SELECT tenant_id AS tenantId FROM stores WHERE id = ?', [req.params.id]);
+          if (!stores[0]) return { rollback: true, notFound: true };
+          storeTenantId = stores[0].tenantId;
+          const [tenants] = await conn.execute('SELECT id FROM tenants WHERE id = ? FOR UPDATE', [storeTenantId]);
+          if (!tenants[0]) return { rollback: true, notFound: true };
+        }
         const [rows] = await conn.execute(`SELECT id, status${kind === 'stores' ? ', tenant_id AS tenantId' : ''} FROM ${kind} WHERE id = ? FOR UPDATE`, [req.params.id]);
-        if (!rows[0]) { await conn.rollback(); return fail(res, 404, 'Record not found'); }
+        if (!rows[0]) return { rollback: true, notFound: true };
         const record = rows[0];
+        // A concurrent out-of-protocol tenant reassignment must not bypass the lock.
+        if (kind === 'stores' && String(record.tenantId) !== String(storeTenantId)) return { rollback: true, conflict: true };
         if (record.status !== status) {
           await conn.execute(`UPDATE ${kind} SET status = ? WHERE id = ?`, [status, req.params.id]);
           await conn.execute('INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)', [req.user.id, kind === 'tenants' ? record.id : record.tenantId, kind.slice(0, -1), record.id, 'status_changed', JSON.stringify({ from: record.status, to: status })]);
         }
-        await conn.commit(); res.json({ id: record.id, status });
-      } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
+        return { id: record.id, status };
+      });
+      if (result.forbidden) return fail(res, 403, 'Active platform admin required');
+      if (result.notFound) return fail(res, 404, 'Record not found');
+      if (result.conflict) return fail(res, 409, 'Store tenant changed; retry the request');
+      res.json(result);
     });
   }
   registerStoreManagement(app, db, auth, membership);
