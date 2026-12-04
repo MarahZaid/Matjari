@@ -35,13 +35,14 @@ test('authorization rejects non-admin and non-member, and public query requires 
   });
 });
 test('status update commits audit together and rolls back when audit insert fails', async () => {
-  let events = [], failAudit = false;
-  const conn = { beginTransaction: async () => events.push('begin'), commit: async () => events.push('commit'), rollback: async () => events.push('rollback'), release: () => events.push('release'), execute: async sql => { if (sql.startsWith('SELECT')) return [[{ id: '9', tenantId: '3', status: 'active' }]]; if (sql.startsWith('UPDATE')) { events.push('update'); return [{}]; } events.push('audit'); if (failAudit) throw Error('audit failure'); return [{}]; } };
+  let events = [], failAudit = false, adminActive = true;
+  const conn = { beginTransaction: async () => events.push('begin'), commit: async () => events.push('commit'), rollback: async () => events.push('rollback'), release: () => events.push('release'), execute: async sql => { if (sql.includes("platform_role='platform_admin'")) return [[{id:'1',status:adminActive?'active':'disabled'}]]; if (sql.startsWith('SELECT')) return [[{ id: '9', tenantId: '3', status: 'active' }]]; if (sql.startsWith('UPDATE')) { events.push('update'); return [{}]; } events.push('audit'); if (failAudit) throw Error('audit failure'); return [{}]; } };
   const db = { execute: async () => [[{ id: '1', status: 'active', platformRole: 'platform_admin' }]], getConnection: async () => conn };
   await run(db, async base => {
     const change = () => call(base, '/admin/stores/9/status', { method: 'PATCH', token: token('1'), body: JSON.stringify({ status: 'suspended' }) });
     assert.equal((await change()).status, 200); assert.deepEqual(events, ['begin', 'update', 'audit', 'commit', 'release']);
     events = []; failAudit = true; assert.equal((await change()).status, 500); assert.deepEqual(events, ['begin', 'update', 'audit', 'rollback', 'release']);
+    events = []; adminActive = false; assert.equal((await change()).status, 403); assert.deepEqual(events, ['begin', 'rollback', 'release']);
   });
 });
 test('new admin lists enforce authorization, validate paging and redact audit details', async () => {
@@ -133,6 +134,9 @@ test('concurrent registrations rely on the unique email constraint', async () =>
 test('tenant store edits and covers enforce membership, validate images and audit transactionally', async () => {
   const { default: sharp } = await import('sharp'); const events = []; let allow = true, auditFails = false, stored;
   const conn = {beginTransaction:async()=>events.push('begin'),commit:async()=>events.push('commit'),rollback:async()=>events.push('rollback'),release:()=>events.push('release'),execute:async(sql,params)=>{
+    if (sql.startsWith('SELECT status FROM users')) return [[{status:'active'}]];
+    if (sql.startsWith('SELECT status FROM tenants')) return [[{status:'active'}]];
+    if (sql.startsWith('SELECT role FROM tenant_memberships')) return [[{role:'seller'}]];
     if (sql.startsWith('SELECT s.id')) return [[{id:'4',tenantId:'3',tenantStatus:'active',name:'Old',slug:'old',description:'',currency:'USD',status:'suspended'}]];
     if (sql.startsWith('UPDATE stores')) { events.push('update'); return [{}]; }
     if (sql.startsWith('INSERT INTO store_media')) { events.push('cover'); stored=params[2]; return [{}]; }
@@ -191,12 +195,12 @@ test('directory and categories work before optional classification migration', a
   await run(db,async base=>{ assert.deepEqual(await (await call(base,'/store-categories')).json(),{categories:[],available:false});const res=await call(base,'/store-directory');assert.equal(res.status,200);assert.equal((await res.json()).stores[0].name,'Unclassified'); });
 });
 test('store category updates remain tenant scoped and audited', async () => {
-  const events=[];const conn={beginTransaction:async()=>events.push('begin'),commit:async()=>events.push('commit'),rollback:async()=>events.push('rollback'),release:()=>events.push('release'),execute:async(sql,params)=>{if(sql.startsWith('SELECT s.id'))return [[{id:'4',tenantId:'3',tenantStatus:'active',name:'Old',slug:'old',description:'',currency:'USD'}]];if(sql.startsWith('SELECT store_category_id'))return [[{categoryId:null}]];if(sql.startsWith('UPDATE stores SET store_category_id')){assert.deepEqual(params,['2','3','4']);events.push('category');return [{}];}if(sql.startsWith('UPDATE stores')){events.push('details');return [{}];}if(sql.startsWith('INSERT INTO audit_logs')){events.push('audit');return [{}];}return [[]];}};
+  const events=[];const conn={beginTransaction:async()=>events.push('begin'),commit:async()=>events.push('commit'),rollback:async()=>events.push('rollback'),release:()=>events.push('release'),execute:async(sql,params)=>{if(sql.startsWith('SELECT status FROM users'))return [[{status:'active'}]];if(sql.startsWith('SELECT status FROM tenants'))return [[{status:'active'}]];if(sql.startsWith('SELECT role FROM tenant_memberships'))return [[{role:'seller'}]];if(sql.startsWith('SELECT s.id'))return [[{id:'4',tenantId:'3',tenantStatus:'active',name:'Old',slug:'old',description:'',currency:'USD'}]];if(sql.startsWith('SELECT store_category_id'))return [[{categoryId:null}]];if(sql.startsWith('UPDATE stores SET store_category_id')){assert.deepEqual(params,['2','3','4']);events.push('category');return [{}];}if(sql.startsWith('UPDATE stores')){events.push('details');return [{}];}if(sql.startsWith('INSERT INTO audit_logs')){events.push('audit');return [{}];}return [[]];}};
   const db={execute:async sql=>sql.includes('FROM users WHERE id')?[[{id:'2',status:'active',platformRole:'customer'}]]:[[ {role:'seller',status:'active'} ]],getConnection:async()=>conn};
   await run(db,async base=>{const res=await call(base,'/tenants/3/stores/4',{method:'PATCH',token:token('2'),body:JSON.stringify({name:'Old',slug:'old',description:'',currency:'USD',storeCategoryId:'2'})});assert.equal(res.status,200);assert.deepEqual(events,['begin','category','details','audit','commit','release']);});
 });
 test('store creation accepts optional category and handles missing schema safely', async () => {
-  let categorySchema=true, insertSql=''; const conn={beginTransaction:async()=>{},commit:async()=>{},rollback:async()=>{},release:()=>{},execute:async(sql)=>{if(sql.startsWith('SELECT t.status')) return [[{status:'active'}]];if(sql.startsWith('INSERT INTO stores')){insertSql=sql;if(!categorySchema && sql.includes('store_category_id')){const e=new Error('missing column');e.code='ER_BAD_FIELD_ERROR';throw e;}return [{insertId:'4'}];}return [[{id:'4',name:'Store'}]];}};
+  let categorySchema=true, insertSql=''; const conn={beginTransaction:async()=>{},commit:async()=>{},rollback:async()=>{},release:()=>{},execute:async(sql)=>{if(sql.startsWith('SELECT status FROM users'))return [[{status:'active'}]];if(sql.startsWith('SELECT status FROM tenants')) return [[{status:'active'}]];if(sql.startsWith('SELECT role FROM tenant_memberships')) return [[{role:'seller'}]];if(sql.startsWith('INSERT INTO stores')){insertSql=sql;if(!categorySchema && sql.includes('store_category_id')){const e=new Error('missing column');e.code='ER_BAD_FIELD_ERROR';throw e;}return [{insertId:'4'}];}return [[{id:'4',name:'Store'}]];}};
   const db={execute:async sql=>sql.includes('FROM users WHERE id')?[[{id:'2',status:'active',platformRole:'customer'}]]:[[{role:'seller',status:'active'}]],getConnection:async()=>conn};
   await run(db,async base=>{const body={name:'Store',slug:'store',description:'',currency:'USD'}; const create=extra=>call(base,'/tenants/3/stores',{method:'POST',token:token('2'),body:JSON.stringify({...body,...extra})});assert.equal((await create({storeCategoryId:'2'})).status,201);assert.match(insertSql,/store_category_id/);categorySchema=false;assert.equal((await create({storeCategoryId:'2'})).status,503);assert.equal((await create({})).status,201);assert.doesNotMatch(insertSql,/store_category_id/);assert.equal((await create({storeCategoryId:'0'})).status,400);});
 });
@@ -204,7 +208,7 @@ test('store creation accepts optional category and handles missing schema safely
 test('store creation and its audit commit or roll back together', async () => {
   let failAudit=false, persisted=[], pending=[], events=[], auditParams;
   const conn={beginTransaction:async()=>{pending=[];events.push('begin');},commit:async()=>{persisted.push(...pending);pending=[];events.push('commit');},rollback:async()=>{pending=[];events.push('rollback');},release:()=>events.push('release'),execute:async(sql,params)=>{
-    if(sql.startsWith('SELECT t.status')) return [[{status:'active'}]];
+    if(sql.startsWith('SELECT status FROM users'))return [[{status:'active'}]];if(sql.startsWith('SELECT status FROM tenants')) return [[{status:'active'}]];if(sql.startsWith('SELECT role FROM tenant_memberships')) return [[{role:'seller'}]];
     if(sql.startsWith('INSERT INTO stores')) {pending.push('store');events.push('store');return [{insertId:'4'}];}
     if(sql.startsWith('SELECT s.id')) return [[{id:'4',tenantId:'3',name:'Store'}]];
     if(sql.startsWith('INSERT INTO audit_logs')) {auditParams=params;events.push('audit');if(failAudit) throw Error('audit insert failed');pending.push('audit');return [{}];}

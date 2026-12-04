@@ -1,0 +1,182 @@
+{
+  "started": "2026-12-04T15:48:00.883Z",
+  "scope": "actual API against newly initialized socket-only disposable MySQL; synthetic fixtures; external lock reversal only in the retry test",
+  "cases": {
+    "disable_commits_before_create_recheck": {
+      "disable_http": 200,
+      "create_http": 403,
+      "state": {
+        "user": "disabled",
+        "membership": "seller",
+        "store": "Original",
+        "audit": [
+          {
+            "entity_type": "user",
+            "entity_id": "2",
+            "action": "status_changed"
+          }
+        ]
+      }
+    },
+    "write_commits_before_disable": {
+      "write_http": 200,
+      "disable_http": 200,
+      "lock_wait": [
+        {
+          "object_name": "users",
+          "index_name": "PRIMARY",
+          "waiting_mode": "X",
+          "blocking_mode": "X,REC_NOT_GAP"
+        }
+      ],
+      "state": {
+        "user": "disabled",
+        "membership": "seller",
+        "store": "Before disable",
+        "audit": [
+          {
+            "entity_type": "store",
+            "entity_id": "1",
+            "action": "store_updated"
+          },
+          {
+            "entity_type": "user",
+            "entity_id": "2",
+            "action": "status_changed"
+          }
+        ]
+      }
+    },
+    "membership_revocation_before_write_recheck": {
+      "revoke_http": 200,
+      "write_http": 404,
+      "state": {
+        "user": "active",
+        "membership": null,
+        "store": "Original",
+        "audit": [
+          {
+            "entity_type": "membership",
+            "entity_id": "2",
+            "action": "membership_changed"
+          }
+        ]
+      }
+    },
+    "cover_commits_before_membership_revocation": {
+      "cover_http": 200,
+      "revoke_http": 200,
+      "lock_wait": [
+        {
+          "object_name": "users",
+          "index_name": "PRIMARY",
+          "waiting_mode": "X",
+          "blocking_mode": "X,REC_NOT_GAP"
+        }
+      ],
+      "state": {
+        "user": "active",
+        "membership": null,
+        "store": "Original",
+        "audit": [
+          {
+            "entity_type": "store",
+            "entity_id": "1",
+            "action": "cover_removed"
+          },
+          {
+            "entity_type": "membership",
+            "entity_id": "2",
+            "action": "membership_changed"
+          }
+        ]
+      }
+    },
+    "store_write_before_store_suspension": {
+      "write_http": 200,
+      "suspend_http": 200,
+      "lock_wait": [
+        {
+          "object_name": "users",
+          "index_name": "PRIMARY",
+          "waiting_mode": "X",
+          "blocking_mode": "X,REC_NOT_GAP"
+        }
+      ],
+      "state": {
+        "user": "active",
+        "membership": "seller",
+        "store": "Before suspension",
+        "audit": [
+          {
+            "entity_type": "store",
+            "entity_id": "1",
+            "action": "store_updated"
+          },
+          {
+            "entity_type": "store",
+            "entity_id": "1",
+            "action": "status_changed"
+          }
+        ]
+      }
+    },
+    "owner_to_seller_remains_authorized": {
+      "demote_http": 200,
+      "store_write_http": 200
+    },
+    "tenant_isolation": {
+      "wrong_store_http": 404,
+      "wrong_tenant_http": 403,
+      "other_store_unchanged": true,
+      "audits": 0
+    },
+    "concurrent_last_owner": {
+      "http": [
+        409,
+        200
+      ],
+      "remaining_active_owners": 1
+    },
+    "audit_failure_rollback": {
+      "http": 500,
+      "state": {
+        "user": "active",
+        "membership": "seller",
+        "store": "Original",
+        "audit": []
+      }
+    },
+    "real_mysql_deadlock_retry": {
+      "description": "test-only external writer deliberately takes tenant then user, opposite to API; actual API is deadlock victim",
+      "http": 200,
+      "deadlocks_observed": 1,
+      "lock_wait": [
+        {
+          "object_name": "tenants",
+          "index_name": "PRIMARY",
+          "waiting_mode": "X,REC_NOT_GAP",
+          "blocking_mode": "X,REC_NOT_GAP"
+        }
+      ],
+      "state": {
+        "user": "active",
+        "membership": "seller",
+        "store": "After retry",
+        "audit": [
+          {
+            "entity_type": "store",
+            "entity_id": "1",
+            "action": "store_updated"
+          }
+        ]
+      }
+    }
+  },
+  "server": {
+    "version": "8.4.13",
+    "skip_networking": "1",
+    "isolation_level": "REPEATABLE-READ"
+  },
+  "finished": "2026-12-04T15:48:05.536Z"
+}

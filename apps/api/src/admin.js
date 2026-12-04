@@ -1,3 +1,4 @@
+import { withTransaction } from './transaction.js';
 const validId = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
 const bad = (res, status, error) => res.status(status).json({ error });
 const paging = q => {
@@ -51,16 +52,15 @@ export function registerAdmin(app, db, auth, admin) {
     res.json({ logs: logs.map(row => ({ ...row, details: safeDetails(row.details, row.entityType, row.action) })), total: total[0].total, page: p.page, pageSize: p.pageSize });
   });
   async function transaction(req, res, operation) {
-    const conn = await db.getConnection();
-    try {
-      await conn.beginTransaction();
-      // All account and membership writers acquire these locks in the same order.
+    const result = await withTransaction(db, async conn => {
+      // Account and membership changes serialize on the same ordered admin set.
       const [admins] = await conn.execute("SELECT id, status FROM users WHERE platform_role='platform_admin' ORDER BY id FOR UPDATE");
-      if (!admins.some(a => String(a.id) === String(req.user.id) && a.status === 'active')) { await conn.rollback(); return bad(res, 403, 'Active platform admin required'); }
+      if (!admins.some(a => String(a.id) === String(req.user.id) && a.status === 'active')) return { rollback: true, status: 403, error: 'Active platform admin required' };
       const result = await operation(conn, admins);
-      if (result.error) { await conn.rollback(); return bad(res, result.status, result.error); }
-      await conn.commit(); res.json(result);
-    } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
+      return result.error ? { ...result, rollback: true } : result;
+    });
+    if (result.error) return bad(res, result.status, result.error);
+    res.json(result);
   }
   const error = (status, message) => ({ status, error: message });
   const audit = (c, actor, tenant, type, entity, action, details) => c.execute('INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)', [actor, tenant, type, entity, action, JSON.stringify(details)]);
@@ -86,7 +86,7 @@ export function registerAdmin(app, db, auth, admin) {
     const { userId,tenantId } = req.params, role = req.method === 'DELETE' ? null : req.body?.role;
     if (!validId(userId) || !validId(tenantId) || (req.method !== 'DELETE' && !['owner','seller'].includes(role))) return bad(res,400,'Invalid IDs or role');
     return transaction(req,res,async c => {
-      const [tenants] = await c.execute('SELECT id FROM tenants WHERE id = ? FOR UPDATE',[tenantId]); const [users] = await c.execute('SELECT id, status FROM users WHERE id = ? FOR UPDATE',[userId]);
+      const [users] = await c.execute('SELECT id, status FROM users WHERE id = ? FOR UPDATE',[userId]); const [tenants] = await c.execute('SELECT id FROM tenants WHERE id = ? FOR UPDATE',[tenantId]);
       if (!tenants.length || !users.length) return error(404,'User or tenant not found');
       const [members] = await c.execute('SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE',[tenantId,userId]); const previous = members[0]?.role || null;
       if (!previous && role === null) return error(404,'Membership not found');

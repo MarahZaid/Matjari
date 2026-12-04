@@ -24,3 +24,5 @@ These are manual integration instructions, not evidence that migrations or propo
 - Verify self-disable and last-active-admin protection and last-active-owner removal/demotion/disable protection return 409, including concurrent requests, using spare accounts that cannot lock the team out. Confirm the SQL proposals and foreign keys on the target MySQL versions, and compare row counts and snapshots before and after any approved data update.
 
 The automated API tests use fake database objects and a local HTTP server; they do not validate MySQL syntax, migrations, isolation, locks, or real transaction rollback. Frontend tests use mocks/demo data. Offline Python tests check the generated proposal and reconstructed seed, but do not validate MySQL syntax or locking. No SQL or real-MySQL test was run as part of this review. See [the API contract and local verification steps](MULTI_TENANCY_API.md) for endpoint details.
+
+A later [DB-102 experiment](db102/README.md) exercised an independently initialized disposable MySQL instance and recorded its results. It did not inspect or change the shared database.

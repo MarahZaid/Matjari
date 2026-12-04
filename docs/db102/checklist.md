@@ -1,0 +1,34 @@
+# DB-102 requirement checklist
+
+**Scope and evidence:** the repository schema and code were reviewed; measurements use a new private synthetic instance only. [Raw run](evidence/run.json), [experiment](../../database/experiments/run-db102.mjs), [measurement analysis](results.md), [indexing report](indexing.md), [ADR](ADR-shared-schema.md), [transaction matrix](transactions.md), [runbook](concurrency-runbook.md).
+
+| Requirement | Implementation and evidence | Status |
+|---|---|---|
+| T01: benchmark actual administration and directory query shapes | Audit, user search, tenant-filtered audit, directory listing/search/count, five wall-time samples and EXPLAIN ANALYZE before/after two candidate indexes in raw run. | Complete for measured query variants; not an exhaustive endpoint workload. |
+| T01: justify optimizations and diagnose remaining bottlenecks | Index proposal, observed scans and plans, exact count regression, wildcard search, deep offsets and unpaginated lists in results/indexing. | Complete for isolated workload; proposed indexes not deployed. |
+| T02: review indexes on all seven named tables | Schema inventory, FK/uniqueness, index benefits, per-candidate allocated pages and write/storage trade-offs in indexing. | Complete for repository migrations 001–003. |
+| T02: redundancy and unused checks, no automatic drops | Declared keys and overlap reviewed; brief Performance Schema index usage recorded, limits stated; no drops. | Complete for isolated run; real workload usage and shared schema were not accessed. |
+| T03: one-page shared-schema ADR and alternatives | ADR includes isolation boundary, key/FK trade-offs and growth path. | Complete. |
+| T03: review tenant isolation, tenant-scoped/primary keys and indexes | ADR, indexing and transaction matrix; real cross-tenant edit denial check in raw evidence. | Complete as scoped review; not proof of every path or other services. |
+| T03: review seed generation and scalability | Generator counts, deterministic skew, memory/path assumptions and safer scaling method documented in results. | Complete. |
+| T03: measured bulk methodology, elapsed time, rows/s, table/index sizes and bytes/row | Multi-row batch loading and InnoDB footprint with exact seed counts and estimates explained in results/raw run. | Complete for one bounded method; not a LOAD DATA comparison or 50M benchmark. |
+| T03: cold small/large tenant query, EXPLAIN ANALYZE and pages read | Restarted private instance, measured tenant-store list, global physical-buffer-read counters and warm-plan capture. | Complete for cold InnoDB buffer pool; OS cache was not cleared. |
+| T03: team 50M path without automatic generation | ADR and results describe staged, checkpointed growth and coordination; experiment loads 100,200 rows. | Complete as a plan; full-scale performance remains unverified. |
+| T04: document actual transactions, invariants, isolation, concurrency and durability | Transaction matrix, lock order, measured disposable settings and limitations. | Complete; deployment settings unknown. |
+| T04: verify atomicity, rollback, owner/admin protection and concurrent membership | Trigger-enforced audit failures for five real API operations; concurrent owner demotion, self-disable and last-owner-disable, successful audit, no-op and wrong-tenant checks. | Complete for listed scenarios; wider race coverage remains useful. Last-admin guard is masked by self-disable with a single actor. |
+| T04 review: user disable and membership removal versus store writes | Focused [actual-API concurrency tests](authorization-review.md) gate both transaction orders and observe InnoDB waits; verify isolation, audit rollback, owner guard and real retry. | Complete for the tested paths; direct writers must follow the protocol. |
+| T04: crash recovery only if isolated | Script SIGKILLs its own server, verifies committed/uncommitted rows on restart. | Complete for process crash only, not power loss. |
+| T05: realistic administration deadlock, SHOW ENGINE status | Four deliberate opposite-order cycles over real membership rows with eight workers, status captured. | Complete as a synthetic multi-membership scenario; no existing bulk route is claimed. |
+| T05: lock ordering and short transactions | Store writes lock user → tenant → membership → store; membership admin uses ordered admin set → user → tenant → membership; store status locks tenant before store. Image processing remains outside the transaction. | Partial: FK locks, direct writers and other write paths prevent a universal order guarantee; documented in runbook. |
+| T05: bounded whole-transaction 1213 retry | Shared helper and API call sites; unit bounds and real forced-deadlock retry run. | Complete for instrumented module write paths; 1205 is not retried. |
+| T05: ≥8 workers before/after; commits, 1213, 1205, invariants | Four disjoint pairs, before/ordered/retry result counts in raw run and results. | Complete for controlled scenario; no claim of production throughput or universal deadlock freedom. |
+| T05: one-page runbook and hot rows | sys wait view, innodb_trx, performance_schema lock tables, all-deadlock logging, hotspot and mitigation guidance. | Complete. |
+| Safety and automation | Script owns temporary instance, no host/credentials input, never reads `.env`, disables networking, strips `matjari_shared` directives and cleans up. No shared data, existing benchmark or production configuration touched; no commit/push. | Complete for actions performed. |
+
+## Other teammates or outstanding work
+
+- Product/catalog, inventory, checkout, orders, payments, events and their 50-million-record allocation, correctness, load/locking tests and indexes belong to their respective owners; none was implemented here.
+- Team-wide dataset design, agreed table distribution, sustained 50M load, backup/restore, replication/failover and hardware capacity are future coordinated work. The recorded rate cannot be extrapolated as proof.
+- Review the proposed indexes against the real schema, representative read/write traffic, uptime counters, deployment and rollback plan with the database owner. No shared index usage was inspected and no migration was applied there.
+- The previously documented user-disable and membership-removal race is fixed and exercised in both orderings using actual API requests; see [authorization review](authorization-review.md). Further coverage could include all owner-transfer permutations, three consecutive real-MySQL deadlock victims, ambiguous commit/network failures and out-of-protocol writers. Retry exhaustion at three attempts is covered by a unit test; a genuine 1213 with an eventual API commit is covered by the focused MySQL test.
+- Admin serialization and tenant row locking are known hot spots; metrics, a finer-grained protocol, shared-service coordination and performance testing remain future work. Crash simulation does not verify durability under power loss.

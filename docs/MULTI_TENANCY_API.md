@@ -55,7 +55,7 @@ Send `Authorization: Bearer <token>` on protected routes. Tokens expire after ei
 | `PATCH /api/admin/tenants/:id/status` | Platform admin | Body `{ "status": "active" }` or `"suspended"`. |
 | `PATCH /api/admin/stores/:id/status` | Platform admin | Same status body; store status is independent of tenant status. |
 
-Lists return `{tenants: [...]}` or `{stores: [...]}`. Administrative transitions lock the record and insert an audit entry in the same transaction; no-op changes do not generate audit entries. Seller creation locks and rechecks the tenant membership, then inserts the store and a `store_created` audit entry in the same transaction. A duplicate slug returns 409. Search is a literal substring, not a SQL wildcard expression. The tenant and store list endpoints currently return all matching rows.
+Lists return `{tenants: [...]}` or `{stores: [...]}`. Administrative transitions lock the record and insert an audit entry in the same transaction; no-op changes do not generate audit entries. Seller creation locks and rechecks the active user, tenant and membership, then inserts the store and a `store_created` audit entry in the same transaction. A duplicate slug returns 409. Search is a literal substring, not a SQL wildcard expression. The tenant and store list endpoints currently return all matching rows.
 
 The browser holds its token in session storage and clears it on sign out or a 401 during session restoration. Sign-out is client-side only: an already copied JWT remains usable until its eight-hour expiry unless server-side user status or authorization changes prevent access; there is no server-side revocation list. A network failure during restoration fails closed. Use HTTPS outside localhost, protect against XSS, keep secrets out of source control, and provide a separate production security review of shared rate limiting, token revocation, and operational monitoring before deployment.
 
@@ -86,7 +86,7 @@ Use only a disposable local database matching the existing schema; do not run a 
 
 ### Optional indexes for manual review
 
-No SQL below was executed. Evaluate `EXPLAIN ANALYZE`, workload, storage and write cost on a disposable copy before applying any index. Existing `(tenant_id, created_at)` and `(actor_user_id, created_at)` audit indexes support those filters. These optional indexes may improve unfiltered audit ordering, recent records and role/status filtering; leading-wildcard user search still requires a scan.
+The SQL below was not applied to a shared database. A later [isolated DB-102 experiment](db102/README.md) measured two related candidates; evaluate the target workload, storage and write cost before applying any index. Existing `(tenant_id, created_at)` and `(actor_user_id, created_at)` audit indexes support those filters. These optional indexes may improve unfiltered audit ordering, recent records and role/status filtering; leading-wildcard user search still requires a scan.
 
 ```sql
 CREATE INDEX ix_audit_time_id ON audit_logs (created_at, id);
@@ -111,7 +111,7 @@ Registration and login each have a separate bounded in-memory limit of five atte
 
 ## Seller stores and optional cover images
 
-Seller dashboard and store management use the active tenant selected in the workspace. The overview counts the stores returned by the existing tenant stores endpoint. Active tenant members (owner or seller) can edit a store's `name`, `slug`, `description`, and `currency`; status changes remain reserved for platform administration. The tenant and membership are rechecked while the store is locked for the update. Actual changes create `store_updated` audit entries in the same transaction. No-op edits do not create entries.
+Seller dashboard and store management use the active tenant selected in the workspace. The overview counts the stores returned by the existing tenant stores endpoint. Active tenant members (owner or seller) can edit a store's `name`, `slug`, `description`, and `currency`; status changes remain reserved for platform administration. The active user, tenant and membership are locked and rechecked before the store update. Actual changes create `store_updated` audit entries in the same transaction. No-op edits do not create entries.
 
 - `PATCH /api/tenants/:tenantId/stores/:storeId`: active member; JSON `{name, slug, description, currency}`. Status and other fields are rejected.
 - `PUT /api/tenants/:tenantId/stores/:storeId/cover`: active member; raw binary JPEG, PNG, or WebP, corresponding `Content-Type`, maximum 5 MiB. Decoding is limited to 20 million pixels; multi-page images reported by the decoder are rejected, and output is a static image. The image is center-cropped to 16:9 and re-encoded as WebP at up to 1200 × 675 pixels and at most 256 KiB, without retaining EXIF metadata. The cover and `cover_updated` audit entry commit together.

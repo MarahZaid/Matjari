@@ -1,0 +1,742 @@
+{
+  "started": "2026-12-04T15:39:28.236Z",
+  "scope": "fresh socket-only disposable MySQL; synthetic data",
+  "results": {
+    "settings": {
+      "version": "8.4.13",
+      "skip_networking": "1",
+      "isolation_level": "REPEATABLE-READ",
+      "flush_log": "1",
+      "sync_binlog": "1",
+      "log_bin": "1",
+      "buffer_pool_bytes": "33554432"
+    },
+    "load": {
+      "rows": 100200,
+      "elapsed_seconds": 3.099,
+      "rows_per_second": 32331,
+      "method": "mysql2 multi-row INSERT batches of 500, autocommit; indexes and FKs enabled; excludes schema setup and category seeds"
+    },
+    "sizes": [
+      {
+        "TABLE_NAME": "audit_logs",
+        "TABLE_ROWS": "49840",
+        "DATA_LENGTH": "4734976",
+        "INDEX_LENGTH": "4227072"
+      },
+      {
+        "TABLE_NAME": "store_categories",
+        "TABLE_ROWS": "9",
+        "DATA_LENGTH": "16384",
+        "INDEX_LENGTH": "16384"
+      },
+      {
+        "TABLE_NAME": "store_media",
+        "TABLE_ROWS": "0",
+        "DATA_LENGTH": "16384",
+        "INDEX_LENGTH": "0"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "TABLE_ROWS": "29870",
+        "DATA_LENGTH": "3686400",
+        "INDEX_LENGTH": "6356992"
+      },
+      {
+        "TABLE_NAME": "tenant_memberships",
+        "TABLE_ROWS": "10000",
+        "DATA_LENGTH": "1589248",
+        "INDEX_LENGTH": "245760"
+      },
+      {
+        "TABLE_NAME": "tenants",
+        "TABLE_ROWS": "200",
+        "DATA_LENGTH": "16384",
+        "INDEX_LENGTH": "16384"
+      },
+      {
+        "TABLE_NAME": "users",
+        "TABLE_ROWS": "10213",
+        "DATA_LENGTH": "1589248",
+        "INDEX_LENGTH": "491520"
+      }
+    ],
+    "indexes": [
+      {
+        "TABLE_NAME": "audit_logs",
+        "INDEX_NAME": "ix_audit_actor_time",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "actor_user_id",
+        "CARDINALITY": "1"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "INDEX_NAME": "ix_audit_actor_time",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "created_at",
+        "CARDINALITY": "49840"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "INDEX_NAME": "ix_audit_tenant_time",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "tenant_id",
+        "CARDINALITY": "204"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "INDEX_NAME": "ix_audit_tenant_time",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "created_at",
+        "CARDINALITY": "49369"
+      },
+      {
+        "TABLE_NAME": "audit_logs",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "49840"
+      },
+      {
+        "TABLE_NAME": "store_categories",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "9"
+      },
+      {
+        "TABLE_NAME": "store_categories",
+        "INDEX_NAME": "uq_store_categories_slug",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "slug",
+        "CARDINALITY": "9"
+      },
+      {
+        "TABLE_NAME": "store_media",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "tenant_id",
+        "CARDINALITY": "0"
+      },
+      {
+        "TABLE_NAME": "store_media",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "store_id",
+        "CARDINALITY": "0"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "ix_stores_category_status",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "store_category_id",
+        "CARDINALITY": "9"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "ix_stores_category_status",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "status",
+        "CARDINALITY": "9"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "ix_stores_category_status",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 3,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "29870"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "ix_stores_tenant_status",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "tenant_id",
+        "CARDINALITY": "200"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "ix_stores_tenant_status",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "status",
+        "CARDINALITY": "200"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "29870"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "uq_stores_slug",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "slug",
+        "CARDINALITY": "29870"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "uq_stores_tenant_id",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "tenant_id",
+        "CARDINALITY": "197"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "INDEX_NAME": "uq_stores_tenant_id",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "29679"
+      },
+      {
+        "TABLE_NAME": "tenant_memberships",
+        "INDEX_NAME": "ix_memberships_user",
+        "NON_UNIQUE": 1,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "user_id",
+        "CARDINALITY": "10000"
+      },
+      {
+        "TABLE_NAME": "tenant_memberships",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "tenant_id",
+        "CARDINALITY": "200"
+      },
+      {
+        "TABLE_NAME": "tenant_memberships",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 2,
+        "COLUMN_NAME": "user_id",
+        "CARDINALITY": "10000"
+      },
+      {
+        "TABLE_NAME": "tenants",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "200"
+      },
+      {
+        "TABLE_NAME": "tenants",
+        "INDEX_NAME": "uq_tenants_slug",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "slug",
+        "CARDINALITY": "200"
+      },
+      {
+        "TABLE_NAME": "users",
+        "INDEX_NAME": "PRIMARY",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "id",
+        "CARDINALITY": "10213"
+      },
+      {
+        "TABLE_NAME": "users",
+        "INDEX_NAME": "uq_users_email",
+        "NON_UNIQUE": 0,
+        "SEQ_IN_INDEX": 1,
+        "COLUMN_NAME": "email",
+        "CARDINALITY": "9810"
+      }
+    ],
+    "index_pages": [
+      {
+        "table_name": "audit_logs",
+        "index_name": "PRIMARY",
+        "pages": "289"
+      },
+      {
+        "table_name": "audit_logs",
+        "index_name": "ix_audit_actor_time",
+        "pages": "97"
+      },
+      {
+        "table_name": "audit_logs",
+        "index_name": "ix_audit_tenant_time",
+        "pages": "161"
+      },
+      {
+        "table_name": "audit_logs",
+        "index_name": "ix_db102_audit_time",
+        "pages": "97"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "PRIMARY",
+        "pages": "225"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "ix_db102_stores_status_name",
+        "pages": "97"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "ix_stores_category_status",
+        "pages": "97"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "ix_stores_tenant_status",
+        "pages": "97"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "uq_stores_slug",
+        "pages": "97"
+      },
+      {
+        "table_name": "stores",
+        "index_name": "uq_stores_tenant_id",
+        "pages": "97"
+      }
+    ],
+    "post_index_sizes": [
+      {
+        "TABLE_NAME": "audit_logs",
+        "TABLE_ROWS": "49840",
+        "DATA_LENGTH": "4734976",
+        "INDEX_LENGTH": "5816320"
+      },
+      {
+        "TABLE_NAME": "stores",
+        "TABLE_ROWS": "29130",
+        "DATA_LENGTH": "3686400",
+        "INDEX_LENGTH": "7946240"
+      }
+    ],
+    "cold_small": {
+      "tenant": 2,
+      "rows": 75,
+      "elapsed_ms": 30.234,
+      "innodb_pages_read": 83,
+      "explain": "-> Nested loop left join  (cost=87.7 rows=75) (actual time=0.361..0.531 rows=75 loops=1)\n    -> Sort: s.`name`, s.id  (cost=61.4 rows=75) (actual time=0.352..0.372 rows=75 loops=1)\n        -> Index lookup on s using uq_stores_tenant_id (tenant_id=2)  (cost=61.4 rows=75) (actual time=0.0234..0.299 rows=75 loops=1)\n    -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.251 rows=1) (actual time=0.00177..0.00182 rows=1 loops=75)\n",
+      "caveat": "cold InnoDB buffer pool after clean restart; OS page cache not cleared; EXPLAIN runs after measured query"
+    },
+    "cold_large": {
+      "tenant": 1,
+      "rows": 15000,
+      "elapsed_ms": 133.711,
+      "innodb_pages_read": 134,
+      "explain": "-> Nested loop left join  (cost=6824 rows=14565) (actual time=35.8..51.5 rows=15000 loops=1)\n    -> Sort: s.`name`, s.id  (cost=1726 rows=14565) (actual time=35.8..37.7 rows=15000 loops=1)\n        -> Index lookup on s using uq_stores_tenant_id (tenant_id=1)  (cost=1726 rows=14565) (actual time=0.0232..29.2 rows=15000 loops=1)\n    -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.25 rows=1) (actual time=777e-6..799e-6 rows=1 loops=15000)\n",
+      "caveat": "cold InnoDB buffer pool after clean restart; OS page cache not cleared; EXPLAIN runs after measured query"
+    },
+    "innodb_status": "\n=====================================\n2026-12-04 17:39:42 139734219196096 INNODB MONITOR OUTPUT\n=====================================\nPer second averages calculated from the last 0 seconds\n-----------------\nBACKGROUND THREAD\n-----------------\nsrv_master_thread loops: 0 srv_active, 0 srv_shutdown, 0 srv_idle\nsrv_master_thread log flush and writes: 0\n----------\nSEMAPHORES\n----------\nOS WAIT ARRAY INFO: reservation count 8\nOS WAIT ARRAY INFO: signal count 11\nRW-shared spins 0, rounds 0, OS waits 0\nRW-excl spins 0, rounds 0, OS waits 0\nRW-sx spins 0, rounds 0, OS waits 0\nSpin rounds per wait: 0.00 RW-shared, 0.00 RW-excl, 0.00 RW-sx\n------------------------\nLATEST DETECTED DEADLOCK\n------------------------\n2026-12-04 17:39:42 139734227588800\n*** (1) TRANSACTION:\nTRANSACTION 2583, ACTIVE 0 sec starting index read\nmysql tables in use 1, locked 1\nLOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s)\nMySQL thread id 15, OS thread handle 139734219196096, query id 31 localhost root statistics\nSELECT role FROM tenant_memberships WHERE tenant_id=200 AND user_id=9007 FOR UPDATE\n\n*** (1) HOLDS THE LOCK(S):\nRECORD LOCKS space id 4 page no 44 n bits 400 index PRIMARY of table `db102_disposable`.`tenant_memberships` trx id 2583 lock_mode X locks rec but not gap\nRecord lock, heap no 328 PHYSICAL RECORD: n_fields 6; compact format; info bits 0\n 0: len 8; hex 00000000000000c8; asc         ;;\n 1: len 8; hex 0000000000002330; asc       #0;;\n 2: len 6; hex 000000000a0f; asc       ;;\n 3: len 7; hex 810000010701c6; asc        ;;\n 4: len 1; hex 02; asc  ;;\n 5: len 7; hex 99bb8919ea0e2e; asc       .;;\n\n\n*** (1) WAITING FOR THIS LOCK TO BE GRANTED:\nRECORD LOCKS space id 4 page no 44 n bits 400 index PRIMARY of table `db102_disposable`.`tenant_memberships` trx id 2583 lock_mode X locks rec but not gap waiting\nRecord lock, heap no 327 PHYSICAL RECORD: n_fields 6; compact format; info bits 0\n 0: len 8; hex 00000000000000c8; asc         ;;\n 1: len 8; hex 000000000000232f; asc       #/;;\n 2: len 6; hex 000000000a0f; asc       ;;\n 3: len 7; hex 810000010701ac; asc        ;;\n 4: len 1; hex 02; asc  ;;\n 5: len 7; hex 99bb8919ea0e2e; asc       .;;\n\n\n*** (2) TRANSACTION:\nTRANSACTION 2582, ACTIVE 0 sec starting index read\nmysql tables in use 1, locked 1\nLOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s)\nMySQL thread id 14, OS thread handle 139734347077312, query id 30 localhost root statistics\nSELECT role FROM tenant_memberships WHERE tenant_id=200 AND user_id=9008 FOR UPDATE\n\n*** (2) HOLDS THE LOCK(S):\nRECORD LOCKS space id 4 page no 44 n bits 400 index PRIMARY of table `db102_disposable`.`tenant_memberships` trx id 2582 lock_mode X locks rec but not gap\nRecord lock, heap no 327 PHYSICAL RECORD: n_fields 6; compact format; info bits 0\n 0: len 8; hex 00000000000000c8; asc         ;;\n 1: len 8; hex 000000000000232f; asc       #/;;\n 2: len 6; hex 000000000a0f; asc       ;;\n 3: len 7; hex 810000010701ac; asc        ;;\n 4: len 1; hex 02; asc  ;;\n 5: len 7; hex 99bb8919ea0e2e; asc       .;;\n\n\n*** (2) WAITING FOR THIS LOCK TO BE GRANTED:\nRECORD LOCKS space id 4 page no 44 n bits 400 index PRIMARY of table `db102_disposable`.`tenant_memberships` trx id 2582 lock_mode X locks rec but not gap waiting\nRecord lock, heap no 328 PHYSICAL RECORD: n_fields 6; compact format; info bits 0\n 0: len 8; hex 00000000000000c8; asc         ;;\n 1: len 8; hex 0000000000002330; asc       #0;;\n 2: len 6; hex 000000000a0f; asc       ;;\n 3: len 7; hex 810000010701c6; asc        ;;\n 4: len 1; hex 02; asc  ;;\n 5: len 7; hex 99bb8919ea0e2e; asc       .;;\n\n*** WE ROLL BACK TRANSACTION (2)\n------------\nTRANSACTIONS\n------------\nTrx id counter 2584\nPurge done for trx's n:o < 2569 undo n:o < 0 state: running but idle\nHistory list length 4\nLIST OF TRANSACTIONS FOR EACH SESSION:\n---TRANSACTION 421209702179568, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702178760, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702177952, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702177144, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702176336, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702175528, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702174720, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702173912, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702173104, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n---TRANSACTION 421209702172296, not started\n0 lock struct(s), heap size 1128, 0 row lock(s)\n--------\nFILE I/O\n--------\nI/O thread 0 state: waiting for completed aio requests (insert buffer thread)\nI/O thread 1 state: waiting for completed aio requests (read thread)\nI/O thread 2 state: waiting for completed aio requests (read thread)\nI/O thread 3 state: waiting for completed aio requests (read thread)\nI/O thread 4 state: waiting for completed aio requests (read thread)\nI/O thread 5 state: waiting for completed aio requests (write thread)\nI/O thread 6 state: waiting for completed aio requests (write thread)\nI/O thread 7 state: waiting for completed aio requests (write thread)\nI/O thread 8 state: waiting for completed aio requests (write thread)\nPending normal aio reads: [0, 0, 0, 0] , aio writes: [0, 0, 0, 0] ,\n ibuf aio reads:\nPending flushes (fsync) log: 0; buffer pool: 0\n1140 OS file reads, 53 OS file writes, 64 OS fsyncs\n1845.92 reads/s, 31096 avg bytes/read, 85.82 writes/s, 103.63 fsyncs/s\n-------------------------------------\nINSERT BUFFER AND ADAPTIVE HASH INDEX\n-------------------------------------\nIbuf: size 1, free list len 0, seg size 2, 0 merges\nmerged operations:\n insert 0, delete mark 0, delete 0\ndiscarded operations:\n insert 0, delete mark 0, delete 0\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\nHash table size 8747, node heap has 0 buffer(s)\n0.00 hash searches/s, 50751000.00 non-hash searches/s\n---\nLOG\n---\nLog capacity                 104857600\nLog capacity used            104857600\nLog sequence number          42354324\nLog buffer assigned up to    42354324\nLog buffer completed up to   42354324\nLog written up to            42354324\nLog flushed up to            42354324\nAdded dirty pages up to      42354324\nPages flushed up to          42298253\nLast checkpoint at           42298253\nLog minimum file id is       12\nLog maximum file id is       12\n31 log i/o's done, 31.00 log i/o's/second\n----------------------\nBUFFER POOL AND MEMORY\n----------------------\nTotal large memory allocated 0\nDictionary memory allocated 706295\nBuffer pool size   2047\nFree buffers       817\nDatabase pages     1230\nOld database pages 473\nModified db pages  197\nPending reads      0\nPending writes: LRU 0, flush list 0, single page 0\nPages made young 0, not young 0\n0.00 youngs/s, 0.00 non-youngs/s\nPages read 1086, created 144, written 0\n2134.49 reads/s, 283.03 creates/s, 0.00 writes/s\nBuffer pool hit rate 992 / 1000, young-making rate 0 / 1000 not 0 / 1000\nPages read ahead 125.79/s, evicted without access 0.00/s, Random read ahead 0.00/s\nLRU len: 1230, unzip_LRU len: 0\nI/O sum[0]:cur[423], unzip sum[0]:cur[0]\n--------------\nROW OPERATIONS\n--------------\n0 queries inside InnoDB, 0 queries in queue\n0 read views open inside InnoDB\nProcess ID=91063, Main thread ID=139733875291840 , state=sleeping\nNumber of rows inserted 8, updated 0, deleted 0, read 45029\n8000.00 inserts/s, 0.00 updates/s, 0.00 deletes/s, 45029000.00 reads/s\nNumber of system rows inserted 8, updated 331, deleted 8, read 6861\n8000.00 inserts/s, 331000.00 updates/s, 8000.00 deletes/s, 6861000.00 reads/s\n----------------------------\nEND OF INNODB MONITOR OUTPUT\n============================\n",
+    "concurrency": {
+      "scenario": "8 simultaneous workers, four disjoint pairs of existing memberships, reverse first lock with barrier versus ascending user_id",
+      "before": {
+        "commits": 4,
+        "deadlocks_1213": 4,
+        "timeouts_1205": 0,
+        "other": []
+      },
+      "after": {
+        "commits": 8,
+        "deadlocks_1213": 0,
+        "timeouts_1205": 0,
+        "other": []
+      },
+      "after_retries_1213": 0,
+      "forced_deadlock_with_retry": {
+        "commits": 8,
+        "deadlocks_1213": 0,
+        "timeouts_1205": 0,
+        "other": []
+      },
+      "forced_deadlock_retries_1213": 4,
+      "invariant_violations": 0
+    },
+    "api": {
+      "concurrent_owner_demotion_http": [
+        200,
+        409
+      ],
+      "active_owners_after": 1,
+      "self_disable_http": 409,
+      "last_owner_disable_http": 409,
+      "successful_membership_audits": 1,
+      "successful_store_edit_http": 200,
+      "store_edit_audits": 1,
+      "noop_extra_audits": 0,
+      "cross_tenant_http": 403,
+      "forced_audit_failure_http": {
+        "store_patch": 500,
+        "store_create": 500,
+        "membership": 500,
+        "tenant_status": 500,
+        "cover_delete": 500
+      },
+      "rollback": {
+        "store_unchanged": true,
+        "new_store_absent": true,
+        "membership_unchanged": true,
+        "tenant_status_unchanged": true,
+        "cover_preserved": true
+      }
+    },
+    "index_usage": [
+      {
+        "object_name": "audit_logs",
+        "index_name": null,
+        "count_read": "0",
+        "count_write": "2"
+      },
+      {
+        "object_name": "audit_logs",
+        "index_name": "ix_audit_actor_time",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "audit_logs",
+        "index_name": "ix_audit_tenant_time",
+        "count_read": "1006",
+        "count_write": "0"
+      },
+      {
+        "object_name": "audit_logs",
+        "index_name": "ix_db102_audit_time",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "audit_logs",
+        "index_name": "PRIMARY",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "store_categories",
+        "index_name": null,
+        "count_read": "9",
+        "count_write": "0"
+      },
+      {
+        "object_name": "store_categories",
+        "index_name": "PRIMARY",
+        "count_read": "15000",
+        "count_write": "0"
+      },
+      {
+        "object_name": "store_categories",
+        "index_name": "uq_store_categories_slug",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "store_media",
+        "index_name": null,
+        "count_read": "0",
+        "count_write": "1"
+      },
+      {
+        "object_name": "store_media",
+        "index_name": "PRIMARY",
+        "count_read": "2",
+        "count_write": "1"
+      },
+      {
+        "object_name": "stores",
+        "index_name": null,
+        "count_read": "0",
+        "count_write": "1"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "ix_db102_stores_status_name",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "ix_stores_category_status",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "ix_stores_tenant_status",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "PRIMARY",
+        "count_read": "9",
+        "count_write": "2"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "uq_stores_slug",
+        "count_read": "1",
+        "count_write": "0"
+      },
+      {
+        "object_name": "stores",
+        "index_name": "uq_stores_tenant_id",
+        "count_read": "30000",
+        "count_write": "0"
+      },
+      {
+        "object_name": "tenant_memberships",
+        "index_name": null,
+        "count_read": "0",
+        "count_write": "8"
+      },
+      {
+        "object_name": "tenant_memberships",
+        "index_name": "ix_memberships_user",
+        "count_read": "1",
+        "count_write": "0"
+      },
+      {
+        "object_name": "tenant_memberships",
+        "index_name": "PRIMARY",
+        "count_read": "20129",
+        "count_write": "2"
+      },
+      {
+        "object_name": "tenants",
+        "index_name": "PRIMARY",
+        "count_read": "17",
+        "count_write": "1"
+      },
+      {
+        "object_name": "tenants",
+        "index_name": "uq_tenants_slug",
+        "count_read": "0",
+        "count_write": "0"
+      },
+      {
+        "object_name": "users",
+        "index_name": "PRIMARY",
+        "count_read": "60022",
+        "count_write": "0"
+      },
+      {
+        "object_name": "users",
+        "index_name": "uq_users_email",
+        "count_read": "0",
+        "count_write": "0"
+      }
+    ],
+    "crash_recovery": {
+      "method": "SIGKILL of script-owned socket-only server with one committed and one uncommitted audit insert; restart same temporary datadir",
+      "committed_rows": 1,
+      "uncommitted_rows": 0,
+      "caveat": "process crash only; not a power loss test"
+    }
+  },
+  "plans": {
+    "before_audit": {
+      "sql": "SELECT a.id,a.actor_user_id AS actorId,u.full_name AS actorName,a.tenant_id AS tenantId,t.name AS tenantName,a.entity_type AS entityType,a.entity_id AS entityId,a.action,a.details,a.created_at AS createdAt FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id LEFT JOIN tenants t ON t.id=a.tenant_id WHERE 1=1 ORDER BY a.created_at DESC,a.id DESC LIMIT 20 OFFSET 0",
+      "params": [],
+      "elapsed_ms": [
+        61.404,
+        43.405,
+        27.857,
+        27.684,
+        27.305
+      ],
+      "rows_returned": 20,
+      "explain": "-> Limit: 20 row(s)  (cost=62372 rows=20) (actual time=29.1..29.2 rows=20 loops=1)\n    -> Nested loop left join  (cost=62372 rows=49840) (actual time=29.1..29.2 rows=20 loops=1)\n        -> Nested loop left join  (cost=44928 rows=49840) (actual time=29.1..29.2 rows=20 loops=1)\n            -> Sort: a.created_at DESC, a.id DESC, limit input to 20 row(s) per chunk  (cost=5056 rows=49840) (actual time=29.1..29.1 rows=20 loops=1)\n                -> Table scan on a  (cost=5056 rows=49840) (actual time=0.00691..21.8 rows=50000 loops=1)\n            -> Single-row index lookup on u using PRIMARY (id=a.actor_user_id)  (cost=0.7 rows=1) (actual time=389e-6..410e-6 rows=1 loops=20)\n        -> Single-row index lookup on t using PRIMARY (id=a.tenant_id)  (cost=0.25 rows=1) (actual time=0.00101..0.00103 rows=1 loops=20)\n"
+    },
+    "before_directory": {
+      "sql": "SELECT s.id,s.tenant_id AS tenantId,s.name,s.slug,s.description,s.currency,s.status,s.created_at AS createdAt,s.store_category_id AS categoryId,sc.name AS category,sc.slug AS categorySlug FROM stores s JOIN tenants t ON t.id=s.tenant_id LEFT JOIN store_categories sc ON sc.id=s.store_category_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?) ORDER BY s.name ASC,s.id ASC LIMIT 12 OFFSET 0",
+      "params": [
+        "%%",
+        "%%"
+      ],
+      "elapsed_ms": [
+        40.091,
+        26.701,
+        26.765,
+        26.32,
+        26.981
+      ],
+      "rows_returned": 12,
+      "explain": "-> Limit: 12 row(s)  (cost=8699 rows=12) (actual time=29.6..29.6 rows=12 loops=1)\n    -> Nested loop left join  (cost=8699 rows=14935) (actual time=29.6..29.6 rows=12 loops=1)\n        -> Nested loop inner join  (cost=6814 rows=14935) (actual time=29.6..29.6 rows=12 loops=1)\n            -> Sort: s.`name`, s.id  (cost=3043 rows=29870) (actual time=29.5..29.5 rows=12 loops=1)\n                -> Filter: ((s.`status` = 'active') and ((s.`name` like '%%') or (s.`description` like '%%')))  (cost=3043 rows=29870) (actual time=0.0105..21 rows=30000 loops=1)\n                    -> Table scan on s  (cost=3043 rows=29870) (actual time=0.0087..15.5 rows=30000 loops=1)\n            -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=0.00132..0.00139 rows=1 loops=12)\n                -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=0.001..0.00103 rows=1 loops=12)\n        -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.25 rows=1) (actual time=0.00113..0.00115 rows=1 loops=12)\n"
+    },
+    "before_users": {
+      "sql": "SELECT u.id,u.full_name AS fullName,u.email,u.platform_role AS platformRole,u.status,u.created_at AS createdAt FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?) ORDER BY u.id DESC LIMIT 20 OFFSET 0",
+      "params": [
+        "%999%",
+        "%999%"
+      ],
+      "elapsed_ms": [
+        15.78,
+        6.053,
+        5.705,
+        5.693,
+        5.689
+      ],
+      "rows_returned": 19,
+      "explain": "-> Limit: 20 row(s)  (cost=1.63 rows=4.2) (actual time=0.0166..5.95 rows=19 loops=1)\n    -> Filter: ((u.full_name like '%999%') or (u.email like '%999%'))  (cost=1.63 rows=4.2) (actual time=0.016..5.94 rows=19 loops=1)\n        -> Index scan on u using PRIMARY (reverse)  (cost=1.63 rows=20) (actual time=0.00639..3.45 rows=10000 loops=1)\n"
+    },
+    "before_audit_tenant": {
+      "sql": "SELECT a.id,a.actor_user_id AS actorId,u.full_name AS actorName,a.tenant_id AS tenantId,t.name AS tenantName,a.entity_type AS entityType,a.entity_id AS entityId,a.action,a.details,a.created_at AS createdAt FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id LEFT JOIN tenants t ON t.id=a.tenant_id WHERE a.tenant_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 20 OFFSET 0",
+      "params": [
+        1
+      ],
+      "elapsed_ms": [
+        0.591,
+        0.531,
+        0.509,
+        0.496,
+        0.489
+      ],
+      "rows_returned": 20,
+      "explain": "-> Limit: 20 row(s)  (cost=200 rows=20) (actual time=0.0197..0.0616 rows=20 loops=1)\n    -> Nested loop left join  (cost=200 rows=250) (actual time=0.0192..0.0601 rows=20 loops=1)\n        -> Nested loop left join  (cost=175 rows=250) (actual time=0.00955..0.0463 rows=20 loops=1)\n            -> Index lookup on a using ix_audit_tenant_time (tenant_id=1) (reverse)  (cost=87.5 rows=250) (actual time=0.0059..0.0378 rows=20 loops=1)\n            -> Single-row index lookup on u using PRIMARY (id=a.actor_user_id)  (cost=0.25 rows=1) (actual time=233e-6..257e-6 rows=1 loops=20)\n        -> Constant row from t  (cost=0.0014..0.0014 rows=1) (actual time=161e-6..182e-6 rows=1 loops=20)\n"
+    },
+    "before_directory_count": {
+      "sql": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?)",
+      "params": [
+        "%special%",
+        "%special%"
+      ],
+      "elapsed_ms": [
+        23.541,
+        23.538,
+        23.484,
+        23.155,
+        23.151
+      ],
+      "rows_returned": 1,
+      "explain": "-> Aggregate: count(0)  (cost=4297 rows=1) (actual time=25.4..25.4 rows=1 loops=1)\n    -> Nested loop inner join  (cost=4140 rows=1567) (actual time=0.0107..25.3 rows=2308 loops=1)\n        -> Filter: ((s.`status` = 'active') and ((s.`name` like '%special%') or (s.`description` like '%special%')))  (cost=3043 rows=3134) (actual time=0.0065..23.4 rows=2308 loops=1)\n            -> Table scan on s  (cost=3043 rows=29870) (actual time=0.0048..12.7 rows=30000 loops=1)\n        -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=650e-6..715e-6 rows=1 loops=2308)\n            -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=482e-6..504e-6 rows=1 loops=2308)\n"
+    },
+    "before_directory_search": {
+      "sql": "SELECT s.id,s.tenant_id AS tenantId,s.name,s.slug,s.description,s.currency,s.status,s.created_at AS createdAt,s.store_category_id AS categoryId,sc.name AS category,sc.slug AS categorySlug FROM stores s JOIN tenants t ON t.id=s.tenant_id LEFT JOIN store_categories sc ON sc.id=s.store_category_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?) ORDER BY s.name ASC,s.id ASC LIMIT 12 OFFSET 0",
+      "params": [
+        "%special%",
+        "%special%"
+      ],
+      "elapsed_ms": [
+        24.687,
+        24.545,
+        24.501,
+        24.918,
+        25.802
+      ],
+      "rows_returned": 12,
+      "explain": "-> Limit: 12 row(s)  (cost=8699 rows=12) (actual time=26.7..26.7 rows=12 loops=1)\n    -> Nested loop left join  (cost=8699 rows=14935) (actual time=26.7..26.7 rows=12 loops=1)\n        -> Nested loop inner join  (cost=6814 rows=14935) (actual time=26.7..26.7 rows=12 loops=1)\n            -> Sort: s.`name`, s.id  (cost=3043 rows=29870) (actual time=26.6..26.6 rows=12 loops=1)\n                -> Filter: ((s.`status` = 'active') and ((s.`name` like '%special%') or (s.`description` like '%special%')))  (cost=3043 rows=29870) (actual time=0.00962..25.9 rows=2308 loops=1)\n                    -> Table scan on s  (cost=3043 rows=29870) (actual time=0.00761..14.6 rows=30000 loops=1)\n            -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=812e-6..877e-6 rows=1 loops=12)\n                -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=604e-6..625e-6 rows=1 loops=12)\n        -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.25 rows=1) (actual time=967e-6..990e-6 rows=1 loops=12)\n"
+    },
+    "after_audit": {
+      "sql": "SELECT a.id,a.actor_user_id AS actorId,u.full_name AS actorName,a.tenant_id AS tenantId,t.name AS tenantName,a.entity_type AS entityType,a.entity_id AS entityId,a.action,a.details,a.created_at AS createdAt FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id LEFT JOIN tenants t ON t.id=a.tenant_id WHERE 1=1 ORDER BY a.created_at DESC,a.id DESC LIMIT 20 OFFSET 0",
+      "params": [],
+      "elapsed_ms": [
+        1.488,
+        0.934,
+        0.822,
+        0.761,
+        0.745
+      ],
+      "rows_returned": 20,
+      "explain": "-> Limit: 20 row(s)  (cost=24924 rows=20) (actual time=0.0242..0.117 rows=20 loops=1)\n    -> Nested loop left join  (cost=24924 rows=20) (actual time=0.0236..0.115 rows=20 loops=1)\n        -> Nested loop left join  (cost=12462 rows=20) (actual time=0.0194..0.0768 rows=20 loops=1)\n            -> Index scan on a using ix_db102_audit_time (reverse)  (cost=0.0298 rows=20) (actual time=0.0123..0.0622 rows=20 loops=1)\n            -> Single-row index lookup on u using PRIMARY (id=a.actor_user_id)  (cost=0.25 rows=1) (actual time=458e-6..489e-6 rows=1 loops=20)\n        -> Single-row index lookup on t using PRIMARY (id=a.tenant_id)  (cost=0.25 rows=1) (actual time=0.00166..0.0017 rows=1 loops=20)\n"
+    },
+    "after_directory": {
+      "sql": "SELECT s.id,s.tenant_id AS tenantId,s.name,s.slug,s.description,s.currency,s.status,s.created_at AS createdAt,s.store_category_id AS categoryId,sc.name AS category,sc.slug AS categorySlug FROM stores s JOIN tenants t ON t.id=s.tenant_id LEFT JOIN store_categories sc ON sc.id=s.store_category_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?) ORDER BY s.name ASC,s.id ASC LIMIT 12 OFFSET 0",
+      "params": [
+        "%%",
+        "%%"
+      ],
+      "elapsed_ms": [
+        1.441,
+        0.689,
+        0.617,
+        0.491,
+        0.455
+      ],
+      "rows_returned": 12,
+      "explain": "-> Limit: 12 row(s)  (cost=2128 rows=12) (actual time=0.0289..0.097 rows=12 loops=1)\n    -> Nested loop left join  (cost=2128 rows=1567) (actual time=0.0283..0.0951 rows=12 loops=1)\n        -> Nested loop inner join  (cost=1579 rows=1567) (actual time=0.0257..0.0696 rows=12 loops=1)\n            -> Filter: ((s.`name` like '%%') or (s.`description` like '%%'))  (cost=482 rows=3134) (actual time=0.0204..0.055 rows=12 loops=1)\n                -> Index lookup on s using ix_db102_stores_status_name (status='active'), with index condition: (s.`status` = 'active')  (cost=482 rows=14935) (actual time=0.011..0.0435 rows=12 loops=1)\n            -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=783e-6..883e-6 rows=1 loops=12)\n                -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=443e-6..475e-6 rows=1 loops=12)\n        -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.25 rows=1) (actual time=0.00184..0.00187 rows=1 loops=12)\n"
+    },
+    "after_users": {
+      "sql": "SELECT u.id,u.full_name AS fullName,u.email,u.platform_role AS platformRole,u.status,u.created_at AS createdAt FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?) ORDER BY u.id DESC LIMIT 20 OFFSET 0",
+      "params": [
+        "%999%",
+        "%999%"
+      ],
+      "elapsed_ms": [
+        6.261,
+        6.293,
+        6.375,
+        6.287,
+        6.3
+      ],
+      "rows_returned": 19,
+      "explain": "-> Limit: 20 row(s)  (cost=1.63 rows=4.2) (actual time=0.0109..6.94 rows=19 loops=1)\n    -> Filter: ((u.full_name like '%999%') or (u.email like '%999%'))  (cost=1.63 rows=4.2) (actual time=0.0103..6.94 rows=19 loops=1)\n        -> Index scan on u using PRIMARY (reverse)  (cost=1.63 rows=20) (actual time=0.0087..4.02 rows=10000 loops=1)\n"
+    },
+    "after_audit_tenant": {
+      "sql": "SELECT a.id,a.actor_user_id AS actorId,u.full_name AS actorName,a.tenant_id AS tenantId,t.name AS tenantName,a.entity_type AS entityType,a.entity_id AS entityId,a.action,a.details,a.created_at AS createdAt FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id LEFT JOIN tenants t ON t.id=a.tenant_id WHERE a.tenant_id=? ORDER BY a.created_at DESC,a.id DESC LIMIT 20 OFFSET 0",
+      "params": [
+        1
+      ],
+      "elapsed_ms": [
+        5.064,
+        0.98,
+        0.595,
+        0.398,
+        0.355
+      ],
+      "rows_returned": 20,
+      "explain": "-> Limit: 20 row(s)  (cost=200 rows=20) (actual time=0.0172..0.0567 rows=20 loops=1)\n    -> Nested loop left join  (cost=200 rows=250) (actual time=0.0167..0.0552 rows=20 loops=1)\n        -> Nested loop left join  (cost=175 rows=250) (actual time=0.0142..0.0481 rows=20 loops=1)\n            -> Index lookup on a using ix_audit_tenant_time (tenant_id=1) (reverse)  (cost=87.5 rows=250) (actual time=0.00439..0.0334 rows=20 loops=1)\n            -> Single-row index lookup on u using PRIMARY (id=a.actor_user_id)  (cost=0.25 rows=1) (actual time=542e-6..566e-6 rows=1 loops=20)\n        -> Constant row from t  (cost=0.0014..0.0014 rows=1) (actual time=151e-6..172e-6 rows=1 loops=20)\n"
+    },
+    "after_directory_count": {
+      "sql": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?)",
+      "params": [
+        "%special%",
+        "%special%"
+      ],
+      "elapsed_ms": [
+        50.841,
+        51.015,
+        50.653,
+        51.035,
+        49.049
+      ],
+      "rows_returned": 1,
+      "explain": "-> Aggregate: count(0)  (cost=1736 rows=1) (actual time=55.9..55.9 rows=1 loops=1)\n    -> Nested loop inner join  (cost=1579 rows=1567) (actual time=0.0109..55.7 rows=2308 loops=1)\n        -> Filter: ((s.`name` like '%special%') or (s.`description` like '%special%'))  (cost=482 rows=3134) (actual time=0.00726..53.6 rows=2308 loops=1)\n            -> Index lookup on s using ix_db102_stores_status_name (status='active'), with index condition: (s.`status` = 'active')  (cost=482 rows=14935) (actual time=0.00623..44.2 rows=30000 loops=1)\n        -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=700e-6..768e-6 rows=1 loops=2308)\n            -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=513e-6..537e-6 rows=1 loops=2308)\n"
+    },
+    "after_directory_search": {
+      "sql": "SELECT s.id,s.tenant_id AS tenantId,s.name,s.slug,s.description,s.currency,s.status,s.created_at AS createdAt,s.store_category_id AS categoryId,sc.name AS category,sc.slug AS categorySlug FROM stores s JOIN tenants t ON t.id=s.tenant_id LEFT JOIN store_categories sc ON sc.id=s.store_category_id WHERE s.status='active' AND t.status='active' AND (s.name LIKE ? OR s.description LIKE ?) ORDER BY s.name ASC,s.id ASC LIMIT 12 OFFSET 0",
+      "params": [
+        "%special%",
+        "%special%"
+      ],
+      "elapsed_ms": [
+        0.954,
+        0.686,
+        0.625,
+        0.56,
+        0.67
+      ],
+      "rows_returned": 12,
+      "explain": "-> Limit: 12 row(s)  (cost=2128 rows=12) (actual time=0.0165..0.329 rows=12 loops=1)\n    -> Nested loop left join  (cost=2128 rows=1567) (actual time=0.0161..0.328 rows=12 loops=1)\n        -> Nested loop inner join  (cost=1579 rows=1567) (actual time=0.014..0.312 rows=12 loops=1)\n            -> Filter: ((s.`name` like '%special%') or (s.`description` like '%special%'))  (cost=482 rows=3134) (actual time=0.01..0.301 rows=12 loops=1)\n                -> Index lookup on s using ix_db102_stores_status_name (status='active'), with index condition: (s.`status` = 'active')  (cost=482 rows=14935) (actual time=0.00861..0.25 rows=144 loops=1)\n            -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=629e-6..710e-6 rows=1 loops=12)\n                -> Single-row index lookup on t using PRIMARY (id=s.tenant_id)  (cost=0.25 rows=1) (actual time=390e-6..412e-6 rows=1 loops=12)\n        -> Single-row index lookup on sc using PRIMARY (id=s.store_category_id)  (cost=0.25 rows=1) (actual time=0.00111..0.00113 rows=1 loops=12)\n"
+    }
+  },
+  "notes": [],
+  "finished": "2026-12-04T15:39:44.138Z"
+}
