@@ -15,6 +15,17 @@ const [saveError, setSaveError] = useState('');
 const [addresses, setAddresses] = useState([]);
 const [addressesLoading, setAddressesLoading] = useState(true);
 const [addressesError, setAddressesError] = useState('');
+const [newAddress, setNewAddress] = useState({
+  label: '',
+  recipientName: '',
+  line1: '',
+  city: '',
+  country: ''
+});
+
+const [addressSaving, setAddressSaving] = useState(false);
+const [addressSaveError, setAddressSaveError] = useState('');
+const [addressSaveMessage, setAddressSaveMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -64,6 +75,7 @@ useEffect(() => {
   };
 }, [token]);
 
+
 async function handleSavePhone(event) {
   event.preventDefault();
   if (saving) return;
@@ -88,6 +100,36 @@ async function handleSavePhone(event) {
     setSaveError(err.message);
   } finally {
     setSaving(false);
+  }
+}
+
+async function handleAddAddress(event) {
+  event.preventDefault();
+  if (addressSaving) return;
+
+  setAddressSaving(true);
+  setAddressSaveError('');
+  setAddressSaveMessage('');
+
+  try {
+    await api.createCustomerAddress(token, newAddress);
+
+    const result = await api.customerAddresses(token);
+    setAddresses(result.addresses);
+
+    setNewAddress({
+      label: '',
+      recipientName: '',
+      line1: '',
+      city: '',
+      country: ''
+    });
+
+    setAddressSaveMessage('Address added successfully.');
+  } catch (err) {
+    setAddressSaveError(err.message);
+  } finally {
+    setAddressSaving(false);
   }
 }
 
@@ -136,6 +178,51 @@ async function handleSavePhone(event) {
 
 <section className="customer-card auth-card">
   <h2>My addresses</h2>
+
+  <form id="new-address-form" onSubmit={handleAddAddress}>
+    <h3>Add a new address</h3>
+
+    {[
+      ['label', 'Label (optional)', 60, false],
+      ['recipientName', 'Recipient name', 160, true],
+      ['line1', 'Street address', 255, true],
+      ['city', 'City', 120, true],
+      ['country', 'Country', 120, true]
+    ].map(([field, label, maxLength, required]) => (
+      <div key={field}>
+        <label htmlFor={`address-${field}`}>{label}</label>
+        <input
+          id={`address-${field}`}
+          type="text"
+          value={newAddress[field]}
+          onChange={event => {
+            setNewAddress(previous => ({
+              ...previous,
+              [field]: event.target.value
+            }));
+            setAddressSaveError('');
+            setAddressSaveMessage('');
+          }}
+          maxLength={maxLength}
+          required={required}
+          disabled={addressSaving}
+        />
+      </div>
+    ))}
+
+    <button className="button" type="submit" disabled={addressSaving}>
+      {addressSaving ? 'Adding...' : 'Add address'}
+    </button>
+
+    {addressSaveMessage && (
+      <p role="status">{addressSaveMessage}</p>
+    )}
+
+    {addressSaveError && (
+      <p role="alert">{addressSaveError}</p>
+    )}
+  </form>
+
 
   {addressesLoading && (
     <p role="status">Loading addresses...</p>

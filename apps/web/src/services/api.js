@@ -16,6 +16,13 @@ export const api = {
   customerProfile: token => apiRequest('/customers/me', { token }),
 customerAddresses: token =>
   apiRequest('/customers/me/addresses', { token }),
+createCustomerAddress: (token, address) =>
+  apiRequest('/customers/me/addresses', {
+    token,
+    method: 'POST',
+    body: address
+  }),
+
 updateCustomerPhone: (token, phone) =>
   apiRequest('/customers/me', {
     token,
