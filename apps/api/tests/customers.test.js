@@ -226,3 +226,198 @@ test('customer can update phone securely', async () => {
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('customer can view only their own addresses', async () => {
+  const queries = [];
+
+  const db = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+
+      if (sql.includes('FROM users WHERE id = ?')) {
+        const userId = String(params[0]);
+
+        return [[{
+          id: userId,
+          fullName: 'Test User',
+          email: 'test@example.com',
+          platformRole: userId === '2' ? 'platform_admin' : 'customer',
+          status: 'active'
+        }]];
+      }
+
+      if (sql.includes('FROM customer_addresses a')) {
+        return [[{
+          id: '10',
+          label: 'Home',
+          recipientName: 'Test User',
+          line1: 'Test Street',
+          line2: null,
+          city: 'Gaza',
+          country: 'Palestine',
+          postalCode: null,
+          isDefault: 1
+        }]];
+      }
+
+      return [[]];
+    }
+  };
+
+  const server = createApp({ db, jwtSecret: secret }).listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+
+  try {
+    const url =
+      `http://127.0.0.1:${server.address().port}/api/customers/me/addresses`;
+
+    // Visitors must sign in.
+    const visitor = await fetch(url);
+    assert.equal(visitor.status, 401);
+
+    // Platform admins cannot access customer addresses.
+    const admin = await fetch(url, {
+      headers: { authorization: `Bearer ${token('2')}` }
+    });
+    assert.equal(admin.status, 403);
+
+    // Customer can view addresses.
+    const customer = await fetch(url, {
+      headers: { authorization: `Bearer ${token('1')}` }
+    });
+
+    assert.equal(customer.status, 200);
+
+    const body = await customer.json();
+
+    assert.equal(body.addresses.length, 1);
+    assert.equal(body.addresses[0].label, 'Home');
+    assert.equal(body.addresses[0].city, 'Gaza');
+
+    // Database query must use the authenticated user's ID.
+    const addressQuery = queries.find(q =>
+      q.sql.includes('FROM customer_addresses a')
+    );
+
+    assert.ok(addressQuery);
+    assert.match(addressQuery.sql, /WHERE c\.user_id = \?/);
+    assert.deepEqual(addressQuery.params, ['1']);
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('customer can create a non-default address securely', async () => {
+  const queries = [];
+
+  const db = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+
+      if (sql.includes('FROM users WHERE id = ?')) {
+        const userId = String(params[0]);
+
+        return [[{
+          id: userId,
+          fullName: 'Test User',
+          email: 'test@example.com',
+          platformRole: userId === '2' ? 'platform_admin' : 'customer',
+          status: 'active'
+        }]];
+      }
+
+      if (sql.includes('INSERT INTO customer_addresses')) {
+        return [{ affectedRows: 1, insertId: 15 }];
+      }
+
+      return [[]];
+    }
+  };
+
+  const server = createApp({ db, jwtSecret: secret }).listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+
+  try {
+    const url =
+      `http://127.0.0.1:${server.address().port}/api/customers/me/addresses`;
+
+    const validAddress = {
+      label: 'Work',
+      recipientName: 'Test User',
+      line1: 'Office Street 25',
+      city: 'Gaza',
+      country: 'Palestine'
+    };
+
+    const post = (userId, body) => fetch(url, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token(userId)}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+
+    const visitor = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(validAddress)
+    });
+    assert.equal(visitor.status, 401);
+
+    const admin = await post('2', validAddress);
+    assert.equal(admin.status, 403);
+
+    const missingCity = await post('1', {
+      ...validAddress,
+      city: ''
+    });
+    assert.equal(missingCity.status, 400);
+
+    const tooLong = await post('1', {
+      ...validAddress,
+      label: 'A'.repeat(61)
+    });
+    assert.equal(tooLong.status, 400);
+
+    const invalidType = await post('1', {
+      ...validAddress,
+      recipientName: 123
+    });
+    assert.equal(invalidType.status, 400);
+
+    const writesBeforeValidRequest = queries.filter(q =>
+      q.sql.includes('INSERT INTO customer_addresses')
+    );
+    assert.equal(writesBeforeValidRequest.length, 0);
+
+    const created = await post('1', validAddress);
+    assert.equal(created.status, 201);
+
+    const result = await created.json();
+    assert.equal(result.addressId, '15');
+
+    const writes = queries.filter(q =>
+      q.sql.includes('INSERT INTO customer_addresses')
+    );
+
+    assert.equal(writes.length, 1);
+    assert.deepEqual(writes[0].params, [
+      'Work',
+      'Test User',
+      'Office Street 25',
+      null,
+      'Gaza',
+      'Palestine',
+      null,
+      '1'
+    ]);
+
+    assert.match(writes[0].sql, /WHERE c\.user_id = \?/);
+    assert.match(writes[0].sql, /is_default\)/);
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
