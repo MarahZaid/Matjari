@@ -197,7 +197,7 @@ async function handleAddAddress(event) {
   }
 
   return (
-    <div className="container page customer-page">
+    <div className="container page customer-page api-account-page">
       <h1>Your account</h1>
 
       {loading && <p role="status">Loading your profile...</p>}
