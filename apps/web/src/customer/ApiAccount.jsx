@@ -12,6 +12,9 @@ const [phone, setPhone] = useState('');
 const [saving, setSaving] = useState(false);
 const [saveMessage, setSaveMessage] = useState('');
 const [saveError, setSaveError] = useState('');
+const [addresses, setAddresses] = useState([]);
+const [addressesLoading, setAddressesLoading] = useState(true);
+const [addressesError, setAddressesError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -35,6 +38,31 @@ setLoading(false);
       active = false;
     };
   }, [token]);
+
+useEffect(() => {
+  let active = true;
+
+  setAddressesLoading(true);
+  setAddressesError('');
+
+  api.customerAddresses(token)
+    .then(result => {
+      if (active) {
+        setAddresses(result.addresses);
+        setAddressesLoading(false);
+      }
+    })
+    .catch(err => {
+      if (active) {
+        setAddressesError(err.message);
+        setAddressesLoading(false);
+      }
+    });
+
+  return () => {
+    active = false;
+  };
+}, [token]);
 
 async function handleSavePhone(event) {
   event.preventDefault();
@@ -102,7 +130,42 @@ async function handleSavePhone(event) {
             Sign out
           </button>
         </section>
+        )}
+
+
+
+<section className="customer-card auth-card">
+  <h2>My addresses</h2>
+
+  {addressesLoading && (
+    <p role="status">Loading addresses...</p>
+    )}
+
+  {addressesError && (
+    <p role="alert">{addressesError}</p>
+  )}
+
+  {!addressesLoading && !addressesError && addresses.length === 0 && (
+    <p>No addresses added yet.</p>
+  )}
+
+  {!addressesLoading && !addressesError && addresses.map(address => (
+    <div key={address.id} className="customer-card">
+      <h3>
+        {address.label || 'Address'}
+        {Boolean(address.isDefault) && ' (Default)'}
+      </h3>
+
+      <p><strong>Recipient:</strong> {address.recipientName}</p>
+      <p>{address.line1}</p>
+      {address.line2 && <p>{address.line2}</p>}
+      <p>{address.city}, {address.country}</p>
+      {address.postalCode && (
+        <p><strong>Postal code:</strong> {address.postalCode}</p>
       )}
+    </div>
+  ))}
+</section>
     </div>
   );
 }

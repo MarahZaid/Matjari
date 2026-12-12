@@ -14,6 +14,8 @@ export const api = {
   login: credentials => apiRequest('/auth/login', { method: 'POST', body: credentials }),
   me: token => apiRequest('/auth/me', { token }),
   customerProfile: token => apiRequest('/customers/me', { token }),
+customerAddresses: token =>
+  apiRequest('/customers/me/addresses', { token }),
 updateCustomerPhone: (token, phone) =>
   apiRequest('/customers/me', {
     token,
