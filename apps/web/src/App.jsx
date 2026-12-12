@@ -20,6 +20,7 @@ import StoreCover from './components/StoreCover';
 import StoreBrand from './components/StoreBrand';
 import Unfinished from './components/Unfinished';
 import { apiMode } from './services/api';
+import ApiAccount from "./customer/ApiAccount";
 const AdminLayout = lazy(() => import("./admin/Layout"));
 const AdminPage = lazy(() => import("./admin/Pages"));
 import SellerProvider from "./seller/Provider";
@@ -129,7 +130,7 @@ export default function App() {
               <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
               <Route element={<GuestOnly />}><Route path="/login" element={apiMode ? <ApiLogin /> : <Auth key="login" />} />
               <Route path="/register" element={apiMode ? <ApiLogin key="register-api" register /> : <Auth key="register" register />} />
-              </Route><Route element={<RequireRole role="customer" />}><Route path="/account" element={apiMode ? <Unfinished title="Account" /> : <Account />} />
+              </Route><Route element={<RequireRole role="customer" />}><Route path="/account" element={apiMode ? <ApiAccount /> : <Account />} />
               <Route path="/account/orders" element={apiMode ? <Unfinished title="Orders" /> : <CustomerOrders />} />
               <Route path="/account/orders/:id" element={apiMode ? <Unfinished title="Order details" /> : <CustomerOrderDetails />} /><Route path="/account/*" element={<NotFound />} />
               <Route path="/checkout" element={apiMode ? <Unfinished title="Checkout" /> : <Checkout />} />

@@ -13,6 +13,7 @@ export const api = {
   register: credentials => apiRequest('/auth/register', { method: 'POST', body: credentials }),
   login: credentials => apiRequest('/auth/login', { method: 'POST', body: credentials }),
   me: token => apiRequest('/auth/me', { token }),
+  customerProfile: token => apiRequest('/customers/me', { token }),
   storeCategories: () => apiRequest('/store-categories'),
   storeDirectory: filters => apiRequest(`/store-directory?${new URLSearchParams(Object.entries(filters).filter(([,v]) => v !== ''))}`),
   publicStores: () => apiRequest('/stores'),
