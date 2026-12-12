@@ -421,3 +421,196 @@ test('customer can create a non-default address securely', async () => {
     await new Promise(resolve => server.close(resolve));
   }
 });
+test('customer can update only their own address', async () => {
+  const queries = [];
+
+  const db = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+
+      if (sql.includes('FROM users WHERE id = ?')) {
+        const userId = String(params[0]);
+        return [[{
+          id: userId,
+          fullName: 'Test User',
+          email: 'test@example.com',
+          platformRole: userId === '2' ? 'platform_admin' : 'customer',
+          status: 'active'
+        }]];
+      }
+
+      if (sql.includes('UPDATE customer_addresses')) {
+        return [{ affectedRows: params.at(-2) === '999' ? 0 : 1 }];
+      }
+
+      return [[]];
+    }
+  };
+
+  const server = createApp({ db, jwtSecret: secret }).listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const url = `${base}/api/customers/me/addresses/1`;
+
+    const patch = (userId, addressId, body) => fetch(
+      `${base}/api/customers/me/addresses/${addressId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token(userId)}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      }
+    );
+
+    // Unauthenticated requests are rejected.
+    const visitor = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ city: 'New City' })
+    });
+    assert.equal(visitor.status, 401);
+
+    // Platform admins cannot update customer addresses.
+    const admin = await patch('2', '1', { city: 'New City' });
+    assert.equal(admin.status, 403);
+
+    // Invalid IDs and fields are rejected.
+    const invalidId = await patch('1', 'abc', { city: 'New City' });
+    assert.equal(invalidId.status, 400);
+
+    const emptyBody = await patch('1', '1', {});
+    assert.equal(emptyBody.status, 400);
+
+    const forbiddenField = await patch('1', '1', {
+      customer_id: 50
+    });
+    assert.equal(forbiddenField.status, 400);
+
+    const invalidCity = await patch('1', '1', { city: '' });
+    assert.equal(invalidCity.status, 400);
+
+    // Invalid requests must not modify the database.
+    assert.equal(
+      queries.filter(q => q.sql.includes('UPDATE customer_addresses')).length,
+      0
+    );
+
+    // A valid customer can update an address.
+    const updated = await patch('1', '1', { city: 'New City' });
+    assert.equal(updated.status, 200);
+
+    // A missing address returns 404.
+    const missing = await patch('1', '999', { city: 'New City' });
+    assert.equal(missing.status, 404);
+
+    // Updates must be restricted to the authenticated user.
+    const writes = queries.filter(q =>
+      q.sql.includes('UPDATE customer_addresses')
+    );
+
+    assert.equal(writes.length, 2);
+    assert.match(writes[0].sql, /WHERE a\.id = \? AND c\.user_id = \?/);
+    assert.deepEqual(writes[0].params, [
+      'New City', '1', '1'
+    ]);
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+test('customer can delete only their own address', async () => {
+  const queries = [];
+
+  const db = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+
+      if (sql.includes('FROM users WHERE id = ?')) {
+        const userId = String(params[0]);
+
+        return [[{
+          id: userId,
+          fullName: 'Test User',
+          email: 'test@example.com',
+          platformRole: userId === '2' ? 'platform_admin' : 'customer',
+          status: 'active'
+        }]];
+      }
+
+      if (sql.includes('DELETE a')) {
+        return [{
+          affectedRows: params[0] === '999' ? 0 : 1
+        }];
+      }
+
+      return [[]];
+    }
+  };
+
+  const server = createApp({ db, jwtSecret: secret }).listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+
+    const remove = (userId, addressId) => fetch(
+      `${base}/api/customers/me/addresses/${addressId}`,
+      {
+        method: 'DELETE',
+        headers: {
+          authorization: `Bearer ${token(userId)}`
+        }
+      }
+    );
+
+    // Reject unauthenticated requests.
+    const visitor = await fetch(
+      `${base}/api/customers/me/addresses/1`,
+      { method: 'DELETE' }
+    );
+    assert.equal(visitor.status, 401);
+
+    // Reject platform administrators.
+    const admin = await remove('2', '1');
+    assert.equal(admin.status, 403);
+
+    // Reject invalid address IDs.
+    const invalidId = await remove('1', 'abc');
+    assert.equal(invalidId.status, 400);
+
+    // Invalid requests must not delete any data.
+    assert.equal(
+      queries.filter(q => q.sql.includes('DELETE a')).length,
+      0
+    );
+
+    // Delete an address owned by the customer.
+    const deleted = await remove('1', '1');
+    assert.equal(deleted.status, 200);
+
+    const body = await deleted.json();
+    assert.equal(body.message, 'Address deleted successfully');
+
+    // Missing or unowned addresses must return 404.
+    const missing = await remove('1', '999');
+    assert.equal(missing.status, 404);
+
+    // Ensure the SQL query checks ownership.
+    const deletes = queries.filter(q => q.sql.includes('DELETE a'));
+
+    assert.equal(deletes.length, 2);
+    assert.match(
+      deletes[0].sql,
+      /WHERE a\.id = \? AND c\.user_id = \?/
+    );
+    assert.deepEqual(deletes[0].params, ['1', '1']);
+    assert.deepEqual(deletes[1].params, ['999', '1']);
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});

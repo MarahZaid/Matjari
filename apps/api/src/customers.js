@@ -168,4 +168,93 @@ export function registerCustomers(app, db, auth) {
       addressId: String(result.insertId)
     });
   });
+  app.patch('/api/customers/me/addresses/:addressId', auth, async (req, res) => {
+    if (req.user.platformRole !== 'customer') {
+      return res.status(403).json({ error: 'Customer access required' });
+    }
+
+    const { addressId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(addressId)) {
+      return res.status(400).json({ error: 'Invalid address ID' });
+    }
+
+    const fields = {
+      label: ['label', 60, false],
+      recipientName: ['recipient_name', 160, true],
+      line1: ['line1', 255, true],
+      line2: ['line2', 255, false],
+      city: ['city', 120, true],
+      country: ['country', 120, true],
+      postalCode: ['postal_code', 30, false]
+    };
+
+    const body = req.body || {};
+    const updates = [];
+    const values = [];
+
+    for (const [field, value] of Object.entries(body)) {
+      if (!Object.hasOwn(fields, field)) {
+        return res.status(400).json({ error: `Unknown field: ${field}` });
+      }
+
+      const [column, maxLength, required] = fields[field];
+
+      if (
+        value !== null && typeof value !== 'string' ||
+        required && (typeof value !== 'string' || !value.trim()) ||
+        typeof value === 'string' && value.trim().length > maxLength
+      ) {
+        return res.status(400).json({ error: `Invalid ${field}` });
+      }
+
+      updates.push(`${column} = ?`);
+      values.push(typeof value === 'string' ? value.trim() || null : null);
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ error: 'No fields to update' });
+    }
+
+    const [result] = await db.execute(
+      `UPDATE customer_addresses a
+       JOIN customers c ON c.id = a.customer_id
+       SET ${updates.join(', ')}
+       WHERE a.id = ? AND c.user_id = ?`,
+      [...values, addressId, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Address not found' });
+    }
+
+    res.json({ message: 'Address updated successfully' });
+  });
+
+  app.delete('/api/customers/me/addresses/:addressId', auth, async (req, res) => {
+    if (req.user.platformRole !== 'customer') {
+      return res.status(403).json({ error: 'Customer access required' });
+    }
+
+    const { addressId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(addressId)) {
+      return res.status(400).json({ error: 'Invalid address ID' });
+    }
+
+    const [result] = await db.execute(
+      `DELETE a
+       FROM customer_addresses a
+       JOIN customers c ON c.id = a.customer_id
+       WHERE a.id = ? AND c.user_id = ?`,
+      [addressId, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Address not found' });
+    }
+
+    res.json({ message: 'Address deleted successfully' });
+  });
+
 }
