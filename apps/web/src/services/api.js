@@ -14,6 +14,18 @@ export const api = {
   login: credentials => apiRequest('/auth/login', { method: 'POST', body: credentials }),
   me: token => apiRequest('/auth/me', { token }),
   customerProfile: token => apiRequest('/customers/me', { token }),
+  updateCustomerAddress: (token, addressId, changes) =>
+    apiRequest(`/customers/me/addresses/${encodeURIComponent(addressId)}`, {
+      token,
+      method: 'PATCH',
+      body: changes
+    }),
+  deleteCustomerAddress: (token, addressId) =>
+    apiRequest(`/customers/me/addresses/${encodeURIComponent(addressId)}`, {
+      token,
+      method: 'DELETE'
+    }),
+
 customerAddresses: token =>
   apiRequest('/customers/me/addresses', { token }),
 createCustomerAddress: (token, address) =>

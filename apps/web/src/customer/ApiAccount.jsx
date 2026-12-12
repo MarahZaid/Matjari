@@ -26,6 +26,11 @@ const [newAddress, setNewAddress] = useState({
 const [addressSaving, setAddressSaving] = useState(false);
 const [addressSaveError, setAddressSaveError] = useState('');
 const [addressSaveMessage, setAddressSaveMessage] = useState('');
+  const [editingAddressId, setEditingAddressId] = useState(null);
+  const [editAddress, setEditAddress] = useState({});
+  const [addressActionBusy, setAddressActionBusy] = useState(false);
+  const [addressActionError, setAddressActionError] = useState('');
+
 
   useEffect(() => {
     let active = true;
@@ -132,6 +137,64 @@ async function handleAddAddress(event) {
     setAddressSaving(false);
   }
 }
+
+
+  async function handleDeleteAddress(address) {
+    if (addressActionBusy) return;
+
+    const confirmed = window.confirm(
+      `Delete "${address.label || 'Address'}"? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setAddressActionBusy(true);
+    setAddressActionError('');
+    setAddressSaveMessage('');
+
+    try {
+      await api.deleteCustomerAddress(token, address.id);
+      const result = await api.customerAddresses(token);
+      setAddresses(result.addresses);
+      setEditingAddressId(null);
+      setAddressSaveMessage('Address deleted successfully.');
+    } catch (err) {
+      setAddressActionError(err.message);
+    } finally {
+      setAddressActionBusy(false);
+    }
+  }
+
+  function startEditAddress(address) {
+    setEditingAddressId(address.id);
+    setEditAddress({
+      label: address.label || '',
+      recipientName: address.recipientName,
+      line1: address.line1,
+      city: address.city,
+      country: address.country
+    });
+    setAddressActionError('');
+  }
+
+  async function handleUpdateAddress(event) {
+    event.preventDefault();
+    if (addressActionBusy || editingAddressId === null) return;
+
+    setAddressActionBusy(true);
+    setAddressActionError('');
+
+    try {
+      await api.updateCustomerAddress(token, editingAddressId, editAddress);
+      const result = await api.customerAddresses(token);
+      setAddresses(result.addresses);
+      setEditingAddressId(null);
+      setAddressSaveMessage('Address updated successfully.');
+    } catch (err) {
+      setAddressActionError(err.message);
+    } finally {
+      setAddressActionBusy(false);
+    }
+  }
 
   return (
     <div className="container page customer-page">
@@ -250,6 +313,68 @@ async function handleAddAddress(event) {
       {address.postalCode && (
         <p><strong>Postal code:</strong> {address.postalCode}</p>
       )}
+
+        {String(editingAddressId) === String(address.id) ? (
+          <form onSubmit={handleUpdateAddress}>
+            {[
+              ['label', 'Label', 60, false],
+              ['recipientName', 'Recipient name', 160, true],
+              ['line1', 'Street address', 255, true],
+              ['city', 'City', 120, true],
+              ['country', 'Country', 120, true]
+            ].map(([field, label, maxLength, required]) => (
+              <div key={field}>
+                <label htmlFor={`edit-${address.id}-${field}`}>
+                  {label}
+                </label>
+                <input
+                  id={`edit-${address.id}-${field}`}
+                  type="text"
+                  value={editAddress[field] ?? ''}
+                  onChange={event => setEditAddress(previous => ({
+                    ...previous,
+                    [field]: event.target.value
+                  }))}
+                  maxLength={maxLength}
+                  required={required}
+                  disabled={addressActionBusy}
+                />
+              </div>
+            ))}
+            <button type="submit" className="button" disabled={addressActionBusy}>
+              {addressActionBusy ? 'Saving...' : 'Save changes'}
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              disabled={addressActionBusy}
+              onClick={() => setEditingAddressId(null)}
+            >
+              Cancel
+            </button>
+            {addressActionError && (
+              <p role="alert">{addressActionError}</p>
+            )}
+          </form>
+        ) : (
+          <>
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => startEditAddress(address)}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={addressActionBusy}
+            onClick={() => handleDeleteAddress(address)}
+          >
+            Delete
+          </button>
+          </>
+        )}
     </div>
   ))}
 </section>
