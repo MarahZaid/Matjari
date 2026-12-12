@@ -128,3 +128,101 @@ test('new customer without a profile record can view account', async () => {
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('customer can update phone securely', async () => {
+  const queries = [];
+
+  const db = {
+    execute: async (sql, params) => {
+      queries.push({ sql, params });
+
+      if (sql.includes('FROM users WHERE id = ?')) {
+        const userId = String(params[0]);
+
+        return [[{
+          id: userId,
+          fullName: 'Test User',
+          email: 'test@example.com',
+          platformRole: userId === '2' ? 'platform_admin' : 'customer',
+          status: 'active'
+        }]];
+      }
+
+      return [[]];
+    }
+  };
+
+  const server = createApp({ db, jwtSecret: secret }).listen(0);
+  await new Promise(resolve => server.once('listening', resolve));
+
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/api/customers/me`;
+
+    const patch = (userId, body) => fetch(url, {
+      method: 'PATCH',
+      headers: {
+        authorization: `Bearer ${token(userId)}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+
+    // 1. Unauthenticated visitors cannot update a profile.
+    const visitor = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ phone: '0599000000' })
+    });
+    assert.equal(visitor.status, 401);
+
+    // 2. Platform admins cannot use customer profile updates.
+    const admin = await patch('2', { phone: '0599000000' });
+    assert.equal(admin.status, 403);
+
+    // 3. Missing and invalid phone values are rejected.
+    const missing = await patch('1', {});
+    assert.equal(missing.status, 400);
+
+    const invalid = await patch('1', { phone: 'abc!' });
+    assert.equal(invalid.status, 400);
+
+    const tooLong = await patch('1', { phone: '1'.repeat(31) });
+    assert.equal(tooLong.status, 400);
+
+    // Invalid requests must not write anything.
+    assert.equal(
+      queries.filter(q => q.sql.includes('INSERT INTO customers')).length,
+      0
+    );
+
+    // 4. Customer can save a valid phone number.
+    const updated = await patch('1', { phone: '0599123456' });
+    assert.equal(updated.status, 200);
+
+    const result = await updated.json();
+    assert.equal(result.phone, '0599123456');
+
+    // 5. Customer can remove the phone number.
+    const cleared = await patch('1', { phone: null });
+    assert.equal(cleared.status, 200);
+
+    const clearedBody = await cleared.json();
+    assert.equal(clearedBody.phone, null);
+
+    // 6. Database writes must target the authenticated user.
+    const writes = queries.filter(q =>
+      q.sql.includes('INSERT INTO customers')
+    );
+
+    assert.equal(writes.length, 2);
+    assert.deepEqual(writes[0].params, [
+      '1', '0599123456', '0599123456'
+    ]);
+    assert.deepEqual(writes[1].params, [
+      '1', null, null
+    ]);
+
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});

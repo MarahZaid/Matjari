@@ -14,7 +14,13 @@ export const api = {
   login: credentials => apiRequest('/auth/login', { method: 'POST', body: credentials }),
   me: token => apiRequest('/auth/me', { token }),
   customerProfile: token => apiRequest('/customers/me', { token }),
-  storeCategories: () => apiRequest('/store-categories'),
+updateCustomerPhone: (token, phone) =>
+  apiRequest('/customers/me', {
+    token,
+    method: 'PATCH',
+    body: { phone }
+  }),
+storeCategories: () => apiRequest('/store-categories'),
   storeDirectory: filters => apiRequest(`/store-directory?${new URLSearchParams(Object.entries(filters).filter(([,v]) => v !== ''))}`),
   publicStores: () => apiRequest('/stores'),
   publicStore: slug => apiRequest(`/stores/${encodeURIComponent(slug)}`),
