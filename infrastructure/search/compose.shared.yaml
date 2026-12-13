@@ -1,0 +1,69 @@
+name: matjari-search-shared
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    environment:
+      cluster.name: matjari-search-shared
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.autoconfiguration.enabled: "false"
+      xpack.security.http.ssl.enabled: "true"
+      xpack.security.http.ssl.key: tls/search.key
+      xpack.security.http.ssl.certificate: tls/search.crt
+      ELASTIC_PASSWORD_FILE: /run/secrets/elastic_password
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:19200:9200"
+    networks: [search]
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+      - "${MATJARI_SHARED_SEARCH_DIR:?set a separate private shared search directory}/tls:/usr/share/elasticsearch/config/tls:ro"
+    secrets: [elastic_password]
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' --cacert config/tls/ca.crt https://localhost:9200/)\" = 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+  kibana:
+    profiles: [kibana]
+    image: docker.elastic.co/kibana/kibana:9.6.0
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTICSEARCH_HOSTS: '["https://elasticsearch:9200"]'
+      ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES: /usr/share/kibana/config/matjari-ca.crt
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_CERTIFICATE: /usr/share/kibana/config/matjari-tls/search.crt
+      SERVER_SSL_KEY: /usr/share/kibana/config/matjari-tls/search.key
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:15601:5601"
+    networks: [search]
+    volumes:
+      - kibana-data:/usr/share/kibana/data
+      - "${MATJARI_SHARED_SEARCH_DIR:?set a separate private shared search directory}/tls/ca.crt:/usr/share/kibana/config/matjari-ca.crt:ro"
+      - "${MATJARI_SHARED_SEARCH_DIR:?set a separate private shared search directory}/tls:/usr/share/kibana/config/matjari-tls:ro"
+    secrets: [kibana_token]
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        umask 077
+        if [ ! -f config/kibana.keystore ]; then bin/kibana-keystore create; fi
+        bin/kibana-keystore add elasticsearch.serviceAccountToken --stdin --force < /run/secrets/kibana_token
+        exec /usr/local/bin/kibana-docker
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --cacert config/matjari-ca.crt https://localhost:5601/login > /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+secrets:
+  elastic_password:
+    file: "${MATJARI_SHARED_SEARCH_DIR:?set a separate private shared search directory}/elastic-password"
+  kibana_token:
+    file: "${MATJARI_SHARED_SEARCH_DIR:?set a separate private shared search directory}/kibana-token"
+volumes:
+  es-data:
+  kibana-data:
+networks:
+  search:

@@ -1,0 +1,6 @@
+.product-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.product-media-grid, .inventory-balances { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; }
+.product-media-grid img, .product-media-grid .image-fallback { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.product-media-grid input[type="file"] { width: 100%; }
+.seller-dialog fieldset { min-width: 0; border: 0; padding: 0; }
+.inventory-balances dd { margin-inline-start: 0; font-weight: 700; }

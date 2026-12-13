@@ -1,3 +1,5 @@
+import { apiMode } from '../services/api.js';
+import { NewestProducts } from './LiveCatalogue.jsx';
 import { useMarketplace } from "../platform/useMarketplace";
 import { Link } from "react-router-dom";
 import {
@@ -68,7 +70,7 @@ export default function Home() {
             </span>
           </div>
         </div>
-        <div className="hero-art">
+        <div className="hero-art" aria-hidden={apiMode || undefined}>
           <span className="orbit orbit-one" />
           <span className="orbit orbit-two" />
           <div className="hero-product hero-headphones">
@@ -126,7 +128,7 @@ export default function Home() {
           </span>
         </div>
       </div>
-      <section className="container section">
+      {!apiMode && <section className="container section">
         <SectionHeading
           title="What are you looking for?"
           subtitle="A little of everything. Something just for you."
@@ -153,7 +155,7 @@ export default function Home() {
             );
           })}
         </div>
-      </section>
+      </section>}
       <section className="stores-section">
         <div className="container section">
           <SectionHeading
@@ -178,7 +180,7 @@ export default function Home() {
           to="/products"
           action="Shop all products"
         />
-        <ProductGrid products={products.slice(0, 8)} />
+        {apiMode ? <NewestProducts /> : <ProductGrid products={products.slice(0, 8)} />}
       </section>
       <section className="container bottom-banner">
         <div>

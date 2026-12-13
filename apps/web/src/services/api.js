@@ -3,11 +3,24 @@ export const base = (import.meta.env?.VITE_API_URL || '').replace(/\/$/, '');
 export class ApiError extends Error {
   constructor(message, status) { super(message); this.status = status; }
 }
-export async function apiRequest(path, { token, body, ...options } = {}) {
-  const response = await fetch(`${base}/api${path}`, { ...options, headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new ApiError(result.error || `Request failed (${response.status})`, response.status);
-  return result;
+export async function apiRequest(path, { token, body, file, binary = false, headers, ...options } = {}) {
+  const requestHeaders = new Headers(headers);
+  if (body !== undefined) requestHeaders.set('Content-Type', 'application/json');
+  if (file) requestHeaders.set('Content-Type', file.type);
+  if (token) requestHeaders.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${base}/api${path}`, {
+    ...options, headers: Object.fromEntries([...requestHeaders].map(([name, value]) => [
+      name === 'content-type' ? 'Content-Type' : name === 'authorization' ? 'Authorization' : name, value,
+    ])),
+    ...(file ? { body: file } : body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  if (response.status === 204) return;
+  if (response.ok && binary) return response.blob();
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw new ApiError(result.error || `Request failed (${response.status})`, response.status);
+  }
+  return response.json();
 }
 export const api = {
   register: credentials => apiRequest('/auth/register', { method: 'POST', body: credentials }),

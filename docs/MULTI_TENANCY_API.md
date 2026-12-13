@@ -159,3 +159,142 @@ The separately generated [synthetic lab classification proposal](../database/pro
 3. As an active tenant member, create and edit a disposable store with a category, change it, and set it back to Unclassified. Confirm changes persist, a seller cannot change a store in another tenant, and status cannot be changed through the seller form. Check `audit_logs` for the actual update. As admin, suspend a disposable store or tenant and verify it and its cover are absent from public results; restore the original status.
 4. On `/stores`, filter by each assigned category, search by name and description, sort by name and newest, clear filters, and navigate pages. Check the selected store's detail page shows its actual category and that its uploaded cover still takes precedence. Verify an unclassified store has no generic category label. Check desktop and mobile in both themes.
 5. If synthetic data is needed, follow the proposal section by section on a disposable copy in one session. Review the eligible and excluded identities, compare the locked and reviewed counts, explicitly arm the update only after review, check the affected count and mismatches, and explicitly commit or roll back. Restore or discard the disposable database according to local policy.
+
+## Seller product categories
+
+Product categories are scoped to a single store. They use the baseline `categories` table and are separate from the marketplace's global `store_categories` lookup.
+
+Collection path: `/api/tenants/:tenantId/stores/:storeId/categories`. The item path appends `/:categoryId`.
+
+| Method | Path | Request | Success |
+|---|---|---|---|
+| GET | Collection | None | `200 { categories: [...] }`, ordered by name and numeric ID. An existing empty store returns `{ categories: [] }`. |
+| POST | Collection | Required `name`, optional `slug` | `201 { category }` |
+| PATCH | Item | At least one of `name` or `slug` | `200 { category }`. Renaming preserves the slug unless explicitly provided. |
+| DELETE | Item | None | `204` with an empty body after commit. |
+
+A category contains `id`, `tenantId`, `storeId`, `name`, and `slug`. IDs are decimal strings in the nonzero unsigned BIGINT range. Names are trimmed and must contain 1–120 Unicode code points. Names may repeat. Custom slugs are accepted exactly as supplied and must contain 1–140 lowercase ASCII letters or digits in segments separated by single hyphens. Unknown fields and attempts to change the scope or ID are invalid.
+
+When POST omits `slug`, the API applies Unicode NFKD to the trimmed name, removes Unicode combining marks, lowercases, replaces each run outside ASCII `a-z0-9` with one hyphen, and strips leading and trailing hyphens. It caps the result at 140 characters and removes any hyphen at the cutoff. For example, `Café & Tea` becomes `cafe-tea`. When this produces no slug, for example for `أحذية`, the API tries `category-` followed by the 32 lowercase hexadecimal digits of a random UUID. It tries at most three UUID candidates per transaction attempt on duplicate-key errors. An explicit or name-derived slug that collides returns `409`, as does fallback exhaustion. The original Arabic or English name is stored after trimming.
+
+An active owner or seller membership is required, including for suspended stores. A platform admin needs tenant membership to use these routes. Errors have the form `{ error: string }`. Unauthenticated requests return `401`. Missing or revoked authorization returns `403`. Missing or out-of-scope stores and categories return `404`. Invalid IDs and payloads return `400`. A category referenced by any product, including an inactive product, cannot be deleted and returns `409`.
+
+Creation, changed updates, and deletion record audit entries in the same transaction using `product_category` and the actions `product_category_created`, `product_category_updated`, and `product_category_deleted`. Admin audit output exposes the scoped `storeId` and, on updates, the allowlisted `changedFields`. Lists, no-op updates, and failed mutations do not record successful change events.
+
+## Seller products
+
+Collection path `/api/tenants/:tenantId/stores/:storeId/products`. The item path appends `/:productId`. Both require active tenant membership as an owner or seller. Management remains available in suspended stores. Platform administrator status alone grants no access.
+
+| Method | Path | Request | Success |
+|---|---|---|---|
+| GET | Collection | Optional `cursor`, `limit`, `active`, `categoryId` | `200 { products, nextCursor }` |
+| GET | Item | No body | `200 { product }` |
+| POST | Collection | Required `name`, `sku`, `price`. Optional `description`, `categoryId`, `active`, `initialQuantity`, `currency`. | `201 { product }` |
+| PATCH | Item | Nonempty subset of `name`, `sku`, `price`, `description`, `categoryId`, `active`. Optional `currency` assertion. | `200 { product }` |
+| DELETE | Item | No body | `204` with an empty body after commit |
+
+A product contains `id`, `tenantId`, `storeId`, nullable `categoryId`, `sku`, `name`, nullable `description`, `price`, `currency`, `active`, and `inventory`. IDs are decimal strings in the nonzero unsigned BIGINT range. Price is a two-decimal string. Inventory has integer `quantityOnHand`, `reservedQuantity`, and `availableQuantity`, calculated as their difference. A legacy missing inventory row returns `inventory: null`.
+
+Collection results are ordered by ascending numeric product ID. Use the returned `nextCursor` as the exclusive lower bound with the same scope and filters. It is `null` when there is no further page. Page size defaults to 20 and accepts 1–100. The active filter accepts `true` or `false`. The category filter accepts a category ID or `none` for uncategorized products. An existing empty store returns an empty list. The cursor is a position within a live result set. Separate requests can see committed writes between pages.
+
+Names are trimmed and limited to 1–220 Unicode code points. SKU accepts 1–80 ASCII letters, digits, underscores, or hyphens and is stored uppercase. Description accepts a string within the MySQL TEXT byte limit or null, subject to the API's 16 KiB JSON body limit. Prices must be strings with 1–11 digits before the decimal and an optional 1–2 digits after it, without a sign or exponent. The server normalizes prices using string operations. Category assignments must match the product’s tenant and store. Active is a JSON boolean and defaults to false. Initial quantity is an integer from 0 to 4,294,967,295 and defaults to zero. Quantity fields are immutable through PATCH.
+
+POST derives currency from the locked store row. An optional three-letter uppercase `currency` asserts the expected store currency and never overrides it. The schema stores product currency independently, so changing a store’s currency elsewhere can leave existing products denominated in their original currency. The products API refuses to reprice a mismatched product and leaves its stored currency intact. Metadata edits and deactivation remain available. Existing-price conversion or relabeling requires a separate decision.
+
+Creation commits the product, zero-reserved inventory, a `restock` movement if initial quantity is positive, and the product audit together. The full initial quantity range requires migration 006 on the target. Changed PATCHes and successful DELETEs are audited. A no-op PATCH creates no audit. DELETE requires an existing empty, unreserved inventory row and no movement, order-item, or cart-item reference. Eligible inventory is removed in the same transaction. The schema's product-media cascade can remove dependent images if that table is installed.
+
+Errors use `{ error: string }`. Invalid parameters, payloads, currency assertions, and category assignments return `400`. Invalid authentication returns `401`; missing or revoked authorization returns `403`; absent or out-of-scope stores and products return `404`; duplicate SKUs, blocked deletion, or incompatible stored currency when repricing return `409`. Unexpected database failures return a generic `500`.
+
+## Seller product media
+
+Collection path `/api/tenants/:tenantId/stores/:storeId/products/:productId/media`. Item paths append `/:mediaId`. These seller routes require an active user and tenant with owner/seller membership. They allow management in suspended stores. All IDs are exact unsigned BIGINT strings.
+
+| Method | Path | Request | Success |
+|---|---|---|---|
+| GET | Collection | None | `200 { images, primaryImageId }` in ascending position. Empty galleries return `[]` and `null`. |
+| GET | Item | None | `200` binary WebP with `Content-Type: image/webp`, `Cache-Control: private, no-store`, and `X-Content-Type-Options: nosniff`. |
+| POST | Collection | Raw JPEG, PNG, or WebP body with its matching `Content-Type` | `201 { image, primaryImageId }`. Appends the new image. |
+| PUT | Item | Same raw format as POST | `200 { image, primaryImageId }`. Preserves the existing ID and position. |
+| PATCH | Collection + `/order` | JSON `{ imageIds: [...] }` with every current image ID exactly once, in desired order | `200 { images, primaryImageId }` |
+| DELETE | Item | None | `204` with empty body, after removal and compaction commit. |
+
+Image metadata is `{ id, position, contentType, byteLength }`. The byte length is a JSON number in every metadata response. `id` and `primaryImageId` use exact ID strings, with `null` for an empty gallery's primary image. The first ordered row supplies `primaryImageId`. Only an individual binary read returns image contents. Existing product responses and the legacy `products.image_url` column are unchanged.
+
+Uploads accept at most 5 MiB (5,242,880 bytes). The API checks the declared type against the decoded format, rejects malformed images and animation, limits input to 20 million pixels, applies EXIF orientation, and preserves aspect ratio and transparency. It downscales without cropping or enlargement, starts with a maximum edge of 1600 pixels, and tries smaller bounds and quality settings as needed. Only genuine WebP files of up to 262,144 stored bytes are written.
+
+Errors use `{ error: string }`. Invalid IDs, malformed images, and invalid reorder sets return `400`. Unauthenticated requests return `401`, and unauthorized or revoked membership returns `403`. Missing or out-of-scope products and images return `404`. A full gallery or position conflict returns `409`. Oversize uploads return `413` and unsupported upload types return `415`. Unexpected database errors, including an unavailable required media table, return a generic `500`.
+
+Upload, replacement, changed reorder and deletion are transactional and audited under the product entity. The audit stores media IDs or their ordered list and excludes image bytes. A no-op reorder writes no audit.
+
+## Seller inventory
+
+The store scope is `/api/tenants/:tenantId/stores/:storeId`. All inventory reads require an authenticated active user and active tenant membership as an owner or seller. Suspended stores remain available for seller management. ID fields, including cursors and movement actor IDs, are exact unsigned BIGINT strings. An absent actor is null.
+
+| Method and path under the store scope | Query parameters | Success |
+|---|---|---|
+| `GET /inventory` | Optional `cursor`, `limit`, and `stockStatus` | `200 { items, nextCursor }` in ascending numeric product-ID order |
+| `GET /products/:productId/inventory` | None | `200 { product, inventory, stockStatus }` |
+| `GET /products/:productId/inventory/movements` | Optional `cursor` and `limit` | `200 { movements, nextCursor }` in descending numeric movement-ID order |
+
+An inventory item contains `product: { id, tenantId, storeId, sku, name, active }` and `inventory: { quantityOnHand, reservedQuantity, availableQuantity }`. Balances are JSON numbers. Available is on-hand minus reserved. `stockStatus` is `OUT` at 0, `LOW` from 1–10, and `IN` above 10. A missing legacy row returns `inventory: null` and `stockStatus: "UNKNOWN"`. The optional filter accepts exactly those four status values. Existing stores/products with no matching rows return an empty list rather than a scope error.
+
+A movement contains `id`, `productId`, `actorUserId`, `movementType`, `quantityDelta`, `note`, and `createdAt`. Authorized sellers see the stored note. Deltas are signed JSON integers. The API rejects an unsafe stored delta rather than rounding it. `createdAt` is serialized as a timestamp string.
+
+For both lists, the default limit is 20 and the allowed range is 1–100. A cursor is an exclusive numeric ID bound. Use it with the same scope and filters. A null next cursor indicates no further page. Invalid IDs or filters return `400`, failed authentication returns `401`, missing or revoked authorization returns `403`, and missing or out-of-scope stores/products return `404`. Unexpected failures return a generic `500 { error }`.
+
+### Apply a stock adjustment
+
+`POST /products/:productId/inventory/adjustments` requires a single `Idempotency-Key` header of 1–128 case-sensitive ASCII letters, digits, dots, underscores, hyphens, or tildes. Send JSON `{ quantityDelta, note? }`. Delta is a nonzero integer between −4,294,967,295 and 4,294,967,295. A positive delta records a `restock`. A negative delta records an `adjustment` and requires a nonblank note. Notes are trimmed, limited to 500 Unicode code points, and visible in authorized movement history. An omitted or blank positive note becomes null. Extra fields and non-string notes are invalid.
+
+A successful adjustment returns `201 { inventory, movement }` after commit. These objects use the read representations above. Reserved stock remains unchanged. A matching normalized request with the same key in the same tenant/store/actor scope returns the original committed status and body, even after the stock changes again. It creates no additional movement or audit. A key reused for another product or normalized request in that scope returns `409`. Successful keys do not expire. If an HTTP outcome is uncertain, retry deliberately with the same key and input.
+
+Invalid inputs or headers return `400`. The existing authorization and scope errors are `401`, `403`, and `404`. Missing inventory, resulting stock outside the allowed bounds or below reservations, and conflicting keys return `409`. Unexpected failures return the generic `500`. Migration 008 must be installed before enabling adjustments on a database; missing schema fails the transaction. See the [P5 implementation and deployment plan](db102/inventory-plan.md).
+
+## Public customer catalogue
+
+These routes are unauthenticated. JSON responses and binary images use
+`Cache-Control: no-store`.
+
+| Method and path | Success body |
+|---|---|
+| `GET /api/products` | `{ products, nextCursor }` |
+| `GET /api/stores/:slug/products` | `{ products, nextCursor }` |
+| `GET /api/products/:productId` | `{ product }` |
+| `GET /api/stores/:slug/product-categories` | `{ categories, nextCursor }` |
+| `GET /api/products/:productId/media/:mediaId` | WebP bytes with `Content-Type: image/webp` and `X-Content-Type-Options: nosniff` |
+
+Product cards expose exactly `id`, `name`, `price`, `currency`,
+`store: { slug, name }`, `category: { id, slug, name } | null`, `availability`
+and `primaryImage: { id, url } | null`. Detail adds nullable `description` and
+`images: [{ id, position, url }]` in ascending position order. Image URLs are
+relative paths on the API origin. The image with the lowest position is the
+primary image. With no media the gallery is empty and the primary image is
+null. Categories expose only `id`, `name` and `slug`. IDs are exact unsigned
+BIGINT decimal strings. Prices are exact two-decimal strings.
+
+An active product is visible only in an active store and tenant. Categories
+are store-scoped and appear in discovery when at least one visible product
+uses them. Product images are checked against the product and its current
+visibility on each request. Legacy `image_url` is neither returned nor
+fetched. Availability derives from committed inventory. `IN_STOCK` means
+on-hand minus reserved is positive, `OUT_OF_STOCK` means zero, and `UNKNOWN`
+means no inventory row. All three are browseable. Only `IN_STOCK` indicates
+current stock availability. Checkout can still fail as stock changes.
+
+| Parameter | Accepted values |
+|---|---|
+| `q` | Trimmed literal substring of name or description, at most 100 Unicode code points. Blank is omitted. MySQL column collation determines equivalence. |
+| `categoryId` | Exact positive unsigned BIGINT string, or `none` for products without a category. A valid category outside the result scope yields an empty page. |
+| `availability` | `IN_STOCK`, `OUT_OF_STOCK`, or `UNKNOWN`. |
+| `currency` | Three uppercase ASCII letters. Required with either price bound or a price sort. Comparisons use the stored product currency. |
+| `minPrice`, `maxPrice` | Inclusive decimal bounds, 0 through 99999999999.99, at most two fractional digits. An inverted range is invalid. |
+| `sort` | `newest` (default), `name-asc`, `price-asc`, or `price-desc`. Numeric ID breaks ties in the same direction. |
+| `limit` | Integer 1–100, default 20. |
+| `cursor` | Opaque continuation token issued by the same collection for the same route, normalized filters and sort. |
+
+The category collection accepts only `limit` and `cursor` and sorts by name
+and numeric ID ascending. Collection cursors represent positions in a live
+catalogue. There is no frozen snapshot across requests or exact total count.
+`nextCursor` is null at the end. A missing or hidden resource returns a
+resource-specific 404. An eligible store with no results returns 200 with an
+empty collection. Invalid collection parameters or IDs return 400.

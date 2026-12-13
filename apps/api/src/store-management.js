@@ -1,7 +1,7 @@
 import express from 'express';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
-import sharp from 'sharp';
+import { imageMimeTypes, inspectImage, maxStoredImageBytes } from './image-processing.js';
 import { validCategoryId, categorySchemaAbsent } from './store-directory.js';
 
 const validId = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
@@ -44,12 +44,13 @@ export function registerStoreManagement(app, db, auth, membership) {
   app.get(`${path}/cover`,auth,membership,validate,async(req,res) => {
     try { const [rows] = await db.execute('SELECT sm.content_type AS contentType, sm.image_data AS imageData FROM store_media sm JOIN tenant_memberships m ON m.tenant_id=sm.tenant_id JOIN tenants t ON t.id=sm.tenant_id WHERE sm.tenant_id=? AND sm.store_id=? AND m.user_id=? AND t.status=\'active\'',[req.params.tenantId,req.params.storeId,req.user.id]); if (!rows[0]) return fail(res,404,'Cover not found'); res.set({'Content-Type':rows[0].contentType,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}).send(rows[0].imageData); } catch(e) { if (missingMedia(e)) return fail(res,404,'Cover not found'); throw e; }
   });
-  app.put(`${path}/cover`,auth,membership,validate,express.raw({type:['image/jpeg','image/png','image/webp'],limit:'5mb'}),async(req,res) => {
+  app.put(`${path}/cover`,auth,membership,validate,express.raw({type:imageMimeTypes,limit:'5mb'}),async(req,res) => {
     if (!Buffer.isBuffer(req.body) || !req.body.length) return fail(res,400,'Choose a JPEG, PNG or WebP image up to 5 MB');
     let output;
     try {
-      const image = sharp(req.body,{limitInputPixels:20000000,animated:false,failOn:'error'}); const metadata = await image.metadata();
-      if (!['jpeg','png','webp'].includes(metadata.format) || metadata.pages > 1 || `image/${metadata.format === 'jpeg' ? 'jpeg' : metadata.format}` !== req.get('content-type')?.split(';')[0].toLowerCase()) return fail(res,400,'Invalid image format');
+      const inspected = await inspectImage(req.body, req.get('content-type'));
+      if (!inspected) return fail(res,400,'Invalid image format');
+      const { image, metadata } = inspected;
       // Crop to 16:9 without enlarging small images. EXIF rotation changes which
       // dimensions are available for the crop, so account for it before sizing.
       const rotated = metadata.orientation >= 5 && metadata.orientation <= 8;
@@ -58,8 +59,8 @@ export function registerStoreManagement(app, db, auth, membership) {
       const scale = Math.min(width / 16, height / 9, 75);
       const coverWidth = Math.max(1, Math.round(scale * 16));
       const coverHeight = Math.max(1, Math.round(scale * 9));
-      for (const quality of [80,65,50,35]) { output = await image.clone().rotate().resize(coverWidth,coverHeight,{fit:'cover',position:'centre',withoutEnlargement:true}).webp({quality}).toBuffer(); if (output.length <= 262144) break; }
-      if (output.length > 262144) return fail(res,400,'Image cannot be compressed to the cover size limit');
+      for (const quality of [80,65,50,35]) { output = await image.clone().rotate().resize(coverWidth,coverHeight,{fit:'cover',position:'centre',withoutEnlargement:true}).webp({quality}).toBuffer(); if (output.length <= maxStoredImageBytes) break; }
+      if (output.length > maxStoredImageBytes) return fail(res,400,'Image cannot be compressed to the cover size limit');
     } catch { return fail(res,400,'Invalid or unsupported image'); }
     return transaction(req,res,async c => { await c.execute("INSERT INTO store_media (tenant_id,store_id,content_type,image_data) VALUES (?,?,'image/webp',?) ON DUPLICATE KEY UPDATE content_type=VALUES(content_type), image_data=VALUES(image_data)",[req.params.tenantId,req.params.storeId,output]); await audit(c,req.user.id,req.params.tenantId,req.params.storeId,'cover_updated',{}); return {success:true}; });
   });

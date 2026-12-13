@@ -1,0 +1,1844 @@
+{
+  "started_at": "2026-12-08T21:10:12.178713+00:00",
+  "run_id": "p24-cfc5f1e26ea64e0d8b25052e2ce4abe3",
+  "target": {
+    "database": "matjari_dev",
+    "socket": "/run/mysqld/mysqld.sock",
+    "host": "desktop-feqilqq"
+  },
+  "migration_application": "Operator-reported success. Runner executes no DDL.",
+  "limitations": [
+    "Only local MySQL 8.0.46 is in scope.",
+    "Synthetic BLOB bytes exercise storage bounds, not WebP decoding.",
+    "Rolled-back inserts can consume AUTO_INCREMENT values."
+  ],
+  "tests": [
+    {
+      "name": "Schema: InnoDB tables",
+      "expected": [
+        "inventory\tInnoDB",
+        "inventory_movements\tInnoDB",
+        "product_media\tInnoDB",
+        "products\tInnoDB"
+      ],
+      "actual": [
+        "inventory\tInnoDB",
+        "inventory_movements\tInnoDB",
+        "product_media\tInnoDB",
+        "products\tInnoDB"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Schema: enforced checks",
+      "expected": [
+        "inventory\tchk_inventory_reserved\tYES",
+        "inventory_movements\tchk_movements_nonzero\tYES",
+        "product_media\tchk_product_media_position\tYES",
+        "product_media\tchk_product_media_size\tYES",
+        "product_media\tchk_product_media_type\tYES",
+        "products\tchk_products_active\tYES",
+        "products\tchk_products_price\tYES",
+        "products\tchk_products_sku_format\tYES"
+      ],
+      "actual": [
+        "inventory\tchk_inventory_reserved\tYES",
+        "inventory_movements\tchk_movements_nonzero\tYES",
+        "product_media\tchk_product_media_position\tYES",
+        "product_media\tchk_product_media_size\tYES",
+        "product_media\tchk_product_media_type\tYES",
+        "products\tchk_products_active\tYES",
+        "products\tchk_products_price\tYES",
+        "products\tchk_products_sku_format\tYES"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Schema: column definitions",
+      "expected": [
+        "inventory\tquantity_on_hand\tint unsigned\tNO\t-\t",
+        "inventory\treserved_quantity\tint unsigned\tNO\t-\t",
+        "inventory_movements\tquantity_delta\tbigint\tNO\t-\t",
+        "product_media\tcontent_type\tvarchar(32)\tNO\tutf8mb4_0900_ai_ci\t",
+        "product_media\tcreated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED",
+        "product_media\tid\tbigint unsigned\tNO\t-\tauto_increment",
+        "product_media\timage_data\tmediumblob\tNO\t-\t",
+        "product_media\tposition\ttinyint unsigned\tNO\t-\t",
+        "product_media\tproduct_id\tbigint unsigned\tNO\t-\t",
+        "product_media\tstore_id\tbigint unsigned\tNO\t-\t",
+        "product_media\ttenant_id\tbigint unsigned\tNO\t-\t",
+        "product_media\tupdated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+        "products\tactive\ttinyint(1)\tNO\t-\t",
+        "products\timage_url\tvarchar(1000)\tYES\tutf8mb4_0900_ai_ci\t",
+        "products\tprice\tdecimal(13,2)\tNO\t-\t",
+        "products\tsku\tvarchar(80)\tNO\tutf8mb4_0900_ai_ci\t"
+      ],
+      "actual": [
+        "inventory\tquantity_on_hand\tint unsigned\tNO\t-\t",
+        "inventory\treserved_quantity\tint unsigned\tNO\t-\t",
+        "inventory_movements\tquantity_delta\tbigint\tNO\t-\t",
+        "product_media\tcontent_type\tvarchar(32)\tNO\tutf8mb4_0900_ai_ci\t",
+        "product_media\tcreated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED",
+        "product_media\tid\tbigint unsigned\tNO\t-\tauto_increment",
+        "product_media\timage_data\tmediumblob\tNO\t-\t",
+        "product_media\tposition\ttinyint unsigned\tNO\t-\t",
+        "product_media\tproduct_id\tbigint unsigned\tNO\t-\t",
+        "product_media\tstore_id\tbigint unsigned\tNO\t-\t",
+        "product_media\ttenant_id\tbigint unsigned\tNO\t-\t",
+        "product_media\tupdated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+        "products\tactive\ttinyint(1)\tNO\t-\t",
+        "products\timage_url\tvarchar(1000)\tYES\tutf8mb4_0900_ai_ci\t",
+        "products\tprice\tdecimal(13,2)\tNO\t-\t",
+        "products\tsku\tvarchar(80)\tNO\tutf8mb4_0900_ai_ci\t"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Schema: BTREE index definitions",
+      "expected": [
+        "inventory\t0\tproduct_id",
+        "inventory\t1\ttenant_id,store_id,product_id",
+        "inventory_movements\t0\tid",
+        "inventory_movements\t1\tactor_user_id",
+        "inventory_movements\t1\tproduct_id,created_at",
+        "inventory_movements\t1\ttenant_id,store_id,created_at",
+        "inventory_movements\t1\ttenant_id,store_id,product_id",
+        "product_media\t0\tid",
+        "product_media\t0\ttenant_id,store_id,product_id,position",
+        "products\t0\tid",
+        "products\t0\tstore_id,sku",
+        "products\t0\ttenant_id,store_id,id",
+        "products\t1\ttenant_id,store_id,active",
+        "products\t1\ttenant_id,store_id,category_id"
+      ],
+      "actual": [
+        "inventory\t0\tproduct_id",
+        "inventory\t1\ttenant_id,store_id,product_id",
+        "inventory_movements\t0\tid",
+        "inventory_movements\t1\tactor_user_id",
+        "inventory_movements\t1\tproduct_id,created_at",
+        "inventory_movements\t1\ttenant_id,store_id,created_at",
+        "inventory_movements\t1\ttenant_id,store_id,product_id",
+        "product_media\t0\tid",
+        "product_media\t0\ttenant_id,store_id,product_id,position",
+        "products\t0\tid",
+        "products\t0\tstore_id,sku",
+        "products\t0\ttenant_id,store_id,id",
+        "products\t1\ttenant_id,store_id,active",
+        "products\t1\ttenant_id,store_id,category_id"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Schema: scoped foreign keys and delete actions",
+      "expected": [
+        "inventory\tfk_inventory_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "inventory_movements\tfk_movements_actor\tusers\tSET NULL\tactor_user_id\tid",
+        "inventory_movements\tfk_movements_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "product_media\tfk_product_media_product\tproducts\tCASCADE\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "products\tfk_products_category\tcategories\tRESTRICT\ttenant_id,store_id,category_id\ttenant_id,store_id,id",
+        "products\tfk_products_store\tstores\tRESTRICT\ttenant_id,store_id\ttenant_id,id"
+      ],
+      "actual": [
+        "inventory\tfk_inventory_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "inventory_movements\tfk_movements_actor\tusers\tSET NULL\tactor_user_id\tid",
+        "inventory_movements\tfk_movements_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "product_media\tfk_product_media_product\tproducts\tCASCADE\ttenant_id,store_id,product_id\ttenant_id,store_id,id",
+        "products\tfk_products_category\tcategories\tRESTRICT\ttenant_id,store_id,category_id\ttenant_id,store_id,id",
+        "products\tfk_products_store\tstores\tRESTRICT\ttenant_id,store_id\ttenant_id,id"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Valid product inserted",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Product price and currency round-trip",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "12.34\tEUR"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "12.34\tEUR",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject empty SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject lowercase SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject whitespace SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject blank SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject trailing space SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject tab SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject trailing newline SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject non-ASCII SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject punctuation SKU",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_sku_format"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept 1-character SKU",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept 80-character SKU",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject 81-character SKU",
+      "expected": {
+        "mysql_errno": 1406,
+        "constraint_or_key": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1406 (22001) at line 2: Data too long for column 'sku' at row 1",
+        "mysql_errno": 1406,
+        "sqlstate": "22001"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject same-store SKU",
+      "expected": {
+        "mysql_errno": 1062,
+        "constraint_or_key": "uq_products_store_sku"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1-P24-A_1' for key 'products.uq_products_store_sku'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Allow same SKU in another store",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject active=-1",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_active"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_active' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject active=2",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_active"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_active' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject invalid product store scope",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_products_store"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject negative price",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_products_price"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_price' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject media scope: other store in tenant",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_product_media_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject media scope: other tenant",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_product_media_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject media scope: mismatched tenant/store",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_product_media_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject image position 0",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_position"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_position' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject image position 6",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_position"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_position' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Image size 0 bytes",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_size"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_size' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Image size 1 bytes",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Image size 262144 bytes",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "262144"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "262144",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Image size 262145 bytes",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_size"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_size' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject MIME 'image/png'",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_type"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject MIME 'IMAGE/WEBP'",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_type"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject MIME 'image/WebP'",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_type"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject MIME 'image/webp '",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_product_media_type"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept image position 1",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept image position 2",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept image position 3",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept image position 4",
+      "expected": {
+        "exit_code": 0,
+        "stdout": null
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject duplicate image position",
+      "expected": {
+        "mysql_errno": 1062,
+        "constraint_or_key": "uq_product_media_scope_position"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1-1-1-1' for key 'product_media.uq_product_media_scope_position'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Two independent sessions compete for position 5",
+      "expected": {
+        "holder": "commit",
+        "contender": 1062,
+        "overlap": true,
+        "position_5_rows": 1
+      },
+      "actual": {
+        "holder_connection_id": "78",
+        "holder": {
+          "exit_code": 0,
+          "stdout": "2026-12-08 23:10:21.382134",
+          "stderr": "",
+          "mysql_errno": null,
+          "sqlstate": null
+        },
+        "contender": {
+          "exit_code": 1,
+          "stdout": "79\t2026-12-08 23:10:17.465193",
+          "stderr": "ERROR 1062 (23000) at line 1: Duplicate entry '1-1-1-5' for key 'product_media.uq_product_media_scope_position'",
+          "mysql_errno": 1062,
+          "sqlstate": "23000"
+        },
+        "position_5_rows": "1"
+      },
+      "passed": true
+    },
+    {
+      "name": "Five image positions persisted",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n2\n3\n4\n5"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1\n2\n3\n4\n5",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Product delete cascades to media",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "0",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Cascade test rolled back",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "5",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Movement delta 4294967295 round-trip",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4294967295"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "4294967295",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Movement delta -4294967295 round-trip",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-4294967295"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "-4294967295",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject zero movement",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_movements_nonzero"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_movements_nonzero' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject wrong-store movement",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_movements_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTR)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject missing movement actor",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_movements_actor"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject wrong-store inventory",
+      "expected": {
+        "mysql_errno": 1452,
+        "constraint_or_key": "fk_inventory_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory`, CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject out-of-range inventory (-1,0)",
+      "expected": {
+        "mysql_errno": 1264,
+        "constraint_or_key": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'quantity_on_hand' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject out-of-range inventory (1,-1)",
+      "expected": {
+        "mysql_errno": 1264,
+        "constraint_or_key": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'reserved_quantity' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject out-of-range inventory (4294967296,0)",
+      "expected": {
+        "mysql_errno": 1264,
+        "constraint_or_key": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'quantity_on_hand' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject reservations above on-hand stock",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_inventory_reserved"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_inventory_reserved' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Reject reduction below reserved stock",
+      "expected": {
+        "mysql_errno": 3819,
+        "constraint_or_key": "chk_inventory_reserved"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_inventory_reserved' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Accept full unsigned stock with equal reservation and restrict product deletion",
+      "expected": {
+        "mysql_errno": 1451,
+        "constraint_or_key": "fk_inventory_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1451 (23000) at line 2: Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`inventory`, CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1451,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Movement history restricts product deletion",
+      "expected": {
+        "mysql_errno": 1451,
+        "constraint_or_key": "fk_movements_product"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1451 (23000) at line 2: Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTR)",
+        "mysql_errno": 1451,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    },
+    {
+      "name": "Second inventory row is rejected",
+      "expected": {
+        "mysql_errno": 1062,
+        "constraint_or_key": "PRIMARY"
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1' for key 'inventory.PRIMARY'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      },
+      "passed": true
+    }
+  ],
+  "statements": [
+    {
+      "sql": "SELECT DATABASE(), @@hostname, VERSION(), @@socket, @@SESSION.foreign_key_checks, @@SESSION.sql_mode, @@SESSION.transaction_isolation, CONNECTION_ID();",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "matjari_dev\tDESKTOP-FEQILQQ\t8.0.46-0ubuntu0.24.04.6\t/var/run/mysqld/mysqld.sock\t1\tONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION\tREPEATABLE-READ\t20",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SHOW CREATE TABLE products;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "products\tCREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_active` CHECK ((`active` in (0,1))),\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),\n  CONSTRAINT `chk_products_sku_format` CHECK (((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4'[^A-Z0-9_-]',_utf8mb4'c')))))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SHOW CREATE TABLE product_media;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "product_media\tCREATE TABLE `product_media` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `position` tinyint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_product_media_scope_position` (`tenant_id`,`store_id`,`product_id`,`position`),\n  CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_product_media_position` CHECK ((`position` between 1 and 5)),\n  CONSTRAINT `chk_product_media_size` CHECK ((length(`image_data`) between 1 and 262144)),\n  CONSTRAINT `chk_product_media_type` CHECK ((cast(`content_type` as char charset binary) = _binary'image/webp'))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SHOW CREATE TABLE inventory;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\tCREATE TABLE `inventory` (\n  `product_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `quantity_on_hand` int unsigned NOT NULL DEFAULT '0',\n  `reserved_quantity` int unsigned NOT NULL DEFAULT '0',\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`product_id`),\n  KEY `ix_inventory_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_inventory_reserved` CHECK ((`reserved_quantity` <= `quantity_on_hand`))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SHOW CREATE TABLE inventory_movements;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory_movements\tCREATE TABLE `inventory_movements` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `movement_type` enum('restock','sale','adjustment','return') NOT NULL,\n  `quantity_delta` bigint NOT NULL,\n  `note` varchar(500) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_movements_product_time` (`product_id`,`created_at`),\n  KEY `ix_movements_scope_time` (`tenant_id`,`store_id`,`created_at`),\n  KEY `fk_movements_product` (`tenant_id`,`store_id`,`product_id`),\n  KEY `fk_movements_actor` (`actor_user_id`),\n  CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_movements_nonzero` CHECK ((`quantity_delta` <> 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "\n            SELECT table_name, engine FROM information_schema.tables\n            WHERE table_schema=DATABASE() AND table_name IN ('products','product_media','inventory','inventory_movements');\n        ",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\tInnoDB\ninventory_movements\tInnoDB\nproduct_media\tInnoDB\nproducts\tInnoDB",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "\n            SELECT table_name, constraint_name, enforced FROM information_schema.table_constraints\n            WHERE constraint_schema=DATABASE() AND table_name IN ('products','product_media','inventory','inventory_movements')\n              AND constraint_type='CHECK';\n        ",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\tchk_inventory_reserved\tYES\ninventory_movements\tchk_movements_nonzero\tYES\nproduct_media\tchk_product_media_position\tYES\nproduct_media\tchk_product_media_size\tYES\nproduct_media\tchk_product_media_type\tYES\nproducts\tchk_products_active\tYES\nproducts\tchk_products_price\tYES\nproducts\tchk_products_sku_format\tYES",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "\n            SELECT table_name, column_name, column_type, is_nullable,\n                   COALESCE(collation_name, '-'), extra\n            FROM information_schema.columns\n            WHERE table_schema=DATABASE() AND table_name IN ('products','product_media','inventory','inventory_movements');\n        ",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\tproduct_id\tbigint unsigned\tNO\t-\t\ninventory\ttenant_id\tbigint unsigned\tNO\t-\t\ninventory\tstore_id\tbigint unsigned\tNO\t-\t\ninventory\tquantity_on_hand\tint unsigned\tNO\t-\t\ninventory\treserved_quantity\tint unsigned\tNO\t-\t\ninventory\tupdated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)\ninventory_movements\tid\tbigint unsigned\tNO\t-\tauto_increment\ninventory_movements\ttenant_id\tbigint unsigned\tNO\t-\t\ninventory_movements\tstore_id\tbigint unsigned\tNO\t-\t\ninventory_movements\tproduct_id\tbigint unsigned\tNO\t-\t\ninventory_movements\tactor_user_id\tbigint unsigned\tYES\t-\t\ninventory_movements\tmovement_type\tenum('restock','sale','adjustment','return')\tNO\tutf8mb4_0900_ai_ci\t\ninventory_movements\tquantity_delta\tbigint\tNO\t-\t\ninventory_movements\tnote\tvarchar(500)\tYES\tutf8mb4_0900_ai_ci\t\ninventory_movements\tcreated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED\nproduct_media\tid\tbigint unsigned\tNO\t-\tauto_increment\nproduct_media\ttenant_id\tbigint unsigned\tNO\t-\t\nproduct_media\tstore_id\tbigint unsigned\tNO\t-\t\nproduct_media\tproduct_id\tbigint unsigned\tNO\t-\t\nproduct_media\tposition\ttinyint unsigned\tNO\t-\t\nproduct_media\tcontent_type\tvarchar(32)\tNO\tutf8mb4_0900_ai_ci\t\nproduct_media\timage_data\tmediumblob\tNO\t-\t\nproduct_media\tcreated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED\nproduct_media\tupdated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)\nproducts\tid\tbigint unsigned\tNO\t-\tauto_increment\nproducts\ttenant_id\tbigint unsigned\tNO\t-\t\nproducts\tstore_id\tbigint unsigned\tNO\t-\t\nproducts\tcategory_id\tbigint unsigned\tYES\t-\t\nproducts\tsku\tvarchar(80)\tNO\tutf8mb4_0900_ai_ci\t\nproducts\tname\tvarchar(220)\tNO\tutf8mb4_0900_ai_ci\t\nproducts\tdescription\ttext\tYES\tutf8mb4_0900_ai_ci\t\nproducts\timage_url\tvarchar(1000)\tYES\tutf8mb4_0900_ai_ci\t\nproducts\tprice\tdecimal(13,2)\tNO\t-\t\nproducts\tcurrency\tchar(3)\tNO\tutf8mb4_0900_ai_ci\t\nproducts\tactive\ttinyint(1)\tNO\t-\t\nproducts\tcreated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED\nproducts\tupdated_at\tdatetime(3)\tNO\t-\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "\n            SELECT table_name, MIN(non_unique), GROUP_CONCAT(column_name ORDER BY seq_in_index)\n            FROM information_schema.statistics\n            WHERE table_schema=DATABASE() AND table_name IN ('products','product_media','inventory','inventory_movements') AND index_type='BTREE'\n            GROUP BY table_name, index_name;\n        ",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\t1\ttenant_id,store_id,product_id\ninventory\t0\tproduct_id\ninventory_movements\t1\tactor_user_id\ninventory_movements\t1\ttenant_id,store_id,product_id\ninventory_movements\t1\tproduct_id,created_at\ninventory_movements\t1\ttenant_id,store_id,created_at\ninventory_movements\t0\tid\nproduct_media\t0\tid\nproduct_media\t0\ttenant_id,store_id,product_id,position\nproducts\t1\ttenant_id,store_id,category_id\nproducts\t1\ttenant_id,store_id,active\nproducts\t0\tid\nproducts\t0\ttenant_id,store_id,id\nproducts\t0\tstore_id,sku",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "\n            SELECT r.table_name, r.constraint_name, r.referenced_table_name, r.delete_rule,\n                   GROUP_CONCAT(k.column_name ORDER BY k.ordinal_position),\n                   GROUP_CONCAT(k.referenced_column_name ORDER BY k.ordinal_position)\n            FROM information_schema.referential_constraints r\n            JOIN information_schema.key_column_usage k\n              ON k.constraint_schema=r.constraint_schema AND k.table_name=r.table_name\n             AND k.constraint_name=r.constraint_name\n            WHERE r.constraint_schema=DATABASE() AND r.table_name IN ('products','product_media','inventory','inventory_movements')\n              AND k.referenced_table_schema=DATABASE()\n            GROUP BY r.table_name,r.constraint_name,r.referenced_table_name,r.delete_rule;\n        ",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "inventory\tfk_inventory_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id\ninventory_movements\tfk_movements_actor\tusers\tSET NULL\tactor_user_id\tid\ninventory_movements\tfk_movements_product\tproducts\tRESTRICT\ttenant_id,store_id,product_id\ttenant_id,store_id,id\nproduct_media\tfk_product_media_product\tproducts\tCASCADE\ttenant_id,store_id,product_id\ttenant_id,store_id,id\nproducts\tfk_products_category\tcategories\tRESTRICT\ttenant_id,store_id,category_id\ttenant_id,store_id,id\nproducts\tfk_products_store\tstores\tRESTRICT\ttenant_id,store_id\ttenant_id,id",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM tenants WHERE slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "0",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO tenants (name,slug) VALUES (CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO tenants (name,slug) VALUES (CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO stores (tenant_id,name,slug) SELECT id,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6131' USING utf8mb4) FROM tenants WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO stores (tenant_id,name,slug) SELECT id,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6132' USING utf8mb4) FROM tenants WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO stores (tenant_id,name,slug) SELECT id,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6231' USING utf8mb4) FROM tenants WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT tenant_id,id FROM stores WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6131' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1\t1",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT tenant_id,id FROM stores WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6132' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1\t2",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT tenant_id,id FROM stores WHERE slug=CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6231' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "2\t3",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'5032342d415f31' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT id FROM products WHERE tenant_id=1 AND store_id=1 AND name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND sku=CONVERT(X'5032342d415f31' USING utf8mb4);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nSELECT price,currency FROM products WHERE id=1;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "12.34\tEUR",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'616263' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'412042' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'20' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'41424320' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'410942' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'4142430a' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'c389' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'41422e43' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_sku_format' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'58' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'5858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1406 (22001) at line 2: Data too long for column 'sku' at row 1",
+        "mysql_errno": 1406,
+        "sqlstate": "22001"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'5032342d415f31' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1-P24-A_1' for key 'products.uq_products_store_sku'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,2,CONVERT(X'5032342d415f31' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',0);",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'414354495645' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',-1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_active' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'414354495645' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',2);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_active' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (2,1,CONVERT(X'4241442d53434f5045' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),12.34,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO products (tenant_id,store_id,sku,name,price,currency,active) VALUES (1,1,CONVERT(X'4241442d5052494345' USING utf8mb4),CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4),-0.01,'EUR',1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_products_price' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,2,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (2,3,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (2,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`product_media`, CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,0,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_position' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,6,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_position' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',0));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_size' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1)); SELECT OCTET_LENGTH(image_data) FROM product_media WHERE id=LAST_INSERT_ID();",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',262144)); SELECT OCTET_LENGTH(image_data) FROM product_media WHERE id=LAST_INSERT_ID();",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "262144",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',262145));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_size' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f706e67' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'494d4147452f57454250' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f57656250' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f7765627020' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_product_media_type' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "INSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,2,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,3,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "INSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,4,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,1,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1-1-1-1' for key 'product_media.uq_product_media_scope_position'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "SET SESSION innodb_lock_wait_timeout=8; SELECT CONNECTION_ID(), NOW(6); INSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,5,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "79\t2026-12-08 23:10:17.465193",
+        "stderr": "ERROR 1062 (23000) at line 1: Duplicate entry '1-1-1-5' for key 'product_media.uq_product_media_scope_position'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO product_media (tenant_id,store_id,product_id,position,content_type,image_data) VALUES (1,1,1,5,CONVERT(X'696d6167652f77656270' USING utf8mb4),REPEAT(_binary'x',1));\nSELECT CONNECTION_ID(); DO SLEEP(4); SELECT NOW(6); COMMIT;\n",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "2026-12-08 23:10:21.382134",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      },
+      "first_output": "78"
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM product_media WHERE product_id=1 AND position=5;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nSELECT position FROM product_media WHERE product_id=1 ORDER BY position;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "1\n2\n3\n4\n5",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nDELETE FROM products WHERE id=1 AND tenant_id=1 AND store_id=1; SELECT COUNT(*) FROM product_media WHERE product_id=1;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "0",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nSELECT COUNT(*) FROM product_media WHERE product_id=1;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "5",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,1,1,NULL,'adjustment',4294967295,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4)); SELECT quantity_delta FROM inventory_movements WHERE id=LAST_INSERT_ID();",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "4294967295",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,1,1,NULL,'adjustment',-4294967295,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4)); SELECT quantity_delta FROM inventory_movements WHERE id=LAST_INSERT_ID();",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "-4294967295",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,1,1,NULL,'adjustment',0,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_movements_nonzero' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,2,1,NULL,'adjustment',1,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTR)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "SELECT COUNT(*) FROM users WHERE id=0;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "0",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,1,1,0,'adjustment',1,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4));",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,2,1,1,0);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1452 (23000) at line 2: Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`inventory`, CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1452,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,-1,0);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'quantity_on_hand' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,1,-1);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'reserved_quantity' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,4294967296,0);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1264 (22003) at line 2: Out of range value for column 'quantity_on_hand' at row 1",
+        "mysql_errno": 1264,
+        "sqlstate": "22003"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,1,2);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_inventory_reserved' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,5,4); UPDATE inventory SET quantity_on_hand=3 WHERE product_id=1;",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 3819 (HY000) at line 2: Check constraint 'chk_inventory_reserved' is violated.",
+        "mysql_errno": 3819,
+        "sqlstate": "HY000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,4294967295,4294967295); DELETE FROM products WHERE id=1;",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1451 (23000) at line 2: Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`inventory`, CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)",
+        "mysql_errno": 1451,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory_movements (tenant_id,store_id,product_id,actor_user_id,movement_type,quantity_delta,note) VALUES (1,1,1,NULL,'adjustment',1,CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4)); DELETE FROM products WHERE id=1;",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1451 (23000) at line 2: Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`inventory_movements`, CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTR)",
+        "mysql_errno": 1451,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION;\nINSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,0,0);INSERT INTO inventory (tenant_id,store_id,product_id,quantity_on_hand,reserved_quantity) VALUES (1,1,1,1,0);",
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "ERROR 1062 (23000) at line 2: Duplicate entry '1' for key 'inventory.PRIMARY'",
+        "mysql_errno": 1062,
+        "sqlstate": "23000"
+      }
+    },
+    {
+      "sql": "START TRANSACTION; DELETE p FROM products p JOIN stores s ON s.id=p.store_id AND s.tenant_id=p.tenant_id JOIN tenants t ON t.id=s.tenant_id WHERE p.name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND s.name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND s.slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6131' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6132' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6231' USING utf8mb4)) AND t.name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND t.slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4)); DELETE s FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND s.slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6131' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6132' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6231' USING utf8mb4)) AND t.name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND t.slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4)); DELETE FROM tenants WHERE name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4)); COMMIT;",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    },
+    {
+      "sql": "SELECT (SELECT COUNT(*) FROM tenants WHERE name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d61' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d62' USING utf8mb4))),(SELECT COUNT(*) FROM stores WHERE name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4) AND slug IN (CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6131' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6132' USING utf8mb4), CONVERT(X'7032342d63666335663165323665613634653064386232353035326532636534616265332d6231' USING utf8mb4))),(SELECT COUNT(*) FROM products WHERE name=CONVERT(X'7032342d6366633566316532366561363465306438623235303532653263653461626533' USING utf8mb4));",
+      "actual": {
+        "exit_code": 0,
+        "stdout": "0\t0\t0",
+        "stderr": "",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    }
+  ],
+  "unexpected_errors": [],
+  "environment": {
+    "database": "matjari_dev",
+    "hostname": "DESKTOP-FEQILQQ",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "server_socket": "/var/run/mysqld/mysqld.sock",
+    "foreign_key_checks": "1",
+    "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "isolation": "REPEATABLE-READ",
+    "preflight_connection_id": "20"
+  },
+  "cleanup": {
+    "verified": true,
+    "remaining_tenants_stores_products": [
+      0,
+      0,
+      0
+    ]
+  },
+  "summary": {
+    "passed": 61,
+    "failed": 0,
+    "unexpected_errors": 0
+  },
+  "finished_at": "2026-12-08T21:10:22.655927+00:00"
+}

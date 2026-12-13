@@ -1,0 +1,425 @@
+{
+  "container": "matjari-p132-b5b8093e8c",
+  "volume": "matjari-p132-b5b8093e8c-data",
+  "stages": {
+    "backup": {
+      "bytes": 22007702,
+      "sha256": "241d9a26788eaf5c7d6f0b399976d12ebf42edcb057c0c37236bc00c7d3b9de8",
+      "tables": [
+        "audit_logs",
+        "cart_items",
+        "carts",
+        "categories",
+        "customer_addresses",
+        "customers",
+        "events",
+        "inventory",
+        "inventory_movements",
+        "order_items",
+        "orders",
+        "payments",
+        "products",
+        "store_categories",
+        "store_media",
+        "stores",
+        "tenant_memberships",
+        "tenants",
+        "users"
+      ],
+      "completed": true,
+      "selectionDirectives": 0
+    },
+    "identity": [
+      "matjari_shared",
+      "matjari-p132-b5b8093e8c",
+      "8.0.46",
+      "1",
+      "1",
+      "REPEATABLE-READ"
+    ],
+    "restored": {
+      "schema": {
+        "audit_logs": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `audit_logs` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `entity_type` varchar(60) NOT NULL,\n  `entity_id` bigint unsigned DEFAULT NULL,\n  `action` varchar(70) NOT NULL,\n  `details` json DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_audit_tenant_time` (`tenant_id`,`created_at`),\n  KEY `ix_audit_actor_time` (`actor_user_id`,`created_at`),\n  CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_audit_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "cart_items": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `cart_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `cart_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_cart_product` (`cart_id`,`product_id`),\n  KEY `ix_cart_items_product_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,\n  CONSTRAINT `fk_cart_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_cart_quantity` CHECK ((`quantity` > 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "carts": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `carts` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `customer_id` bigint unsigned NOT NULL,\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_carts_customer` (`customer_id`),\n  CONSTRAINT `fk_carts_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "categories": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_categories_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_categories_store_slug` (`store_id`,`slug`),\n  CONSTRAINT `fk_categories_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "customer_addresses": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `customer_addresses` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `customer_id` bigint unsigned NOT NULL,\n  `label` varchar(60) DEFAULT NULL,\n  `recipient_name` varchar(160) NOT NULL,\n  `line1` varchar(255) NOT NULL,\n  `line2` varchar(255) DEFAULT NULL,\n  `city` varchar(120) NOT NULL,\n  `country` varchar(120) NOT NULL,\n  `postal_code` varchar(30) DEFAULT NULL,\n  `is_default` tinyint(1) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `ix_addresses_customer` (`customer_id`),\n  CONSTRAINT `fk_addresses_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "customers": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `customers` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `user_id` bigint unsigned NOT NULL,\n  `phone` varchar(30) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_customers_user` (`user_id`),\n  CONSTRAINT `fk_customers_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "events": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `events` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `store_id` bigint unsigned DEFAULT NULL,\n  `customer_id` bigint unsigned DEFAULT NULL,\n  `event_type` varchar(70) NOT NULL,\n  `event_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `metadata` json DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `ix_events_time` (`event_time`),\n  KEY `ix_events_tenant_time` (`tenant_id`,`event_time`),\n  KEY `ix_events_store_time` (`tenant_id`,`store_id`,`event_time`),\n  KEY `ix_events_customer_time` (`customer_id`,`event_time`),\n  CONSTRAINT `fk_events_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_events_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_events_store_tenant` CHECK (((`store_id` is null) or (`tenant_id` is not null)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "inventory": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `inventory` (\n  `product_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `quantity_on_hand` int unsigned NOT NULL DEFAULT '0',\n  `reserved_quantity` int unsigned NOT NULL DEFAULT '0',\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`product_id`),\n  KEY `ix_inventory_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_inventory_reserved` CHECK ((`reserved_quantity` <= `quantity_on_hand`))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "inventory_movements": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `inventory_movements` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `movement_type` enum('restock','sale','adjustment','return') NOT NULL,\n  `quantity_delta` int NOT NULL,\n  `note` varchar(500) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_movements_product_time` (`product_id`,`created_at`),\n  KEY `ix_movements_scope_time` (`tenant_id`,`store_id`,`created_at`),\n  KEY `fk_movements_product` (`tenant_id`,`store_id`,`product_id`),\n  KEY `fk_movements_actor` (`actor_user_id`),\n  CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_movements_nonzero` CHECK ((`quantity_delta` <> 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "order_items": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `order_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `order_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `product_name_snapshot` varchar(220) NOT NULL,\n  `sku_snapshot` varchar(80) NOT NULL,\n  `unit_price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `line_total` decimal(15,2) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `ix_order_items_order` (`tenant_id`,`store_id`,`order_id`),\n  KEY `ix_order_items_product` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_order_items_order` FOREIGN KEY (`tenant_id`, `store_id`, `order_id`) REFERENCES `orders` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_order_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_order_items_values` CHECK (((`unit_price` >= 0) and (`quantity` > 0) and (`line_total` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "orders": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `orders` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `checkout_reference` char(36) NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `customer_id` bigint unsigned NOT NULL,\n  `status` enum('pending','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',\n  `payment_status` enum('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',\n  `currency` char(3) NOT NULL,\n  `subtotal` decimal(15,2) NOT NULL,\n  `shipping_amount` decimal(15,2) NOT NULL DEFAULT '0.00',\n  `total_amount` decimal(15,2) NOT NULL,\n  `shipping_name` varchar(160) DEFAULT NULL,\n  `shipping_address` text,\n  `placed_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_orders_scope_id` (`tenant_id`,`store_id`,`id`),\n  KEY `ix_orders_customer_time` (`customer_id`,`placed_at`),\n  KEY `ix_orders_store_time` (`tenant_id`,`store_id`,`placed_at`),\n  KEY `ix_orders_checkout_ref` (`checkout_reference`),\n  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_orders_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_orders_totals` CHECK (((`subtotal` >= 0) and (`shipping_amount` >= 0) and (`total_amount` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "payments": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `payments` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `order_id` bigint unsigned NOT NULL,\n  `method` enum('demo','cash_on_delivery','manual') NOT NULL DEFAULT 'demo',\n  `status` enum('pending','succeeded','failed','refunded') NOT NULL DEFAULT 'pending',\n  `amount` decimal(15,2) NOT NULL,\n  `currency` char(3) NOT NULL,\n  `reference_code` varchar(120) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_payments_order` (`order_id`),\n  CONSTRAINT `fk_payments_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_payments_amount` CHECK ((`amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "products": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "store_categories": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `store_categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_store_categories_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "store_media": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `store_media` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`store_id`),\n  CONSTRAINT `fk_store_media_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_store_media_size` CHECK ((length(`image_data`) <= 262144)),\n  CONSTRAINT `chk_store_media_type` CHECK ((`content_type` = _utf8mb4'image/webp'))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "stores": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `stores` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `description` text,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `store_category_id` bigint unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_stores_slug` (`slug`),\n  UNIQUE KEY `uq_stores_tenant_id` (`tenant_id`,`id`),\n  KEY `ix_stores_tenant_status` (`tenant_id`,`status`),\n  KEY `ix_stores_category_status` (`store_category_id`,`status`,`id`),\n  CONSTRAINT `fk_stores_store_category` FOREIGN KEY (`store_category_id`) REFERENCES `store_categories` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_stores_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=1998 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "tenant_memberships": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `tenant_memberships` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `user_id` bigint unsigned NOT NULL,\n  `role` enum('owner','seller') NOT NULL DEFAULT 'seller',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`user_id`),\n  KEY `ix_memberships_user` (`user_id`),\n  CONSTRAINT `fk_memberships_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_memberships_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "tenants": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `tenants` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `plan` enum('starter','business','enterprise') NOT NULL DEFAULT 'starter',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tenants_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=1199 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "users": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `users` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `full_name` varchar(160) NOT NULL,\n  `email` varchar(254) NOT NULL,\n  `password_hash` varchar(255) NOT NULL,\n  `platform_role` enum('customer','platform_admin') NOT NULL DEFAULT 'customer',\n  `status` enum('active','disabled') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_users_email` (`email`)\n) ENGINE=InnoDB AUTO_INCREMENT=110001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        }
+      },
+      "data": {
+        "audit_logs": {
+          "count": 2,
+          "sha256": "5412a19386565ccbae39f9470f3147f3ee645b59d9ea94174b479304ba52727e"
+        },
+        "cart_items": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "carts": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "categories": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "customer_addresses": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "customers": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "events": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inventory": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inventory_movements": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "order_items": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "orders": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "payments": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "products": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "store_categories": {
+          "count": 9,
+          "sha256": "64361250dc5327ad85dd22ebb4abdaedcdade51211fb182ce905fd4f5bf62cd5"
+        },
+        "store_media": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stores": {
+          "count": 1000,
+          "sha256": "3d5164c3fd06ba4f56295750dc2ac7ebe8a04044cad26c1e4151f5a66061627b"
+        },
+        "tenant_memberships": {
+          "count": 20001,
+          "sha256": "b775bd5df0fcc7f56ade2a809735d6ea3f3fc353ab5b08d1c09f1066f2252388"
+        },
+        "tenants": {
+          "count": 200,
+          "sha256": "b7b9620bd204c4744be1994c161fabb1adf4bd691c07f781fefab74c4889e93c"
+        },
+        "users": {
+          "count": 100002,
+          "sha256": "8bccd111add4f2bc855c732c256426a76aff290b5fe62f2084130ae7737f21ef"
+        }
+      },
+      "orphanCounts": {
+        "audit_logs.fk_audit_actor": 0,
+        "audit_logs.fk_audit_tenant": 0,
+        "cart_items.fk_cart_items_cart": 0,
+        "cart_items.fk_cart_items_product": 0,
+        "carts.fk_carts_customer": 0,
+        "categories.fk_categories_store": 0,
+        "customer_addresses.fk_addresses_customer": 0,
+        "customers.fk_customers_user": 0,
+        "events.fk_events_customer": 0,
+        "events.fk_events_store": 0,
+        "inventory.fk_inventory_product": 0,
+        "inventory_movements.fk_movements_actor": 0,
+        "inventory_movements.fk_movements_product": 0,
+        "order_items.fk_order_items_order": 0,
+        "order_items.fk_order_items_product": 0,
+        "orders.fk_orders_customer": 0,
+        "orders.fk_orders_store": 0,
+        "payments.fk_payments_order": 0,
+        "products.fk_products_category": 0,
+        "products.fk_products_store": 0,
+        "store_media.fk_store_media_store": 0,
+        "stores.fk_stores_store_category": 0,
+        "stores.fk_stores_tenant": 0,
+        "tenant_memberships.fk_memberships_tenant": 0,
+        "tenant_memberships.fk_memberships_user": 0
+      }
+    },
+    "applying": "010",
+    "005": {
+      "file": "005_proposed_product_media.sql",
+      "sha256": "dd33e3833ab16f736c2983b468be28cb123de2c5a58e99bcb6a4c5ae34b0a43e",
+      "verified": true
+    },
+    "006": {
+      "file": "006_proposed_inventory_movement_delta.sql",
+      "sha256": "eb47a2ed1d0b0e149c0ea4fb4d7ec94253979bbacdf39489a477eb1230249f39",
+      "verified": true
+    },
+    "007": {
+      "file": "007_proposed_product_constraints.sql",
+      "sha256": "49844ce83d1edb429b403c84e40606342fcb85f26e7d0d0209c9dfc509636758",
+      "verified": true
+    },
+    "008": {
+      "file": "008_proposed_inventory_adjustment_requests.sql",
+      "sha256": "ac61c0685fdfaa4c48466693f4d8c380f745d5d9c6495b08d205fbc63c5e0adb",
+      "verified": true
+    },
+    "009": {
+      "file": "009_proposed_product_search_outbox.sql",
+      "sha256": "4736800dd4260ec785d548e8b1db79ce093f13d8749b672a7b983f051553071d",
+      "verified": true
+    },
+    "010": {
+      "file": "010_proposed_products_store_newest_index.sql",
+      "sha256": "4cf771789a6e05b61eab943580574538e4e7091b5c663a9cf830f8fc53c4ffc3",
+      "verified": true
+    },
+    "migrated": {
+      "schema": {
+        "audit_logs": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `audit_logs` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `entity_type` varchar(60) NOT NULL,\n  `entity_id` bigint unsigned DEFAULT NULL,\n  `action` varchar(70) NOT NULL,\n  `details` json DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_audit_tenant_time` (`tenant_id`,`created_at`),\n  KEY `ix_audit_actor_time` (`actor_user_id`,`created_at`),\n  CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_audit_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "cart_items": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `cart_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `cart_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_cart_product` (`cart_id`,`product_id`),\n  KEY `ix_cart_items_product_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,\n  CONSTRAINT `fk_cart_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_cart_quantity` CHECK ((`quantity` > 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "carts": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `carts` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `customer_id` bigint unsigned NOT NULL,\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_carts_customer` (`customer_id`),\n  CONSTRAINT `fk_carts_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "categories": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_categories_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_categories_store_slug` (`store_id`,`slug`),\n  CONSTRAINT `fk_categories_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "customer_addresses": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `customer_addresses` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `customer_id` bigint unsigned NOT NULL,\n  `label` varchar(60) DEFAULT NULL,\n  `recipient_name` varchar(160) NOT NULL,\n  `line1` varchar(255) NOT NULL,\n  `line2` varchar(255) DEFAULT NULL,\n  `city` varchar(120) NOT NULL,\n  `country` varchar(120) NOT NULL,\n  `postal_code` varchar(30) DEFAULT NULL,\n  `is_default` tinyint(1) NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `ix_addresses_customer` (`customer_id`),\n  CONSTRAINT `fk_addresses_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "customers": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `customers` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `user_id` bigint unsigned NOT NULL,\n  `phone` varchar(30) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_customers_user` (`user_id`),\n  CONSTRAINT `fk_customers_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "events": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `events` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `store_id` bigint unsigned DEFAULT NULL,\n  `customer_id` bigint unsigned DEFAULT NULL,\n  `event_type` varchar(70) NOT NULL,\n  `event_time` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `metadata` json DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `ix_events_time` (`event_time`),\n  KEY `ix_events_tenant_time` (`tenant_id`,`event_time`),\n  KEY `ix_events_store_time` (`tenant_id`,`store_id`,`event_time`),\n  KEY `ix_events_customer_time` (`customer_id`,`event_time`),\n  CONSTRAINT `fk_events_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_events_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_events_store_tenant` CHECK (((`store_id` is null) or (`tenant_id` is not null)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "inventory": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `inventory` (\n  `product_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `quantity_on_hand` int unsigned NOT NULL DEFAULT '0',\n  `reserved_quantity` int unsigned NOT NULL DEFAULT '0',\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`product_id`),\n  KEY `ix_inventory_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_inventory_reserved` CHECK ((`reserved_quantity` <= `quantity_on_hand`))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "inventory_adjustment_requests": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `inventory_adjustment_requests` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `actor_user_id` bigint unsigned NOT NULL,\n  `idempotency_key` varbinary(128) NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `request_fingerprint` binary(32) NOT NULL,\n  `response_body` json NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`store_id`,`actor_user_id`,`idempotency_key`),\n  KEY `ix_adjustment_requests_product` (`tenant_id`,`store_id`,`product_id`),\n  KEY `ix_adjustment_requests_actor` (`actor_user_id`),\n  CONSTRAINT `fk_adjustment_requests_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_adjustment_requests_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_adjustment_requests_body` CHECK ((json_type(`response_body`) = _utf8mb4'OBJECT')),\n  CONSTRAINT `chk_adjustment_requests_key` CHECK ((length(`idempotency_key`) between 1 and 128))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "inventory_movements": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `inventory_movements` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `movement_type` enum('restock','sale','adjustment','return') NOT NULL,\n  `quantity_delta` bigint NOT NULL,\n  `note` varchar(500) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_movements_product_time` (`product_id`,`created_at`),\n  KEY `ix_movements_scope_time` (`tenant_id`,`store_id`,`created_at`),\n  KEY `fk_movements_product` (`tenant_id`,`store_id`,`product_id`),\n  KEY `fk_movements_actor` (`actor_user_id`),\n  CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_movements_nonzero` CHECK ((`quantity_delta` <> 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "order_items": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `order_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `order_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `product_name_snapshot` varchar(220) NOT NULL,\n  `sku_snapshot` varchar(80) NOT NULL,\n  `unit_price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `line_total` decimal(15,2) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `ix_order_items_order` (`tenant_id`,`store_id`,`order_id`),\n  KEY `ix_order_items_product` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_order_items_order` FOREIGN KEY (`tenant_id`, `store_id`, `order_id`) REFERENCES `orders` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_order_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_order_items_values` CHECK (((`unit_price` >= 0) and (`quantity` > 0) and (`line_total` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "orders": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `orders` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `checkout_reference` char(36) NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `customer_id` bigint unsigned NOT NULL,\n  `status` enum('pending','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',\n  `payment_status` enum('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',\n  `currency` char(3) NOT NULL,\n  `subtotal` decimal(15,2) NOT NULL,\n  `shipping_amount` decimal(15,2) NOT NULL DEFAULT '0.00',\n  `total_amount` decimal(15,2) NOT NULL,\n  `shipping_name` varchar(160) DEFAULT NULL,\n  `shipping_address` text,\n  `placed_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_orders_scope_id` (`tenant_id`,`store_id`,`id`),\n  KEY `ix_orders_customer_time` (`customer_id`,`placed_at`),\n  KEY `ix_orders_store_time` (`tenant_id`,`store_id`,`placed_at`),\n  KEY `ix_orders_checkout_ref` (`checkout_reference`),\n  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_orders_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_orders_totals` CHECK (((`subtotal` >= 0) and (`shipping_amount` >= 0) and (`total_amount` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "payments": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `payments` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `order_id` bigint unsigned NOT NULL,\n  `method` enum('demo','cash_on_delivery','manual') NOT NULL DEFAULT 'demo',\n  `status` enum('pending','succeeded','failed','refunded') NOT NULL DEFAULT 'pending',\n  `amount` decimal(15,2) NOT NULL,\n  `currency` char(3) NOT NULL,\n  `reference_code` varchar(120) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_payments_order` (`order_id`),\n  CONSTRAINT `fk_payments_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_payments_amount` CHECK ((`amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "product_media": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `product_media` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `position` tinyint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_product_media_scope_position` (`tenant_id`,`store_id`,`product_id`,`position`),\n  CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_product_media_position` CHECK ((`position` between 1 and 5)),\n  CONSTRAINT `chk_product_media_size` CHECK ((length(`image_data`) between 1 and 262144)),\n  CONSTRAINT `chk_product_media_type` CHECK ((cast(`content_type` as char charset binary) = _binary'image/webp'))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "product_search_outbox": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `product_search_outbox` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `revision` bigint unsigned NOT NULL,\n  `event_type` enum('upsert','tombstone') NOT NULL,\n  `payload_version` smallint unsigned NOT NULL DEFAULT '1',\n  `payload` json NOT NULL,\n  `state` enum('pending','leased','delivered','dead') NOT NULL DEFAULT 'pending',\n  `attempt_count` int unsigned NOT NULL DEFAULT '0',\n  `available_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `lease_token` binary(16) DEFAULT NULL,\n  `lease_expires_at` datetime(3) DEFAULT NULL,\n  `last_error_code` varchar(64) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `delivered_at` datetime(3) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_product_search_revision` (`tenant_id`,`store_id`,`product_id`,`revision`),\n  KEY `ix_product_search_ready` (`state`,`available_at`,`id`),\n  KEY `ix_product_search_leases` (`state`,`lease_expires_at`,`id`),\n  KEY `ix_product_search_retention` (`state`,`delivered_at`,`id`),\n  CONSTRAINT `chk_product_search_delivery` CHECK ((((`state` = _utf8mb4'delivered') and (`delivered_at` is not null)) or ((`state` <> _utf8mb4'delivered') and (`delivered_at` is null)))),\n  CONSTRAINT `chk_product_search_lease` CHECK ((((`state` = _utf8mb4'leased') and (`lease_token` is not null) and (`lease_expires_at` is not null)) or ((`state` <> _utf8mb4'leased') and (`lease_token` is null) and (`lease_expires_at` is null)))),\n  CONSTRAINT `chk_product_search_payload` CHECK ((json_type(`payload`) = _utf8mb4'OBJECT')),\n  CONSTRAINT `chk_product_search_revision` CHECK (((`revision` > 0) and (`payload_version` > 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "products": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `search_revision` bigint unsigned NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  KEY `ix_products_store_active_newest` (`tenant_id`,`store_id`,`active`,`created_at` DESC,`id` DESC),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_active` CHECK ((`active` in (0,1))),\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),\n  CONSTRAINT `chk_products_sku_format` CHECK (((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4'[^A-Z0-9_-]',_utf8mb4'c')))))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "store_categories": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `store_categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_store_categories_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "store_media": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `store_media` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`store_id`),\n  CONSTRAINT `fk_store_media_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_store_media_size` CHECK ((length(`image_data`) <= 262144)),\n  CONSTRAINT `chk_store_media_type` CHECK ((`content_type` = _utf8mb4'image/webp'))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "stores": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `stores` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `description` text,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `store_category_id` bigint unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_stores_slug` (`slug`),\n  UNIQUE KEY `uq_stores_tenant_id` (`tenant_id`,`id`),\n  KEY `ix_stores_tenant_status` (`tenant_id`,`status`),\n  KEY `ix_stores_category_status` (`store_category_id`,`status`,`id`),\n  CONSTRAINT `fk_stores_store_category` FOREIGN KEY (`store_category_id`) REFERENCES `store_categories` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_stores_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=1998 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "tenant_memberships": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `tenant_memberships` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `user_id` bigint unsigned NOT NULL,\n  `role` enum('owner','seller') NOT NULL DEFAULT 'seller',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`user_id`),\n  KEY `ix_memberships_user` (`user_id`),\n  CONSTRAINT `fk_memberships_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_memberships_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "tenants": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `tenants` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `plan` enum('starter','business','enterprise') NOT NULL DEFAULT 'starter',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tenants_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=1199 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        },
+        "users": {
+          "engine": "InnoDB",
+          "ddl": "CREATE TABLE `users` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `full_name` varchar(160) NOT NULL,\n  `email` varchar(254) NOT NULL,\n  `password_hash` varchar(255) NOT NULL,\n  `platform_role` enum('customer','platform_admin') NOT NULL DEFAULT 'customer',\n  `status` enum('active','disabled') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_users_email` (`email`)\n) ENGINE=InnoDB AUTO_INCREMENT=110001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        }
+      },
+      "originalDataUnchanged": true,
+      "orphanCounts": {
+        "audit_logs.fk_audit_actor": 0,
+        "audit_logs.fk_audit_tenant": 0,
+        "cart_items.fk_cart_items_cart": 0,
+        "cart_items.fk_cart_items_product": 0,
+        "carts.fk_carts_customer": 0,
+        "categories.fk_categories_store": 0,
+        "customer_addresses.fk_addresses_customer": 0,
+        "customers.fk_customers_user": 0,
+        "events.fk_events_customer": 0,
+        "events.fk_events_store": 0,
+        "inventory.fk_inventory_product": 0,
+        "inventory_adjustment_requests.fk_adjustment_requests_actor": 0,
+        "inventory_adjustment_requests.fk_adjustment_requests_product": 0,
+        "inventory_movements.fk_movements_actor": 0,
+        "inventory_movements.fk_movements_product": 0,
+        "order_items.fk_order_items_order": 0,
+        "order_items.fk_order_items_product": 0,
+        "orders.fk_orders_customer": 0,
+        "orders.fk_orders_store": 0,
+        "payments.fk_payments_order": 0,
+        "product_media.fk_product_media_product": 0,
+        "products.fk_products_category": 0,
+        "products.fk_products_store": 0,
+        "store_media.fk_store_media_store": 0,
+        "stores.fk_stores_store_category": 0,
+        "stores.fk_stores_tenant": 0,
+        "tenant_memberships.fk_memberships_tenant": 0,
+        "tenant_memberships.fk_memberships_user": 0
+      }
+    },
+    "smoke": {
+      "scope": {
+        "nonmember": 403,
+        "wrongStore": 404
+      },
+      "creation": {
+        "http": 201,
+        "newestCatalogueHttp": 200,
+        "initialQuantity": 5,
+        "price": "12.34",
+        "state": "pending",
+        "event_type": "upsert",
+        "revision": "1"
+      },
+      "adjustment": {
+        "statuses": [
+          201,
+          201,
+          409,
+          409
+        ],
+        "balance": 8,
+        "reserved": 2,
+        "receiptCount": 1,
+        "movementDeltas": [
+          5,
+          3
+        ]
+      },
+      "outboxFailure": {
+        "http": 500,
+        "injected": 1,
+        "rollbackVerified": true
+      }
+    },
+    "verified": {
+      "originalDataUnchangedAfterSmoke": true,
+      "newTableCounts": {
+        "product_media": 0,
+        "inventory_adjustment_requests": 0,
+        "product_search_outbox": 0
+      }
+    },
+    "stopped": true
+  },
+  "image": "mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b"
+}

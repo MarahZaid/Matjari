@@ -1,0 +1,2382 @@
+{
+  "version": "mysql:8.4.13",
+  "imageDigest": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "stages": {
+    "10000": {
+      "fixture": {
+        "seed": 28102,
+        "prng": "Python random.Random MT19937",
+        "products": 10000,
+        "source": "provisional 40 tenants / 200 stores; no Orders or Events data",
+        "tables": {
+          "tenants": {
+            "rows": 40,
+            "sha256": "9f63e55a89045b863b034fda6b782f301503e60fad9c847d6011a9aeb277b4f8",
+            "columns": "id,name,slug,status"
+          },
+          "stores": {
+            "rows": 200,
+            "sha256": "690350ac1db8187c6ad67c9e0f5f8a3806a8624092661093c842af6b70863b3a",
+            "columns": "id,tenant_id,name,slug,currency,status"
+          },
+          "categories": {
+            "rows": 1200,
+            "sha256": "9f8c1fa6f545b0163ce2eddf5bae20cdf57175c99228175c0c6c9570bb645abc",
+            "columns": "id,tenant_id,store_id,name,slug"
+          },
+          "products": {
+            "rows": 10000,
+            "sha256": "01c779f844c3bd9a0bb36f741ffcf64fe7f3c6c5bfe89098a19f75de29a9f649",
+            "columns": "id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at"
+          },
+          "inventory": {
+            "rows": 9790,
+            "sha256": "43ed5ae666a4009d6664cbafb9b6cc4bbd6fa85720653804e371af1f5b827c79",
+            "columns": "product_id,tenant_id,store_id,quantity_on_hand,reserved_quantity"
+          }
+        }
+      },
+      "load": {
+        "container": "matjari-bench-p9p10-20261211181217-10000-load",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 1.0981844930001898,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 4.14081820499996,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 6.964001344999815,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 23.36164514200027,
+            "rows": 10000
+          },
+          "inventory": {
+            "seconds": 19.349837925999964,
+            "rows": 9790
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "5dcfde272bae6a701cbb4d95a1b8ed280b2991615486e44aaf056f001ab02462",
+          "inventory": "25b8f84f36402b230ff6c96f0274ededd4cca5e306da73935dfff79af03c08e8"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t1589248\t475136\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t2637824\t4177920\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "insert": {
+        "container": "matjari-bench-p9p10-20261211181217-10000-insert",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 0.3024416480002401,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 1.0778812399994422,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 4.611891718999686,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 19.02274762900015,
+            "rows": 10000
+          },
+          "inventory": {
+            "seconds": 15.8033722149994,
+            "rows": 9790
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "5dcfde272bae6a701cbb4d95a1b8ed280b2991615486e44aaf056f001ab02462",
+          "inventory": "25b8f84f36402b230ff6c96f0274ededd4cca5e306da73935dfff79af03c08e8"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t16384\t16384\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t2637824\t4177920\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "sqlGate": {
+        "innodbTables": 22,
+        "largeIdAndPrice": [
+          "9223372036854775809",
+          "99999999999.99"
+        ]
+      },
+      "crossEngineGate": {
+        "index": "matjari-bench-p9p10-20261211181217-bigid-v001",
+        "realElasticsearch": {
+          "rows": 2,
+          "secondsIncludingRefresh": 1.0668214030001764,
+          "docsPerSecond": 1.8747280419904262
+        },
+        "api": {
+          "newest": [
+            {
+              "id": "9223372036854775809",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            },
+            {
+              "id": "9007199254740993",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            }
+          ],
+          "relevance": [
+            {
+              "id": "9223372036854775809",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            },
+            {
+              "id": "9007199254740993",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            }
+          ]
+        },
+        "note": "Network-disabled API hydrates captured Elasticsearch candidates through real MySQL"
+      }
+    },
+    "100000": {
+      "fixture": {
+        "seed": 28102,
+        "prng": "Python random.Random MT19937",
+        "products": 100000,
+        "source": "provisional 40 tenants / 200 stores; no Orders or Events data",
+        "tables": {
+          "tenants": {
+            "rows": 40,
+            "sha256": "9f63e55a89045b863b034fda6b782f301503e60fad9c847d6011a9aeb277b4f8",
+            "columns": "id,name,slug,status"
+          },
+          "stores": {
+            "rows": 200,
+            "sha256": "690350ac1db8187c6ad67c9e0f5f8a3806a8624092661093c842af6b70863b3a",
+            "columns": "id,tenant_id,name,slug,currency,status"
+          },
+          "categories": {
+            "rows": 1200,
+            "sha256": "9f8c1fa6f545b0163ce2eddf5bae20cdf57175c99228175c0c6c9570bb645abc",
+            "columns": "id,tenant_id,store_id,name,slug"
+          },
+          "products": {
+            "rows": 100000,
+            "sha256": "d7438701c71c3778b84b7a53487584be6130f69659acd02cccb6bbd6b40d6403",
+            "columns": "id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at"
+          },
+          "inventory": {
+            "rows": 97941,
+            "sha256": "4ce125900df19188ac2131fcdfea58e96feb57891cd080dae74af05ef09ea219",
+            "columns": "product_id,tenant_id,store_id,quantity_on_hand,reserved_quantity"
+          }
+        }
+      },
+      "load": {
+        "container": "matjari-bench-p9p10-20261211181217-100000-load",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 0.33587325400003465,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 1.4746064580003804,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 2.549058146999414,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 49.201092413999504,
+            "rows": 100000
+          },
+          "inventory": {
+            "seconds": 42.180680151999695,
+            "rows": 97941
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "7495651300c59135bcb2b832cac0e94720ed35803a72e202f44890863e5e18ad",
+          "inventory": "9bfca7109b59c069a039c9c47e05d56ee57491c64c109477dbf0df74a07156c0"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t2637824\t2637824\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t18399232\t23134208\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "insert": {
+        "container": "matjari-bench-p9p10-20261211181217-100000-insert",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 0.3683093999998164,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 0.8728316080005243,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 3.9251393009999447,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 58.003318837000734,
+            "rows": 100000
+          },
+          "inventory": {
+            "seconds": 32.39364219199979,
+            "rows": 97941
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "7495651300c59135bcb2b832cac0e94720ed35803a72e202f44890863e5e18ad",
+          "inventory": "9bfca7109b59c069a039c9c47e05d56ee57491c64c109477dbf0df74a07156c0"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t6832128\t4734976\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t17350656\t22085632\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "queryMatrix": {
+        "baseline": {
+          "browse_1": {
+            "samplesMs": [
+              44.395,
+              44.675,
+              41.986,
+              45.941,
+              45.319,
+              42.974,
+              44.433,
+              43.279,
+              45.649,
+              56.044
+            ],
+            "medianMs": 44.554,
+            "digest": "4457c5c7079eedc44ff996be4e2b88d89c7ffeed91ec58e1049debc91f8215d4",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 20,\\n        \"filtered\": \"0.26\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"2.00\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"103K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=796 rows=21) (actual time=48.6..48.6 rows=21 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 21 row(s) per chunk  (cost=796 rows=7802) (actual time=48.6..48.6 rows=21 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1))  (cost=796 rows=7802) (actual time=0.0645..44.1 rows=20803 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=796 rows=7802) (actual time=0.0619..41.4 rows=22155 loops=1)\\n\n"
+          },
+          "browse_50": {
+            "samplesMs": [
+              1.169,
+              1.027,
+              2.522,
+              1.415,
+              1.28,
+              1.606,
+              1.059,
+              1.044,
+              0.916,
+              1.361
+            ],
+            "medianMs": 1.2245,
+            "digest": "aff21449d1bfbee927bccf5a167ce31cfa51bd6d9b98a0e6511166418db797cc",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"98.00\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"ix_products_store_active\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\"\\n        ],\\n        \"key_length\": \"17\",\\n        \"ref\": [\\n          \"const\",\\n          \"const\",\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 280,\\n        \"rows_produced_per_join\": 280,\\n        \"filtered\": \"100.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"70.00\",\\n          \"eval_cost\": \"28.00\",\\n          \"prefix_cost\": \"98.00\",\\n          \"data_read_per_join\": \"1M\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 50) and (`matjari_benchmark`.`products`.`tenant_id` = 10)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=98 rows=21) (actual time=1.01..1.02 rows=21 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 21 row(s) per chunk  (cost=98 rows=280) (actual time=1.01..1.02 rows=21 loops=1)\\n        -> Index lookup on products using ix_products_store_active (tenant_id=10, store_id=50, active=1)  (cost=98 rows=280) (actual time=0.0928..0.923 rows=280 loops=1)\\n\n"
+          },
+          "browse_175": {
+            "samplesMs": [
+              0.916,
+              0.93,
+              0.772,
+              0.91,
+              0.941,
+              0.926,
+              0.743,
+              0.866,
+              0.7,
+              0.914
+            ],
+            "medianMs": 0.912,
+            "digest": "044e06bdff5dd3cf1c563782b341f324b463e0048750267031a0fef0ddf31bd9",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"18.55\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"ix_products_store_active\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\"\\n        ],\\n        \"key_length\": \"17\",\\n        \"ref\": [\\n          \"const\",\\n          \"const\",\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 53,\\n        \"rows_produced_per_join\": 53,\\n        \"filtered\": \"100.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"13.25\",\\n          \"eval_cost\": \"5.30\",\\n          \"prefix_cost\": \"18.55\",\\n          \"data_read_per_join\": \"274K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 175) and (`matjari_benchmark`.`products`.`tenant_id` = 35)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=18.6 rows=21) (actual time=0.169..0.172 rows=21 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 21 row(s) per chunk  (cost=18.6 rows=53) (actual time=0.168..0.17 rows=21 loops=1)\\n        -> Index lookup on products using ix_products_store_active (tenant_id=35, store_id=175, active=1)  (cost=18.6 rows=53) (actual time=0.0328..0.144 rows=53 loops=1)\\n\n"
+          },
+          "price": {
+            "samplesMs": [
+              43.91,
+              44.003,
+              39.31,
+              41.298,
+              41.264,
+              41.552,
+              39.387,
+              40.677,
+              38.366,
+              39.274
+            ],
+            "medianMs": 40.9705,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"0.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"0.02\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"1K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150)) order by `matjari_benchmark`.`products`.`price`,`matjari_benchmark`.`products`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=794 rows=21) (actual time=40.7..40.7 rows=0 loops=1)\\n    -> Sort: products.price, products.id, limit input to 21 row(s) per chunk  (cost=794 rows=7802) (actual time=40.7..40.7 rows=0 loops=1)\\n        -> Filter: ((products.currency = 'USD') and (products.`active` = 1) and (products.tenant_id = 1) and (products.price between 10 and 150))  (cost=794 rows=7802) (actual time=40.7..40.7 rows=0 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=794 rows=7802) (actual time=0.0767..38.8 rows=22155 loops=1)\\n\n"
+          },
+          "category_price": {
+            "samplesMs": [
+              41.567,
+              41.452,
+              40.742,
+              38.873,
+              40.008,
+              56.207,
+              40.342,
+              40.632,
+              39.445,
+              41.482
+            ],
+            "medianMs": 40.687,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"0.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"0.01\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"416\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`category_id` = 1) and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`category_id` = 1) and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150)) order by `matjari_benchmark`.`products`.`price`,`matjari_benchmark`.`products`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=794 rows=21) (actual time=43.4..43.4 rows=0 loops=1)\\n    -> Sort: products.price, products.id, limit input to 21 row(s) per chunk  (cost=794 rows=7802) (actual time=43.4..43.4 rows=0 loops=1)\\n        -> Filter: ((products.currency = 'USD') and (products.category_id = 1) and (products.`active` = 1) and (products.tenant_id = 1) and (products.price between 10 and 150))  (cost=794 rows=7802) (actual time=43.4..43.4 rows=0 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=794 rows=7802) (actual time=0.126..41.5 rows=22155 loops=1)\\n\n"
+          },
+          "prefix_tenant": {
+            "samplesMs": [
+              6.826,
+              8.957,
+              6.399,
+              7.309,
+              8.042,
+              8.739,
+              6.08,
+              7.538,
+              6.316,
+              7.46
+            ],
+            "medianMs": 7.3845,
+            "digest": "bc7a5d0caad6351675c7ed300e84294d0ade734a9e60b9c920a6238af0c113d2",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"4992.81\"\\n    },\\n    \"table\": {\\n      \"table_name\": \"products\",\\n      \"access_type\": \"ref\",\\n      \"possible_keys\": [\\n        \"uq_products_scope_id\",\\n        \"ix_products_store_active\",\\n        \"ix_products_category\"\\n      ],\\n      \"key\": \"ix_products_store_active\",\\n      \"used_key_parts\": [\\n        \"tenant_id\"\\n      ],\\n      \"key_length\": \"8\",\\n      \"ref\": [\\n        \"const\"\\n      ],\\n      \"rows_examined_per_scan\": 49548,\\n      \"rows_produced_per_join\": 49548,\\n      \"filtered\": \"100.00\",\\n      \"using_index\": true,\\n      \"cost_info\": {\\n        \"read_cost\": \"38.01\",\\n        \"eval_cost\": \"4954.80\",\\n        \"prefix_cost\": \"4992.81\",\\n        \"data_read_per_join\": \"250M\"\\n      },\\n      \"used_columns\": [\\n        \"tenant_id\"\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select count(0) AS `COUNT(*)` from `matjari_benchmark`.`products` where (`matjari_benchmark`.`products`.`tenant_id` = 1)\n",
+            "actualPlan": "-> Aggregate: count(0)  (cost=9948 rows=1) (actual time=9.13..9.13 rows=1 loops=1)\\n    -> Covering index lookup on products using ix_products_store_active (tenant_id=1)  (cost=4993 rows=49548) (actual time=0.353..7.01 rows=47346 loops=1)\\n\n"
+          },
+          "prefix_store": {
+            "samplesMs": [
+              4.244,
+              3.436,
+              2.979,
+              2.856,
+              4.041,
+              3.632,
+              3.512,
+              3.096,
+              3.075,
+              4.824
+            ],
+            "medianMs": 3.474,
+            "digest": "af0c05b1986fe3d40ca533f66d15147845fcb52b1c3f884f30e9b1a0e1fdf55b",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"858.46\"\\n    },\\n    \"table\": {\\n      \"table_name\": \"products\",\\n      \"access_type\": \"ref\",\\n      \"possible_keys\": [\\n        \"uq_products_scope_id\",\\n        \"uq_products_store_sku\",\\n        \"ix_products_store_active\",\\n        \"ix_products_category\"\\n      ],\\n      \"key\": \"uq_products_store_sku\",\\n      \"used_key_parts\": [\\n        \"store_id\"\\n      ],\\n      \"key_length\": \"8\",\\n      \"ref\": [\\n        \"const\"\\n      ],\\n      \"rows_examined_per_scan\": 7802,\\n      \"rows_produced_per_join\": 7802,\\n      \"filtered\": \"100.00\",\\n      \"using_index\": true,\\n      \"cost_info\": {\\n        \"read_cost\": \"78.26\",\\n        \"eval_cost\": \"780.20\",\\n        \"prefix_cost\": \"858.46\",\\n        \"data_read_per_join\": \"39M\"\\n      },\\n      \"used_columns\": [\\n        \"store_id\"\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select count(0) AS `COUNT(*)` from `matjari_benchmark`.`products` where (`matjari_benchmark`.`products`.`store_id` = 1)\n",
+            "actualPlan": "-> Aggregate: count(0)  (cost=1639 rows=1) (actual time=4.17..4.17 rows=1 loops=1)\\n    -> Covering index lookup on products using uq_products_store_sku (store_id=1)  (cost=858 rows=7802) (actual time=0.078..3.33 rows=22155 loops=1)\\n\n"
+          },
+          "availability": {
+            "samplesMs": [
+              38.208,
+              41.641,
+              39.621,
+              42.519,
+              42.733,
+              40.124,
+              42.966,
+              43.651,
+              40.882,
+              40.183
+            ],
+            "medianMs": 41.2615,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\"\\n            ],\\n            \"key\": \"uq_products_store_sku\",\\n            \"used_key_parts\": [\\n              \"store_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"const\"\\n            ],\\n            \"rows_examined_per_scan\": 7802,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"0.00\",\\n            \"cost_info\": {\\n              \"read_cost\": \"794.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1574.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.01\",\\n              \"prefix_cost\": \"1574.53\",\\n              \"data_read_per_join\": \"4\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1575 rows=21) (actual time=40.7..40.7 rows=0 loops=1)\\n    -> Nested loop inner join  (cost=1575 rows=3507) (actual time=40.7..40.7 rows=0 loops=1)\\n        -> Sort: p.price, p.id  (cost=794 rows=7802) (actual time=40.7..40.7 rows=0 loops=1)\\n            -> Filter: ((p.currency = 'USD') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=794 rows=7802) (actual time=40.7..40.7 rows=0 loops=1)\\n                -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=794 rows=7802) (actual time=0.0523..39 rows=22155 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and ((i.quantity_on_hand - i.reserved_quantity) > 0))  (cost=0.452 rows=0.45) (never executed)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.452 rows=1) (never executed)\\n\n"
+          },
+          "offset": {
+            "samplesMs": [
+              55.458,
+              46.921,
+              77.882,
+              54.846,
+              46.749,
+              50.73,
+              45.98,
+              48.43,
+              48.825,
+              46.554
+            ],
+            "medianMs": 48.6275,
+            "digest": "55d98758027c67d4e7c0b5f99103a1f8c7dc45b6f830aea841df347097842593",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 20,\\n        \"filtered\": \"0.26\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"2.00\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"103K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 1000,20\n",
+            "actualPlan": "-> Limit/Offset: 20/1000 row(s)  (cost=796 rows=20) (actual time=48.1..48.2 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 1020 row(s) per chunk  (cost=796 rows=7802) (actual time=48..48.1 rows=1020 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1))  (cost=796 rows=7802) (actual time=0.0557..41 rows=20803 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=796 rows=7802) (actual time=0.0542..38.9 rows=22155 loops=1)\\n\n"
+          },
+          "keyset": {
+            "samplesMs": [
+              44.387,
+              44.306,
+              46.616,
+              45.26,
+              41.906,
+              43.711,
+              43.378,
+              46.299,
+              42.459,
+              45.657
+            ],
+            "medianMs": 44.3465,
+            "digest": "55d98758027c67d4e7c0b5f99103a1f8c7dc45b6f830aea841df347097842593",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"PRIMARY\",\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 7,\\n        \"filtered\": \"0.09\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"0.71\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"36K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`created_at` < TIMESTAMP'2026-01-27 18:00:00.052') or ((`matjari_benchmark`.`products`.`created_at` = TIMESTAMP'2026-01-27 18:00:00.052') and (`matjari_benchmark`.`products`.`id` < 12570))))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`created_at` < TIMESTAMP'2026-01-27 18:00:00.052') or ((`matjari_benchmark`.`products`.`created_at` = TIMESTAMP'2026-01-27 18:00:00.052') and (`matjari_benchmark`.`products`.`id` < 12570)))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+            "actualPlan": "-> Limit: 20 row(s)  (cost=795 rows=20) (actual time=48.9..48.9 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 20 row(s) per chunk  (cost=795 rows=7802) (actual time=48.9..48.9 rows=20 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1) and ((products.created_at < TIMESTAMP'2026-01-27 18:00:00.052') or ((products.created_at = TIMESTAMP'2026-01-27 18:00:00.052') and (products.id < 12570))))  (cost=795 rows=7802) (actual time=0.0593..44.7 rows=19803 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=795 rows=7802) (actual time=0.0564..41.4 rows=22155 loops=1)\\n\n"
+          }
+        },
+        "newest": {
+          "browse_1": {
+            "samplesMs": [
+              0.821,
+              0.693,
+              0.688,
+              0.618,
+              0.636,
+              1.283,
+              0.941,
+              1.112,
+              0.822,
+              1.078
+            ],
+            "medianMs": 0.8214999999999999,
+            "digest": "4457c5c7079eedc44ff996be4e2b88d89c7ffeed91ec58e1049debc91f8215d4",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_newest\"\\n        ],\\n        \"key\": \"bench_newest\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\"\\n        ],\\n        \"key_length\": \"17\",\\n        \"rows_examined_per_scan\": 40870,\\n        \"rows_produced_per_join\": 20,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"2.00\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"103K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=9.97e+6 rows=21) (actual time=0.0965..0.1 rows=21 loops=1)\\n    -> Index range scan on products using bench_newest over (tenant_id = 1 AND store_id = 1 AND active = 1), with index condition: ((products.`active` = 1) and (products.store_id = 1) and (products.tenant_id = 1))  (cost=9.97e+6 rows=40870) (actual time=0.0877..0.091 rows=21 loops=1)\\n\n"
+          },
+          "browse_50": {
+            "samplesMs": [
+              0.848,
+              0.864,
+              0.852,
+              0.544,
+              0.631,
+              0.812,
+              0.527,
+              0.653,
+              0.52,
+              0.781
+            ],
+            "medianMs": 0.7170000000000001,
+            "digest": "aff21449d1bfbee927bccf5a167ce31cfa51bd6d9b98a0e6511166418db797cc",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"98.00\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_newest\"\\n        ],\\n        \"key\": \"bench_newest\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\"\\n        ],\\n        \"key_length\": \"17\",\\n        \"ref\": [\\n          \"const\",\\n          \"const\",\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 280,\\n        \"rows_produced_per_join\": 280,\\n        \"filtered\": \"100.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"70.00\",\\n          \"eval_cost\": \"28.00\",\\n          \"prefix_cost\": \"98.00\",\\n          \"data_read_per_join\": \"1M\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 50) and (`matjari_benchmark`.`products`.`tenant_id` = 10)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=98 rows=21) (actual time=0.0809..0.0853 rows=21 loops=1)\\n    -> Index lookup on products using bench_newest (tenant_id=10, store_id=50, active=1)  (cost=98 rows=280) (actual time=0.0801..0.0833 rows=21 loops=1)\\n\n"
+          },
+          "browse_175": {
+            "samplesMs": [
+              0.756,
+              0.538,
+              0.483,
+              0.644,
+              1.052,
+              1.014,
+              0.873,
+              0.755,
+              0.691,
+              0.953
+            ],
+            "medianMs": 0.7555000000000001,
+            "digest": "044e06bdff5dd3cf1c563782b341f324b463e0048750267031a0fef0ddf31bd9",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"18.55\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_newest\"\\n        ],\\n        \"key\": \"bench_newest\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\"\\n        ],\\n        \"key_length\": \"17\",\\n        \"ref\": [\\n          \"const\",\\n          \"const\",\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 53,\\n        \"rows_produced_per_join\": 53,\\n        \"filtered\": \"100.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"13.25\",\\n          \"eval_cost\": \"5.30\",\\n          \"prefix_cost\": \"18.55\",\\n          \"data_read_per_join\": \"274K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 175) and (`matjari_benchmark`.`products`.`tenant_id` = 35)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=18.6 rows=21) (actual time=0.0354..0.0745 rows=21 loops=1)\\n    -> Index lookup on products using bench_newest (tenant_id=35, store_id=175, active=1)  (cost=18.6 rows=53) (actual time=0.0348..0.0723 rows=21 loops=1)\\n\n"
+          },
+          "prefix_tenant": {
+            "samplesMs": [
+              6.81,
+              6.991,
+              6.225,
+              8.462,
+              6.481,
+              6.843,
+              6.647,
+              7.255,
+              7.099,
+              7.038
+            ],
+            "medianMs": 6.917,
+            "digest": "bc7a5d0caad6351675c7ed300e84294d0ade734a9e60b9c920a6238af0c113d2",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"4992.81\"\\n    },\\n    \"table\": {\\n      \"table_name\": \"products\",\\n      \"access_type\": \"ref\",\\n      \"possible_keys\": [\\n        \"uq_products_scope_id\",\\n        \"ix_products_store_active\",\\n        \"ix_products_category\",\\n        \"bench_newest\"\\n      ],\\n      \"key\": \"ix_products_store_active\",\\n      \"used_key_parts\": [\\n        \"tenant_id\"\\n      ],\\n      \"key_length\": \"8\",\\n      \"ref\": [\\n        \"const\"\\n      ],\\n      \"rows_examined_per_scan\": 49548,\\n      \"rows_produced_per_join\": 49548,\\n      \"filtered\": \"100.00\",\\n      \"using_index\": true,\\n      \"cost_info\": {\\n        \"read_cost\": \"38.01\",\\n        \"eval_cost\": \"4954.80\",\\n        \"prefix_cost\": \"4992.81\",\\n        \"data_read_per_join\": \"250M\"\\n      },\\n      \"used_columns\": [\\n        \"tenant_id\"\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select count(0) AS `COUNT(*)` from `matjari_benchmark`.`products` where (`matjari_benchmark`.`products`.`tenant_id` = 1)\n",
+            "actualPlan": "-> Aggregate: count(0)  (cost=9948 rows=1) (actual time=8.71..8.71 rows=1 loops=1)\\n    -> Covering index lookup on products using ix_products_store_active (tenant_id=1)  (cost=4993 rows=49548) (actual time=0.407..6.88 rows=47346 loops=1)\\n\n"
+          },
+          "prefix_store": {
+            "samplesMs": [
+              3.353,
+              3.13,
+              3.617,
+              4.546,
+              5.387,
+              3.919,
+              4.609,
+              3.929,
+              4.319,
+              5.059
+            ],
+            "medianMs": 4.124,
+            "digest": "af0c05b1986fe3d40ca533f66d15147845fcb52b1c3f884f30e9b1a0e1fdf55b",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"858.46\"\\n    },\\n    \"table\": {\\n      \"table_name\": \"products\",\\n      \"access_type\": \"ref\",\\n      \"possible_keys\": [\\n        \"uq_products_scope_id\",\\n        \"uq_products_store_sku\",\\n        \"ix_products_store_active\",\\n        \"ix_products_category\",\\n        \"bench_newest\"\\n      ],\\n      \"key\": \"uq_products_store_sku\",\\n      \"used_key_parts\": [\\n        \"store_id\"\\n      ],\\n      \"key_length\": \"8\",\\n      \"ref\": [\\n        \"const\"\\n      ],\\n      \"rows_examined_per_scan\": 7802,\\n      \"rows_produced_per_join\": 7802,\\n      \"filtered\": \"100.00\",\\n      \"using_index\": true,\\n      \"cost_info\": {\\n        \"read_cost\": \"78.26\",\\n        \"eval_cost\": \"780.20\",\\n        \"prefix_cost\": \"858.46\",\\n        \"data_read_per_join\": \"39M\"\\n      },\\n      \"used_columns\": [\\n        \"store_id\"\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select count(0) AS `COUNT(*)` from `matjari_benchmark`.`products` where (`matjari_benchmark`.`products`.`store_id` = 1)\n",
+            "actualPlan": "-> Aggregate: count(0)  (cost=1639 rows=1) (actual time=3.93..3.93 rows=1 loops=1)\\n    -> Covering index lookup on products using uq_products_store_sku (store_id=1)  (cost=858 rows=7802) (actual time=0.0681..3.03 rows=22155 loops=1)\\n\n"
+          },
+          "offset": {
+            "samplesMs": [
+              46.591,
+              47.003,
+              46.008,
+              46.752,
+              47.958,
+              47.046,
+              44.686,
+              55.708,
+              52.381,
+              47.254
+            ],
+            "medianMs": 47.0245,
+            "digest": "55d98758027c67d4e7c0b5f99103a1f8c7dc45b6f830aea841df347097842593",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_newest\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 20,\\n        \"filtered\": \"0.26\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"2.00\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"103K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1)) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 1000,20\n",
+            "actualPlan": "-> Limit/Offset: 20/1000 row(s)  (cost=796 rows=20) (actual time=1087..1087 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 1020 row(s) per chunk  (cost=796 rows=7802) (actual time=1087..1087 rows=1020 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1))  (cost=796 rows=7802) (actual time=0.0628..78.8 rows=20803 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=796 rows=7802) (actual time=0.0604..74 rows=22155 loops=1)\\n\n"
+          },
+          "keyset": {
+            "samplesMs": [
+              1.193,
+              0.789,
+              0.637,
+              0.57,
+              0.667,
+              0.843,
+              0.657,
+              0.604,
+              0.615,
+              0.944
+            ],
+            "medianMs": 0.662,
+            "digest": "55d98758027c67d4e7c0b5f99103a1f8c7dc45b6f830aea841df347097842593",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1574.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"PRIMARY\",\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_newest\"\\n        ],\\n        \"key\": \"bench_newest\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\",\\n          \"created_at\",\\n          \"id\"\\n        ],\\n        \"key_length\": \"32\",\\n        \"rows_examined_per_scan\": 37927,\\n        \"rows_produced_per_join\": 7,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`created_at` < TIMESTAMP'2026-01-27 18:00:00.052') or ((`matjari_benchmark`.`products`.`created_at` = TIMESTAMP'2026-01-27 18:00:00.052') and (`matjari_benchmark`.`products`.`id` < 12570))))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"794.25\",\\n          \"eval_cost\": \"0.71\",\\n          \"prefix_cost\": \"1574.45\",\\n          \"data_read_per_join\": \"36K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`created_at` < TIMESTAMP'2026-01-27 18:00:00.052') or ((`matjari_benchmark`.`products`.`created_at` = TIMESTAMP'2026-01-27 18:00:00.052') and (`matjari_benchmark`.`products`.`id` < 12570)))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+            "actualPlan": "-> Limit: 20 row(s)  (cost=24.5e+6 rows=20) (actual time=0.0894..0.0936 rows=20 loops=1)\\n    -> Index range scan on products using bench_newest over (tenant_id = 1 AND store_id = 1 AND active = 1 AND created_at = '2026-01-27 18:00:00.052' AND 12570 < id) OR (tenant_id = 1 AND store_id = 1 AND active = 1 AND '2026-01-27 18:00:00.052' < created_at), with index condition: ((products.`active` = 1) and (products.store_id = 1) and (products.tenant_id = 1) and ((products.created_at < TIMESTAMP'2026-01-27 18:00:00.052') or ((products.created_at = TIMESTAMP'2026-01-27 18:00:00.052') and (products.id < 12570))))  (cost=24.5e+6 rows=37927) (actual time=0.0885..0.0922 rows=20 loops=1)\\n\n"
+          }
+        },
+        "price": {
+          "price": {
+            "samplesMs": [
+              1.243,
+              0.562,
+              0.856,
+              0.509,
+              0.378,
+              0.453,
+              0.365,
+              0.364,
+              0.369,
+              0.548
+            ],
+            "medianMs": 0.481,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"0.71\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_price\"\\n        ],\\n        \"key\": \"bench_price\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\",\\n          \"currency\",\\n          \"price\"\\n        ],\\n        \"key_length\": \"35\",\\n        \"rows_examined_per_scan\": 1,\\n        \"rows_produced_per_join\": 1,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"0.61\",\\n          \"eval_cost\": \"0.10\",\\n          \"prefix_cost\": \"0.71\",\\n          \"data_read_per_join\": \"5K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150)) order by `matjari_benchmark`.`products`.`price`,`matjari_benchmark`.`products`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=0.71 rows=1) (actual time=0.016..0.016 rows=0 loops=1)\\n    -> Index range scan on products using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'USD' AND 10.00 <= price <= 150.00), with index condition: ((products.currency = 'USD') and (products.`active` = 1) and (products.store_id = 1) and (products.tenant_id = 1) and (products.price between 10 and 150))  (cost=0.71 rows=1) (actual time=0.0152..0.0152 rows=0 loops=1)\\n\n"
+          },
+          "availability": {
+            "samplesMs": [
+              1.363,
+              1.013,
+              1.063,
+              1.096,
+              0.74,
+              0.623,
+              1.164,
+              0.57,
+              0.55,
+              0.878
+            ],
+            "medianMs": 0.9455,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1.06\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"range\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\",\\n              \"bench_price\"\\n            ],\\n            \"key\": \"bench_price\",\\n            \"used_key_parts\": [\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"active\",\\n              \"currency\",\\n              \"price\"\\n            ],\\n            \"key_length\": \"35\",\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 1,\\n            \"filtered\": \"100.00\",\\n            \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.61\",\\n              \"eval_cost\": \"0.10\",\\n              \"prefix_cost\": \"0.71\",\\n              \"data_read_per_join\": \"5K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ]\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.25\",\\n              \"eval_cost\": \"0.04\",\\n              \"prefix_cost\": \"1.06\",\\n              \"data_read_per_join\": \"21\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1.06 rows=0.45) (actual time=0.0219..0.0219 rows=0 loops=1)\\n    -> Nested loop inner join  (cost=1.06 rows=0.45) (actual time=0.0211..0.0211 rows=0 loops=1)\\n        -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'USD' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'USD') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=0.71 rows=1) (actual time=0.0202..0.0202 rows=0 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and ((i.quantity_on_hand - i.reserved_quantity) > 0))  (cost=0.295 rows=0.45) (never executed)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.295 rows=1) (never executed)\\n\n"
+          }
+        },
+        "category": {
+          "category_price": {
+            "samplesMs": [
+              0.721,
+              0.459,
+              0.476,
+              0.604,
+              0.472,
+              0.437,
+              0.367,
+              0.454,
+              0.944,
+              1.006
+            ],
+            "medianMs": 0.474,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"0.71\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_category\"\\n        ],\\n        \"key\": \"bench_category\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"active\",\\n          \"currency\",\\n          \"price\"\\n        ],\\n        \"key_length\": \"44\",\\n        \"rows_examined_per_scan\": 1,\\n        \"rows_produced_per_join\": 1,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`category_id` = 1) and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"0.61\",\\n          \"eval_cost\": \"0.10\",\\n          \"prefix_cost\": \"0.71\",\\n          \"data_read_per_join\": \"5K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`currency` = 'USD') and (`matjari_benchmark`.`products`.`category_id` = 1) and (`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and (`matjari_benchmark`.`products`.`price` between 10 and 150)) order by `matjari_benchmark`.`products`.`price`,`matjari_benchmark`.`products`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=0.71 rows=1) (actual time=0.0156..0.0156 rows=0 loops=1)\\n    -> Index range scan on products using bench_category over (tenant_id = 1 AND store_id = 1 AND category_id = 1 AND active = 1 AND currency = 'USD' AND 10.00 <= price <= 150.00), with index condition: ((products.currency = 'USD') and (products.category_id = 1) and (products.`active` = 1) and (products.store_id = 1) and (products.tenant_id = 1) and (products.price between 10 and 150))  (cost=0.71 rows=1) (actual time=0.0148..0.0148 rows=0 loops=1)\\n\n"
+          }
+        },
+        "writeMaintenance": {
+          "physically_absent": {
+            "buildSeconds": null,
+            "samplesMs": [
+              100.924,
+              135.394,
+              152.979,
+              523.94,
+              327.199,
+              127.452,
+              192.625,
+              207.371,
+              165.63,
+              198.7
+            ],
+            "medianMs": 179.1275
+          },
+          "physically_present": {
+            "buildSeconds": 4.687762343000031,
+            "samplesMs": [
+              2354.831,
+              487.225,
+              284.162,
+              3204.735,
+              2139.019,
+              591.496,
+              595.67,
+              1691.307,
+              1231.807,
+              1058.39
+            ],
+            "medianMs": 1145.0985
+          }
+        }
+      },
+      "searchMatrix": {
+        "index": "matjari-bench-p9p10-20261211181217-search-v001",
+        "bulk": {
+          "rows": 93987,
+          "secondsIncludingRefresh": 88.81154764500025,
+          "docsPerSecond": 1058.2745430322552
+        },
+        "queries": {
+          "commonprobe": {
+            "literal": {
+              "samplesMs": [
+                59.803,
+                54.039,
+                55.549,
+                54.683,
+                54.388,
+                56.729,
+                63.454,
+                58.946,
+                61.345,
+                72.322
+              ],
+              "medianMs": 57.8375,
+              "digest": "88fb4a94b8fa3e786ddb787e1db333c47bf479ad21f1da8509e0b962f88c7311",
+              "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 4,\\n        \"filtered\": \"0.06\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.44\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"22K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"description\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%commonprobe%') or (`matjari_benchmark`.`products`.`description` like '%commonprobe%')))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%commonprobe%') or (`matjari_benchmark`.`products`.`description` like '%commonprobe%'))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+              "actualPlan": "-> Limit: 20 row(s)  (cost=843 rows=20) (actual time=58.9..58.9 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 20 row(s) per chunk  (cost=843 rows=7802) (actual time=58.8..58.9 rows=20 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1) and ((products.`name` like '%commonprobe%') or (products.`description` like '%commonprobe%')))  (cost=843 rows=7802) (actual time=0.193..58.6 rows=206 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=843 rows=7802) (actual time=0.0162..44.2 rows=22155 loops=1)\\n\n"
+            },
+            "ranked": [
+              {
+                "ms": 252.92150400036917,
+                "elasticsearchMs": 8,
+                "candidateMs": 21.102368000356364,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 207.89761300056853,
+                "elasticsearchMs": 8,
+                "candidateMs": 19.494871999995667,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 252.42008800069016,
+                "elasticsearchMs": 5,
+                "candidateMs": 14.153341000564978,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 261.5850700003648,
+                "elasticsearchMs": 4,
+                "candidateMs": 15.96070100003999,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 200.56736099923,
+                "elasticsearchMs": 4,
+                "candidateMs": 15.49230299951887,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 180.8382420003909,
+                "elasticsearchMs": 3,
+                "candidateMs": 11.318796000523434,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 200.8416409998972,
+                "elasticsearchMs": 6,
+                "candidateMs": 14.211195999450865,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 199.3889149998722,
+                "elasticsearchMs": 4,
+                "candidateMs": 12.98512099947402,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 366.40362100024504,
+                "elasticsearchMs": 52,
+                "candidateMs": 100.74039099981746,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              },
+              {
+                "ms": 265.2515770005266,
+                "elasticsearchMs": 7,
+                "candidateMs": 25.330224000754242,
+                "orderedIds": [
+                  303,
+                  505,
+                  808,
+                  1212,
+                  2020,
+                  2222,
+                  2929,
+                  3535,
+                  3939,
+                  4141,
+                  4444,
+                  5454,
+                  6161,
+                  6565,
+                  7272,
+                  9191,
+                  10302,
+                  10706,
+                  11312,
+                  12120
+                ]
+              }
+            ],
+            "equivalentOrderedPage": false
+          },
+          "Coffee": {
+            "literal": {
+              "samplesMs": [
+                69.986,
+                79.806,
+                96.922,
+                94.507,
+                98.581,
+                79.622,
+                101.851,
+                108.374,
+                93.464,
+                97.418
+              ],
+              "medianMs": 95.7145,
+              "digest": "9041de93a4276235f03f77bb413b06d8a3360fbb8a2e77679975258b365c37c1",
+              "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 4,\\n        \"filtered\": \"0.06\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.44\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"22K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"description\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%Coffee%') or (`matjari_benchmark`.`products`.`description` like '%Coffee%')))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%Coffee%') or (`matjari_benchmark`.`products`.`description` like '%Coffee%'))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+              "actualPlan": "-> Limit: 20 row(s)  (cost=843 rows=20) (actual time=58..58 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 20 row(s) per chunk  (cost=843 rows=7802) (actual time=58..58 rows=20 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1) and ((products.`name` like '%Coffee%') or (products.`description` like '%Coffee%')))  (cost=843 rows=7802) (actual time=0.0199..55.3 rows=7584 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=843 rows=7802) (actual time=0.0159..43.3 rows=22155 loops=1)\\n\n"
+            },
+            "ranked": [
+              {
+                "ms": 243.74647999957233,
+                "elasticsearchMs": 17,
+                "candidateMs": 25.484022999989975,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 229.04588199980935,
+                "elasticsearchMs": 18,
+                "candidateMs": 28.14021199992567,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 221.5236170004573,
+                "elasticsearchMs": 15,
+                "candidateMs": 22.734035000212316,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 249.37288599994645,
+                "elasticsearchMs": 16,
+                "candidateMs": 25.17048200024874,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 210.98808300030214,
+                "elasticsearchMs": 20,
+                "candidateMs": 32.10949499953131,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 211.94789600031072,
+                "elasticsearchMs": 14,
+                "candidateMs": 21.587403000012273,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 361.04054399947927,
+                "elasticsearchMs": 18,
+                "candidateMs": 28.637747999709973,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 275.04372899966256,
+                "elasticsearchMs": 17,
+                "candidateMs": 30.273831999693357,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 290.58472199994867,
+                "elasticsearchMs": 16,
+                "candidateMs": 29.612268999699154,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              },
+              {
+                "ms": 356.64395399999194,
+                "elasticsearchMs": 16,
+                "candidateMs": 29.642659000273852,
+                "orderedIds": [
+                  67,
+                  120,
+                  136,
+                  140,
+                  183,
+                  205,
+                  225,
+                  281,
+                  312,
+                  372,
+                  432,
+                  452,
+                  498,
+                  641,
+                  653,
+                  685,
+                  736,
+                  759,
+                  767,
+                  838
+                ]
+              }
+            ],
+            "equivalentOrderedPage": false
+          },
+          "\u0642\u0647\u0648\u0629": {
+            "literal": {
+              "samplesMs": [
+                72.881,
+                75.176,
+                63.484,
+                63.262,
+                65.502,
+                101.957,
+                60.595,
+                57.109,
+                73.62,
+                191.623
+              ],
+              "medianMs": 69.19149999999999,
+              "digest": "9041de93a4276235f03f77bb413b06d8a3360fbb8a2e77679975258b365c37c1",
+              "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 4,\\n        \"filtered\": \"0.06\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.44\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"22K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"description\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%\u0642\u0647\u0648\u0629%') or (`matjari_benchmark`.`products`.`description` like '%\u0642\u0647\u0648\u0629%')))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%\u0642\u0647\u0648\u0629%') or (`matjari_benchmark`.`products`.`description` like '%\u0642\u0647\u0648\u0629%'))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+              "actualPlan": "-> Limit: 20 row(s)  (cost=843 rows=20) (actual time=73.1..73.1 rows=20 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 20 row(s) per chunk  (cost=843 rows=7802) (actual time=73.1..73.1 rows=20 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1) and ((products.`name` like '%\u0642\u0647\u0648\u0629%') or (products.`description` like '%\u0642\u0647\u0648\u0629%')))  (cost=843 rows=7802) (actual time=0.0331..69.1 rows=7584 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=843 rows=7802) (actual time=0.0263..53.6 rows=22155 loops=1)\\n\n"
+            },
+            "ranked": [
+              {
+                "ms": 252.27876999997534,
+                "elasticsearchMs": 12,
+                "candidateMs": 23.479984999539738,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 199.05773700065765,
+                "elasticsearchMs": 16,
+                "candidateMs": 26.023624000117707,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 315.94302999928914,
+                "elasticsearchMs": 13,
+                "candidateMs": 21.871475999432732,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 240.45613999987836,
+                "elasticsearchMs": 16,
+                "candidateMs": 29.96508599972003,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 206.2574379997386,
+                "elasticsearchMs": 12,
+                "candidateMs": 21.955282999442716,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 248.23927400029788,
+                "elasticsearchMs": 13,
+                "candidateMs": 21.0699500003102,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 221.39853200042126,
+                "elasticsearchMs": 13,
+                "candidateMs": 27.04938199985918,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 206.75258099981875,
+                "elasticsearchMs": 12,
+                "candidateMs": 20.040098000208673,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 236.34336200029793,
+                "elasticsearchMs": 15,
+                "candidateMs": 25.997020000431803,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              },
+              {
+                "ms": 271.03964399975666,
+                "elasticsearchMs": 13,
+                "candidateMs": 22.229604999665753,
+                "orderedIds": [
+                  73,
+                  109,
+                  113,
+                  132,
+                  165,
+                  220,
+                  251,
+                  320,
+                  340,
+                  378,
+                  392,
+                  401,
+                  408,
+                  451,
+                  555,
+                  570,
+                  594,
+                  718,
+                  765,
+                  804
+                ]
+              }
+            ],
+            "equivalentOrderedPage": false
+          },
+          "Headphons": {
+            "literal": {
+              "samplesMs": [
+                207.639,
+                245.973,
+                183.219,
+                183.304,
+                128.962,
+                66.673,
+                58.986,
+                59.188,
+                104.897,
+                95.939
+              ],
+              "medianMs": 116.92949999999999,
+              "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"products\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 4,\\n        \"filtered\": \"0.06\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.44\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"22K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"description\",\\n          \"price\",\\n          \"currency\",\\n          \"active\",\\n          \"created_at\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%Headphons%') or (`matjari_benchmark`.`products`.`description` like '%Headphons%')))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`products`.`id` AS `id`,`matjari_benchmark`.`products`.`name` AS `name`,`matjari_benchmark`.`products`.`price` AS `price`,`matjari_benchmark`.`products`.`currency` AS `currency` from `matjari_benchmark`.`products` where ((`matjari_benchmark`.`products`.`active` = 1) and (`matjari_benchmark`.`products`.`store_id` = 1) and (`matjari_benchmark`.`products`.`tenant_id` = 1) and ((`matjari_benchmark`.`products`.`name` like '%Headphons%') or (`matjari_benchmark`.`products`.`description` like '%Headphons%'))) order by `matjari_benchmark`.`products`.`created_at` desc,`matjari_benchmark`.`products`.`id` desc limit 20\n",
+              "actualPlan": "-> Limit: 20 row(s)  (cost=843 rows=20) (actual time=91.4..91.4 rows=0 loops=1)\\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 20 row(s) per chunk  (cost=843 rows=7802) (actual time=91.4..91.4 rows=0 loops=1)\\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1) and ((products.`name` like '%Headphons%') or (products.`description` like '%Headphons%')))  (cost=843 rows=7802) (actual time=91.3..91.3 rows=0 loops=1)\\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=843 rows=7802) (actual time=0.0253..67.5 rows=22155 loops=1)\\n\n"
+            },
+            "ranked": [
+              {
+                "ms": 216.4398880004228,
+                "elasticsearchMs": 7,
+                "candidateMs": 16.91721699990012,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 208.39490599973942,
+                "elasticsearchMs": 6,
+                "candidateMs": 14.99930400041194,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 281.4983640000719,
+                "elasticsearchMs": 8,
+                "candidateMs": 17.26336000047013,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 340.80056800030434,
+                "elasticsearchMs": 5,
+                "candidateMs": 17.75119400008407,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 196.58738099951734,
+                "elasticsearchMs": 3,
+                "candidateMs": 14.879732999361295,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 191.27938600013294,
+                "elasticsearchMs": 3,
+                "candidateMs": 13.020680000408902,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 236.79667099986546,
+                "elasticsearchMs": 4,
+                "candidateMs": 14.763506000235793,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 212.14804999999615,
+                "elasticsearchMs": 6,
+                "candidateMs": 15.439775000231748,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 224.8570239999026,
+                "elasticsearchMs": 7,
+                "candidateMs": 15.541702000518853,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              },
+              {
+                "ms": 186.09563500012882,
+                "elasticsearchMs": 3,
+                "candidateMs": 12.752825000461598,
+                "orderedIds": [
+                  4,
+                  197,
+                  259,
+                  267,
+                  444,
+                  449,
+                  455,
+                  463,
+                  469,
+                  563,
+                  586,
+                  657,
+                  717,
+                  931,
+                  934,
+                  969,
+                  1033,
+                  1039,
+                  1201,
+                  1300
+                ]
+              }
+            ],
+            "equivalentOrderedPage": false
+          }
+        },
+        "stats": {
+          "_shards": {
+            "total": 1,
+            "successful": 1,
+            "failed": 0
+          },
+          "_all": {
+            "primaries": {
+              "docs": {
+                "count": 93987,
+                "deleted": 0,
+                "total_size_in_bytes": 13333397
+              },
+              "store": {
+                "size_in_bytes": 13333833,
+                "total_data_set_size_in_bytes": 13333833,
+                "reserved_in_bytes": 0
+              }
+            },
+            "total": {
+              "docs": {
+                "count": 93987,
+                "deleted": 0,
+                "total_size_in_bytes": 13333397
+              },
+              "store": {
+                "size_in_bytes": 13333833,
+                "total_data_set_size_in_bytes": 13333833,
+                "reserved_in_bytes": 0
+              }
+            }
+          },
+          "indices": {
+            "matjari-bench-p9p10-20261211181217-search-v001": {
+              "uuid": "gyL8-6luSRCfoL05v7YPvg",
+              "health": "green",
+              "status": "open",
+              "primaries": {
+                "docs": {
+                  "count": 93987,
+                  "deleted": 0,
+                  "total_size_in_bytes": 13333397
+                },
+                "store": {
+                  "size_in_bytes": 13333833,
+                  "total_data_set_size_in_bytes": 13333833,
+                  "reserved_in_bytes": 0
+                }
+              },
+              "total": {
+                "docs": {
+                  "count": 93987,
+                  "deleted": 0,
+                  "total_size_in_bytes": 13333397
+                },
+                "store": {
+                  "size_in_bytes": 13333833,
+                  "total_data_set_size_in_bytes": 13333833,
+                  "reserved_in_bytes": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "supplemental": {
+        "availability": {
+          "baseline": {
+            "samplesMs": [
+              44.525,
+              43.103,
+              39.924,
+              40.949,
+              46.934,
+              50.477,
+              42.847,
+              42.477,
+              45.84,
+              48.817
+            ],
+            "medianMs": 43.814,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 887790,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\"\\n            ],\\n            \"key\": \"uq_products_store_sku\",\\n            \"used_key_parts\": [\\n              \"store_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"const\"\\n            ],\\n            \"rows_examined_per_scan\": 7802,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"0.00\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.01\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"5\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1623 rows=21) (actual time=46.5..46.5 rows=0 loops=1)\\n    -> Nested loop inner join  (cost=1623 rows=3507) (actual time=46.5..46.5 rows=0 loops=1)\\n        -> Sort: p.price, p.id  (cost=842 rows=7802) (actual time=46.5..46.5 rows=0 loops=1)\\n            -> Filter: ((p.currency = 'USD') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=46.4..46.4 rows=0 loops=1)\\n                -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=842 rows=7802) (actual time=0.119..44.1 rows=22155 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and ((i.quantity_on_hand - i.reserved_quantity) > 0))  (cost=0.442 rows=0.45) (never executed)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.442 rows=1) (never executed)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              0.851,
+              0.489,
+              0.575,
+              0.46,
+              0.425,
+              0.356,
+              0.332,
+              0.369,
+              0.436,
+              0.782
+            ],
+            "medianMs": 0.448,
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 760,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1.06\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"range\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\",\\n              \"bench_price\"\\n            ],\\n            \"key\": \"bench_price\",\\n            \"used_key_parts\": [\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"active\",\\n              \"currency\",\\n              \"price\"\\n            ],\\n            \"key_length\": \"35\",\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 1,\\n            \"filtered\": \"100.00\",\\n            \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.61\",\\n              \"eval_cost\": \"0.10\",\\n              \"prefix_cost\": \"0.71\",\\n              \"data_read_per_join\": \"5K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ]\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.25\",\\n              \"eval_cost\": \"0.04\",\\n              \"prefix_cost\": \"1.06\",\\n              \"data_read_per_join\": \"21\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'USD') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and ((`matjari_benchmark`.`i`.`quantity_on_hand` - `matjari_benchmark`.`i`.`reserved_quantity`) > 0)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1.06 rows=0.45) (actual time=0.0794..0.0794 rows=0 loops=1)\\n    -> Nested loop inner join  (cost=1.06 rows=0.45) (actual time=0.0784..0.0784 rows=0 loops=1)\\n        -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'USD' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'USD') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=0.71 rows=1) (actual time=0.0156..0.0156 rows=0 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and ((i.quantity_on_hand - i.reserved_quantity) > 0))  (cost=0.295 rows=0.45) (never executed)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.295 rows=1) (never executed)\\n\n"
+          }
+        },
+        "writeMaintenance": {
+          "physically_absent": {
+            "buildSeconds": null,
+            "workloads": {
+              "indexedPrice": {
+                "samplesMs": [
+                  129.301,
+                  243.378,
+                  202.367,
+                  213.201,
+                  272.84,
+                  317.044,
+                  314.579,
+                  257.977,
+                  185.395,
+                  141.042
+                ],
+                "medianMs": 228.28949999999998,
+                "rowsPerTransaction": 1000
+              },
+              "metadata": {
+                "samplesMs": [
+                  157.919,
+                  164.419,
+                  117.349,
+                  227.789,
+                  112.601,
+                  207.341,
+                  264.529,
+                  286.051,
+                  146.542,
+                  146.871
+                ],
+                "medianMs": 161.169,
+                "rowsPerTransaction": 1000
+              },
+              "batchInsert": {
+                "samplesMs": [
+                  12082.969,
+                  4265.062,
+                  352.598,
+                  423.558,
+                  404.537,
+                  1166.582,
+                  203.097,
+                  218.548,
+                  506.449,
+                  229.783
+                ],
+                "medianMs": 414.0475,
+                "rowsPerTransaction": 1000
+              }
+            }
+          },
+          "physically_present": {
+            "buildSeconds": 7.436981770000784,
+            "workloads": {
+              "indexedPrice": {
+                "samplesMs": [
+                  1281.095,
+                  306.528,
+                  444.221,
+                  350.751,
+                  2535.645,
+                  1091.358,
+                  1088.936,
+                  2449.348,
+                  418.425,
+                  1750.935
+                ],
+                "medianMs": 1090.147,
+                "rowsPerTransaction": 1000
+              },
+              "metadata": {
+                "samplesMs": [
+                  289.666,
+                  630.179,
+                  168.929,
+                  1710.378,
+                  237.616,
+                  280.774,
+                  380.587,
+                  191.961,
+                  360.483,
+                  235.787
+                ],
+                "medianMs": 285.22,
+                "rowsPerTransaction": 1000
+              },
+              "batchInsert": {
+                "samplesMs": [
+                  737.474,
+                  2529.23,
+                  618.378,
+                  486.619,
+                  278.061,
+                  167.513,
+                  1028.393,
+                  395.634,
+                  267.217,
+                  873.049
+                ],
+                "medianMs": 552.4985,
+                "rowsPerTransaction": 1000
+              }
+            }
+          }
+        },
+        "coldInnoDB": {
+          "1": {
+            "firstClientQueryMs": 3302.7408340003603,
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 91159,
+              "Innodb_buffer_pool_reads": 343
+            },
+            "description": "InnoDB buffer pool restarted; OS page cache uncontrolled; includes client launch"
+          },
+          "175": {
+            "firstClientQueryMs": 699.8223249993316,
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 1452,
+              "Innodb_buffer_pool_reads": 64
+            },
+            "description": "InnoDB buffer pool restarted; OS page cache uncontrolled; includes client launch"
+          }
+        }
+      },
+      "verifiedFilterPairs": {
+        "price": {
+          "matchingRows": 18741,
+          "sql": "SELECT p.id,p.name,p.price,p.currency FROM products p  WHERE p.tenant_id=1 AND p.store_id=1 AND p.active=1 AND p.currency='EUR' AND p.price BETWEEN 10 AND 150 ORDER BY p.price,p.id LIMIT 21",
+          "baseline": {
+            "samplesMs": [
+              44.424,
+              45.793,
+              44.904,
+              51.144,
+              43.513,
+              43.844,
+              45.757,
+              44.761,
+              44.141,
+              48.862
+            ],
+            "medianMs": 44.8325,
+            "digest": "48e2f847a28ddfe5ec9824d998ae877e15ffb4f2c3641b87eb964d11fe1f4b84",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 887650,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"p\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"0.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.02\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"1K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` where ((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=842 rows=21) (actual time=48..48 rows=21 loops=1)\\n    -> Sort: p.price, p.id, limit input to 21 row(s) per chunk  (cost=842 rows=7802) (actual time=47.9..48 rows=21 loops=1)\\n        -> Filter: ((p.currency = 'EUR') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=0.0925..43.8 rows=18741 loops=1)\\n            -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=842 rows=7802) (actual time=0.0875..38.7 rows=22155 loops=1)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              1.769,
+              1.322,
+              1.048,
+              1.202,
+              1.318,
+              0.918,
+              1.002,
+              0.788,
+              0.718,
+              0.932
+            ],
+            "medianMs": 1.025,
+            "digest": "48e2f847a28ddfe5ec9824d998ae877e15ffb4f2c3641b87eb964d11fe1f4b84",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 1810,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"p\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_price\"\\n        ],\\n        \"key\": \"bench_price\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"active\",\\n          \"currency\",\\n          \"price\"\\n        ],\\n        \"key_length\": \"35\",\\n        \"rows_examined_per_scan\": 35906,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.02\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"1K\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` where ((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=716e+6 rows=21) (actual time=0.136..0.139 rows=21 loops=1)\\n    -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'EUR' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'EUR') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=716e+6 rows=35906) (actual time=0.125..0.128 rows=21 loops=1)\\n\n"
+          }
+        },
+        "category_price": {
+          "matchingRows": 6062,
+          "sql": "SELECT p.id,p.name,p.price,p.currency FROM products p  WHERE p.tenant_id=1 AND p.store_id=1 AND p.active=1 AND p.currency='EUR' AND p.price BETWEEN 10 AND 150 AND p.category_id=1 ORDER BY p.price,p.id LIMIT 21",
+          "baseline": {
+            "samplesMs": [
+              46.375,
+              55.925,
+              48.047,
+              55.29,
+              59.957,
+              58.97,
+              43.199,
+              41.184,
+              51.115,
+              41.941
+            ],
+            "medianMs": 49.581,
+            "digest": "55fc9c8a2aa4e5c314721740ecb003f1ed623fba8f8d156dd08fae1981da6cb3",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 887790,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"table\": {\\n        \"table_name\": \"p\",\\n        \"access_type\": \"ref\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\"\\n        ],\\n        \"key\": \"uq_products_store_sku\",\\n        \"used_key_parts\": [\\n          \"store_id\"\\n        ],\\n        \"key_length\": \"8\",\\n        \"ref\": [\\n          \"const\"\\n        ],\\n        \"rows_examined_per_scan\": 7802,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"0.00\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.01\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"417\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ],\\n        \"attached_condition\": \"((`matjari_benchmark`.`p`.`category_id` = 1) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` where ((`matjari_benchmark`.`p`.`category_id` = 1) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=842 rows=21) (actual time=41.1..41.1 rows=21 loops=1)\\n    -> Sort: p.price, p.id, limit input to 21 row(s) per chunk  (cost=842 rows=7802) (actual time=41.1..41.1 rows=21 loops=1)\\n        -> Filter: ((p.category_id = 1) and (p.currency = 'EUR') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=0.0666..39.6 rows=6062 loops=1)\\n            -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=842 rows=7802) (actual time=0.0561..36.7 rows=22155 loops=1)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              0.965,
+              0.84,
+              0.726,
+              0.519,
+              0.548,
+              0.849,
+              0.902,
+              0.765,
+              0.688,
+              1.14
+            ],
+            "medianMs": 0.8025,
+            "digest": "55fc9c8a2aa4e5c314721740ecb003f1ed623fba8f8d156dd08fae1981da6cb3",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 1950,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.45\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"table\": {\\n        \"table_name\": \"p\",\\n        \"access_type\": \"range\",\\n        \"possible_keys\": [\\n          \"uq_products_scope_id\",\\n          \"uq_products_store_sku\",\\n          \"ix_products_store_active\",\\n          \"ix_products_category\",\\n          \"bench_category\"\\n        ],\\n        \"key\": \"bench_category\",\\n        \"used_key_parts\": [\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"active\",\\n          \"currency\",\\n          \"price\"\\n        ],\\n        \"key_length\": \"44\",\\n        \"rows_examined_per_scan\": 11192,\\n        \"rows_produced_per_join\": 0,\\n        \"filtered\": \"100.00\",\\n        \"index_condition\": \"((`matjari_benchmark`.`p`.`category_id` = 1) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n        \"cost_info\": {\\n          \"read_cost\": \"842.25\",\\n          \"eval_cost\": \"0.01\",\\n          \"prefix_cost\": \"1622.45\",\\n          \"data_read_per_join\": \"417\"\\n        },\\n        \"used_columns\": [\\n          \"id\",\\n          \"tenant_id\",\\n          \"store_id\",\\n          \"category_id\",\\n          \"name\",\\n          \"price\",\\n          \"currency\",\\n          \"active\"\\n        ]\\n      }\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` where ((`matjari_benchmark`.`p`.`category_id` = 1) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=279e+6 rows=21) (actual time=0.161..0.166 rows=21 loops=1)\\n    -> Index range scan on p using bench_category over (tenant_id = 1 AND store_id = 1 AND category_id = 1 AND active = 1 AND currency = 'EUR' AND 10.00 <= price <= 150.00), with index condition: ((p.category_id = 1) and (p.currency = 'EUR') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=279e+6 rows=11192) (actual time=0.16..0.164 rows=21 loops=1)\\n\n"
+          }
+        },
+        "in_stock": {
+          "matchingRows": 12874,
+          "sql": "SELECT p.id,p.name,p.price,p.currency FROM products p LEFT JOIN inventory i ON i.tenant_id=p.tenant_id AND i.store_id=p.store_id AND i.product_id=p.id  WHERE p.tenant_id=1 AND p.store_id=1 AND p.active=1 AND p.currency='EUR' AND p.price BETWEEN 10 AND 150 AND i.quantity_on_hand>i.reserved_quantity ORDER BY p.price,p.id LIMIT 21",
+          "baseline": {
+            "samplesMs": [
+              51.736,
+              50.144,
+              49.309,
+              48.851,
+              52.826,
+              50.349,
+              51.437,
+              50.587,
+              54.741,
+              50.064
+            ],
+            "medianMs": 50.468,
+            "digest": "abd4ad2d5c0c87c3a41a8b8073e4fb44c5ff19316490c837823ba3d328431387",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 888490,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\"\\n            ],\\n            \"key\": \"uq_products_store_sku\",\\n            \"used_key_parts\": [\\n              \"store_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"const\"\\n            ],\\n            \"rows_examined_per_scan\": 7802,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"0.00\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"14.98\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.00\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"1\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`quantity_on_hand` > `matjari_benchmark`.`i`.`reserved_quantity`))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`i`.`quantity_on_hand` > `matjari_benchmark`.`i`.`reserved_quantity`)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1623 rows=21) (actual time=52.5..52.6 rows=21 loops=1)\\n    -> Nested loop inner join  (cost=1623 rows=1169) (actual time=52.5..52.6 rows=21 loops=1)\\n        -> Sort: p.price, p.id  (cost=842 rows=7802) (actual time=52.3..52.3 rows=35 loops=1)\\n            -> Filter: ((p.currency = 'EUR') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=0.0582..42.7 rows=18741 loops=1)\\n                -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=842 rows=7802) (actual time=0.0538..37.5 rows=22155 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and (i.quantity_on_hand > i.reserved_quantity))  (cost=0.317 rows=0.15) (actual time=0.00251..0.00255 rows=0.6 loops=35)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.317 rows=1) (actual time=0.00223..0.00227 rows=1 loops=35)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              1.022,
+              1.027,
+              2.589,
+              1.072,
+              0.71,
+              1.161,
+              0.984,
+              2.38,
+              1.413,
+              1.243
+            ],
+            "medianMs": 1.1165,
+            "digest": "abd4ad2d5c0c87c3a41a8b8073e4fb44c5ff19316490c837823ba3d328431387",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 3610,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"range\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\",\\n              \"bench_price\"\\n            ],\\n            \"key\": \"bench_price\",\\n            \"used_key_parts\": [\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"active\",\\n              \"currency\",\\n              \"price\"\\n            ],\\n            \"key_length\": \"35\",\\n            \"rows_examined_per_scan\": 35906,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"100.00\",\\n            \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ]\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"14.98\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.00\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"1\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`quantity_on_hand` > `matjari_benchmark`.`i`.`reserved_quantity`))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`i`.`quantity_on_hand` > `matjari_benchmark`.`i`.`reserved_quantity`)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=716e+6 rows=21) (actual time=0.11..0.253 rows=21 loops=1)\\n    -> Nested loop inner join  (cost=716e+6 rows=5380) (actual time=0.109..0.251 rows=21 loops=1)\\n        -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'EUR' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'EUR') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=716e+6 rows=35906) (actual time=0.0995..0.17 rows=35 loops=1)\\n        -> Filter: ((i.store_id = 1) and (i.tenant_id = 1) and (i.quantity_on_hand > i.reserved_quantity))  (cost=0.317 rows=0.15) (actual time=0.0021..0.00214 rows=0.6 loops=35)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.317 rows=1) (actual time=0.00187..0.00189 rows=1 loops=35)\\n\n"
+          }
+        },
+        "out_of_stock": {
+          "matchingRows": 5479,
+          "sql": "SELECT p.id,p.name,p.price,p.currency FROM products p LEFT JOIN inventory i ON i.tenant_id=p.tenant_id AND i.store_id=p.store_id AND i.product_id=p.id  WHERE p.tenant_id=1 AND p.store_id=1 AND p.active=1 AND p.currency='EUR' AND p.price BETWEEN 10 AND 150 AND i.product_id IS NOT NULL AND i.quantity_on_hand=i.reserved_quantity ORDER BY p.price,p.id LIMIT 21",
+          "baseline": {
+            "samplesMs": [
+              58.891,
+              54.958,
+              55.755,
+              55.328,
+              57.231,
+              57.815,
+              113.906,
+              68.562,
+              57.034,
+              55.735
+            ],
+            "medianMs": 57.1325,
+            "digest": "27177a8f8760381f9b9fa2868ee102e3a179b4e7655c88be6f4b58b384b5c64c",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 889170,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\"\\n            ],\\n            \"key\": \"uq_products_store_sku\",\\n            \"used_key_parts\": [\\n              \"store_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"const\"\\n            ],\\n            \"rows_examined_per_scan\": 7802,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"0.00\",\\n            \"index_condition\": \"(`matjari_benchmark`.`p`.`id` is not null)\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.01\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"4\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`reserved_quantity` = `matjari_benchmark`.`i`.`quantity_on_hand`) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`i`.`reserved_quantity` = `matjari_benchmark`.`i`.`quantity_on_hand`) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`p`.`id` is not null)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1623 rows=21) (actual time=62.3..62.4 rows=21 loops=1)\\n    -> Nested loop inner join  (cost=1623 rows=3507) (actual time=62.3..62.4 rows=21 loops=1)\\n        -> Sort: p.price, p.id  (cost=842 rows=7802) (actual time=62.3..62.3 rows=69 loops=1)\\n            -> Filter: ((p.currency = 'EUR') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=0.102..50.2 rows=18741 loops=1)\\n                -> Index lookup on p using uq_products_store_sku (store_id=1), with index condition: (p.id is not null)  (cost=842 rows=7802) (actual time=0.0976..44.6 rows=22155 loops=1)\\n        -> Filter: ((i.reserved_quantity = i.quantity_on_hand) and (i.store_id = 1) and (i.tenant_id = 1))  (cost=0.452 rows=0.45) (actual time=0.00231..0.00233 rows=0.304 loops=69)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.452 rows=1) (actual time=0.00209..0.00212 rows=0.957 loops=69)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              1.534,
+              0.912,
+              0.821,
+              0.941,
+              0.854,
+              0.905,
+              1.48,
+              0.977,
+              0.916,
+              1.435
+            ],
+            "medianMs": 0.9285,
+            "digest": "27177a8f8760381f9b9fa2868ee102e3a179b4e7655c88be6f4b58b384b5c64c",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 5250,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"range\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\",\\n              \"bench_price\"\\n            ],\\n            \"key\": \"bench_price\",\\n            \"used_key_parts\": [\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"active\",\\n              \"currency\",\\n              \"price\"\\n            ],\\n            \"key_length\": \"35\",\\n            \"rows_examined_per_scan\": 35906,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"90.00\",\\n            \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`p`.`id` is not null))\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ]\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"44.95\",\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.01\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"4\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"quantity_on_hand\",\\n              \"reserved_quantity\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`i`.`reserved_quantity` = `matjari_benchmark`.`i`.`quantity_on_hand`) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` join `matjari_benchmark`.`inventory` `i` where ((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`i`.`reserved_quantity` = `matjari_benchmark`.`i`.`quantity_on_hand`) and (`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`p`.`id` is not null)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=592e+6 rows=21) (actual time=0.119..0.399 rows=21 loops=1)\\n    -> Nested loop inner join  (cost=592e+6 rows=16141) (actual time=0.118..0.396 rows=21 loops=1)\\n        -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'EUR' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'EUR') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150) and (p.id is not null))  (cost=592e+6 rows=35906) (actual time=0.0976..0.246 rows=69 loops=1)\\n        -> Filter: ((i.reserved_quantity = i.quantity_on_hand) and (i.store_id = 1) and (i.tenant_id = 1))  (cost=0.452 rows=0.45) (actual time=0.00207..0.00209 rows=0.304 loops=69)\\n            -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.452 rows=1) (actual time=0.00187..0.0019 rows=0.957 loops=69)\\n\n"
+          }
+        },
+        "unknown": {
+          "matchingRows": 388,
+          "sql": "SELECT p.id,p.name,p.price,p.currency FROM products p LEFT JOIN inventory i ON i.tenant_id=p.tenant_id AND i.store_id=p.store_id AND i.product_id=p.id  WHERE p.tenant_id=1 AND p.store_id=1 AND p.active=1 AND p.currency='EUR' AND p.price BETWEEN 10 AND 150 AND i.product_id IS NULL ORDER BY p.price,p.id LIMIT 21",
+          "baseline": {
+            "samplesMs": [
+              56.832,
+              52.745,
+              54.578,
+              51.314,
+              52.046,
+              51.461,
+              53.393,
+              55.938,
+              50.625,
+              54.9
+            ],
+            "medianMs": 53.069,
+            "digest": "8795b7deed0b5b601a9f0e639d9f812bcdece9f7c3781459cbf081dd762ceac3",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 907110,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": true,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"ref\",\\n            \"possible_keys\": [\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\"\\n            ],\\n            \"key\": \"uq_products_store_sku\",\\n            \"used_key_parts\": [\\n              \"store_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"const\"\\n            ],\\n            \"rows_examined_per_scan\": 7802,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"0.00\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ],\\n            \"attached_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\"\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"100.00\",\\n            \"not_exists\": true,\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"10\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\"\\n            ],\\n            \"attached_condition\": \"(<if>(found_match(i), (`matjari_benchmark`.`i`.`product_id` is null), true) and <if>(is_not_null_compl(i), ((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1)), true))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` left join `matjari_benchmark`.`inventory` `i` on(((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1))) where ((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`i`.`product_id` is null)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=1623 rows=21) (actual time=61.5..63.3 rows=21 loops=1)\\n    -> Filter: (i.product_id is null)  (cost=1623 rows=7802) (actual time=61.5..63.3 rows=21 loops=1)\\n        -> Nested loop antijoin  (cost=1623 rows=7802) (actual time=61.5..63.2 rows=21 loops=1)\\n            -> Sort: p.price, p.id  (cost=842 rows=7802) (actual time=61.4..61.5 rows=964 loops=1)\\n                -> Filter: ((p.currency = 'EUR') and (p.`active` = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=842 rows=7802) (actual time=0.102..51.3 rows=18741 loops=1)\\n                    -> Index lookup on p using uq_products_store_sku (store_id=1)  (cost=842 rows=7802) (actual time=0.0976..45 rows=22155 loops=1)\\n            -> Filter: ((i.store_id = 1) and (i.tenant_id = 1))  (cost=0.7 rows=1) (actual time=0.00176..0.00176 rows=0.978 loops=964)\\n                -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.7 rows=1) (actual time=0.00161..0.00161 rows=0.978 loops=964)\\n\n"
+          },
+          "candidate": {
+            "samplesMs": [
+              6.381,
+              6.548,
+              5.588,
+              6.744,
+              5.196,
+              4.918,
+              7.35,
+              5.037,
+              6.805,
+              6.421
+            ],
+            "medianMs": 6.401,
+            "digest": "8795b7deed0b5b601a9f0e639d9f812bcdece9f7c3781459cbf081dd762ceac3",
+            "bufferCounters": {
+              "Innodb_buffer_pool_read_requests": 59700,
+              "Innodb_buffer_pool_reads": 0
+            },
+            "plan": "{\\n  \"query_block\": {\\n    \"select_id\": 1,\\n    \"cost_info\": {\\n      \"query_cost\": \"1622.53\"\\n    },\\n    \"ordering_operation\": {\\n      \"using_filesort\": false,\\n      \"nested_loop\": [\\n        {\\n          \"table\": {\\n            \"table_name\": \"p\",\\n            \"access_type\": \"range\",\\n            \"possible_keys\": [\\n              \"uq_products_scope_id\",\\n              \"uq_products_store_sku\",\\n              \"ix_products_store_active\",\\n              \"ix_products_category\",\\n              \"bench_price\"\\n            ],\\n            \"key\": \"bench_price\",\\n            \"used_key_parts\": [\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"active\",\\n              \"currency\",\\n              \"price\"\\n            ],\\n            \"key_length\": \"35\",\\n            \"rows_examined_per_scan\": 35906,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"100.00\",\\n            \"index_condition\": \"((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150))\",\\n            \"cost_info\": {\\n              \"read_cost\": \"842.25\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.45\",\\n              \"data_read_per_join\": \"1K\"\\n            },\\n            \"used_columns\": [\\n              \"id\",\\n              \"tenant_id\",\\n              \"store_id\",\\n              \"name\",\\n              \"price\",\\n              \"currency\",\\n              \"active\"\\n            ]\\n          }\\n        },\\n        {\\n          \"table\": {\\n            \"table_name\": \"i\",\\n            \"access_type\": \"eq_ref\",\\n            \"possible_keys\": [\\n              \"PRIMARY\",\\n              \"ix_inventory_scope\"\\n            ],\\n            \"key\": \"PRIMARY\",\\n            \"used_key_parts\": [\\n              \"product_id\"\\n            ],\\n            \"key_length\": \"8\",\\n            \"ref\": [\\n              \"matjari_benchmark.p.id\"\\n            ],\\n            \"rows_examined_per_scan\": 1,\\n            \"rows_produced_per_join\": 0,\\n            \"filtered\": \"100.00\",\\n            \"not_exists\": true,\\n            \"cost_info\": {\\n              \"read_cost\": \"0.06\",\\n              \"eval_cost\": \"0.02\",\\n              \"prefix_cost\": \"1622.53\",\\n              \"data_read_per_join\": \"10\"\\n            },\\n            \"used_columns\": [\\n              \"product_id\",\\n              \"tenant_id\",\\n              \"store_id\"\\n            ],\\n            \"attached_condition\": \"(<if>(found_match(i), (`matjari_benchmark`.`i`.`product_id` is null), true) and <if>(is_not_null_compl(i), ((`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1)), true))\"\\n          }\\n        }\\n      ]\\n    }\\n  }\\n}\nNote (Code 1003): /* select#1 */ select `matjari_benchmark`.`p`.`id` AS `id`,`matjari_benchmark`.`p`.`name` AS `name`,`matjari_benchmark`.`p`.`price` AS `price`,`matjari_benchmark`.`p`.`currency` AS `currency` from `matjari_benchmark`.`products` `p` left join `matjari_benchmark`.`inventory` `i` on(((`matjari_benchmark`.`i`.`product_id` = `matjari_benchmark`.`p`.`id`) and (`matjari_benchmark`.`i`.`store_id` = 1) and (`matjari_benchmark`.`i`.`tenant_id` = 1))) where ((`matjari_benchmark`.`p`.`currency` = 'EUR') and (`matjari_benchmark`.`p`.`active` = 1) and (`matjari_benchmark`.`p`.`store_id` = 1) and (`matjari_benchmark`.`p`.`tenant_id` = 1) and (`matjari_benchmark`.`p`.`price` between 10 and 150) and (`matjari_benchmark`.`i`.`product_id` is null)) order by `matjari_benchmark`.`p`.`price`,`matjari_benchmark`.`p`.`id` limit 21\n",
+            "actualPlan": "-> Limit: 21 row(s)  (cost=716e+6 rows=21) (actual time=0.254..4.77 rows=21 loops=1)\\n    -> Filter: (i.product_id is null)  (cost=716e+6 rows=35906) (actual time=0.253..4.76 rows=21 loops=1)\\n        -> Nested loop antijoin  (cost=716e+6 rows=35906) (actual time=0.252..4.76 rows=21 loops=1)\\n            -> Index range scan on p using bench_price over (tenant_id = 1 AND store_id = 1 AND active = 1 AND currency = 'EUR' AND 10.00 <= price <= 150.00), with index condition: ((p.currency = 'EUR') and (p.`active` = 1) and (p.store_id = 1) and (p.tenant_id = 1) and (p.price between 10 and 150))  (cost=716e+6 rows=35906) (actual time=0.0907..3.01 rows=964 loops=1)\\n            -> Filter: ((i.store_id = 1) and (i.tenant_id = 1))  (cost=0.7 rows=1) (actual time=0.00173..0.00173 rows=0.978 loops=964)\\n                -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.7 rows=1) (actual time=0.00159..0.00159 rows=0.978 loops=964)\\n\n"
+          }
+        }
+      },
+      "literalControl": {
+        "matches": 206,
+        "orderedPage": [
+          "303",
+          "505",
+          "808",
+          "1212",
+          "1515",
+          "2020",
+          "2121",
+          "2222",
+          "2929",
+          "3232",
+          "3535",
+          "3939",
+          "4141",
+          "4444",
+          "4646",
+          "5454",
+          "6161",
+          "6565",
+          "6767",
+          "7272"
+        ],
+        "mysqlClientMs": [
+          219.9693459988339,
+          212.25796299950161,
+          181.34444499992242,
+          195.5874640007096,
+          192.3714039985498,
+          162.26714700133016,
+          184.97163699976227,
+          184.5731949997571,
+          177.01643899999908,
+          182.47399400024733
+        ],
+        "elasticsearchPlusMySqlClientMs": [
+          270.91277399995306,
+          332.22656099860615,
+          579.5971890001965,
+          224.0578450000612,
+          220.7268069996644,
+          201.49276800111693,
+          202.87164799992752,
+          185.6252620000305,
+          199.55327000025136,
+          204.07556099962676
+        ],
+        "elasticsearchTookMs": [
+          7,
+          127,
+          366,
+          4,
+          6,
+          3,
+          5,
+          4,
+          4,
+          4
+        ],
+        "note": "Fixed literal token control with equivalent ordered SQL and Elasticsearch candidate pages and live MySQL hydration"
+      }
+    }
+  }
+}

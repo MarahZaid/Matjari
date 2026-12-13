@@ -1,0 +1,3 @@
+1797068605033338364 kill signal=9 exit= name=matjari-bench-pi-20261212-core-8-crash
+1797068607292327713 die signal= exit=137 name=matjari-bench-pi-20261212-core-8-crash
+1797068608498394646 start signal= exit= name=matjari-bench-pi-20261212-core-8-crash

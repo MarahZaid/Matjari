@@ -128,7 +128,7 @@ export function Header() {
           {session ? "My workspace" : auth.apiMode ? "Sign in" : "Demo sign in"}
         </Link>}
         {auth.apiMode && <><ThemeToggle /><details className="market-account"><summary aria-label="Account menu"><UserRound size={20} /> <span>Account</span></summary><div className="market-account-menu"><SessionControls showTheme={false} /></div></details></>}
-        {session?.role === "customer" && <Link
+        {!apiMode && session?.role === "customer" && <Link
           className="cart-link"
           to="/cart"
           aria-label={`Shopping cart, ${items.reduce((n, i) => n + i.quantity, 0)} items`}

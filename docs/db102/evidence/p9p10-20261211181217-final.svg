@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1102" role="img" aria-labelledby="title"><title id="title">Catalogue benchmark comparisons</title><rect width="760" height="1102" fill="white"/>
+<g font-family="sans-serif" fill="#182536"><text x="22" y="32" font-size="22">Catalogue benchmark comparisons</text>
+<text x="22" y="66" font-size="16">10000 products — load time in seconds</text>
+<text x="22" y="102" font-size="14">INSERT</text><rect x="148" y="89" width="356.79" height="18" fill="#406c91"/><text x="512.79" y="103" font-size="13">40.818</text>
+<text x="22" y="132" font-size="14">LOAD</text><rect x="148" y="119" width="480.00" height="18" fill="#3e8669"/><text x="636.00" y="133" font-size="13">54.914</text>
+<line x1="148" x2="148" y1="87" y2="141" stroke="#182536"/>
+<text x="22" y="196" font-size="16">100000 products — load time in seconds</text>
+<text x="22" y="232" font-size="14">INSERT</text><rect x="148" y="219" width="479.11" height="18" fill="#406c91"/><text x="635.11" y="233" font-size="13">95.563</text>
+<text x="22" y="262" font-size="14">LOAD</text><rect x="148" y="249" width="480.00" height="18" fill="#3e8669"/><text x="636.00" y="263" font-size="13">95.741</text>
+<line x1="148" x2="148" y1="217" y2="271" stroke="#182536"/>
+<text x="22" y="326" font-size="16">100000 products — largest store browse median in milliseconds</text>
+<text x="22" y="362" font-size="14">Baseline</text><rect x="148" y="349" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="363" font-size="13">44.554</text>
+<text x="22" y="392" font-size="14">Candidate</text><rect x="148" y="379" width="8.85" height="18" fill="#3e8669"/><text x="164.85" y="393" font-size="13">0.821</text>
+<line x1="148" x2="148" y1="347" y2="401" stroke="#182536"/>
+<text x="22" y="456" font-size="16">100000 products — price median in milliseconds</text>
+<text x="22" y="492" font-size="14">Baseline</text><rect x="148" y="479" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="493" font-size="13">44.833</text>
+<text x="22" y="522" font-size="14">Candidate</text><rect x="148" y="509" width="10.97" height="18" fill="#3e8669"/><text x="166.97" y="523" font-size="13">1.025</text>
+<line x1="148" x2="148" y1="477" y2="531" stroke="#182536"/>
+<text x="22" y="586" font-size="16">100000 products — category_price median in milliseconds</text>
+<text x="22" y="622" font-size="14">Baseline</text><rect x="148" y="609" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="623" font-size="13">49.581</text>
+<text x="22" y="652" font-size="14">Candidate</text><rect x="148" y="639" width="7.77" height="18" fill="#3e8669"/><text x="163.77" y="653" font-size="13">0.802</text>
+<line x1="148" x2="148" y1="607" y2="661" stroke="#182536"/>
+<text x="22" y="716" font-size="16">100000 products — in_stock median in milliseconds</text>
+<text x="22" y="752" font-size="14">Baseline</text><rect x="148" y="739" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="753" font-size="13">50.468</text>
+<text x="22" y="782" font-size="14">Candidate</text><rect x="148" y="769" width="10.62" height="18" fill="#3e8669"/><text x="166.62" y="783" font-size="13">1.117</text>
+<line x1="148" x2="148" y1="737" y2="791" stroke="#182536"/>
+<text x="22" y="846" font-size="16">100000 products — out_of_stock median in milliseconds</text>
+<text x="22" y="882" font-size="14">Baseline</text><rect x="148" y="869" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="883" font-size="13">57.133</text>
+<text x="22" y="912" font-size="14">Candidate</text><rect x="148" y="899" width="7.80" height="18" fill="#3e8669"/><text x="163.80" y="913" font-size="13">0.928</text>
+<line x1="148" x2="148" y1="867" y2="921" stroke="#182536"/>
+<text x="22" y="976" font-size="16">100000 products — unknown median in milliseconds</text>
+<text x="22" y="1012" font-size="14">Baseline</text><rect x="148" y="999" width="480.00" height="18" fill="#406c91"/><text x="636.00" y="1013" font-size="13">53.069</text>
+<text x="22" y="1042" font-size="14">Candidate</text><rect x="148" y="1029" width="57.90" height="18" fill="#3e8669"/><text x="213.90" y="1043" font-size="13">6.401</text>
+<line x1="148" x2="148" y1="997" y2="1051" stroke="#182536"/>
+</g></svg>

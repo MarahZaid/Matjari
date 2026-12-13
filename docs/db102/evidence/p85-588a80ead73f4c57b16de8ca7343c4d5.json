@@ -1,0 +1,281 @@
+{
+  "marker": "p85-588a80ead73f4c57b16de8ca7343c4d5",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/tenants/23/stores/35/products",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [],
+      "nextCursor": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/tenants/23/stores/35/products/104",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-b/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "POST",
+      "path": "/tenants/23/stores/35/products",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104"
+      ],
+      "nextCursor": true
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "105"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-b/products",
+      "status": 400,
+      "expected": 400
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "105",
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "105",
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "105",
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104",
+        "105"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/tenants/23/stores/35/products/104",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "105"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [
+        "104"
+      ],
+      "nextCursor": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/tenants/23/stores/35/products/104",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [],
+      "nextCursor": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/tenants/23/stores/35/products/104",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "method": "DELETE",
+      "path": "/tenants/23/stores/35/products/105",
+      "status": 204,
+      "expected": 204
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-588a80ead73f4c57b16de8ca7343c4d5-a/products",
+      "status": 200,
+      "expected": 200,
+      "ids": [],
+      "nextCursor": false
+    }
+  ],
+  "deliveries": [
+    {
+      "productId": "104",
+      "revision": 1,
+      "event": "upsert",
+      "state": "delivered",
+      "tombstone": false
+    },
+    {
+      "productId": "105",
+      "revision": 1,
+      "event": "upsert",
+      "state": "delivered",
+      "tombstone": false
+    },
+    {
+      "productId": "104",
+      "revision": 2,
+      "event": "upsert",
+      "state": "delivered",
+      "tombstone": false
+    },
+    {
+      "productId": "104",
+      "revision": 3,
+      "event": "tombstone",
+      "state": "delivered",
+      "tombstone": true
+    },
+    {
+      "productId": "104",
+      "revision": 4,
+      "event": "tombstone",
+      "state": "delivered",
+      "tombstone": true
+    },
+    {
+      "productId": "105",
+      "revision": 2,
+      "event": "tombstone",
+      "state": "delivered",
+      "tombstone": true
+    }
+  ],
+  "frontend": "Vite page and API/relevance configuration loaded over HTTP",
+  "fixtures": {
+    "user": "19",
+    "tenant": "23",
+    "stores": [
+      "35",
+      "36"
+    ],
+    "products": [
+      "104",
+      "105"
+    ]
+  },
+  "status": "passed",
+  "cleanup": {
+    "stores": 0,
+    "tenant_memberships": 0,
+    "products": 0,
+    "inventory": 0,
+    "audit_logs": 0,
+    "product_search_outbox": 0,
+    "tenants": 0,
+    "users": 0
+  },
+  "retainedTombstones": [
+    true,
+    true
+  ],
+  "legacyDigestMatches": true,
+  "queueRows": 0
+}

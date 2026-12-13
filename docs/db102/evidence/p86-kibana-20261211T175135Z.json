@@ -1,0 +1,170 @@
+{
+  "capturedAt": "2026-12-11T17:51:35.744798+00:00",
+  "kibana": {
+    "httpsLogin": 200,
+    "statusHttp": 200,
+    "version": "9.6.0",
+    "overall": "available",
+    "elasticsearch": "available"
+  },
+  "console": {
+    "clusterHealth": {
+      "cluster_name": "matjari-search-local",
+      "status": "yellow",
+      "number_of_nodes": 1,
+      "active_primary_shards": 27,
+      "unassigned_shards": 2,
+      "unassigned_primary_shards": 0
+    },
+    "productHealth": {
+      "status": "green",
+      "unassigned_shards": 0
+    },
+    "unassigned": [
+      {
+        "index": ".kibana-threat-intel-sources",
+        "prirep": "r",
+        "state": "UNASSIGNED",
+        "unassigned.reason": "INDEX_CREATED"
+      },
+      {
+        "index": ".kibana-threat-reports",
+        "prirep": "r",
+        "state": "UNASSIGNED",
+        "unassigned.reason": "INDEX_CREATED"
+      }
+    ],
+    "aliases": {
+      "matjari-products-v001": {
+        "aliases": {
+          "matjari-products-read": {},
+          "matjari-products-write": {
+            "is_write_index": true
+          }
+        }
+      }
+    },
+    "countsByDeletedFlag": {
+      "false": 1,
+      "true": 3
+    },
+    "indexStats": {
+      "docs": {
+        "count": 4,
+        "deleted": 4,
+        "total_size_in_bytes": 80827
+      },
+      "store": {
+        "size_in_bytes": 82085
+      },
+      "indexing": {
+        "index_total": 8,
+        "index_time_in_millis": 47,
+        "index_current": 0,
+        "index_failed": 0,
+        "index_failed_due_to_version_conflict": 0,
+        "delete_total": 0,
+        "delete_time_in_millis": 0,
+        "delete_current": 0,
+        "noop_update_total": 0,
+        "is_throttled": false,
+        "throttle_time_in_millis": 0,
+        "write_load": 3.160894886429495e-05,
+        "recent_write_load": 4.819689679943766e-06,
+        "peak_write_load": 6.410799555194e-06
+      },
+      "search": {
+        "open_contexts": 0,
+        "query_total": 49,
+        "query_time_in_millis": 603,
+        "query_current": 0,
+        "query_failure": 0,
+        "fetch_total": 49,
+        "fetch_time_in_millis": 32,
+        "fetch_current": 0,
+        "fetch_failure": 0,
+        "scroll_total": 0,
+        "scroll_time_in_millis": 0,
+        "scroll_current": 0,
+        "suggest_total": 0,
+        "suggest_time_in_millis": 0,
+        "suggest_current": 0,
+        "recent_search_load": 0.0008001674192420607
+      }
+    },
+    "nodes": [
+      {
+        "process": {
+          "cpu": {
+            "percent": 1
+          }
+        },
+        "jvm": {
+          "mem": {
+            "heap_used_in_bytes": 679922192,
+            "heap_used_percent": 63
+          }
+        }
+      }
+    ]
+  },
+  "containerStats": [
+    {
+      "BlockIO": "13.4MB / 32.1MB",
+      "CPUPerc": "4.97%",
+      "Container": "matjari-search-local-elasticsearch-1",
+      "ID": "22985f71ed78",
+      "MemPerc": "83.03%",
+      "MemUsage": "1.661GiB / 2GiB",
+      "Name": "matjari-search-local-elasticsearch-1",
+      "NetIO": "15MB / 3.6MB",
+      "PIDs": "184"
+    },
+    {
+      "BlockIO": "439MB / 393kB",
+      "CPUPerc": "4.97%",
+      "Container": "matjari-search-local-kibana-1",
+      "ID": "1d20fcbe904a",
+      "MemPerc": "80.34%",
+      "MemUsage": "1.607GiB / 2GiB",
+      "Name": "matjari-search-local-kibana-1",
+      "NetIO": "3.89MB / 15.7MB",
+      "PIDs": "15"
+    }
+  ],
+  "containers": [
+    "matjari-search-local-kibana-1 Up 3 minutes (healthy) 127.0.0.1:5601->5601/tcp",
+    "matjari-search-local-elasticsearch-1 Up 53 minutes (healthy) 127.0.0.1:9200->9200/tcp"
+  ],
+  "userBrowserObservations": {
+    "globalEnglish": [
+      "Headphones",
+      "Bluetooth",
+      "full product name"
+    ],
+    "arabic": "سماعات",
+    "productFields": [
+      "image",
+      "name",
+      "price",
+      "category",
+      "availability"
+    ],
+    "automaticRelevance": true,
+    "globalRelevanceHttp": 200,
+    "storeSlug": "p74-20261211-a1-store-a1",
+    "storeMySql": {
+      "query": "q=Headphones&currency=USD&sort=price-asc",
+      "status": 200
+    },
+    "storeRelevance": {
+      "query": "q=Headphones&currency=USD&sort=relevance",
+      "status": 200
+    }
+  },
+  "browserIssue": {
+    "coverHttp": 404,
+    "productCategoriesHttp": 200,
+    "categoryAbort": "consistent with effect cleanup; historical cancellation not independently reproduced"
+  }
+}

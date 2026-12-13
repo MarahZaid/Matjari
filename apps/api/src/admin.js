@@ -7,12 +7,21 @@ const paging = q => {
   return pageSize <= 100 ? { page, pageSize, offset: (page - 1) * pageSize } : null;
 };
 const escapeLike = s => s.replace(/[\\%_]/g, '\\$&');
-// Legacy details may contain secrets; expose only known transition values and
-// field names for store edits, never values or arbitrary legacy field names.
+// Legacy details may contain secrets. Expose only approved values and fields.
 function safeDetails(value, entityType, action) {
   try {
     const data = typeof value === 'string' ? JSON.parse(value) : value;
     if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    if (entityType === 'product_category') {
+      if (!['product_category_created', 'product_category_updated', 'product_category_deleted'].includes(action)) return {};
+      const safe = {};
+      if (validId(data.storeId)) safe.storeId = data.storeId;
+      if (action === 'product_category_updated' && Array.isArray(data.changedFields)) {
+        const changedFields = [...new Set(data.changedFields.filter(field => field === 'name' || field === 'slug'))];
+        if (changedFields.length) safe.changedFields = changedFields;
+      }
+      return safe;
+    }
     const safe = Object.fromEntries(['from', 'to'].filter(k => typeof data[k] === 'string' && ['active','disabled','suspended','owner','seller'].includes(data[k])).map(k => [k, data[k]]));
     if (entityType === 'store' && action === 'store_updated' && Array.isArray(data.fields)) {
       const allowed = new Set(['name', 'slug', 'description', 'currency', 'storeCategoryId']);

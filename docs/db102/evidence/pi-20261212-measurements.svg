@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="700" viewBox="0 0 920 700">
+<rect width="920" height="700" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#17283e">
+<text x="20" y="30" font-size="22">Inventory transactions · measured results</text>
+<text x="20" y="60">Median commits per second, five measured rounds per arm</text>
+<text x="20" y="95">pair / fixed</text>
+<rect x="190" y="80" width="430.00" height="17" fill="#356daf"/>
+<text x="630.00" y="95">52.1</text>
+<text x="20" y="125">pair / reverse</text>
+<rect x="190" y="110" width="259.27" height="17" fill="#356daf"/>
+<text x="459.27" y="125">31.4</text>
+<text x="20" y="155">disjoint / guarded</text>
+<rect x="190" y="140" width="351.66" height="17" fill="#356daf"/>
+<text x="551.66" y="155">42.6</text>
+<text x="20" y="185">disjoint / locking</text>
+<rect x="190" y="170" width="376.23" height="17" fill="#356daf"/>
+<text x="576.23" y="185">45.6</text>
+<text x="20" y="215">hot / guarded</text>
+<rect x="190" y="200" width="397.70" height="17" fill="#356daf"/>
+<text x="597.70" y="215">48.2</text>
+<text x="20" y="245">hot / locking</text>
+<rect x="190" y="230" width="361.90" height="17" fill="#356daf"/>
+<text x="561.90" y="245">43.9</text>
+<text x="20" y="294">Observed wait edges in execution order · local elapsed clock</text>
+<text x="20" y="321">#116 +4116.8 ms PI-TX-03    13 → 15    tx_iso_probe.PRIMARY    X,GAP,INSERT_INTENTION / X</text>
+<text x="20" y="351">#132 +4357.0 ms PI-TX-03    13 → 15    tx_iso_probe.PRIMARY    X,GAP,INSERT_INTENTION / S</text>
+<text x="20" y="381">#172 +4775.8 ms PI-TX-04    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="411">#191 +4944.3 ms PI-TX-04    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="441">#215 +5194.2 ms PI-CC-01    15 → 14    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="471">#235 +5390.2 ms PI-CC-01    15 → 14    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="501">#261 +10745.7 ms PI-CC-02    14 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="531">#282 +10972.9 ms PI-CC-02    13 → 14    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="561">#316 +11216.5 ms PI-CC-03    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="591">#349 +11638.3 ms PI-CC-03    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="621">#372 +11841.5 ms PI-CC-03    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+<text x="20" y="651">#395 +11956.5 ms PI-CC-03    15 → 13    inventory.PRIMARY    X,REC_NOT_GAP / X,REC_NOT_GAP</text>
+</g></svg>

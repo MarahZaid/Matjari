@@ -1,0 +1,238 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../src/app.js';
+
+const id = '18446744073709551615';
+const previous = '18446744073709551614';
+const mediaId = '9007199254740993';
+const list = '/api/products';
+const scoped = '/api/stores/demo/products';
+const categories = '/api/stores/demo/product-categories';
+const detail = `${list}/${id}`;
+const binary = `${detail}/media/${mediaId}`;
+const lastPrice = '99999999999.99';
+const date = '2026-12-10 11:09:08.007';
+const row = {
+  id, name: 'قهوة Café', price: lastPrice, currency: 'USD', storeSlug: 'demo', storeName: 'Demo',
+  categoryId: previous, categorySlug: 'coffee', categoryName: 'Coffee', availability: 'IN_STOCK',
+  primaryImageId: mediaId, sortValue: date, sku: 'PRIVATE', tenantId: '1', reservedQuantity: 3,
+  image_url: 'https://legacy.invalid', description: 'Details',
+};
+const expectedCard = {
+  id, name: row.name, price: lastPrice, currency: 'USD', store: { slug: 'demo', name: 'Demo' },
+  category: { id: previous, slug: 'coffee', name: 'Coffee' }, availability: 'IN_STOCK',
+  primaryImage: { id: mediaId, url: binary },
+};
+
+async function withApi(work) {
+  const calls = [];
+  let result = [];
+  let acquired = 0;
+  const db = {
+    async execute(sql, params) {
+      calls.push([sql.replace(/\s+/g, ' '), params]);
+      if (result instanceof Error) throw result;
+      return [result];
+    },
+    getConnection() { acquired++; throw new Error('Catalogue reads must never open an explicit transaction'); },
+  };
+  const server = createApp({ db, jwtSecret: 'mock-catalogue-tests'.repeat(2) }).listen(0, '127.0.0.1');
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('listening', resolve);
+      server.once('error', reject);
+    });
+    await work({
+      calls,
+      async request(path, rows, status = 200) {
+        result = rows;
+        const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`);
+        assert.equal(response.status, status, path);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        if (response.headers.get('content-type')?.startsWith('application/json')) return response.json();
+        return { headers: response.headers, bytes: Buffer.from(await response.arrayBuffer()) };
+      },
+    });
+    assert.equal(acquired, 0);
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+}
+
+function eligible(sql) {
+  assert.match(sql, /t.id = s.tenant_id AND t.status = 'active'/);
+  assert.match(sql, /s.status = 'active'/);
+  assert.match(sql, /p.active = 1/);
+}
+
+function scopedJoins(sql) {
+  assert.match(sql, /p.tenant_id = s.tenant_id AND p.store_id = s.id/);
+  assert.match(sql, /c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id/);
+  assert.match(sql, /i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id/);
+  assert.match(sql, /i.quantity_on_hand - i.reserved_quantity > 0/);
+  assert.match(sql, /i.product_id IS NULL THEN 'UNKNOWN'/);
+}
+
+test('public global list projects only cards and bounds SQL before resolving primary metadata', () => withApi(async ({ calls, request }) => {
+  assert.deepEqual(await request(list, [row]), { products: [expectedCard], nextCursor: null });
+  assert.equal(calls.length, 1);
+  const [[sql, params]] = calls;
+  eligible(sql);
+  scopedJoins(sql);
+  assert.match(sql, /LIMIT \? \).*m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id ORDER BY m.position LIMIT 1/);
+  assert.match(sql, /CAST\(page.id AS CHAR\) AS id.*CAST\(page.price AS CHAR\)/);
+  assert.doesNotMatch(sql, /image_data|image_url|OFFSET|FOR UPDATE|COUNT\(/i);
+  assert.deepEqual(params, [21]);
+}));
+
+test('store list distinguishes eligible empty pages, cross-store filters, and generic hidden/missing stores', () => withApi(async ({ calls, request }) => {
+  assert.deepEqual(await request(scoped, [row]), { products: [expectedCard], nextCursor: null });
+  assert.deepEqual(await request(`${scoped}?categoryId=${previous}`, [{ id: null }]), { products: [], nextCursor: null });
+  for (const slug of ['suspended-store', 'suspended-tenant', 'absent']) {
+    assert.deepEqual(await request(`/api/stores/${slug}/products`, [], 404), { error: 'Store not found' });
+  }
+  const [sql, params] = calls[1];
+  eligible(sql);
+  scopedJoins(sql);
+  assert.match(sql, /c.id = CAST\(\? AS UNSIGNED\)/);
+  assert.match(sql, /eligible_store LEFT JOIN page ON TRUE/);
+  assert.deepEqual(params, ['demo', previous, 21]);
+  assert.equal(calls.length, 5);
+}));
+
+test('category discovery binds store scope, uses visible product EXISTS and paginates by name and numeric ID', () => withApi(async ({ calls, request }) => {
+  const category = { id: previous, name: 'Coffee', slug: 'coffee', sortValue: 'Coffee', tenantId: 'private' };
+  const page = await request(`${categories}?limit=1`, [category, { ...category, id }]);
+  assert.deepEqual(page.categories, [{ id: previous, name: 'Coffee', slug: 'coffee' }]);
+  assert.ok(page.nextCursor);
+  assert.deepEqual(await request(`${categories}?cursor=${page.nextCursor}`, [{ ...category, id }]),
+    { categories: [{ id, name: 'Coffee', slug: 'coffee' }], nextCursor: null });
+  assert.deepEqual(await request(categories, [{ id: null }]), { categories: [], nextCursor: null });
+  assert.deepEqual(await request(categories, [], 404), { error: 'Store not found' });
+  const [sql, params] = calls[1];
+  eligible(sql);
+  assert.match(sql, /c.tenant_id = s.tenant_id AND c.store_id = s.id/);
+  assert.match(sql, /EXISTS \(SELECT 1 FROM products p WHERE p.tenant_id = s.tenant_id AND p.store_id = s.id AND p.category_id = c.id AND p.active = 1\)/);
+  assert.match(sql, /c.name > \? OR \(c.name = \? AND c.id > CAST\(\? AS UNSIGNED\)\)/);
+  assert.match(sql, /ORDER BY c.name ASC, c.id ASC LIMIT \?/);
+  assert.doesNotMatch(sql, /inventory|image_data|OFFSET/i);
+  assert.deepEqual(params, ['demo', 'Coffee', 'Coffee', previous, 21]);
+  assert.equal(calls.length, 4);
+}));
+
+test('detail gets one ordered metadata result, uses exact IDs, and maps empty galleries', () => withApi(async ({ calls, request }) => {
+  const first = { ...row, publicId: id, mediaId, position: 2 };
+  const second = { ...first, mediaId: previous, position: 4 };
+  assert.deepEqual(await request(detail, [first, second]), { product: {
+    ...expectedCard, description: 'Details', images: [
+      { id: mediaId, position: 2, url: binary }, { id: previous, position: 4, url: `${detail}/media/${previous}` },
+    ],
+  } });
+  assert.deepEqual(await request(detail, [{ ...first, mediaId: null, description: null, categoryId: null, availability: 'UNKNOWN' }]),
+    { product: { ...expectedCard, category: null, availability: 'UNKNOWN', primaryImage: null, description: null, images: [] } });
+  assert.deepEqual(await request(detail, [], 404), { error: 'Product not found' });
+  const [[sql, params]] = calls;
+  eligible(sql);
+  scopedJoins(sql);
+  assert.match(sql, /m.tenant_id = p.tenant_id AND m.store_id = p.store_id AND m.product_id = p.id/);
+  assert.match(sql, /p.id = CAST\(\? AS UNSIGNED\) AND p.active = 1 ORDER BY m.position/);
+  assert.doesNotMatch(sql, /image_data|image_url|FOR UPDATE/i);
+  assert.deepEqual(params, [id]);
+  assert.equal(calls.length, 3);
+}));
+
+test('binary image returns WebP headers and bytes with full relationship and visibility checks', () => withApi(async ({ calls, request }) => {
+  const bytes = Buffer.from('mock image bytes');
+  const response = await request(binary, [{ imageData: bytes }]);
+  assert.equal(response.headers.get('content-type'), 'image/webp');
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(response.bytes, bytes);
+  for (const path of [binary, `${list}/1/media/${mediaId}`, `${detail}/media/5`]) {
+    assert.deepEqual(await request(path, [], 404), { error: 'Image not found' });
+  }
+  const [[sql, params]] = calls;
+  eligible(sql);
+  assert.match(sql, /m.tenant_id = p.tenant_id AND m.store_id = p.store_id AND m.product_id = p.id/);
+  assert.match(sql, /p.id = CAST\(\? AS UNSIGNED\) AND m.id = CAST\(\? AS UNSIGNED\)/);
+  assert.match(sql, /^SELECT m.image_data AS imageData/);
+  assert.deepEqual(params, [id, mediaId]);
+  assert.equal(calls.length, 4);
+}));
+
+test('search escapes literal wildcards and binds mixed Unicode and SQL-looking inputs', () => withApi(async ({ calls, request }) => {
+  const q = "  قهوة Café 50%_! ' OR 1=1 --  ";
+  await request(`${list}?${new URLSearchParams({ q, categoryId: 'none', currency: 'USD',
+    minPrice: '000.1', maxPrice: lastPrice, availability: 'OUT_OF_STOCK', limit: '100' })}`,
+  [{ ...row, availability: 'OUT_OF_STOCK' }]);
+  const [[sql, params]] = calls;
+  assert.match(sql, /p.name LIKE \? ESCAPE '!' OR p.description LIKE \? ESCAPE '!'/);
+  assert.match(sql, /p.category_id IS NULL.*p.currency = \?.*p.price >= CAST\(\? AS DECIMAL\(13,2\)\).*p.price <= CAST\(\? AS DECIMAL\(13,2\)\)/);
+  assert.doesNotMatch(sql, /Café|OR 1=1|sku/i);
+  const pattern = "%قهوة Café 50!%!_!! ' OR 1=1 --%";
+  assert.deepEqual(params, [pattern, pattern, 'OUT_OF_STOCK', 'USD', '0.10', lastPrice, 101]);
+  for (const availability of ['IN_STOCK', 'OUT_OF_STOCK', 'UNKNOWN']) {
+    const { products } = await request(`${list}?availability=${availability}`, [{ ...row, availability }]);
+    assert.equal(products[0].availability, availability);
+    assert.deepEqual(calls.at(-1)[1], [availability, 21]);
+  }
+  assert.deepEqual(await request(`${list}?q=%20%20`, []), { products: [], nextCursor: null });
+  assert.deepEqual(calls.at(-1)[1], [21]);
+  await request(`${list}?q=${encodeURIComponent('🍵'.repeat(100))}`, []);
+  assert.deepEqual(calls.at(-1)[1], [`%${'🍵'.repeat(100)}%`, `%${'🍵'.repeat(100)}%`, 21]);
+}));
+
+for (const [sort, column, dir, value, expression] of [
+  ['newest', 'created_at', 'DESC', date, 'CAST(? AS DATETIME(3))'],
+  ['name-asc', 'name', 'ASC', row.name, '?'],
+  ['price-asc', 'price', 'ASC', lastPrice, 'CAST(? AS DECIMAL(13,2))'],
+  ['price-desc', 'price', 'DESC', lastPrice, 'CAST(? AS DECIMAL(13,2))'],
+]) {
+  test(`${sort} round-trips exact keyset tuples and uses numeric ID tie-breakers`, () => withApi(async ({ calls, request }) => {
+    const query = `sort=${sort}${column === 'price' ? '&currency=USD' : ''}`;
+    const first = dir === 'ASC' ? previous : id;
+    const second = dir === 'ASC' ? id : previous;
+    const page = await request(`${list}?limit=1&${query}`, [{ ...row, id: first, sortValue: value }, { ...row, id: second }]);
+    assert.equal(page.products.length, 1);
+    assert.equal(page.products[0].id, first);
+    const token = page.nextCursor;
+    const [version, , cursorValue, cursorId] = JSON.parse(Buffer.from(token, 'base64url'));
+    assert.deepEqual([version, cursorValue, cursorId], [1, value, first]);
+    const final = await request(`${list}?${query}&cursor=${token}`, [{ ...row, id: second }]);
+    assert.equal(final.products[0].id, second);
+    assert.equal(final.nextCursor, null);
+    const [sql, params] = calls[1];
+    const op = dir === 'ASC' ? '>' : '<';
+    assert.ok(sql.includes(`(p.${column} ${op} ${expression} OR (p.${column} = ${expression} AND p.id ${op} CAST(? AS UNSIGNED)))`));
+    assert.ok(sql.includes(`ORDER BY p.${column} ${dir}, p.id ${dir} LIMIT ?`));
+    assert.deepEqual(params, [...(column === 'price' ? ['USD'] : []), value, value, first, 21]);
+  }));
+}
+
+test('invalid input and cursor scope mismatches stop before SQL', () => withApi(async ({ calls, request }) => {
+  const { nextCursor: token } = await request(`${scoped}?limit=1&q=coffee&currency=USD&minPrice=1`, [row, row]);
+  await request(`${scoped}?q=%20coffee&currency=USD&minPrice=01.00&cursor=${token}`, [{ id: null }]);
+  const [, fingerprint] = JSON.parse(Buffer.from(token, 'base64url'));
+  const altered = parts => Buffer.from(JSON.stringify(parts)).toString('base64url');
+  for (const path of [
+    ...['0', '-1', '1e3', '1%0A', '18446744073709551616'].flatMap(value => [
+      `${list}/${value}`, `${detail}/media/${value}`, `${list}?categoryId=${value}`,
+    ]),
+    ...['q=x&q=y', 'q%5B%5D=x', 'foo=x', `q=${encodeURIComponent('🍵'.repeat(101))}`,
+      'currency=usd', 'currency=USDD', 'currency=USD%0A', 'currency=USD&minPrice=1.000',
+      'currency=USD&minPrice=100000000000', 'currency=USD&maxPrice=-1', 'currency=USD&minPrice=2&maxPrice=1.99',
+      'minPrice=1', 'sort=price-desc', 'sort=toString', 'availability=available', 'limit=0',
+      'limit=101', 'limit=2.5', 'limit=1%0A', 'cursor=!', 'cursor=', `cursor=${'x'.repeat(4097)}`]
+      .map(query => `${list}?${query}`),
+    `${categories}?q=coffee`, `${categories}?cursor=${token}`, `${list}?q=coffee&currency=USD&minPrice=1&cursor=${token}`,
+    `${scoped}?q=tea&currency=USD&minPrice=1&cursor=${token}`,
+    `${scoped}?q=coffee&currency=USD&minPrice=1&sort=name-asc&cursor=${token}`,
+    ...[[2, fingerprint, date, id], [1, fingerprint, '2026-02-30 11:09:08.007', id],
+      [1, fingerprint, date, '18446744073709551616'], [1, fingerprint, date, 1]]
+      .map(parts => `${scoped}?q=coffee&currency=USD&minPrice=1&cursor=${altered(parts)}`),
+  ]) await request(path, [], 400);
+  assert.equal(calls.length, 2);
+}));
+
+test('unexpected database failures return a generic error', () => withApi(async ({ request }) => {
+  assert.deepEqual(await request(list, new Error('internal fake query diagnostic'), 500), { error: 'Internal server error' });
+}));
