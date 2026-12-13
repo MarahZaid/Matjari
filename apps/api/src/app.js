@@ -6,13 +6,16 @@ import { registerAdmin } from './admin.js';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
 import { registerStoreManagement } from './store-management.js';
+import { registerProductCategories } from './product-categories.js';
+import { registerProducts } from './products.js';
+import { registerPublicCatalogue } from './public-catalogue.js';
 import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, validCategoryId } from './store-directory.js';
 
 const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
 
-export function createApp({ db, jwtSecret, corsOrigin = false }) {
+export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error }) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
   const app = express();
   app.use(cors({ origin: corsOrigin }));
@@ -74,6 +77,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
     res.json({ user: req.user, memberships });
   });
   registerStoreDirectory(app, db);
+  registerPublicCatalogue(app, db, productSearch);
   app.get('/api/stores', async (req, res) => {
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
     res.json({ stores: rows });
@@ -151,7 +155,9 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
     });
   }
   registerStoreManagement(app, db, auth, membership);
+  registerProductCategories(app, db, auth, membership);
+  registerProducts(app, db, auth, membership, { searchOutbox });
   registerAdmin(app, db, auth, admin);
-  app.use((err, req, res, next) => { console.error(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
+  app.use((err, req, res, next) => { logError(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
 }

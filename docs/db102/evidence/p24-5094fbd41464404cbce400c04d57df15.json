@@ -1,0 +1,40 @@
+{
+  "started_at": "2026-12-08T19:37:25.260137+00:00",
+  "run_id": "p24-5094fbd41464404cbce400c04d57df15",
+  "target": {
+    "database": "matjari_dev",
+    "socket": "/run/mysqld/mysqld.sock",
+    "host": "desktop-feqilqq"
+  },
+  "migration_application": "Operator-reported success. Runner executes no DDL.",
+  "limitations": [
+    "Only local MySQL 8.0.46 is in scope.",
+    "Synthetic BLOB bytes exercise storage bounds, not WebP decoding.",
+    "Rolled-back inserts can consume AUTO_INCREMENT values."
+  ],
+  "tests": [],
+  "statements": [
+    {
+      "sql": "SELECT DATABASE(), @@hostname, VERSION(), @@socket, @@SESSION.foreign_key_checks, @@SESSION.sql_mode, @@SESSION.transaction_isolation, CONNECTION_ID();",
+      "actual": {
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "mysql: [ERROR] unknown option '--no-login-paths'.",
+        "mysql_errno": null,
+        "sqlstate": null
+      }
+    }
+  ],
+  "unexpected_errors": [
+    "RuntimeError: mysql: [ERROR] unknown option '--no-login-paths'."
+  ],
+  "cleanup": {
+    "required": false
+  },
+  "summary": {
+    "passed": 0,
+    "failed": 0,
+    "unexpected_errors": 1
+  },
+  "finished_at": "2026-12-08T19:37:25.279458+00:00"
+}

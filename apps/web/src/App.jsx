@@ -20,6 +20,8 @@ import StoreCover from './components/StoreCover';
 import StoreBrand from './components/StoreBrand';
 import Unfinished from './components/Unfinished';
 import { apiMode } from './services/api';
+import LiveCatalogue, { LiveProductDetails } from './pages/LiveCatalogue.jsx';
+import ProductWorkspace from './seller/ProductWorkspace.jsx';
 const AdminLayout = lazy(() => import("./admin/Layout"));
 const AdminPage = lazy(() => import("./admin/Pages"));
 import SellerProvider from "./seller/Provider";
@@ -53,7 +55,7 @@ function Storefront() {
     store = getStoreBySlug(slug, stores);
   if (apiMode && loading) return <p role="status" className="container page">Loading store…</p>;
   if (apiMode && error) return <p role="alert" className="container page">{error}</p>;
-  if (apiMode && store) return <div className="container page"><div className="public-store-hero"><div className="public-store-cover"><StoreCover store={store} /><StoreBrand store={store} heading="h1" /></div><div className="public-store-identity"><span className="eyebrow">INDEPENDENT STORE</span><p>{store.description || "This store has not added a description yet."}</p>{store.category && <p>Category: <strong>{store.category}</strong></p>}<p>Currency: <strong>{store.currency}</strong></p></div></div><section className="public-store-products"><h2>Products</h2><p>Products will appear here when the store catalog is connected.</p></section></div>;
+  if (apiMode && store) return <div className="container page"><div className="public-store-hero"><div className="public-store-cover"><StoreCover store={store} /><StoreBrand store={store} heading="h1" /></div><div className="public-store-identity"><span className="eyebrow">INDEPENDENT STORE</span><p>{store.description || "This store has not added a description yet."}</p>{store.category && <p>Category: <strong>{store.category}</strong></p>}<p>Currency: <strong>{store.currency}</strong></p></div></div><LiveCatalogue key={slug} slug={slug} /></div>;
   return store ? <Catalog key={slug} store={store} /> : <NotFound store />;
 }
 function NotFound({
@@ -114,8 +116,8 @@ export default function App() {
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={apiMode ? <SellerOverview /> : <Dashboard />} />
                 <Route path="stores" element={apiMode ? <ApiSellerStores /> : <SellerStores />} />
-                <Route path="products" element={apiMode ? <Unfinished title="Products" /> : <SellerProducts />} />
-                <Route path="inventory" element={apiMode ? <Unfinished title="Inventory" /> : <Inventory />} />
+                <Route path="products" element={apiMode ? <ProductWorkspace /> : <SellerProducts />} />
+                <Route path="inventory" element={apiMode ? <ProductWorkspace inventory /> : <Inventory />} />
                 <Route path="orders" element={apiMode ? <Unfinished title="Orders" /> : <SellerOrders />} />
                 <Route path="orders/:id" element={apiMode ? <Unfinished title="Order details" /> : <OrderDetails />} />
                 <Route path="*" element={<NotFound />} />
@@ -124,8 +126,8 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/stores" element={<Stores />} />
               <Route path="/stores/:slug" element={<Storefront />} />
-              <Route path="/products" element={apiMode ? <Unfinished title="Products" /> : <Catalog />} />
-              <Route path="/products/:id" element={apiMode ? <Unfinished title="Product details" /> : <ProductDetails />} />
+              <Route path="/products" element={apiMode ? <LiveCatalogue /> : <Catalog />} />
+              <Route path="/products/:id" element={apiMode ? <LiveProductDetails /> : <ProductDetails />} />
               <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
               <Route element={<GuestOnly />}><Route path="/login" element={apiMode ? <ApiLogin /> : <Auth key="login" />} />
               <Route path="/register" element={apiMode ? <ApiLogin key="register-api" register /> : <Auth key="register" register />} />

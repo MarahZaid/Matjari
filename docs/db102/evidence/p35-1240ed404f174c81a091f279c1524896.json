@@ -1,0 +1,3627 @@
+{
+  "started": "2026-12-10T17:41:31.935Z",
+  "marker": "p35-1240ed404f174c81a091f279c1524896",
+  "cases": [
+    {
+      "name": "Explicit BIGINT fixture",
+      "topics": [
+        "T03"
+      ],
+      "outcome": "skipped",
+      "reason": "Deferred to a future isolated benchmark database to avoid advancing the local category ID counter."
+    },
+    {
+      "name": "CRUD, owner/seller, suspended store and audit",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "tenant/store isolation and direct scoped FK rejection",
+      "topics": [
+        "T03"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "Arabic fallback, real collation and unique key",
+      "topics": [
+        "T03"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "active and inactive product deletion conflicts",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "injected audit failure rolls back real mutation",
+      "topics": [
+        "T04"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "assignment commits before category deletion",
+      "topics": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "outcome": "passed"
+    },
+    {
+      "name": "category deletion commits before assignment",
+      "topics": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "outcome": "failed"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-10T17:41:32.520Z",
+      "type": "begin",
+      "label": "setup",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.610Z",
+      "type": "commit",
+      "label": "setup",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.697Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.699Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.700Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.702Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.703Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.706Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.707Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.709Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.781Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.782Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.808Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "http",
+      "actor": "2",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/5/categories",
+      "body": {
+        "name": "  Café & Tea  "
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "1",
+            "tenantId": "3",
+            "storeId": "5",
+            "name": "Café & Tea",
+            "slug": "cafe-tea"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.838Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "http",
+      "actor": "1",
+      "method": "GET",
+      "path": "/api/tenants/3/stores/5/categories",
+      "actual": {
+        "status": 200,
+        "body": {
+          "categories": [
+            {
+              "id": "1",
+              "tenantId": "3",
+              "storeId": "5",
+              "name": "Café & Tea",
+              "slug": "cafe-tea"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.852Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.853Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.855Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.857Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.859Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.862Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.867Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "UPDATE categories SET name = ?, slug = ? WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.868Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.941Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.941Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.947Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "http",
+      "actor": "1",
+      "method": "PATCH",
+      "path": "/api/tenants/3/stores/5/categories/1",
+      "body": {
+        "name": "Tea"
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "category": {
+            "id": "1",
+            "tenantId": "3",
+            "storeId": "5",
+            "name": "Tea",
+            "slug": "cafe-tea"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.962Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.963Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.964Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.966Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.967Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.968Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.969Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.969Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.973Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "http",
+      "actor": "1",
+      "method": "PATCH",
+      "path": "/api/tenants/3/stores/5/categories/1",
+      "body": {
+        "name": "Tea"
+      },
+      "actual": {
+        "status": 200,
+        "body": {
+          "category": {
+            "id": "1",
+            "tenantId": "3",
+            "storeId": "5",
+            "name": "Tea",
+            "slug": "cafe-tea"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.987Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:32.988Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.989Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.990Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.991Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.993Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.997Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "DELETE FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:32.998Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.066Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.066Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.068Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "http",
+      "actor": "2",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/5/categories/1",
+      "actual": {
+        "status": 204,
+        "body": null
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.076Z",
+      "case": "CRUD, owner/seller, suspended store and audit",
+      "type": "snapshot",
+      "label": "CRUD complete",
+      "scope": {
+        "id": "5",
+        "tenant": "3",
+        "status": "suspended"
+      },
+      "categories": [],
+      "products": [],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:33.086Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.087Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.088Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.089Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.090Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.091Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.092Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.093Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.157Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.157Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.161Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Main store"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "2",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Main store",
+            "slug": "main-store"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.172Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.173Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.174Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.176Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.177Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.179Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.180Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.181Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.283Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.283Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.287Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/4/stores/6/categories",
+      "body": {
+        "name": "Other tenant"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "3",
+            "tenantId": "4",
+            "storeId": "6",
+            "name": "Other tenant",
+            "slug": "other-tenant"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.296Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "2",
+      "method": "GET",
+      "path": "/api/tenants/4/stores/6/categories",
+      "actual": {
+        "status": 403,
+        "body": {
+          "error": "Active tenant membership required"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.313Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "2",
+      "method": "GET",
+      "path": "/api/tenants/3/stores/6/categories",
+      "actual": {
+        "status": 404,
+        "body": {
+          "error": "Store not found"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.325Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.327Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.328Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.330Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.331Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.332Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.334Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.334Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.337Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "1",
+      "method": "PATCH",
+      "path": "/api/tenants/3/stores/5/categories/2",
+      "body": {
+        "name": "Wrong store"
+      },
+      "actual": {
+        "status": 404,
+        "body": {
+          "error": "Category not found"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.347Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.348Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.349Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.350Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.352Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.353Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.354Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.354Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.357Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "1",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/4/categories/3",
+      "actual": {
+        "status": 404,
+        "body": {
+          "error": "Category not found"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.370Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "http",
+      "actor": "1",
+      "method": "GET",
+      "path": "/api/tenants/4/stores/6/categories",
+      "actual": {
+        "status": 200,
+        "body": {
+          "categories": [
+            {
+              "id": "3",
+              "tenantId": "4",
+              "storeId": "6",
+              "name": "Other tenant",
+              "slug": "other-tenant"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.373Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "begin",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.402Z",
+      "case": "tenant/store isolation and direct scoped FK rejection",
+      "type": "rollback",
+      "label": "product fixture",
+      "connectionId": 15,
+      "error": {
+        "code": "ER_NO_REFERENCED_ROW_2",
+        "errno": 1452,
+        "sqlState": "23000",
+        "constraint": "fk_products_category",
+        "sqlMessage": "Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.413Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.413Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.414Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.415Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.416Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.417Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.419Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.420Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.490Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.490Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.493Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "أحذية"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "4",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "أحذية",
+            "slug": "category-04589508ff964efc9e75df80c183dc93"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.504Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.505Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.507Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.508Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.509Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.765Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.766Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.767Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.919Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.919Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.922Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "http",
+      "actor": "2",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Shoes",
+        "slug": "shoes"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "5",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Shoes",
+            "slug": "shoes"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.933Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.934Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.936Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.937Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.939Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.941Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql_error",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "error": {
+        "code": "ER_DUP_ENTRY",
+        "errno": 1062,
+        "sqlState": "23000"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.942Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.942Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.944Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Another",
+        "slug": "shoes"
+      },
+      "actual": {
+        "status": 409,
+        "body": {
+          "error": "Category slug already exists in this store"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.953Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.954Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.956Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.957Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.959Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.960Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.961Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.962Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.079Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.079Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.081Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/5/categories",
+      "body": {
+        "name": "Shoes",
+        "slug": "shoes"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "7",
+            "tenantId": "3",
+            "storeId": "5",
+            "name": "Shoes",
+            "slug": "shoes"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.084Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "begin",
+      "label": "collation duplicate",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.087Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "rollback",
+      "label": "collation duplicate",
+      "connectionId": 15,
+      "error": {
+        "code": "ER_DUP_ENTRY",
+        "errno": 1062,
+        "sqlState": "23000"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.091Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "begin",
+      "label": "collation duplicate",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.094Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "rollback",
+      "label": "collation duplicate",
+      "connectionId": 15,
+      "error": {
+        "code": "ER_DUP_ENTRY",
+        "errno": 1062,
+        "sqlState": "23000"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.101Z",
+      "case": "Arabic fallback, real collation and unique key",
+      "type": "snapshot",
+      "label": "unique key and original row",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        }
+      ],
+      "products": [],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.111Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.112Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.112Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.113Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.115Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.116Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.117Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.118Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.273Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.273Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.275Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Referenced 1"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "10",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Referenced 1",
+            "slug": "referenced-1"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.277Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "begin",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.481Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "commit",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.486Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.487Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.487Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.488Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.489Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.489Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.491Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql_error",
+      "connectionId": 15,
+      "sql": "DELETE FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "error": {
+        "code": "ER_ROW_IS_REFERENCED_2",
+        "errno": 1451,
+        "sqlState": "23000",
+        "constraint": "fk_products_category",
+        "sqlMessage": "Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.492Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.492Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.492Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "http",
+      "actor": "1",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/4/categories/10",
+      "actual": {
+        "status": 409,
+        "body": {
+          "error": "Category is referenced by a product"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.495Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "snapshot",
+      "label": "reference survived delete",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        },
+        {
+          "id": "10",
+          "name": "Referenced 1",
+          "slug": "referenced-1"
+        }
+      ],
+      "products": [
+        {
+          "id": "8",
+          "categoryId": "10",
+          "active": 1
+        }
+      ],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "9",
+          "actorId": "1",
+          "categoryId": "10",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.504Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.504Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.505Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.505Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.506Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.506Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.507Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.507Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.611Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.612Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.615Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Referenced 0"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "11",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Referenced 0",
+            "slug": "referenced-0"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.619Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "begin",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.754Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "commit",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.768Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.769Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.771Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.772Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.773Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.775Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.778Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_sql_error",
+      "connectionId": 15,
+      "sql": "DELETE FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "error": {
+        "code": "ER_ROW_IS_REFERENCED_2",
+        "errno": 1451,
+        "sqlState": "23000",
+        "constraint": "fk_products_category",
+        "sqlMessage": "Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.780Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.781Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.783Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "http",
+      "actor": "1",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/4/categories/11",
+      "actual": {
+        "status": 409,
+        "body": {
+          "error": "Category is referenced by a product"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.788Z",
+      "case": "active and inactive product deletion conflicts",
+      "type": "snapshot",
+      "label": "reference survived delete",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        },
+        {
+          "id": "10",
+          "name": "Referenced 1",
+          "slug": "referenced-1"
+        },
+        {
+          "id": "11",
+          "name": "Referenced 0",
+          "slug": "referenced-0"
+        }
+      ],
+      "products": [
+        {
+          "id": "8",
+          "categoryId": "10",
+          "active": 1
+        },
+        {
+          "id": "9",
+          "categoryId": "11",
+          "active": 0
+        }
+      ],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "9",
+          "actorId": "1",
+          "categoryId": "10",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "10",
+          "actorId": "1",
+          "categoryId": "11",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.795Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "snapshot",
+      "label": "before audit failure",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        },
+        {
+          "id": "10",
+          "name": "Referenced 1",
+          "slug": "referenced-1"
+        },
+        {
+          "id": "11",
+          "name": "Referenced 0",
+          "slug": "referenced-0"
+        }
+      ],
+      "products": [
+        {
+          "id": "8",
+          "categoryId": "10",
+          "active": 1
+        },
+        {
+          "id": "9",
+          "categoryId": "11",
+          "active": 0
+        }
+      ],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "9",
+          "actorId": "1",
+          "categoryId": "10",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "10",
+          "actorId": "1",
+          "categoryId": "11",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.804Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.806Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.807Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.808Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.809Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.810Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.811Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.812Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_sql_error",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "error": {
+        "code": "P35_AUDIT_INJECTED"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.813Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_rollback",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.813Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.818Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "http",
+      "actor": "2",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Audit rollback"
+      },
+      "actual": {
+        "status": 500,
+        "body": {
+          "error": "Internal server error"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.823Z",
+      "case": "injected audit failure rolls back real mutation",
+      "type": "snapshot",
+      "label": "after audit failure",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        },
+        {
+          "id": "10",
+          "name": "Referenced 1",
+          "slug": "referenced-1"
+        },
+        {
+          "id": "11",
+          "name": "Referenced 0",
+          "slug": "referenced-0"
+        }
+      ],
+      "products": [
+        {
+          "id": "8",
+          "categoryId": "10",
+          "active": 1
+        },
+        {
+          "id": "9",
+          "categoryId": "11",
+          "active": 0
+        }
+      ],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "9",
+          "actorId": "1",
+          "categoryId": "10",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "10",
+          "actorId": "1",
+          "categoryId": "11",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.835Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.836Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.837Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.838Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.840Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.841Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.842Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.844Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.865Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.865Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:33.869Z",
+      "case": "assignment commits before category deletion",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Assignment wins"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "13",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Assignment wins",
+            "slug": "assignment-wins"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:33.874Z",
+      "case": "assignment commits before category deletion",
+      "type": "begin",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.030Z",
+      "case": "assignment commits before category deletion",
+      "type": "commit",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.035Z",
+      "case": "assignment commits before category deletion",
+      "type": "begin",
+      "label": "assignment",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.040Z",
+      "case": "assignment commits before category deletion",
+      "type": "assignment_sql",
+      "connectionId": 15,
+      "affectedRows": 1
+    },
+    {
+      "at": "2026-12-10T17:41:34.067Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_begin",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.072Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.075Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.078Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.081Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.081Z",
+      "case": "assignment commits before category deletion",
+      "type": "gate_reached",
+      "phase": "before",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.084Z",
+      "case": "assignment commits before category deletion",
+      "type": "gate_released",
+      "phase": "before",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.088Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.105Z",
+      "case": "assignment commits before category deletion",
+      "type": "innodb_lock_wait",
+      "rows": [
+        {
+          "waiter": "16",
+          "blocker": "15",
+          "objectName": "categories",
+          "indexName": "uq_categories_scope_id",
+          "waitingMode": "X,REC_NOT_GAP",
+          "blockingMode": "S,REC_NOT_GAP"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.249Z",
+      "case": "assignment commits before category deletion",
+      "type": "commit",
+      "label": "assignment",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.251Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_sql_error",
+      "connectionId": 16,
+      "sql": "DELETE FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "error": {
+        "code": "ER_ROW_IS_REFERENCED_2",
+        "errno": 1451,
+        "sqlState": "23000",
+        "constraint": "fk_products_category",
+        "sqlMessage": "Cannot delete or update a parent row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.253Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_rollback",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.253Z",
+      "case": "assignment commits before category deletion",
+      "type": "api_release",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.258Z",
+      "case": "assignment commits before category deletion",
+      "type": "http",
+      "actor": "1",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/4/categories/13",
+      "actual": {
+        "status": 409,
+        "body": {
+          "error": "Category is referenced by a product"
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.275Z",
+      "case": "assignment commits before category deletion",
+      "type": "snapshot",
+      "label": "race committed state",
+      "scope": {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      "categories": [
+        {
+          "id": "2",
+          "name": "Main store",
+          "slug": "main-store"
+        },
+        {
+          "id": "4",
+          "name": "أحذية",
+          "slug": "category-04589508ff964efc9e75df80c183dc93"
+        },
+        {
+          "id": "5",
+          "name": "Shoes",
+          "slug": "shoes"
+        },
+        {
+          "id": "10",
+          "name": "Referenced 1",
+          "slug": "referenced-1"
+        },
+        {
+          "id": "11",
+          "name": "Referenced 0",
+          "slug": "referenced-0"
+        },
+        {
+          "id": "13",
+          "name": "Assignment wins",
+          "slug": "assignment-wins"
+        }
+      ],
+      "products": [
+        {
+          "id": "8",
+          "categoryId": "10",
+          "active": 1
+        },
+        {
+          "id": "9",
+          "categoryId": "11",
+          "active": 0
+        },
+        {
+          "id": "10",
+          "categoryId": "13",
+          "active": 0
+        }
+      ],
+      "audits": [
+        {
+          "id": "1",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "2",
+          "actorId": "1",
+          "categoryId": "1",
+          "action": "product_category_updated",
+          "details": {
+            "storeId": "5",
+            "changedFields": [
+              "name"
+            ]
+          }
+        },
+        {
+          "id": "3",
+          "actorId": "2",
+          "categoryId": "1",
+          "action": "product_category_deleted",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "4",
+          "actorId": "1",
+          "categoryId": "2",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "6",
+          "actorId": "1",
+          "categoryId": "4",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "7",
+          "actorId": "2",
+          "categoryId": "5",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "8",
+          "actorId": "1",
+          "categoryId": "7",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "5"
+          }
+        },
+        {
+          "id": "9",
+          "actorId": "1",
+          "categoryId": "10",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "10",
+          "actorId": "1",
+          "categoryId": "11",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        },
+        {
+          "id": "11",
+          "actorId": "1",
+          "categoryId": "13",
+          "action": "product_category_created",
+          "details": {
+            "storeId": "4"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:34.277Z",
+      "case": "assignment commits before category deletion",
+      "type": "rollback",
+      "label": "assignment connection reset",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.297Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_begin",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.299Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.301Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.303Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.305Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.307Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO categories (tenant_id, store_id, name, slug) VALUES (?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.309Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "SELECT CAST(LAST_INSERT_ID() AS CHAR) AS id",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.485Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 15,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.621Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_commit",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.621Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_release",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.625Z",
+      "case": "category deletion commits before assignment",
+      "type": "http",
+      "actor": "1",
+      "method": "POST",
+      "path": "/api/tenants/3/stores/4/categories",
+      "body": {
+        "name": "Delete wins"
+      },
+      "actual": {
+        "status": 201,
+        "body": {
+          "category": {
+            "id": "14",
+            "tenantId": "3",
+            "storeId": "4",
+            "name": "Delete wins",
+            "slug": "delete-wins"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.628Z",
+      "case": "category deletion commits before assignment",
+      "type": "begin",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.746Z",
+      "case": "category deletion commits before assignment",
+      "type": "commit",
+      "label": "product fixture",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.750Z",
+      "case": "category deletion commits before assignment",
+      "type": "begin",
+      "label": "assignment",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:34.763Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_begin",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:34.764Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT status FROM users WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.766Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT status FROM tenants WHERE id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.767Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT role FROM tenant_memberships WHERE tenant_id = ? AND user_id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.769Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT id FROM stores WHERE tenant_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.770Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "SELECT name, slug FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ? FOR UPDATE",
+      "outcome": {
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.773Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "DELETE FROM categories WHERE tenant_id = ? AND store_id = ? AND id = ?",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:34.773Z",
+      "case": "category deletion commits before assignment",
+      "type": "gate_reached",
+      "phase": "after",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:39.782Z",
+      "case": "category deletion commits before assignment",
+      "type": "gate_released",
+      "phase": "after",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:39.787Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_sql",
+      "connectionId": 16,
+      "sql": "INSERT INTO audit_logs (actor_user_id, tenant_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?, ?)",
+      "outcome": {
+        "affectedRows": 1
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:39.870Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_commit",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:39.870Z",
+      "case": "category deletion commits before assignment",
+      "type": "api_release",
+      "connectionId": 16
+    },
+    {
+      "at": "2026-12-10T17:41:39.872Z",
+      "case": "category deletion commits before assignment",
+      "type": "assignment_sql_error",
+      "connectionId": 15,
+      "error": {
+        "code": "ER_NO_REFERENCED_ROW_2",
+        "errno": 1452,
+        "sqlState": "23000",
+        "constraint": "fk_products_category",
+        "sqlMessage": "Cannot add or update a child row: a foreign key constraint fails (`matjari_dev`.`products`, CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT)"
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:39.873Z",
+      "case": "category deletion commits before assignment",
+      "type": "http",
+      "actor": "1",
+      "method": "DELETE",
+      "path": "/api/tenants/3/stores/4/categories/14",
+      "actual": {
+        "status": 204,
+        "body": null
+      }
+    },
+    {
+      "at": "2026-12-10T17:41:39.874Z",
+      "case": "category deletion commits before assignment",
+      "type": "rollback",
+      "label": "assignment connection reset",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:39.885Z",
+      "type": "begin",
+      "label": "cleanup",
+      "connectionId": 15
+    },
+    {
+      "at": "2026-12-10T17:41:39.900Z",
+      "type": "cleanup_delete",
+      "table": "audit_logs",
+      "rows": [
+        {
+          "id": "5"
+        },
+        {
+          "id": "2"
+        },
+        {
+          "id": "4"
+        },
+        {
+          "id": "6"
+        },
+        {
+          "id": "8"
+        },
+        {
+          "id": "9"
+        },
+        {
+          "id": "12"
+        },
+        {
+          "id": "10"
+        },
+        {
+          "id": "11"
+        },
+        {
+          "id": "13"
+        },
+        {
+          "id": "1"
+        },
+        {
+          "id": "3"
+        },
+        {
+          "id": "7"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.907Z",
+      "type": "cleanup_delete",
+      "table": "products",
+      "rows": [
+        {
+          "id": "8"
+        },
+        {
+          "id": "9"
+        },
+        {
+          "id": "10"
+        },
+        {
+          "id": "11"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.916Z",
+      "type": "cleanup_delete",
+      "table": "categories",
+      "rows": [
+        {
+          "id": "2"
+        },
+        {
+          "id": "4"
+        },
+        {
+          "id": "5"
+        },
+        {
+          "id": "10"
+        },
+        {
+          "id": "11"
+        },
+        {
+          "id": "13"
+        },
+        {
+          "id": "7"
+        },
+        {
+          "id": "3"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.925Z",
+      "type": "cleanup_delete",
+      "table": "tenant_memberships",
+      "rows": [
+        {
+          "tenant_id": "3",
+          "user_id": "1"
+        },
+        {
+          "tenant_id": "4",
+          "user_id": "1"
+        },
+        {
+          "tenant_id": "3",
+          "user_id": "2"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.936Z",
+      "type": "cleanup_delete",
+      "table": "stores",
+      "rows": [
+        {
+          "id": "4"
+        },
+        {
+          "id": "5"
+        },
+        {
+          "id": "6"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.941Z",
+      "type": "cleanup_delete",
+      "table": "tenants",
+      "rows": [
+        {
+          "id": "3"
+        },
+        {
+          "id": "4"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:39.950Z",
+      "type": "cleanup_delete",
+      "table": "users",
+      "rows": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T17:41:40.024Z",
+      "type": "commit",
+      "label": "cleanup",
+      "connectionId": 15
+    }
+  ],
+  "fixtures": {
+    "tenants": [
+      "3",
+      "4"
+    ],
+    "users": [
+      "1",
+      "2"
+    ],
+    "memberships": [
+      [
+        "3",
+        "1",
+        "owner"
+      ],
+      [
+        "3",
+        "2",
+        "seller"
+      ],
+      [
+        "4",
+        "1",
+        "owner"
+      ]
+    ],
+    "stores": [
+      {
+        "id": "4",
+        "tenant": "3",
+        "status": "active"
+      },
+      {
+        "id": "5",
+        "tenant": "3",
+        "status": "suspended"
+      },
+      {
+        "id": "6",
+        "tenant": "4",
+        "status": "active"
+      }
+    ],
+    "categories": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "7",
+      "10",
+      "11",
+      "13",
+      "14"
+    ],
+    "products": [
+      "8",
+      "9",
+      "10",
+      "11"
+    ]
+  },
+  "cleanup": {
+    "verified": true,
+    "remaining": {
+      "audit_logs": 0,
+      "products": 0,
+      "categories": 0,
+      "tenant_memberships": 0,
+      "stores": 0,
+      "tenants": 0,
+      "users": 0
+    }
+  },
+  "limitations": [
+    "Single local MySQL 8.0.46 integration run. No MySQL 8.4 result.",
+    "Audit failure is injected in the adapter before SQL, with real MySQL rollback.",
+    "Product assignment uses direct SQL because product write endpoints are outside this scope.",
+    "The explicit large category ID can advance the local categories AUTO_INCREMENT counter."
+  ],
+  "environment": {
+    "db": "matjari_dev",
+    "host": "DESKTOP-FEQILQQ",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "socket": "/var/run/mysqld/mysqld.sock",
+    "fk": "1",
+    "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "isolationLevel": "REPEATABLE-READ",
+    "authenticatedAccount": "matjari_dev_user@localhost"
+  },
+  "schema": {
+    "users": "CREATE TABLE `users` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `full_name` varchar(160) NOT NULL,\n  `email` varchar(254) NOT NULL,\n  `password_hash` varchar(255) NOT NULL,\n  `platform_role` enum('customer','platform_admin') NOT NULL DEFAULT 'customer',\n  `status` enum('active','disabled') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_users_email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "tenants": "CREATE TABLE `tenants` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `plan` enum('starter','business','enterprise') NOT NULL DEFAULT 'starter',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tenants_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "stores": "CREATE TABLE `stores` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `description` text,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `store_category_id` bigint unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_stores_slug` (`slug`),\n  UNIQUE KEY `uq_stores_tenant_id` (`tenant_id`,`id`),\n  KEY `ix_stores_tenant_status` (`tenant_id`,`status`),\n  KEY `ix_stores_category_status` (`store_category_id`,`status`,`id`),\n  CONSTRAINT `fk_stores_store_category` FOREIGN KEY (`store_category_id`) REFERENCES `store_categories` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_stores_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "tenant_memberships": "CREATE TABLE `tenant_memberships` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `user_id` bigint unsigned NOT NULL,\n  `role` enum('owner','seller') NOT NULL DEFAULT 'seller',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`user_id`),\n  KEY `ix_memberships_user` (`user_id`),\n  CONSTRAINT `fk_memberships_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_memberships_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "categories": "CREATE TABLE `categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_categories_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_categories_store_slug` (`store_id`,`slug`),\n  CONSTRAINT `fk_categories_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "products": "CREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_active` CHECK ((`active` in (0,1))),\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),\n  CONSTRAINT `chk_products_sku_format` CHECK (((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4'[^A-Z0-9_-]',_utf8mb4'c')))))\n) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "audit_logs": "CREATE TABLE `audit_logs` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `entity_type` varchar(60) NOT NULL,\n  `entity_id` bigint unsigned DEFAULT NULL,\n  `action` varchar(70) NOT NULL,\n  `details` json DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_audit_tenant_time` (`tenant_id`,`created_at`),\n  KEY `ix_audit_actor_time` (`actor_user_id`,`created_at`),\n  CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_audit_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+  },
+  "finished": "2026-12-10T17:41:40.099Z",
+  "failures": [
+    {
+      "phase": "run",
+      "code": "RUNNER_ERROR"
+    }
+  ]
+}

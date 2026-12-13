@@ -1,0 +1,3764 @@
+{
+  "marker": "p63-c56937ca8f3f4e0fade0683519c3ccb2",
+  "startedAt": "2026-12-10T21:08:47.779Z",
+  "fixtures": {
+    "tenants": [
+      {
+        "id": "14",
+        "label": "tenant-a"
+      },
+      {
+        "id": "15",
+        "label": "tenant-b"
+      }
+    ],
+    "stores": [
+      {
+        "id": "20",
+        "label": "store-a"
+      },
+      {
+        "id": "21",
+        "label": "store-b"
+      },
+      {
+        "id": "22",
+        "label": "store-c"
+      },
+      {
+        "id": "23",
+        "label": "empty"
+      },
+      {
+        "id": "24",
+        "label": "suspended"
+      }
+    ],
+    "categories": [
+      {
+        "id": "36",
+        "label": "coffee"
+      },
+      {
+        "id": "37",
+        "label": "coffee-2"
+      },
+      {
+        "id": "38",
+        "label": "hidden"
+      },
+      {
+        "id": "39",
+        "label": "coffee"
+      }
+    ],
+    "products": [
+      {
+        "id": "85",
+        "label": "first"
+      },
+      {
+        "id": "86",
+        "label": "second"
+      },
+      {
+        "id": "87",
+        "label": "zero"
+      },
+      {
+        "id": "88",
+        "label": "other"
+      },
+      {
+        "id": "89",
+        "label": "foreign"
+      },
+      {
+        "id": "90",
+        "label": "hidden"
+      },
+      {
+        "id": "91",
+        "label": "hidden-store"
+      }
+    ],
+    "inventory": [
+      {
+        "id": "85",
+        "label": "inventory"
+      },
+      {
+        "id": "86",
+        "label": "inventory"
+      }
+    ],
+    "product_media": [
+      {
+        "id": "54",
+        "label": "position 4"
+      },
+      {
+        "id": "55",
+        "label": "position 2"
+      },
+      {
+        "id": "56",
+        "label": "position 1"
+      },
+      {
+        "id": "57",
+        "label": "position 1"
+      },
+      {
+        "id": "58",
+        "label": "position 1"
+      },
+      {
+        "id": "59",
+        "label": "position 1"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "Catalogue eligibility and scoped relationships",
+      "topics": [
+        "T03"
+      ],
+      "status": "passed",
+      "elapsedMs": 378.12681399999997
+    },
+    {
+      "name": "Currency, exact prices and committed availability",
+      "topics": [
+        "T01",
+        "T03",
+        "T04"
+      ],
+      "status": "passed",
+      "elapsedMs": 124.42159200000015
+    },
+    {
+      "name": "Arabic and English collation and literal substring search",
+      "topics": [
+        "T01"
+      ],
+      "status": "passed",
+      "elapsedMs": 61.66802699999994
+    },
+    {
+      "name": "Product and category keyset traversal with sort ties",
+      "topics": [
+        "T02",
+        "T03"
+      ],
+      "status": "passed",
+      "elapsedMs": 101.51142600000003
+    },
+    {
+      "name": "WebP gallery, primary image and live image visibility",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "passed",
+      "elapsedMs": 583.5892120000001
+    },
+    {
+      "name": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "topics": [
+        "T04",
+        "T05"
+      ],
+      "status": "passed",
+      "elapsedMs": 212.01678399999992
+    },
+    {
+      "name": "Real stored BIGINT beyond JavaScript safe integer",
+      "topics": [
+        "T02",
+        "T03"
+      ],
+      "status": "skipped",
+      "reason": "Deferred to an isolated benchmark database. This run uses only generated IDs and never forces an AUTO_INCREMENT counter to a large value."
+    }
+  ],
+  "events": [
+    {
+      "sequence": 1,
+      "elapsedMs": 208.55330899999996,
+      "stage": "fixtures",
+      "type": "transaction_begin",
+      "label": "seed isolated fixtures",
+      "connectionId": 44
+    },
+    {
+      "sequence": 2,
+      "elapsedMs": 225.03799799999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "tenants",
+      "id": "14",
+      "label": "tenant-a",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 3,
+      "elapsedMs": 226.02419600000002,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "tenants",
+      "id": "15",
+      "label": "tenant-b",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 4,
+      "elapsedMs": 228.78720199999992,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "stores",
+      "id": "20",
+      "label": "store-a",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 5,
+      "elapsedMs": 229.53232799999995,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "stores",
+      "id": "21",
+      "label": "store-b",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 6,
+      "elapsedMs": 230.15526599999993,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "stores",
+      "id": "22",
+      "label": "store-c",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 7,
+      "elapsedMs": 230.67730999999998,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "stores",
+      "id": "23",
+      "label": "empty",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 8,
+      "elapsedMs": 231.32681399999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "stores",
+      "id": "24",
+      "label": "suspended",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 9,
+      "elapsedMs": 233.35968299999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "categories",
+      "id": "36",
+      "label": "coffee",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 10,
+      "elapsedMs": 234.076795,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "categories",
+      "id": "37",
+      "label": "coffee-2",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 11,
+      "elapsedMs": 234.82491999999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "categories",
+      "id": "38",
+      "label": "hidden",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 12,
+      "elapsedMs": 235.33828,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "categories",
+      "id": "39",
+      "label": "coffee",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 13,
+      "elapsedMs": 242.26750399999997,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "85",
+      "label": "first",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 14,
+      "elapsedMs": 243.28678099999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "86",
+      "label": "second",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 15,
+      "elapsedMs": 244.09589699999998,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "87",
+      "label": "zero",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 16,
+      "elapsedMs": 244.83006599999993,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "88",
+      "label": "other",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 17,
+      "elapsedMs": 245.593904,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "89",
+      "label": "foreign",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 18,
+      "elapsedMs": 246.326212,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "90",
+      "label": "hidden",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 19,
+      "elapsedMs": 247.08333,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "products",
+      "id": "91",
+      "label": "hidden-store",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 20,
+      "elapsedMs": 248.712106,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "inventory",
+      "id": "85",
+      "label": "inventory",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 21,
+      "elapsedMs": 249.32532699999996,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "inventory",
+      "id": "86",
+      "label": "inventory",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 22,
+      "elapsedMs": 251.436347,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "54",
+      "label": "position 4",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 23,
+      "elapsedMs": 252.34966500000002,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "55",
+      "label": "position 2",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 24,
+      "elapsedMs": 253.08590099999998,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "56",
+      "label": "position 1",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 25,
+      "elapsedMs": 253.98071499999998,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "57",
+      "label": "position 1",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 26,
+      "elapsedMs": 254.77783900000003,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "58",
+      "label": "position 1",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 27,
+      "elapsedMs": 255.398709,
+      "stage": "fixtures",
+      "type": "fixture_insert",
+      "table": "product_media",
+      "id": "59",
+      "label": "position 1",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 28,
+      "elapsedMs": 415.904161,
+      "stage": "fixtures",
+      "type": "transaction_commit",
+      "label": "seed isolated fixtures",
+      "connectionId": 44
+    },
+    {
+      "sequence": 29,
+      "elapsedMs": 452.14566699999995,
+      "stage": "listen",
+      "type": "independent_connections",
+      "writer": 44,
+      "reader": 45
+    },
+    {
+      "sequence": 30,
+      "elapsedMs": 491.2291579999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "connectionId": 45,
+      "rows": 5
+    },
+    {
+      "sequence": 31,
+      "elapsedMs": 505.3386,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "89",
+            "name": "foreign",
+            "price": "0.00",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": {
+              "id": "59",
+              "url": "/api/products/89/media/59"
+            }
+          },
+          {
+            "id": "88",
+            "name": "Other",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b"
+            },
+            "category": {
+              "id": "39",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "UNKNOWN",
+            "primaryImage": {
+              "id": "56",
+              "url": "/api/products/88/media/56"
+            }
+          },
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          },
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 32,
+      "elapsedMs": 519.959542,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-empty/products",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 33,
+      "elapsedMs": 522.607802,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-empty/products",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 34,
+      "elapsedMs": 527.9016340000001,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-empty/product-categories",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 35,
+      "elapsedMs": 529.450501,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-empty/product-categories",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "categories": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 36,
+      "elapsedMs": 535.0399849999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=39",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 37,
+      "elapsedMs": 536.1757660000001,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=39",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 38,
+      "elapsedMs": 539.4214299999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=36",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 39,
+      "elapsedMs": 541.2641919999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=36",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 40,
+      "elapsedMs": 544.256277,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-suspended/products",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 41,
+      "elapsedMs": 546.205205,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-suspended/products",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 42,
+      "elapsedMs": 549.597972,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-suspended/product-categories",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 43,
+      "elapsedMs": 551.271096,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-suspended/product-categories",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 44,
+      "elapsedMs": 553.6586439999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-absent/products",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 45,
+      "elapsedMs": 555.530248,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-absent/products",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 46,
+      "elapsedMs": 558.618575,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-absent/product-categories",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 47,
+      "elapsedMs": 562.096626,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-absent/product-categories",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 48,
+      "elapsedMs": 569.509644,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/90",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 49,
+      "elapsedMs": 571.864319,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/90",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Product not found"
+      }
+    },
+    {
+      "sequence": 50,
+      "elapsedMs": 574.349557,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/91",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 51,
+      "elapsedMs": 579.23144,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/91",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Product not found"
+      }
+    },
+    {
+      "sequence": 52,
+      "elapsedMs": 586.359144,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/56",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 53,
+      "elapsedMs": 588.3163419999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/85/media/56",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 54,
+      "elapsedMs": 590.3872529999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/59",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 55,
+      "elapsedMs": 591.7966669999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/85/media/59",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 56,
+      "elapsedMs": 593.7908729999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/90/media/57",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 57,
+      "elapsedMs": 596.3084669999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/90/media/57",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 58,
+      "elapsedMs": 598.9380159999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/91/media/58",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 59,
+      "elapsedMs": 600.0999509999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/91/media/58",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 60,
+      "elapsedMs": 692.27486,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "fixture_update",
+      "label": "suspend fixture tenant",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 61,
+      "elapsedMs": 698.001213,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c/products",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 62,
+      "elapsedMs": 701.969881,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c/products",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 63,
+      "elapsedMs": 706.1293799999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c/product-categories",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 64,
+      "elapsedMs": 709.6815509999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c/product-categories",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Store not found"
+      }
+    },
+    {
+      "sequence": 65,
+      "elapsedMs": 715.138508,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/89",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 66,
+      "elapsedMs": 719.4303269999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/89",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Product not found"
+      }
+    },
+    {
+      "sequence": 67,
+      "elapsedMs": 723.8482629999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products/89/media/59",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 68,
+      "elapsedMs": 727.8389499999998,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products/89/media/59",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 69,
+      "elapsedMs": 735.9448909999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "catalogue_sql",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "connectionId": 45,
+      "rows": 4
+    },
+    {
+      "sequence": 70,
+      "elapsedMs": 740.1248579999999,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "http",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "88",
+            "name": "Other",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b"
+            },
+            "category": {
+              "id": "39",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "UNKNOWN",
+            "primaryImage": {
+              "id": "56",
+              "url": "/api/products/88/media/56"
+            }
+          },
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          },
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 71,
+      "elapsedMs": 830.249325,
+      "stage": "scenarios",
+      "case": "Catalogue eligibility and scoped relationships",
+      "type": "fixture_update",
+      "label": "restore fixture tenant",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 72,
+      "elapsedMs": 838.7059139999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "connectionId": 45,
+      "rows": 5
+    },
+    {
+      "sequence": 73,
+      "elapsedMs": 844.7497309999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/products?q=p63-c56937ca8f3f4e0fade0683519c3ccb2",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "89",
+            "name": "foreign",
+            "price": "0.00",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-c"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": {
+              "id": "59",
+              "url": "/api/products/89/media/59"
+            }
+          },
+          {
+            "id": "88",
+            "name": "Other",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b"
+            },
+            "category": {
+              "id": "39",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "UNKNOWN",
+            "primaryImage": {
+              "id": "56",
+              "url": "/api/products/88/media/56"
+            }
+          },
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          },
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 74,
+      "elapsedMs": 873.7042329999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=IN_STOCK",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 75,
+      "elapsedMs": 876.4173089999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=IN_STOCK",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 76,
+      "elapsedMs": 883.5058329999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=OUT_OF_STOCK",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 77,
+      "elapsedMs": 888.6601089999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=OUT_OF_STOCK",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 78,
+      "elapsedMs": 893.8136609999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=UNKNOWN",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 79,
+      "elapsedMs": 897.791013,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?availability=UNKNOWN",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 80,
+      "elapsedMs": 911.0113279999998,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=none",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 81,
+      "elapsedMs": 915.3045929999998,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?categoryId=none",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 82,
+      "elapsedMs": 937.3484779999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?currency=EUR&minPrice=0&maxPrice=0",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 83,
+      "elapsedMs": 940.897547,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?currency=EUR&minPrice=0&maxPrice=0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 84,
+      "elapsedMs": 946.626278,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?currency=USD&minPrice=99999999999.99&maxPrice=99999999999.99",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 85,
+      "elapsedMs": 948.8511139999998,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?currency=USD&minPrice=99999999999.99&maxPrice=99999999999.99",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 86,
+      "elapsedMs": 951.8398909999999,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?minPrice=0",
+      "expectedStatus": 400,
+      "status": 400,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Invalid catalogue parameters"
+      }
+    },
+    {
+      "sequence": 87,
+      "elapsedMs": 955.1353809999998,
+      "stage": "scenarios",
+      "case": "Currency, exact prices and committed availability",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?currency=USD&maxPrice=100000000000",
+      "expectedStatus": 400,
+      "status": 400,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Invalid catalogue parameters"
+      }
+    },
+    {
+      "sequence": 88,
+      "elapsedMs": 962.2302119999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=CAFE",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 89,
+      "elapsedMs": 965.533766,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=CAFE",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 90,
+      "elapsedMs": 970.463201,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D9%82%D9%87%D9%88%D8%A9",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 91,
+      "elapsedMs": 972.56161,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D9%82%D9%87%D9%88%D8%A9",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 92,
+      "elapsedMs": 975.8916279999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D9%82%D9%87%D9%88%D8%A9+cAfE",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 93,
+      "elapsedMs": 977.2437719999998,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D9%82%D9%87%D9%88%D8%A9+cAfE",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          },
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 94,
+      "elapsedMs": 980.917925,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=DECAF",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 95,
+      "elapsedMs": 984.5097919999998,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=DECAF",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 96,
+      "elapsedMs": 987.928402,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 97,
+      "elapsedMs": 989.426305,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 98,
+      "elapsedMs": 992.398025,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=50%25_%21",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 99,
+      "elapsedMs": 993.728875,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=50%25_%21",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 100,
+      "elapsedMs": 996.886773,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%25",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 101,
+      "elapsedMs": 999.4313479999998,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%25",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 102,
+      "elapsedMs": 1004.5548179999998,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=_",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 103,
+      "elapsedMs": 1007.1268909999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=_",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 104,
+      "elapsedMs": 1010.2693859999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%21",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 105,
+      "elapsedMs": 1011.861257,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%21",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 106,
+      "elapsedMs": 1014.4040749999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%27+OR+1%3D1+--",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 107,
+      "elapsedMs": 1016.7810789999999,
+      "stage": "scenarios",
+      "case": "Arabic and English collation and literal substring search",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=%27+OR+1%3D1+--",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 108,
+      "elapsedMs": 1022.941503,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 109,
+      "elapsedMs": 1026.3189699999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg3Il0"
+      }
+    },
+    {
+      "sequence": 110,
+      "elapsedMs": 1032.918221,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1&cursor=WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg3Il0",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 111,
+      "elapsedMs": 1036.6163569999999,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1&cursor=WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg3Il0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg2Il0"
+      }
+    },
+    {
+      "sequence": 112,
+      "elapsedMs": 1041.7964769999999,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1&cursor=WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg2Il0",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 113,
+      "elapsedMs": 1043.6109139999999,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=newest&limit=1&cursor=WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg2Il0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 114,
+      "elapsedMs": 1051.3167939999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=name-asc&q=caf%C3%A9&limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 115,
+      "elapsedMs": 1054.3005059999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=name-asc&q=caf%C3%A9&limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": "WzEsIkotTFU5LVlhUHNLc3AtOS1mSlAteVRrWWF3anUzOWhWZHlDVklUU2ZKRzgiLCLZgtmH2YjYqSBDYWbDqSIsIjg1Il0"
+      }
+    },
+    {
+      "sequence": 116,
+      "elapsedMs": 1064.2579959999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=name-asc&q=caf%C3%A9&limit=1&cursor=WzEsIkotTFU5LVlhUHNLc3AtOS1mSlAteVRrWWF3anUzOWhWZHlDVklUU2ZKRzgiLCLZgtmH2YjYqSBDYWbDqSIsIjg1Il0",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 117,
+      "elapsedMs": 1066.638412,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=name-asc&q=caf%C3%A9&limit=1&cursor=WzEsIkotTFU5LVlhUHNLc3AtOS1mSlAteVRrWWF3anUzOWhWZHlDVklUU2ZKRzgiLCLZgtmH2YjYqSBDYWbDqSIsIjg1Il0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 118,
+      "elapsedMs": 1073.608779,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-asc&currency=USD&limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 119,
+      "elapsedMs": 1076.293737,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-asc&currency=USD&limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": "WzEsIm1icUFLV0tGTkFBNTIxSk1PeG1PVDcwN3ZHU1BwejVWTlJnZDU3ZXBENzQiLCI5OTk5OTk5OTk5OS45OSIsIjg1Il0"
+      }
+    },
+    {
+      "sequence": 120,
+      "elapsedMs": 1081.072555,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-asc&currency=USD&limit=1&cursor=WzEsIm1icUFLV0tGTkFBNTIxSk1PeG1PVDcwN3ZHU1BwejVWTlJnZDU3ZXBENzQiLCI5OTk5OTk5OTk5OS45OSIsIjg1Il0",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 121,
+      "elapsedMs": 1083.269376,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-asc&currency=USD&limit=1&cursor=WzEsIm1icUFLV0tGTkFBNTIxSk1PeG1PVDcwN3ZHU1BwejVWTlJnZDU3ZXBENzQiLCI5OTk5OTk5OTk5OS45OSIsIjg1Il0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 122,
+      "elapsedMs": 1088.6343299999999,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-desc&currency=USD&limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 123,
+      "elapsedMs": 1090.0211049999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-desc&currency=USD&limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "86",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "37",
+              "slug": "coffee-2",
+              "name": "Coffee"
+            },
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzEsImtoU2FHSXJRdmVTQWk4TkpjQ3NhRk5vZjNJQWdScHN0ekdMNXE2Mkl2a1UiLCI5OTk5OTk5OTk5OS45OSIsIjg2Il0"
+      }
+    },
+    {
+      "sequence": 124,
+      "elapsedMs": 1095.226035,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-desc&currency=USD&limit=1&cursor=WzEsImtoU2FHSXJRdmVTQWk4TkpjQ3NhRk5vZjNJQWdScHN0ekdMNXE2Mkl2a1UiLCI5OTk5OTk5OTk5OS45OSIsIjg2Il0",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 125,
+      "elapsedMs": 1096.540965,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?sort=price-desc&currency=USD&limit=1&cursor=WzEsImtoU2FHSXJRdmVTQWk4TkpjQ3NhRk5vZjNJQWdScHN0ekdMNXE2Mkl2a1UiLCI5OTk5OTk5OTk5OS45OSIsIjg2Il0",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 126,
+      "elapsedMs": 1099.041295,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/product-categories?limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 127,
+      "elapsedMs": 1100.705322,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/product-categories?limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "categories": [
+          {
+            "id": "36",
+            "name": "Coffee",
+            "slug": "coffee"
+          }
+        ],
+        "nextCursor": "WzEsInc3M2IzR1BMZW1RcnFtZ3lPQmlVN0ZRYlRvbExCY2daUmc3TmFUV1BvTGMiLCJDb2ZmZWUiLCIzNiJd"
+      }
+    },
+    {
+      "sequence": 128,
+      "elapsedMs": 1106.2512849999998,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/product-categories?limit=1&cursor=WzEsInc3M2IzR1BMZW1RcnFtZ3lPQmlVN0ZRYlRvbExCY2daUmc3TmFUV1BvTGMiLCJDb2ZmZWUiLCIzNiJd",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 129,
+      "elapsedMs": 1108.1519369999999,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/product-categories?limit=1&cursor=WzEsInc3M2IzR1BMZW1RcnFtZ3lPQmlVN0ZRYlRvbExCY2daUmc3TmFUV1BvTGMiLCJDb2ZmZWUiLCIzNiJd",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "categories": [
+          {
+            "id": "37",
+            "name": "Coffee",
+            "slug": "coffee-2"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 130,
+      "elapsedMs": 1112.542996,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?limit=1",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 131,
+      "elapsedMs": 1114.833062,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?limit=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "87",
+            "name": "Zero",
+            "price": "0.00",
+            "currency": "EUR",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": null,
+            "availability": "UNKNOWN",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg3Il0"
+      }
+    },
+    {
+      "sequence": 132,
+      "elapsedMs": 1118.344813,
+      "stage": "scenarios",
+      "case": "Product and category keyset traversal with sort ties",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-b/products?cursor=WzEsIkphTWNvdXVma0VTR3BCNUpJVkVaaXZISHVfS1R0YkFwMm9QcEVRNGQteEUiLCIyMDI2LTAxLTAyIDAzOjA0OjA1LjAwNyIsIjg3Il0",
+      "expectedStatus": 400,
+      "status": 400,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Invalid catalogue parameters"
+      }
+    },
+    {
+      "sequence": 133,
+      "elapsedMs": 1123.296267,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 134,
+      "elapsedMs": 1125.2305159999999,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "IN_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 135,
+      "elapsedMs": 1129.0677939999998,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=decaf",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 136,
+      "elapsedMs": 1130.973925,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/stores/p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a/products?q=decaf",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "products": [
+          {
+            "id": "85",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+              "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+            },
+            "category": {
+              "id": "36",
+              "slug": "coffee",
+              "name": "Coffee"
+            },
+            "availability": "IN_STOCK",
+            "primaryImage": {
+              "id": "55",
+              "url": "/api/products/85/media/55"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "sequence": 137,
+      "elapsedMs": 1132.965651,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 138,
+      "elapsedMs": 1134.343846,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 64,
+        "sha256": "cf2caf15b66beef525c4c6af97556707501650492661efcf74a84d91f65ce2d2"
+      }
+    },
+    {
+      "sequence": 139,
+      "elapsedMs": 1137.973341,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/87",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 140,
+      "elapsedMs": 1139.476516,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/87",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "87",
+          "name": "Zero",
+          "price": "0.00",
+          "currency": "EUR",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": null,
+          "availability": "UNKNOWN",
+          "primaryImage": null,
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 ",
+          "images": []
+        }
+      }
+    },
+    {
+      "sequence": 141,
+      "elapsedMs": 1240.441502,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "fixture_update",
+      "label": "deactivate fixture product",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 142,
+      "elapsedMs": 1242.9737759999998,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 143,
+      "elapsedMs": 1244.3060719999999,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Image not found"
+      }
+    },
+    {
+      "sequence": 144,
+      "elapsedMs": 1246.71626,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 0
+    },
+    {
+      "sequence": 145,
+      "elapsedMs": 1248.4885199999999,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 404,
+      "status": 404,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "error": "Product not found"
+      }
+    },
+    {
+      "sequence": 146,
+      "elapsedMs": 1699.332386,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "fixture_update",
+      "label": "reactivate fixture product",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 147,
+      "elapsedMs": 1700.8449689999998,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 148,
+      "elapsedMs": 1701.947463,
+      "stage": "scenarios",
+      "case": "WebP gallery, primary image and live image visibility",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 64,
+        "sha256": "cf2caf15b66beef525c4c6af97556707501650492661efcf74a84d91f65ce2d2"
+      }
+    },
+    {
+      "sequence": 149,
+      "elapsedMs": 1703.93433,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 150,
+      "elapsedMs": 1705.1296549999997,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "IN_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 151,
+      "elapsedMs": 1706.7227659999999,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 152,
+      "elapsedMs": 1707.6935599999997,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 64,
+        "sha256": "cf2caf15b66beef525c4c6af97556707501650492661efcf74a84d91f65ce2d2"
+      }
+    },
+    {
+      "sequence": 153,
+      "elapsedMs": 1710.8126929999999,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "transaction_begin",
+      "label": "commit fixture stock change and image replacement",
+      "connectionId": 44
+    },
+    {
+      "sequence": 154,
+      "elapsedMs": 1712.6560759999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "fixture_update",
+      "label": "consume available stock",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 155,
+      "elapsedMs": 1713.959221,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "fixture_update",
+      "label": "replace fixture image",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 156,
+      "elapsedMs": 1715.6032959999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "writer_view",
+      "connectionId": 44,
+      "row": {
+        "onHand": 2,
+        "reserved": 2,
+        "image": "0b2b58762cb7fbcc066c97b6c55386b7e49b450dc80109c015581e499f6852e1"
+      }
+    },
+    {
+      "sequence": 157,
+      "elapsedMs": 1717.3510569999999,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 158,
+      "elapsedMs": 1718.3034499999999,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "IN_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 159,
+      "elapsedMs": 1719.787088,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 160,
+      "elapsedMs": 1720.480113,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 64,
+        "sha256": "cf2caf15b66beef525c4c6af97556707501650492661efcf74a84d91f65ce2d2"
+      }
+    },
+    {
+      "sequence": 161,
+      "elapsedMs": 1855.444712,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "transaction_commit",
+      "label": "commit fixture stock change and image replacement",
+      "connectionId": 44
+    },
+    {
+      "sequence": 162,
+      "elapsedMs": 1860.232731,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 163,
+      "elapsedMs": 1864.1547769999997,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "OUT_OF_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 164,
+      "elapsedMs": 1868.9255319999997,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 165,
+      "elapsedMs": 1871.8699609999999,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 68,
+        "sha256": "0b2b58762cb7fbcc066c97b6c55386b7e49b450dc80109c015581e499f6852e1"
+      }
+    },
+    {
+      "sequence": 166,
+      "elapsedMs": 1873.561279,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "transaction_begin",
+      "label": "rollback fixture restock and image replacement",
+      "connectionId": 44
+    },
+    {
+      "sequence": 167,
+      "elapsedMs": 1878.1655999999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "fixture_update",
+      "label": "restock fixture stock",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 168,
+      "elapsedMs": 1880.7455289999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "fixture_update",
+      "label": "change fixture image again",
+      "connectionId": 44,
+      "affectedRows": 1
+    },
+    {
+      "sequence": 169,
+      "elapsedMs": 1885.2742829999997,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 170,
+      "elapsedMs": 1888.8355499999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "OUT_OF_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 171,
+      "elapsedMs": 1893.460236,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 172,
+      "elapsedMs": 1896.057946,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 68,
+        "sha256": "0b2b58762cb7fbcc066c97b6c55386b7e49b450dc80109c015581e499f6852e1"
+      }
+    },
+    {
+      "sequence": 173,
+      "elapsedMs": 1899.5368239999998,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "transaction_rollback",
+      "label": "rollback fixture restock and image replacement",
+      "connectionId": 44
+    },
+    {
+      "sequence": 174,
+      "elapsedMs": 1904.130497,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85",
+      "connectionId": 45,
+      "rows": 2
+    },
+    {
+      "sequence": 175,
+      "elapsedMs": 1907.319304,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "application/json; charset=utf-8",
+        "cache": "no-store",
+        "nosniff": null
+      },
+      "body": {
+        "product": {
+          "id": "85",
+          "name": "قهوة Café",
+          "price": "99999999999.99",
+          "currency": "USD",
+          "store": {
+            "slug": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a",
+            "name": "p63-c56937ca8f3f4e0fade0683519c3ccb2-store-a"
+          },
+          "category": {
+            "id": "36",
+            "slug": "coffee",
+            "name": "Coffee"
+          },
+          "availability": "OUT_OF_STOCK",
+          "primaryImage": {
+            "id": "55",
+            "url": "/api/products/85/media/55"
+          },
+          "description": "p63-c56937ca8f3f4e0fade0683519c3ccb2 decaf 50%_! العربية",
+          "images": [
+            {
+              "id": "55",
+              "url": "/api/products/85/media/55",
+              "position": 2
+            },
+            {
+              "id": "54",
+              "url": "/api/products/85/media/54",
+              "position": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 176,
+      "elapsedMs": 1911.381837,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "catalogue_sql",
+      "path": "/api/products/85/media/55",
+      "connectionId": 45,
+      "rows": 1
+    },
+    {
+      "sequence": 177,
+      "elapsedMs": 1913.915454,
+      "stage": "scenarios",
+      "case": "Independent reads while inventory and media writes are open, then commit or rollback",
+      "type": "http",
+      "path": "/api/products/85/media/55",
+      "expectedStatus": 200,
+      "status": 200,
+      "headers": {
+        "type": "image/webp",
+        "cache": "no-store",
+        "nosniff": "nosniff"
+      },
+      "body": {
+        "byteLength": 68,
+        "sha256": "0b2b58762cb7fbcc066c97b6c55386b7e49b450dc80109c015581e499f6852e1"
+      }
+    },
+    {
+      "sequence": 178,
+      "elapsedMs": 1939.480704,
+      "stage": "cleanup",
+      "type": "transaction_begin",
+      "label": "delete only recorded fixture keys",
+      "connectionId": 44
+    },
+    {
+      "sequence": 179,
+      "elapsedMs": 1954.316976,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "product_media",
+      "affectedRows": 6
+    },
+    {
+      "sequence": 180,
+      "elapsedMs": 1957.840201,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "inventory",
+      "affectedRows": 2
+    },
+    {
+      "sequence": 181,
+      "elapsedMs": 1968.395406,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "products",
+      "affectedRows": 7
+    },
+    {
+      "sequence": 182,
+      "elapsedMs": 1972.8780539999998,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "categories",
+      "affectedRows": 4
+    },
+    {
+      "sequence": 183,
+      "elapsedMs": 1981.9399039999998,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "stores",
+      "affectedRows": 5
+    },
+    {
+      "sequence": 184,
+      "elapsedMs": 1987.706263,
+      "stage": "cleanup",
+      "type": "cleanup_delete",
+      "table": "tenants",
+      "affectedRows": 2
+    },
+    {
+      "sequence": 185,
+      "elapsedMs": 2072.714599,
+      "stage": "cleanup",
+      "type": "transaction_commit",
+      "label": "delete only recorded fixture keys",
+      "connectionId": 44
+    }
+  ],
+  "cleanup": {
+    "counts": {
+      "tenants": 0,
+      "stores": 0,
+      "categories": 0,
+      "products": 0,
+      "inventory": 0,
+      "product_media": 0,
+      "tenantMarker": 0,
+      "storeMarker": 0
+    },
+    "connectionId": 44,
+    "verified": true
+  },
+  "environment": {
+    "db": "matjari_dev",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "host": "DESKTOP-FEQILQQ",
+    "socket": "/var/run/mysqld/mysqld.sock",
+    "account": "matjari_dev_user@localhost",
+    "fk": "1",
+    "isolationLevel": "REPEATABLE-READ",
+    "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "autocommit": "1"
+  },
+  "schema": {
+    "tenants": "CREATE TABLE `tenants` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `plan` enum('starter','business','enterprise') NOT NULL DEFAULT 'starter',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tenants_slug` (`slug`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "stores": "CREATE TABLE `stores` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `description` text,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `store_category_id` bigint unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_stores_slug` (`slug`),\n  UNIQUE KEY `uq_stores_tenant_id` (`tenant_id`,`id`),\n  KEY `ix_stores_tenant_status` (`tenant_id`,`status`),\n  KEY `ix_stores_category_status` (`store_category_id`,`status`,`id`),\n  CONSTRAINT `fk_stores_store_category` FOREIGN KEY (`store_category_id`) REFERENCES `store_categories` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_stores_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "categories": "CREATE TABLE `categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_categories_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_categories_store_slug` (`store_id`,`slug`),\n  CONSTRAINT `fk_categories_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "products": "CREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_active` CHECK ((`active` in (0,1))),\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),\n  CONSTRAINT `chk_products_sku_format` CHECK (((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4'[^A-Z0-9_-]',_utf8mb4'c')))))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "inventory": "CREATE TABLE `inventory` (\n  `product_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `quantity_on_hand` int unsigned NOT NULL DEFAULT '0',\n  `reserved_quantity` int unsigned NOT NULL DEFAULT '0',\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`product_id`),\n  KEY `ix_inventory_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_inventory_reserved` CHECK ((`reserved_quantity` <= `quantity_on_hand`))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "product_media": "CREATE TABLE `product_media` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `position` tinyint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_product_media_scope_position` (`tenant_id`,`store_id`,`product_id`,`position`),\n  CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_product_media_position` CHECK ((`position` between 1 and 5)),\n  CONSTRAINT `chk_product_media_size` CHECK ((length(`image_data`) between 1 and 262144)),\n  CONSTRAINT `chk_product_media_type` CHECK ((cast(`content_type` as char charset binary) = _binary'image/webp'))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+  },
+  "checks": [
+    {
+      "name": "chk_inventory_reserved",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_product_media_position",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_product_media_size",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_product_media_type",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_products_active",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_products_price",
+      "enforcementStatus": "YES"
+    },
+    {
+      "name": "chk_products_sku_format",
+      "enforcementStatus": "YES"
+    }
+  ],
+  "searchCollations": [
+    {
+      "name": "description",
+      "collation": "utf8mb4_0900_ai_ci"
+    },
+    {
+      "name": "name",
+      "collation": "utf8mb4_0900_ai_ci"
+    }
+  ],
+  "totals": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 1,
+    "unexecuted": 0
+  },
+  "finishedAt": "2026-12-10T21:08:49.872Z"
+}

@@ -1,0 +1,47 @@
+{
+  "marker": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "index": "matjari-p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "startedAt": "2026-12-11T17:17:21.392Z",
+  "cases": [],
+  "http": [],
+  "fixtures": {
+    "user": "16",
+    "a": {
+      "tenantId": "18",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+      "storeId": "29",
+      "ids": [
+        "93",
+        "95",
+        "96",
+        "97"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    },
+    "b": {
+      "tenantId": "19",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b",
+      "storeId": "30",
+      "ids": [
+        "94"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    }
+  },
+  "cleanup": {
+    "mysqlError": true,
+    "error": {
+      "name": "TypeError",
+      "location": "at file:///home/hiba/git/Matjari/database/experiments/review-product-search.mjs:67:31"
+    }
+  },
+  "finishedAt": "2026-12-11T17:17:21.432Z"
+}

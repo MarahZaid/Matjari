@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 192" role="img" aria-labelledby="title"><title id="title">Catalogue benchmark comparisons</title><rect width="760" height="192" fill="white"/>
+<g font-family="sans-serif" fill="#182536"><text x="22" y="32" font-size="22">Catalogue benchmark comparisons</text>
+<text x="22" y="66" font-size="16">10000 products — load time in seconds</text>
+<text x="22" y="102" font-size="14">INSERT</text><rect x="148" y="89" width="356.79" height="18" fill="#406c91"/><text x="512.79" y="103" font-size="13">40.818</text>
+<text x="22" y="132" font-size="14">LOAD</text><rect x="148" y="119" width="480.00" height="18" fill="#3e8669"/><text x="636.00" y="133" font-size="13">54.914</text>
+<line x1="148" x2="148" y1="87" y2="141" stroke="#182536"/>
+</g></svg>

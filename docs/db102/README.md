@@ -7,6 +7,23 @@
 - [Transaction matrix and durability](transactions.md)
 - [Concurrency diagnosis runbook](concurrency-runbook.md)
 - [Final authorization race review and real-API evidence](authorization-review.md)
+- [P2.4 local product schema results and reproduction](product-schema-tests.md)
+- [Shared Products & Inventory manual deployment evidence and proposed API smoke](product-schema-deployment.md) with the [005–010 migration ledger](../../database/migration-ledger.md)
+- [P3.6 product category testing and evidence](product-category-tests.md)
+- [Products and inventory course checklist](products-inventory-checklist.md)
+- [P4.1 products backend and mocked verification](product-backend.md)
+- [P4.2 product media backend and verification](product-media-backend.md)
+- [P4.3 final products and media integration evidence](products-media-integration.md)
+- [P5 inventory adjustments, persisted replay, and real-MySQL verification plan](inventory-plan.md)
+- [P5.2 local deployment, integration evidence, and closure](inventory-integration.md)
+- [P6 public catalogue local closure, MySQL results, and runbook](public-catalogue.md) with [original P6.3 evidence](evidence/p63-c56937ca8f3f4e0fade0683519c3ccb2.json)
+- [P7 products and inventory frontend integration and local walkthrough results](frontend-products-integration.md#p74-manual-results-and-local-closure)
+- [P8 local search closure, browser and Kibana evidence, and operator runbook](product-search.md)
+- [P9–P10 catalogue benchmark report, evidence and reproduction](catalogue-benchmark.md)
+- [Products & Inventory academic experiment index and P11–P12 results](transactions-concurrency-experiments.md)
+- [P13.2 shared-schema backup restore rehearsal and operator instructions](shared-products-rehearsal.md)
+- [Shared laptop runtime preparation, grants and operator runbook](shared-runtime.md)
+- [Final shared Products & Inventory acceptance and release checks](shared-products-acceptance.md)
 
 ## Reproduce safely
 

@@ -1,0 +1,50 @@
+{
+  "marker": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "index": "matjari-p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "startedAt": "2026-12-11T17:17:41.951Z",
+  "cases": [],
+  "http": [],
+  "fixtures": {
+    "user": "16",
+    "a": {
+      "tenantId": "18",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+      "storeId": "29",
+      "ids": [
+        "93",
+        "95",
+        "96",
+        "97"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    },
+    "b": {
+      "tenantId": "19",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b",
+      "storeId": "30",
+      "ids": [
+        "94"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    }
+  },
+  "cleanup": {
+    "tenants": 0,
+    "stores": 0,
+    "tenant_memberships": 0,
+    "products": 0,
+    "inventory": 0,
+    "audit_logs": 0,
+    "product_search_outbox": 0,
+    "users": 0
+  },
+  "finishedAt": "2026-12-11T17:17:42.098Z"
+}

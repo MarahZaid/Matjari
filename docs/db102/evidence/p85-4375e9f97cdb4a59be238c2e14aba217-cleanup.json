@@ -1,0 +1,37 @@
+{
+  "marker": "p85-4375e9f97cdb4a59be238c2e14aba217",
+  "http": [
+    {
+      "method": "DELETE",
+      "path": "/tenants/22/stores/33/products/103",
+      "status": 204,
+      "expected": 204
+    }
+  ],
+  "deliveries": [
+    {
+      "productId": "103",
+      "revision": 1,
+      "event": "tombstone",
+      "state": "delivered",
+      "tombstone": true
+    }
+  ],
+  "frontend": "Vite page and API/relevance configuration loaded over HTTP",
+  "status": "fixture-recovered",
+  "cleanup": {
+    "stores": 0,
+    "tenant_memberships": 0,
+    "products": 0,
+    "inventory": 0,
+    "audit_logs": 0,
+    "product_search_outbox": 0,
+    "tenants": 0,
+    "users": 0
+  },
+  "retainedTombstones": [
+    true
+  ],
+  "legacyDigestMatches": true,
+  "queueRows": 0
+}

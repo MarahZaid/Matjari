@@ -1,0 +1,151 @@
+{
+  "version": "mysql:8.4.13",
+  "imageDigest": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "stages": {
+    "10000": {
+      "fixture": {
+        "seed": 28102,
+        "prng": "Python random.Random MT19937",
+        "products": 10000,
+        "source": "provisional 40 tenants / 200 stores; no Orders or Events data",
+        "tables": {
+          "tenants": {
+            "rows": 40,
+            "sha256": "9f63e55a89045b863b034fda6b782f301503e60fad9c847d6011a9aeb277b4f8",
+            "columns": "id,name,slug,status"
+          },
+          "stores": {
+            "rows": 200,
+            "sha256": "690350ac1db8187c6ad67c9e0f5f8a3806a8624092661093c842af6b70863b3a",
+            "columns": "id,tenant_id,name,slug,currency,status"
+          },
+          "categories": {
+            "rows": 1200,
+            "sha256": "9f8c1fa6f545b0163ce2eddf5bae20cdf57175c99228175c0c6c9570bb645abc",
+            "columns": "id,tenant_id,store_id,name,slug"
+          },
+          "products": {
+            "rows": 10000,
+            "sha256": "01c779f844c3bd9a0bb36f741ffcf64fe7f3c6c5bfe89098a19f75de29a9f649",
+            "columns": "id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at"
+          },
+          "inventory": {
+            "rows": 9790,
+            "sha256": "43ed5ae666a4009d6664cbafb9b6cc4bbd6fa85720653804e371af1f5b827c79",
+            "columns": "product_id,tenant_id,store_id,quantity_on_hand,reserved_quantity"
+          }
+        }
+      },
+      "load": {
+        "container": "matjari-bench-p9p10-20261211181217-10000-load",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 1.0981844930001898,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 4.14081820499996,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 6.964001344999815,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 23.36164514200027,
+            "rows": 10000
+          },
+          "inventory": {
+            "seconds": 19.349837925999964,
+            "rows": 9790
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "5dcfde272bae6a701cbb4d95a1b8ed280b2991615486e44aaf056f001ab02462",
+          "inventory": "25b8f84f36402b230ff6c96f0274ededd4cca5e306da73935dfff79af03c08e8"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t1589248\t475136\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t2637824\t4177920\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "insert": {
+        "container": "matjari-bench-p9p10-20261211181217-10000-insert",
+        "status": "loaded",
+        "load": {
+          "tenants": {
+            "seconds": 0.3024416480002401,
+            "rows": 40
+          },
+          "stores": {
+            "seconds": 1.0778812399994422,
+            "rows": 200
+          },
+          "categories": {
+            "seconds": 4.611891718999686,
+            "rows": 1200
+          },
+          "products": {
+            "seconds": 19.02274762900015,
+            "rows": 10000
+          },
+          "inventory": {
+            "seconds": 15.8033722149994,
+            "rows": 9790
+          }
+        },
+        "digests": {
+          "tenants": "6ee3eb466d912ceb9f89613154ac931eaef333fc6f9766b19cedca76c54f03df",
+          "stores": "1efdeba7c1bfe82f820983f9dfe121bb24dd9f4188650ad382c04a736e8f4e01",
+          "categories": "edf7f7a665d65527dafee31df21e4a83e7b4bbb8c40051633f04b835b4e602a2",
+          "products": "5dcfde272bae6a701cbb4d95a1b8ed280b2991615486e44aaf056f001ab02462",
+          "inventory": "25b8f84f36402b230ff6c96f0274ededd4cca5e306da73935dfff79af03c08e8"
+        },
+        "storage": "audit_logs\t16384\t32768\ncart_items\t16384\t32768\ncarts\t16384\t16384\ncategories\t114688\t131072\ncustomer_addresses\t16384\t16384\ncustomers\t16384\t16384\nevents\t16384\t65536\ninventory\t16384\t16384\ninventory_adjustment_requests\t16384\t32768\ninventory_movements\t16384\t65536\norder_items\t16384\t32768\norders\t16384\t65536\npayments\t16384\t16384\nproduct_media\t16384\t16384\nproduct_search_outbox\t16384\t65536\nproducts\t2637824\t4177920\nstore_categories\t16384\t16384\nstore_media\t16384\t0\nstores\t49152\t65536\ntenant_memberships\t16384\t16384\ntenants\t16384\t16384\nusers\t16384\t16384\n"
+      },
+      "sqlGate": {
+        "innodbTables": 22,
+        "largeIdAndPrice": [
+          "9223372036854775809",
+          "99999999999.99"
+        ]
+      },
+      "crossEngineGate": {
+        "index": "matjari-bench-p9p10-20261211181217-bigid-v001",
+        "realElasticsearch": {
+          "rows": 2,
+          "secondsIncludingRefresh": 1.0668214030001764,
+          "docsPerSecond": 1.8747280419904262
+        },
+        "api": {
+          "newest": [
+            {
+              "id": "9223372036854775809",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            },
+            {
+              "id": "9007199254740993",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            }
+          ],
+          "relevance": [
+            {
+              "id": "9223372036854775809",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            },
+            {
+              "id": "9007199254740993",
+              "price": "99999999999.99",
+              "availability": "UNKNOWN"
+            }
+          ]
+        },
+        "note": "Network-disabled API hydrates captured Elasticsearch candidates through real MySQL"
+      }
+    }
+  }
+}

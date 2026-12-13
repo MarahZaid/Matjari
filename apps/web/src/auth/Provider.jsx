@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, apiMode } from '../services/api';
+import { clearAdjustmentRecovery } from '../seller/adjustment-intent.js';
 import { AuthContext } from './context';
 const key = 'matjari-token';
 export default function AuthProvider({ children }) {
@@ -7,13 +8,17 @@ export default function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState('');
-  const signOut = useCallback(() => { sessionStorage.removeItem(key); setToken(null); setSession(null); setLoading(false); }, []);
+  const expireSession = useCallback(() => { sessionStorage.removeItem(key); setToken(null); setSession(null); setLoading(false); }, []);
   useEffect(() => {
     if (!token) return;
     let live = true;
-    api.me(token).then(result => { if (live) { setSession(result); setLoading(false); setError(''); } }).catch(e => { if (!live) return; if (e.status === 401) signOut(); else { setError(e.message); setLoading(false); } });
+    api.me(token).then(result => { if (live) { setSession(result); setLoading(false); setError(''); } }).catch(e => { if (!live) return; if (e.status === 401) expireSession(); else { setError(e.message); setLoading(false); } });
     return () => { live = false; };
-  }, [token, signOut]);
+  }, [token, expireSession]);
+  function signOut() {
+    try { clearAdjustmentRecovery(sessionStorage); }
+    finally { expireSession(); }
+  }
   async function signIn(credentials) {
     const result = await api.login(credentials);
     const identity = await api.me(result.token);

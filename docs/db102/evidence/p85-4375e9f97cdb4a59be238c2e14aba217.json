@@ -1,0 +1,30 @@
+{
+  "marker": "p85-4375e9f97cdb4a59be238c2e14aba217",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/tenants/22/stores/33/products",
+      "status": 201,
+      "expected": 201
+    },
+    {
+      "method": "GET",
+      "path": "/stores/p85-4375e9f97cdb4a59be238c2e14aba217-a/products",
+      "status": 503,
+      "expected": 200
+    }
+  ],
+  "deliveries": [],
+  "frontend": "Vite page and API/relevance configuration loaded over HTTP",
+  "fixtures": {
+    "user": "18",
+    "tenant": "22",
+    "stores": [
+      "33",
+      "34"
+    ],
+    "products": [
+      "103"
+    ]
+  }
+}

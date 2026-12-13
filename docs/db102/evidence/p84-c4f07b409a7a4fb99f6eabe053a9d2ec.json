@@ -1,0 +1,427 @@
+{
+  "marker": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "index": "matjari-p84-c4f07b409a7a4fb99f6eabe053a9d2ec",
+  "startedAt": "2026-12-11T17:15:51.642Z",
+  "cases": [
+    {
+      "name": "Commit outbox, publish bilingual search, hydrate live scope and exact decimal",
+      "status": "passed",
+      "observed": {
+        "a": "93",
+        "b": "94",
+        "originalRevision": "1"
+      }
+    },
+    {
+      "name": "Injected enqueue failure rolls back the actual MySQL product transaction",
+      "status": "passed",
+      "observed": {
+        "product": {
+          "name": "قهوة Café",
+          "revision": "1"
+        },
+        "audits": 1,
+        "outbox": 1
+      }
+    },
+    {
+      "name": "Stale revisions hide obsolete matches, lease expiry recovers, and tombstones win",
+      "status": "passed",
+      "observed": {
+        "claimedCounts": [
+          1,
+          0
+        ],
+        "expiredRow": "3",
+        "appliedWithoutAck": true,
+        "recoveredReplay": "noop",
+        "tombstone": "00000000000000000003",
+        "delayedUpsert": "noop"
+      }
+    },
+    {
+      "name": "Ranked results and scoped cursor continuation without duplicates",
+      "status": "passed",
+      "observed": {
+        "rankedIds": [
+          "97",
+          "96",
+          "95"
+        ],
+        "scores": [
+          9.164158,
+          1.9292965,
+          0.5753642
+        ],
+        "pageSize": 1,
+        "pages": 3,
+        "crossScopeCursorStatus": 400,
+        "lowerPriceBoundExcludedAll": true
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/api/tenants/18/stores/29/products",
+      "status": 201,
+      "expected": 201,
+      "result": {
+        "product": {
+          "id": "93",
+          "tenantId": "18",
+          "storeId": "29",
+          "categoryId": null,
+          "sku": "P84-SEARCH",
+          "name": "قهوة Café",
+          "description": null,
+          "price": "99999999999.99",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/tenants/19/stores/30/products",
+      "status": 201,
+      "expected": 201,
+      "result": {
+        "product": {
+          "id": "94",
+          "tenantId": "19",
+          "storeId": "30",
+          "categoryId": null,
+          "sku": "P84-SEARCH",
+          "name": "قهوة Café",
+          "description": null,
+          "price": "99999999999.99",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [
+          {
+            "id": "93",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+              "name": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a"
+            },
+            "category": null,
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [
+          {
+            "id": "94",
+            "name": "قهوة Café",
+            "price": "99999999999.99",
+            "currency": "USD",
+            "store": {
+              "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b",
+              "name": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b"
+            },
+            "category": null,
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tenants/18/stores/29/products/93",
+      "status": 500,
+      "expected": 500,
+      "result": {
+        "error": "Internal server error"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tenants/18/stores/29/products/93",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "product": {
+          "id": "93",
+          "tenantId": "18",
+          "storeId": "29",
+          "categoryId": null,
+          "sku": "P84-SEARCH",
+          "name": "قهوة Café Blend",
+          "description": null,
+          "price": "99999999999.99",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tenants/18/stores/29/products/93",
+      "status": 204,
+      "expected": 204,
+      "result": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/tenants/18/stores/29/products",
+      "status": 201,
+      "expected": 201,
+      "result": {
+        "product": {
+          "id": "95",
+          "tenantId": "18",
+          "storeId": "29",
+          "categoryId": null,
+          "sku": "P84-LOW",
+          "name": "Accessories",
+          "description": "Café قهوة",
+          "price": "10.00",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/tenants/18/stores/29/products",
+      "status": 201,
+      "expected": 201,
+      "result": {
+        "product": {
+          "id": "96",
+          "tenantId": "18",
+          "storeId": "29",
+          "categoryId": null,
+          "sku": "P84-MID",
+          "name": "Café قهوة",
+          "description": null,
+          "price": "10.00",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/tenants/18/stores/29/products",
+      "status": 201,
+      "expected": 201,
+      "result": {
+        "product": {
+          "id": "97",
+          "tenantId": "18",
+          "storeId": "29",
+          "categoryId": null,
+          "sku": "P84-HIGH",
+          "name": "قهوة Café",
+          "description": null,
+          "price": "10.00",
+          "currency": "USD",
+          "active": true,
+          "inventory": {
+            "quantityOnHand": 0,
+            "reservedQuantity": 0,
+            "availableQuantity": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance&limit=1&currency=USD&maxPrice=10.00&availability=OUT_OF_STOCK",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [
+          {
+            "id": "97",
+            "name": "قهوة Café",
+            "price": "10.00",
+            "currency": "USD",
+            "store": {
+              "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+              "name": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a"
+            },
+            "category": null,
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzIsIlp3LUZkXzBZcF9rLUdRYWhrMWs3MTFvV2I4VjhUZUoxcGlFNVNGMktKTVkiLCJsc2JLQkFFc2JXRjBhbUZ5YVMxd09EUXRZelJtTURkaU5EQTVZVGRoTkdaaU9UbG1ObVZoWW1Vd05UTmhPV1F5WldNV05GTjRiVWRHZFZaUlVtRlZhR2RDVW1OeU4yWnBRUUFCRm05M0xVRkxTRXBsVWpsdE1Va3lVa3RRYUdOak0zY0FBUUFBQUFBQUFBQUdGak0wY1Rkdll6TnJVMDkxVTFwbFdITkxSV1pyVFZFQUFSWTBVM2h0UjBaMVZsRlNZVlZvWjBKU1kzSTNabWxCQUFBPSIsWzkuMTY0MTU4LCIwMDAwMDAwMDAwMDAwMDAwMDA5NyIsNl0sMTc5NzAwOTQxNjE2NV0.OqEYrHgQuV3sXCA8Sv_u3F4jvv3YCM2C0w57SftLSuU"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance&limit=1&currency=USD&maxPrice=10.00&availability=OUT_OF_STOCK&cursor=WzIsIlp3LUZkXzBZcF9rLUdRYWhrMWs3MTFvV2I4VjhUZUoxcGlFNVNGMktKTVkiLCJsc2JLQkFFc2JXRjBhbUZ5YVMxd09EUXRZelJtTURkaU5EQTVZVGRoTkdaaU9UbG1ObVZoWW1Vd05UTmhPV1F5WldNV05GTjRiVWRHZFZaUlVtRlZhR2RDVW1OeU4yWnBRUUFCRm05M0xVRkxTRXBsVWpsdE1Va3lVa3RRYUdOak0zY0FBUUFBQUFBQUFBQUdGak0wY1Rkdll6TnJVMDkxVTFwbFdITkxSV1pyVFZFQUFSWTBVM2h0UjBaMVZsRlNZVlZvWjBKU1kzSTNabWxCQUFBPSIsWzkuMTY0MTU4LCIwMDAwMDAwMDAwMDAwMDAwMDA5NyIsNl0sMTc5NzAwOTQxNjE2NV0.OqEYrHgQuV3sXCA8Sv_u3F4jvv3YCM2C0w57SftLSuU",
+      "status": 400,
+      "expected": 400,
+      "result": {
+        "error": "Invalid catalogue parameters"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance&limit=1&currency=USD&maxPrice=10.00&availability=OUT_OF_STOCK&cursor=WzIsIlp3LUZkXzBZcF9rLUdRYWhrMWs3MTFvV2I4VjhUZUoxcGlFNVNGMktKTVkiLCJsc2JLQkFFc2JXRjBhbUZ5YVMxd09EUXRZelJtTURkaU5EQTVZVGRoTkdaaU9UbG1ObVZoWW1Vd05UTmhPV1F5WldNV05GTjRiVWRHZFZaUlVtRlZhR2RDVW1OeU4yWnBRUUFCRm05M0xVRkxTRXBsVWpsdE1Va3lVa3RRYUdOak0zY0FBUUFBQUFBQUFBQUdGak0wY1Rkdll6TnJVMDkxVTFwbFdITkxSV1pyVFZFQUFSWTBVM2h0UjBaMVZsRlNZVlZvWjBKU1kzSTNabWxCQUFBPSIsWzkuMTY0MTU4LCIwMDAwMDAwMDAwMDAwMDAwMDA5NyIsNl0sMTc5NzAwOTQxNjE2NV0.OqEYrHgQuV3sXCA8Sv_u3F4jvv3YCM2C0w57SftLSuU",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [
+          {
+            "id": "96",
+            "name": "Café قهوة",
+            "price": "10.00",
+            "currency": "USD",
+            "store": {
+              "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+              "name": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a"
+            },
+            "category": null,
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": "WzIsIlp3LUZkXzBZcF9rLUdRYWhrMWs3MTFvV2I4VjhUZUoxcGlFNVNGMktKTVkiLCJsc2JLQkFFc2JXRjBhbUZ5YVMxd09EUXRZelJtTURkaU5EQTVZVGRoTkdaaU9UbG1ObVZoWW1Vd05UTmhPV1F5WldNV05GTjRiVWRHZFZaUlVtRlZhR2RDVW1OeU4yWnBRUUFCRm05M0xVRkxTRXBsVWpsdE1Va3lVa3RRYUdOak0zY0FBUUFBQUFBQUFBQUdGak0wY1Rkdll6TnJVMDkxVTFwbFdITkxSV1pyVFZFQUFSWTBVM2h0UjBaMVZsRlNZVlZvWjBKU1kzSTNabWxCQUFBPSIsWzEuOTI5Mjk2NSwiMDAwMDAwMDAwMDAwMDAwMDAwOTYiLDVdLDE3OTcwMDk0MTYyMDhd.6vEMYE7-hv46Fnd7s2vUuRdkXsm9JzByt14C83XJI0g"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance&limit=1&currency=USD&maxPrice=10.00&availability=OUT_OF_STOCK&cursor=WzIsIlp3LUZkXzBZcF9rLUdRYWhrMWs3MTFvV2I4VjhUZUoxcGlFNVNGMktKTVkiLCJsc2JLQkFFc2JXRjBhbUZ5YVMxd09EUXRZelJtTURkaU5EQTVZVGRoTkdaaU9UbG1ObVZoWW1Vd05UTmhPV1F5WldNV05GTjRiVWRHZFZaUlVtRlZhR2RDVW1OeU4yWnBRUUFCRm05M0xVRkxTRXBsVWpsdE1Va3lVa3RRYUdOak0zY0FBUUFBQUFBQUFBQUdGak0wY1Rkdll6TnJVMDkxVTFwbFdITkxSV1pyVFZFQUFSWTBVM2h0UjBaMVZsRlNZVlZvWjBKU1kzSTNabWxCQUFBPSIsWzEuOTI5Mjk2NSwiMDAwMDAwMDAwMDAwMDAwMDAwOTYiLDVdLDE3OTcwMDk0MTYyMDhd.6vEMYE7-hv46Fnd7s2vUuRdkXsm9JzByt14C83XJI0g",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [
+          {
+            "id": "95",
+            "name": "Accessories",
+            "price": "10.00",
+            "currency": "USD",
+            "store": {
+              "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+              "name": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a"
+            },
+            "category": null,
+            "availability": "OUT_OF_STOCK",
+            "primaryImage": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores/p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a/products?q=%D9%82%D9%87%D9%88%D8%A9%20Caf%C3%A9&sort=relevance&limit=1&currency=USD&maxPrice=9.99&availability=OUT_OF_STOCK",
+      "status": 200,
+      "expected": 200,
+      "result": {
+        "products": [],
+        "nextCursor": null
+      }
+    }
+  ],
+  "fixtures": {
+    "user": "16",
+    "a": {
+      "tenantId": "18",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-a",
+      "storeId": "29",
+      "ids": [
+        "93",
+        "95",
+        "96",
+        "97"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    },
+    "b": {
+      "tenantId": "19",
+      "slug": "p84-c4f07b409a7a4fb99f6eabe053a9d2ec-b",
+      "storeId": "30",
+      "ids": [
+        "94"
+      ],
+      "createdCommit": {
+        "revision": "1",
+        "audits": "1",
+        "events": "1"
+      }
+    }
+  },
+  "cleanup": {
+    "mysqlError": true,
+    "indexAbsent": true
+  },
+  "finishedAt": "2026-12-11T17:16:02.364Z"
+}

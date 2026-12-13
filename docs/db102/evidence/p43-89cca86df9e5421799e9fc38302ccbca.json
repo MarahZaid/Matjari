@@ -1,0 +1,197 @@
+{
+  "marker": "p43-89cca86df9e5421799e9fc38302ccbca",
+  "startedAt": "2026-12-10T18:52:16.364Z",
+  "cases": [
+    {
+      "name": "Opening stock, exact decimal, normalization and native SKU conflict",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Product creation rolls back required writes and audit",
+      "topics": [
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Category integrity, activation and seller scope",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Currency consistency and store currency drift",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Eligible deletion and protected product references",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "WebP round-trip, capacity, reorder, replacement and cascade",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Media scope and audit rollback on all mutation types",
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Two uploads competing for the fifth slot",
+      "topics": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Upload first, concurrent product deletion cascades the image",
+      "topics": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Deletion first, concurrent upload cannot create an orphan",
+      "topics": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "unexecuted"
+    },
+    {
+      "name": "Full reorder first, concurrent media deletion compacts committed order",
+      "topics": [
+        "T04",
+        "T05"
+      ],
+      "status": "unexecuted"
+    }
+  ],
+  "events": [],
+  "fixtures": {},
+  "cleanup": {
+    "required": false
+  },
+  "limitations": [
+    "This runner covers the local MySQL 8.0.46 API only. It is not an 8.4, shared deployment, or throughput test.",
+    "Injected errors occur in the API adapter. Server FK and duplicate-key errors are recorded separately.",
+    "A pending operation and verified committed state do not prove an observed InnoDB lock wait.",
+    "Only normal generated IDs are used. Rolled-back inserts may consume normal auto-increment values."
+  ],
+  "environment": {
+    "db": "matjari_dev",
+    "host": "DESKTOP-FEQILQQ",
+    "version": "8.0.46-0ubuntu0.24.04.6",
+    "socket": "/var/run/mysqld/mysqld.sock",
+    "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "isolationLevel": "REPEATABLE-READ",
+    "fk": "1"
+  },
+  "schema": {
+    "users": "CREATE TABLE `users` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `full_name` varchar(160) NOT NULL,\n  `email` varchar(254) NOT NULL,\n  `password_hash` varchar(255) NOT NULL,\n  `platform_role` enum('customer','platform_admin') NOT NULL DEFAULT 'customer',\n  `status` enum('active','disabled') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_users_email` (`email`)\n) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "tenants": "CREATE TABLE `tenants` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `plan` enum('starter','business','enterprise') NOT NULL DEFAULT 'starter',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_tenants_slug` (`slug`)\n) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "tenant_memberships": "CREATE TABLE `tenant_memberships` (\n  `tenant_id` bigint unsigned NOT NULL,\n  `user_id` bigint unsigned NOT NULL,\n  `role` enum('owner','seller') NOT NULL DEFAULT 'seller',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`tenant_id`,`user_id`),\n  KEY `ix_memberships_user` (`user_id`),\n  CONSTRAINT `fk_memberships_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_memberships_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "stores": "CREATE TABLE `stores` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `name` varchar(180) NOT NULL,\n  `slug` varchar(190) NOT NULL,\n  `description` text,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `status` enum('active','suspended') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  `store_category_id` bigint unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_stores_slug` (`slug`),\n  UNIQUE KEY `uq_stores_tenant_id` (`tenant_id`,`id`),\n  KEY `ix_stores_tenant_status` (`tenant_id`,`status`),\n  KEY `ix_stores_category_status` (`store_category_id`,`status`,`id`),\n  CONSTRAINT `fk_stores_store_category` FOREIGN KEY (`store_category_id`) REFERENCES `store_categories` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_stores_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "categories": "CREATE TABLE `categories` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `name` varchar(120) NOT NULL,\n  `slug` varchar(140) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_categories_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_categories_store_slug` (`store_id`,`slug`),\n  CONSTRAINT `fk_categories_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "products": "CREATE TABLE `products` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `category_id` bigint unsigned DEFAULT NULL,\n  `sku` varchar(80) NOT NULL,\n  `name` varchar(220) NOT NULL,\n  `description` text,\n  `image_url` varchar(1000) DEFAULT NULL,\n  `price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL DEFAULT 'USD',\n  `active` tinyint(1) NOT NULL DEFAULT '1',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_products_scope_id` (`tenant_id`,`store_id`,`id`),\n  UNIQUE KEY `uq_products_store_sku` (`store_id`,`sku`),\n  KEY `ix_products_store_active` (`tenant_id`,`store_id`,`active`),\n  KEY `ix_products_category` (`tenant_id`,`store_id`,`category_id`),\n  CONSTRAINT `fk_products_category` FOREIGN KEY (`tenant_id`, `store_id`, `category_id`) REFERENCES `categories` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_products_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_products_active` CHECK ((`active` in (0,1))),\n  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),\n  CONSTRAINT `chk_products_sku_format` CHECK (((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4'[^A-Z0-9_-]',_utf8mb4'c')))))\n) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "inventory": "CREATE TABLE `inventory` (\n  `product_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `quantity_on_hand` int unsigned NOT NULL DEFAULT '0',\n  `reserved_quantity` int unsigned NOT NULL DEFAULT '0',\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`product_id`),\n  KEY `ix_inventory_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_inventory_reserved` CHECK ((`reserved_quantity` <= `quantity_on_hand`))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "inventory_movements": "CREATE TABLE `inventory_movements` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `movement_type` enum('restock','sale','adjustment','return') NOT NULL,\n  `quantity_delta` bigint NOT NULL,\n  `note` varchar(500) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_movements_product_time` (`product_id`,`created_at`),\n  KEY `ix_movements_scope_time` (`tenant_id`,`store_id`,`created_at`),\n  KEY `fk_movements_product` (`tenant_id`,`store_id`,`product_id`),\n  KEY `fk_movements_actor` (`actor_user_id`),\n  CONSTRAINT `fk_movements_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_movements_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_movements_nonzero` CHECK ((`quantity_delta` <> 0))\n) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "cart_items": "CREATE TABLE `cart_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `cart_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_cart_product` (`cart_id`,`product_id`),\n  KEY `ix_cart_items_product_scope` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,\n  CONSTRAINT `fk_cart_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_cart_quantity` CHECK ((`quantity` > 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "order_items": "CREATE TABLE `order_items` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `order_id` bigint unsigned NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `product_name_snapshot` varchar(220) NOT NULL,\n  `sku_snapshot` varchar(80) NOT NULL,\n  `unit_price` decimal(13,2) NOT NULL,\n  `currency` char(3) NOT NULL,\n  `quantity` int unsigned NOT NULL,\n  `line_total` decimal(15,2) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `ix_order_items_order` (`tenant_id`,`store_id`,`order_id`),\n  KEY `ix_order_items_product` (`tenant_id`,`store_id`,`product_id`),\n  CONSTRAINT `fk_order_items_order` FOREIGN KEY (`tenant_id`, `store_id`, `order_id`) REFERENCES `orders` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_order_items_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_order_items_values` CHECK (((`unit_price` >= 0) and (`quantity` > 0) and (`line_total` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "product_media": "CREATE TABLE `product_media` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `product_id` bigint unsigned NOT NULL,\n  `position` tinyint unsigned NOT NULL,\n  `content_type` varchar(32) NOT NULL,\n  `image_data` mediumblob NOT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_product_media_scope_position` (`tenant_id`,`store_id`,`product_id`,`position`),\n  CONSTRAINT `fk_product_media_product` FOREIGN KEY (`tenant_id`, `store_id`, `product_id`) REFERENCES `products` (`tenant_id`, `store_id`, `id`) ON DELETE CASCADE,\n  CONSTRAINT `chk_product_media_position` CHECK ((`position` between 1 and 5)),\n  CONSTRAINT `chk_product_media_size` CHECK ((length(`image_data`) between 1 and 262144)),\n  CONSTRAINT `chk_product_media_type` CHECK ((cast(`content_type` as char charset binary) = _binary'image/webp'))\n) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "customers": "CREATE TABLE `customers` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `user_id` bigint unsigned NOT NULL,\n  `phone` varchar(30) DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_customers_user` (`user_id`),\n  CONSTRAINT `fk_customers_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "carts": "CREATE TABLE `carts` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `customer_id` bigint unsigned NOT NULL,\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_carts_customer` (`customer_id`),\n  CONSTRAINT `fk_carts_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "orders": "CREATE TABLE `orders` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `checkout_reference` char(36) NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `customer_id` bigint unsigned NOT NULL,\n  `status` enum('pending','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',\n  `payment_status` enum('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',\n  `currency` char(3) NOT NULL,\n  `subtotal` decimal(15,2) NOT NULL,\n  `shipping_amount` decimal(15,2) NOT NULL DEFAULT '0.00',\n  `total_amount` decimal(15,2) NOT NULL,\n  `shipping_name` varchar(160) DEFAULT NULL,\n  `shipping_address` text,\n  `placed_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_orders_scope_id` (`tenant_id`,`store_id`,`id`),\n  KEY `ix_orders_customer_time` (`customer_id`,`placed_at`),\n  KEY `ix_orders_store_time` (`tenant_id`,`store_id`,`placed_at`),\n  KEY `ix_orders_checkout_ref` (`checkout_reference`),\n  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_orders_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_orders_totals` CHECK (((`subtotal` >= 0) and (`shipping_amount` >= 0) and (`total_amount` >= 0)))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+    "audit_logs": "CREATE TABLE `audit_logs` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `actor_user_id` bigint unsigned DEFAULT NULL,\n  `tenant_id` bigint unsigned DEFAULT NULL,\n  `entity_type` varchar(60) NOT NULL,\n  `entity_id` bigint unsigned DEFAULT NULL,\n  `action` varchar(70) NOT NULL,\n  `details` json DEFAULT NULL,\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  KEY `ix_audit_tenant_time` (`tenant_id`,`created_at`),\n  KEY `ix_audit_actor_time` (`actor_user_id`,`created_at`),\n  CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,\n  CONSTRAINT `fk_audit_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE RESTRICT\n) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+  },
+  "enforcedChecks": [
+    {
+      "tableName": "inventory",
+      "name": "chk_inventory_reserved",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "inventory_movements",
+      "name": "chk_movements_nonzero",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "product_media",
+      "name": "chk_product_media_position",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "product_media",
+      "name": "chk_product_media_size",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "product_media",
+      "name": "chk_product_media_type",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "products",
+      "name": "chk_products_active",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "products",
+      "name": "chk_products_price",
+      "ENFORCED": "YES"
+    },
+    {
+      "tableName": "products",
+      "name": "chk_products_sku_format",
+      "ENFORCED": "YES"
+    }
+  ],
+  "finishedAt": "2026-12-10T18:52:16.545Z",
+  "totals": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "unexecuted": 11
+  },
+  "lockObservations": {
+    "observed": 0,
+    "not_observed": 0,
+    "unavailable": 0
+  },
+  "failures": [
+    {
+      "phase": "run",
+      "error": {
+        "code": "ERR_ASSERTION",
+        "source": "runner_or_transport",
+        "diagnostic": "Missing enforced CHECK: chk_products_price"
+      }
+    }
+  ]
+}
