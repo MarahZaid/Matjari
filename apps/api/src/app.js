@@ -10,7 +10,8 @@ import { registerProductCategories } from './product-categories.js';
 import { registerProducts } from './products.js';
 import { registerPublicCatalogue } from './public-catalogue.js';
 import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, validCategoryId } from './store-directory.js';
-
+import { registerCustomers } from './customers.js';
+import { registerCustomerAddresses } from './customer-addresses.js';
 const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
@@ -112,7 +113,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   for (const kind of ['tenants', 'stores']) {
     app.get(`/api/admin/${kind}`, auth, admin, async (req, res) => {
       const { search = '', status, plan, tenantId } = req.query;
-      if (typeof search !== 'string' || search.length > 180 || (status && !['active','suspended'].includes(status)) || (plan && (kind !== 'tenants' || !['starter','business','enterprise'].includes(plan))) || (tenantId && (kind !== 'stores' || !id(tenantId)))) return fail(res, 400, 'Invalid filters');
+      if (typeof search !== 'string' || search.length > 180 || (status && !['active', 'suspended'].includes(status)) || (plan && (kind !== 'tenants' || !['starter', 'business', 'enterprise'].includes(plan))) || (tenantId && (kind !== 'stores' || !id(tenantId)))) return fail(res, 400, 'Invalid filters');
       const where = ['name LIKE ?']; const params = [`%${search.replace(/[\\%_]/g, '\\$&')}%`];
       if (status) { where.push('status = ?'); params.push(status); }
       if (plan) { where.push('plan = ?'); params.push(plan); }
@@ -123,7 +124,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     });
     app.patch(`/api/admin/${kind}/:id/status`, auth, admin, async (req, res) => {
       const status = req.body?.status;
-      if (!id(req.params.id) || !['active','suspended'].includes(status)) return fail(res, 400, 'Invalid ID or status');
+      if (!id(req.params.id) || !['active', 'suspended'].includes(status)) return fail(res, 400, 'Invalid ID or status');
       const result = await withTransaction(db, async conn => {
         // Match account administration: revocation cannot race this write.
         const [admins] = await conn.execute("SELECT id, status FROM users WHERE platform_role='platform_admin' ORDER BY id FOR UPDATE");
@@ -158,6 +159,8 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerProductCategories(app, db, auth, membership);
   registerProducts(app, db, auth, membership, { searchOutbox });
   registerAdmin(app, db, auth, admin);
+  registerCustomers(app, db, auth);
+  registerCustomerAddresses(app, db, auth);
   app.use((err, req, res, next) => { logError(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
 }
