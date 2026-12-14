@@ -12,6 +12,7 @@ import { registerPublicCatalogue } from './public-catalogue.js';
 import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, validCategoryId } from './store-directory.js';
 import { registerCustomers } from './customers.js';
 import { registerCustomerAddresses } from './customer-addresses.js';
+import { registerCart } from './cart.js';
 const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
@@ -161,6 +162,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerAdmin(app, db, auth, admin);
   registerCustomers(app, db, auth);
   registerCustomerAddresses(app, db, auth);
+  registerCart(app, db, auth);
   app.use((err, req, res, next) => { logError(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
 }
