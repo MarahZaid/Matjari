@@ -41,6 +41,27 @@ function declaredIndexes(sql) {
   }));
 }
 
+// Only these reviewed identifiers can enter the INSERT statement.
+const fixtureColumns = {
+  tenants: 'id name slug plan created_at updated_at',
+  stores: 'id tenant_id name slug currency created_at updated_at',
+  users: 'id full_name email password_hash platform_role created_at updated_at',
+  customers: 'id user_id created_at',
+  customer_addresses: 'id customer_id label recipient_name line1 city country is_default',
+  orders: 'id checkout_reference tenant_id store_id customer_id status payment_status currency subtotal shipping_amount total_amount placed_at updated_at',
+  events: 'id tenant_id store_id customer_id event_type event_time'
+};
+
+function fixtureFields(table, rows) {
+  assert(tables.includes(table) && Object.hasOwn(fixtureColumns, table), 'Unexpected fixture table');
+  const fields = fixtureColumns[table].split(' ');
+  for (const row of rows) {
+    assert(Object.keys(row).length === fields.length && fields.every(field => Object.hasOwn(row, field)),
+      `Unexpected fixture columns for ${table}`);
+  }
+  return fields;
+}
+
 async function testParser() {
   const ddl = await definitions();
   const membership = ddl.find(row => row.table === 'tenant_memberships');
@@ -57,6 +78,17 @@ async function testParser() {
   assert.equal(indexes.length, 50);
   assert.equal(indexes.filter(row => row.index === 'PRIMARY').length, tables.length);
   console.log('PASS: composite keys, column order, uniqueness, foreign key exclusion and 50 indexes across 17 tables.');
+
+  const { batches } = await import('../generators/feature4-data.mjs');
+  const seen = new Set();
+  for (const { table, rows } of batches()) {
+    fixtureFields(table, rows);
+    seen.add(table);
+  }
+  assert.deepEqual(seen, new Set(Object.keys(fixtureColumns)));
+  assert.throws(() => fixtureFields('audit_logs', []), /Unexpected fixture table/);
+  assert.throws(() => fixtureFields('customers', [{ id: 1, user_id: 1, line1: '' }]), /Unexpected fixture columns/);
+  console.log('PASS: all seven generated table and column lists, including customer_addresses.line1.');
 }
 
 async function verifySchema(conn, ddl) {
@@ -147,10 +179,96 @@ async function initializeSchema(conn, paths, ddl, interrupt) {
   await verifySchema(conn, ddl);
 }
 
+async function verifyCounts(conn, expected) {
+  for (const table of tables) {
+    const [[row]] = await conn.query(`SELECT COUNT(*) AS n FROM ${table}`);
+    assert.equal(Number(row.n), expected[table] ?? 0, `Unexpected count in ${table}`);
+  }
+}
+
+async function verifyData(conn, expected) {
+  const invalid = {
+    stores: 'stores s LEFT JOIN tenants t ON t.id = s.tenant_id WHERE t.id IS NULL',
+    customers: "customers c LEFT JOIN users u ON u.id = c.user_id WHERE u.id IS NULL OR u.platform_role <> 'customer'",
+    addresses: 'customer_addresses a LEFT JOIN customers c ON c.id = a.customer_id WHERE c.id IS NULL',
+    defaults: `customers c LEFT JOIN customer_addresses a ON c.id = a.customer_id
+      GROUP BY c.id HAVING SUM(CASE WHEN a.is_default = 1 THEN 1 ELSE 0 END) <> 1`,
+    orders: `orders o LEFT JOIN customers c ON c.id = o.customer_id
+      LEFT JOIN stores s ON s.tenant_id = o.tenant_id AND s.id = o.store_id
+      WHERE c.id IS NULL OR s.id IS NULL OR s.currency <> o.currency
+         OR o.total_amount <> o.subtotal + o.shipping_amount OR o.placed_at < c.created_at`,
+    events: `events e LEFT JOIN customers c ON c.id = e.customer_id
+      LEFT JOIN stores s ON s.tenant_id = e.tenant_id AND s.id = e.store_id
+      WHERE c.id IS NULL OR s.id IS NULL OR e.event_time < c.created_at
+         OR e.event_time < '2026-01-01' OR e.event_time >= '2026-07-01'`
+  };
+  for (const [name, clause] of Object.entries(invalid)) {
+    const [rows] = await conn.query(`SELECT 1 FROM ${clause} LIMIT 1`);
+    assert.equal(rows.length, 0, `Invalid fixture relationship or value: ${name}`);
+  }
+  const [multiTenant] = await conn.query(
+    'SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(DISTINCT tenant_id) > 1 LIMIT 1');
+  assert.equal(multiTenant.length, 1, 'Expected a customer shopping across tenants');
+  const queries = {
+    statuses: 'SELECT status AS label, COUNT(*) AS n FROM orders GROUP BY status',
+    types: 'SELECT event_type AS label, COUNT(*) AS n FROM events GROUP BY event_type',
+    sales: `SELECT currency AS label, CAST(SUM(total_amount) AS CHAR) AS n
+            FROM orders WHERE status <> 'cancelled' GROUP BY currency`
+  };
+  for (const [name, sql] of Object.entries(queries)) {
+    const [rows] = await conn.query(sql);
+    const totals = new Map(rows.map(({ label, n }) => [label, name === 'sales'
+      ? BigInt(n.replace('.', '')) : Number(n)]));
+    assert.deepEqual(totals, expected[name], `Unexpected ${name} aggregation`);
+  }
+}
+
+async function checkData(conn, interrupt) {
+  const { batches, counts } = await import('../generators/feature4-data.mjs');
+  const [[target]] = await conn.query('SELECT DATABASE() AS db, @@foreign_key_checks AS fk');
+  assert.equal(target.db, 'matjari_feature4_bench');
+  assert.equal(Number(target.fk), 1);
+  assert.equal(Object.values(counts).reduce((sum, n) => sum + n, 0), 449);
+  const expected = { statuses: new Map(), types: new Map(), sales: new Map() };
+  const increment = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+
+  await conn.beginTransaction();
+  try {
+    for (const { table, rows } of batches()) {
+      interrupt();
+      assert(tables.includes(table) && Object.hasOwn(counts, table));
+      const fields = fixtureFields(table, rows);
+      const tuple = '(' + fields.map(() => '?').join(',') + ')';
+      const sql = `INSERT INTO ${schema}.${table} (${fields.join(',')}) VALUES ${rows.map(() => tuple).join(',')}`;
+      const [result] = await conn.execute(sql, rows.flatMap(row => fields.map(field => row[field])));
+      assert.equal(result.affectedRows, rows.length);
+      assert.equal(result.warningStatus, 0);
+      for (const row of rows) {
+        if (table === 'events') increment(expected.types, row.event_type);
+        if (table !== 'orders') continue;
+        increment(expected.statuses, row.status);
+        if (row.status !== 'cancelled') {
+          const cents = BigInt(row.total_amount.replace('.', ''));
+          expected.sales.set(row.currency, (expected.sales.get(row.currency) ?? 0n) + cents);
+        }
+      }
+    }
+    interrupt();
+    await verifyCounts(conn, counts);
+    await verifyData(conn, expected);
+    console.log('Verified 449 rows, ownership, defaults, order totals and analytics aggregates.');
+  } finally {
+    await conn.rollback();
+    await verifyCounts(conn, {});
+    console.log('Rolled back fixtures and verified all 17 application tables are empty.');
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--test-parser') return testParser();
-  assert(args.length === 1 && ['--check', '--hold'].includes(args[0]), 'Usage: --test-parser, --check or --hold');
+  assert(args.length === 1 && ['--check', '--hold', '--check-data'].includes(args[0]),
+    'Usage: --test-parser, --check, --hold or --check-data');
   const mysql = createRequire(join(root, 'apps/api/package.json'))('mysql2/promise');
   const hold = args[0] === '--hold';
   assert(!hold || process.stdin.isTTY, '--hold requires an interactive terminal');
@@ -245,6 +363,10 @@ async function main() {
     assert(conn, 'Private socket startup timeout');
     await initializeSchema(conn, paths, ddl, interrupt);
     interrupt();
+    if (args[0] === '--check-data') {
+      await checkData(conn, interrupt);
+      interrupt();
+    }
     if (hold) {
       console.log(`Holding ${schema} on ${paths.socket}. Press Enter or Ctrl+C to finish.`);
       process.stdin.once('data', stop);
