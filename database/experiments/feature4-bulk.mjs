@@ -68,7 +68,7 @@ export function* pilotChunks() {
   assert.equal(total, limits.rows);
 }
 
-async function generate(directory, tools, check) {
+async function generate(directory, tools, check, queries) {
   const expected = { statuses: new Map(), types: new Map(), sales: new Map() };
   const files = {};
   const start = now();
@@ -96,6 +96,7 @@ async function generate(directory, tools, check) {
     file.bytes += size;
     file.rows += rows.length;
     tools.recordAggregates(expected, table, rows);
+    queries?.observe(table, rows);
   }
   for (const table of tables) {
     const file = files[table];
@@ -201,6 +202,15 @@ async function loadTable(conn, method, directory, table, file, check) {
   return { rows, warnings, statements, elapsedMs, rowsPerSecond: rows * 1000 / elapsedMs };
 }
 
+export function verifyImportSetting(value, directory) {
+  if (directory === null) {
+    // MySQL 8.0.46 can report the disabled setting as literal text.
+    assert(value === null || value === 'NULL', 'Server-side imports must be disabled');
+  } else {
+    assert.equal(resolve(value), directory);
+  }
+}
+
 async function readSettings(conn, directory) {
   const [[settings]] = await conn.query(`
     SELECT DATABASE() AS db, VERSION() AS version, @@sql_mode AS sqlMode,
@@ -211,7 +221,7 @@ async function readSettings(conn, directory) {
       @@log_bin AS binaryLog, @@character_set_database AS charset, @@collation_database AS collationName,
       @@skip_networking AS isolated, @@performance_schema AS instrumented`);
   assert.equal(settings.db, schema);
-  assert.equal(resolve(settings.importDir), directory);
+  verifyImportSetting(settings.importDir, directory);
   assert.equal(Number(settings.localInfile), 0);
   for (const name of ['fk', 'uniqueChecks', 'isolated', 'instrumented']) assert.equal(Number(settings[name]), 1);
   assert(!settings.sqlMode.split(',').includes('NO_BACKSLASH_ESCAPES'), 'Unsupported TSV escape mode');
@@ -303,18 +313,18 @@ async function timed(conn, remaining, operation) {
   }
 }
 
-async function saveEvidence(report) {
+async function saveEvidence(report, queries) {
   const base = resolve(import.meta.dirname, '../../docs/db102/feature4');
   assert.equal(await realpath(base), base);
   const output = join(base, 'evidence');
   await mkdir(output, { recursive: true, mode: 0o700 });
   assert.equal(await realpath(output), output);
-  const file = join(output, 'bulk-pilot-' + randomUUID() + '.json');
+  const file = join(output, (queries ? 'query-pilot-' : 'bulk-pilot-') + randomUUID() + '.json');
   await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  console.log('Verified bulk pilot evidence:', file);
+  console.log(queries ? 'Verified query pilot evidence:' : 'Verified bulk pilot evidence:', file);
 }
 
-export async function runPilot(tools) {
+export async function runPilot(tools, queries) {
   const start = now();
   let interrupted = false;
   const stop = () => { interrupted = true; };
@@ -339,14 +349,15 @@ export async function runPilot(tools) {
   for (const signal of signals) process.on(signal, stop);
   try {
     await verifyDirectory();
-    const dataset = await generate(directory, tools, check);
+    const dataset = await generate(directory, tools, check, queries);
     const { expected, ...manifest } = dataset;
     report.dataset = manifest;
     report.aggregates = {
       statuses: Object.fromEntries(expected.statuses), eventTypes: Object.fromEntries(expected.types),
       salesCents: Object.fromEntries([...expected.sales].map(([currency, value]) => [currency, String(value)]))
     };
-    for (const method of ['insert', 'infile']) {
+    if (queries) await queries.verifyDataset(report);
+    for (const method of queries ? ['insert'] : ['insert', 'infile']) {
       checkLimits(dataset.total, dataset.bytes, await freeSpace(), now() - start);
       check();
       let result;
@@ -354,11 +365,12 @@ export async function runPilot(tools) {
         directory, verifyDirectory, check,
         guard: (conn, work) => timed(conn, limits.totalMs - (now() - start), work),
         async measure(conn, interrupt) {
-          const settings = await readSettings(conn, directory);
+          const settings = await readSettings(conn, queries ? null : directory);
           if (report.runs.length) assert.deepEqual(settings, report.runs[0].settings, 'Different server settings');
           await verifyDirectory();
           await verifyFiles(directory, dataset.files, interrupt);
           result = await measure(conn, method, directory, dataset, tools, settings, interrupt);
+          if (queries) report.baseline = await queries.measure(conn, interrupt);
           await verifyDirectory();
           await verifyFiles(directory, dataset.files, interrupt);
         }
@@ -367,7 +379,7 @@ export async function runPilot(tools) {
       report.runs.push({ ...result, serverCleanedUp: true });
       console.log(method, result.elapsedMs.toFixed(2), 'ms,', result.rowsPerSecond.toFixed(1), 'rows/s');
     }
-    report.speedup = report.runs[0].elapsedMs / report.runs[1].elapsedMs;
+    if (!queries) report.speedup = report.runs[0].elapsedMs / report.runs[1].elapsedMs;
   } finally {
     try {
       await verifyDirectory();
@@ -387,5 +399,5 @@ export async function runPilot(tools) {
   check();
   report.inputCleanedUp = true;
   report.finished = new Date().toISOString();
-  await saveEvidence(report);
+  await saveEvidence(report, queries);
 }

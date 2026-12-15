@@ -4,10 +4,26 @@ import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import {
   pilotCounts, pilotChunks, encodeRow, decodeRow, readBatches, verifyDigest,
-  loadSql, inputPath, checkLimits
+  loadSql, inputPath, checkLimits, verifyImportSetting
 } from '../experiments/feature4-bulk.mjs';
 
 const directory = '/tmp/matjari-f4-import-Ab123z';
+
+test('query pilot accepts only SQL NULL or the exact disabled NULL string', () => {
+  verifyImportSetting(null, null);
+  verifyImportSetting('NULL', null);
+  for (const value of ['', ' ', 'null', ' NULL', 'NULL ', undefined, false, 0, directory, '/var/lib/mysql-files/']) {
+    assert.throws(() => verifyImportSetting(value, null), /Server-side imports must be disabled/);
+  }
+});
+
+test('bulk pilot still requires the designated private import directory', () => {
+  verifyImportSetting(directory, directory);
+  verifyImportSetting(directory + '/', directory);
+  for (const value of [null, 'NULL', '', '/var/lib/mysql-files/', directory + '-other']) {
+    assert.throws(() => verifyImportSetting(value, directory));
+  }
+});
 
 test('lossless UTF-8 TSV with a distinct null sentinel and one physical row', () => {
   const row = ['a\tb', 'one\ntwo', '\r', '\0', '\x1a', 'a\\b', '\\N', null, '', 'متجري', '9007199254740993.01'];

@@ -274,25 +274,27 @@ async function checkData(conn, interrupt) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--test-parser') return testParser();
-  assert(args.length === 1 && ['--check', '--hold', '--check-data', '--bulk-pilot'].includes(args[0]),
-    'Usage: --test-parser, --check, --hold, --check-data or --bulk-pilot');
+  assert(args.length === 1 && ['--check', '--hold', '--check-data', '--bulk-pilot', '--query-pilot'].includes(args[0]),
+    'Usage: --test-parser, --check, --hold, --check-data, --bulk-pilot or --query-pilot');
   const mode = args[0];
   const hold = mode === '--hold';
   assert(!hold || process.stdin.isTTY, '--hold requires an interactive terminal');
   assert(process.platform === 'linux' && process.getuid() !== 0, 'Run as a non-root Linux/WSL user');
   const ddl = await definitions();
-  if (mode === '--bulk-pilot') {
+  if (mode === '--bulk-pilot' || mode === '--query-pilot') {
     const { runPilot } = await import('./feature4-bulk.mjs');
+    const queries = mode === '--query-pilot'
+      ? (await import('./feature4-queries.mjs')).queryPilot() : undefined;
     return runPilot({
       digest, fixtureFields, recordAggregates, verifyCounts, verifyData,
       runInstance: pilot => runInstance(mode, ddl, pilot)
-    });
+    }, queries);
   }
   await runInstance(mode, ddl);
 }
 
 async function runInstance(mode, ddl, pilot) {
-  assert.equal(mode === '--bulk-pilot', Boolean(pilot));
+  assert.equal(mode === '--bulk-pilot' || mode === '--query-pilot', Boolean(pilot));
   const mysql = createRequire(join(root, 'apps/api/package.json'))('mysql2/promise');
   const hold = mode === '--hold';
   const disk = await statfs('/tmp');
@@ -323,7 +325,7 @@ async function runInstance(mode, ddl, pilot) {
       '--no-defaults', '--skip-networking', '--mysqlx=OFF', '--performance-schema=ON',
       '--innodb-buffer-pool-size=128M', '--innodb-buffer-pool-load-at-startup=OFF',
       '--innodb-buffer-pool-dump-at-shutdown=OFF', '--local-infile=OFF',
-      pilot && !initializing ? `--secure-file-priv=${pilot.directory}` : '--secure-file-priv=NULL',
+      mode === '--bulk-pilot' && !initializing ? `--secure-file-priv=${pilot.directory}` : '--secure-file-priv=NULL',
       `--datadir=${paths.data}`, `--socket=${paths.socket}`, `--pid-file=${paths.pid}`,
       `--tmpdir=${dir}`, `--log-error=${dir}/${initializing ? 'init' : 'server'}.log`
     ];
@@ -377,7 +379,8 @@ async function runInstance(mode, ddl, pilot) {
         assert(alive(), 'Private mysqld exited');
         conn = await mysql.createConnection({
           socketPath: paths.socket, user: 'root', multipleStatements: false, connectTimeout: 2000,
-          ...(pilot && { dateStrings: true, flags: '-LOCAL_FILES' })
+          ...(pilot && { dateStrings: true, flags: '-LOCAL_FILES' }),
+          ...(mode === '--query-pilot' && { supportBigNumbers: true, bigNumberStrings: true })
         });
         break;
       } catch (error) {
