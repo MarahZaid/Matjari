@@ -313,15 +313,15 @@ async function timed(conn, remaining, operation) {
   }
 }
 
-async function saveEvidence(report, queries, indexes) {
+async function saveEvidence(report, kind) {
   const base = resolve(import.meta.dirname, '../../docs/db102/feature4');
   assert.equal(await realpath(base), base);
   const output = join(base, 'evidence');
   await mkdir(output, { recursive: true, mode: 0o700 });
   assert.equal(await realpath(output), output);
-  const file = join(output, (indexes ? 'index-pilot-' : queries ? 'query-pilot-' : 'bulk-pilot-') + randomUUID() + '.json');
+  const file = join(output, kind + '-pilot-' + randomUUID() + '.json');
   await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  console.log(indexes ? 'Verified index pilot evidence:' : queries ? 'Verified query pilot evidence:' : 'Verified bulk pilot evidence:', file);
+  console.log('Verified ' + kind + ' pilot evidence:', file);
 }
 
 // The instance promise includes shutdown and directory removal. A cleanup
@@ -331,6 +331,8 @@ export async function runSequentially(jobs, run) {
 }
 
 export async function runPilot(tools, queries, indexes) {
+  const { transactions } = tools;
+  assert(!transactions || (queries && !indexes), 'Transactions require the isolated INSERT path');
   assert(!indexes || queries, 'Index measurements require the T01 workload');
   const start = now();
   let interrupted = false;
@@ -374,14 +376,20 @@ export async function runPilot(tools, queries, indexes) {
       await tools.runInstance({
         directory, verifyDirectory, check,
         guard: (conn, work) => timed(conn, limits.totalMs - (now() - start), work),
-        async measure(conn, interrupt) {
+        async measure(conn, interrupt, openPeer) {
           const settings = await readSettings(conn, queries ? null : directory);
           if (report.runs.length) assert.deepEqual(settings, report.runs[0].settings, 'Different server settings');
           await verifyDirectory();
           await verifyFiles(directory, dataset.files, interrupt);
           const experiment = indexes && await indexes.prepare(conn, job, settings);
           result = await measure(conn, method, directory, dataset, tools, settings, interrupt);
-          if (indexes) {
+          if (transactions) {
+            const { peer, paths } = await openPeer();
+            result.transactions = await transactions(conn, peer, paths, interrupt);
+            await tools.verifyCounts(conn, pilotCounts);
+            await tools.verifyData(conn, expected);
+            result.restoredSHA256 = await verifyContent(conn, dataset.files, interrupt);
+          } else if (indexes) {
             result.experiment = experiment;
             result.queries = await queries.measure(conn, interrupt);
             indexes.verifyResults(result.queries);
@@ -418,5 +426,5 @@ export async function runPilot(tools, queries, indexes) {
   check();
   report.inputCleanedUp = true;
   report.finished = new Date().toISOString();
-  await saveEvidence(report, queries, indexes);
+  await saveEvidence(report, transactions ? 'transaction' : indexes ? 'index' : queries ? 'query' : 'bulk');
 }
