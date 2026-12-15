@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 const jwtSecret = 'a'.repeat(40);
 const token = jwt.sign({}, jwtSecret, { subject: '1', expiresIn: '1h' });
 
-async function overview(t, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '' }) {
+async function analytics(t, endpoint, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '' }) {
   const queries = [];
   const db = {
     async execute(sql, params) {
@@ -24,18 +24,45 @@ async function overview(t, { authorization, platformRole = 'platform_admin', sta
     server.once('listening', resolve);
     server.once('error', reject);
   });
-  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/analytics/overview?${query}`, {
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/analytics/${endpoint}?${query}`, {
     headers: authorization ? { authorization } : {}
   });
   return { status: response.status, body: await response.json(), queries };
 }
+
+test('events returns only aggregate counts from one ordered query', async t => {
+  const { status, body, queries } = await analytics(t, 'events', {
+    authorization: `Bearer ${token}`,
+    results: [[
+      { eventType: 'add_to_cart', count: '3', id: 1, tenant_id: 2, customer_id: 3 },
+      { eventType: 'view', count: '10', store_id: 4, metadata: { private: true } }
+    ]]
+  });
+  assert.equal(status, 200);
+  assert.deepEqual(body, {
+    totalEvents: 13,
+    eventsByType: [{ eventType: 'add_to_cart', count: 3 }, { eventType: 'view', count: 10 }]
+  });
+  assert.deepEqual(queries, [{
+    sql: 'SELECT event_type AS eventType, COUNT(*) AS count FROM events GROUP BY event_type ORDER BY event_type',
+    params: []
+  }]);
+});
+
+test('events returns zero and an empty list when no events match', async t => {
+  const { status, body } = await analytics(t, 'events', {
+    authorization: `Bearer ${token}`, results: [[]]
+  });
+  assert.equal(status, 200);
+  assert.deepEqual(body, { totalEvents: 0, eventsByType: [] });
+});
 
 test('admin overview counts all orders and separates non-cancelled sales by currency', async t => {
   const sales = [
     { currency: 'ILS', totalSales: '9007199254740993.01' },
     { currency: 'USD', totalSales: '42.00' }
   ];
-  const { status, body, queries } = await overview(t, {
+  const { status, body, queries } = await analytics(t, 'overview', {
     authorization: `Bearer ${token}`,
     results: [
       [{ totalCustomers: '3' }],
@@ -58,7 +85,7 @@ test('admin overview counts all orders and separates non-cancelled sales by curr
 });
 
 test('admin overview returns zero counts and empty groups for an empty dataset', async t => {
-  const { status, body } = await overview(t, {
+  const { status, body } = await analytics(t, 'overview', {
     authorization: `Bearer ${token}`,
     results: [[{ totalCustomers: 0 }], [], []]
   });
@@ -73,9 +100,24 @@ for (const [query, params] of [
   ['to=2025-12-31', ['2025-12-31']],
   ['to=9999-12-31', []]
 ]) {
+  test(`events filters event_time for ${query}`, async t => {
+    const { status, queries } = await analytics(t, 'events', {
+      authorization: `Bearer ${token}`, query, results: [[]]
+    });
+    assert.equal(status, 200);
+    const conditions = [];
+    if (query.includes('from=')) conditions.push('event_time >= ?');
+    if (query.includes('to=') && params.length) conditions.push('event_time < DATE_ADD(?, INTERVAL 1 DAY)');
+    const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
+    assert.deepEqual(queries, [{
+      sql: `SELECT event_type AS eventType, COUNT(*) AS count FROM events${where} GROUP BY event_type ORDER BY event_type`,
+      params
+    }]);
+  });
+
   test(`overview filters registrations and order placements for ${query}`, async t => {
     const sales = [{ currency: 'USD', totalSales: '42.00' }, { currency: 'ILS', totalSales: '1.01' }];
-    const { status, body, queries } = await overview(t, {
+    const { status, body, queries } = await analytics(t, 'overview', {
       authorization: `Bearer ${token}`,
       query,
       results: [[{ totalCustomers: 1 }], [{ status: 'pending', count: 2 }], sales]
@@ -101,11 +143,13 @@ for (const query of [
   'from=2024-2-01', 'to=2024-01-01T00:00:00Z', 'from=2023-02-29', 'to=1900-02-29',
   'from=2024-04-31', 'to=2024-13-01', 'from=0000-01-01', 'from=2025-01-01&to=2024-12-31'
 ]) {
-  test(`overview rejects ${query} before querying analytics`, async t => {
-    const { status, queries } = await overview(t, { authorization: `Bearer ${token}`, query });
-    assert.equal(status, 400);
-    assert.deepEqual(queries, []);
-  });
+  for (const endpoint of ['overview', 'events']) {
+    test(`${endpoint} rejects ${query} before querying analytics`, async t => {
+      const { status, queries } = await analytics(t, endpoint, { authorization: `Bearer ${token}`, query });
+      assert.equal(status, 400);
+      assert.deepEqual(queries, []);
+    });
+  }
 }
 
 for (const [scenario, options, expected] of [
@@ -116,9 +160,11 @@ for (const [scenario, options, expected] of [
   ['disabled admin', { authorization: `Bearer ${token}`, status: 'disabled' }, 401],
   ['customer', { authorization: `Bearer ${token}`, platformRole: 'customer' }, 403]
 ]) {
-  test(`overview rejects ${scenario} before querying analytics`, async t => {
-    const { status, queries } = await overview(t, options);
-    assert.equal(status, expected);
-    assert.deepEqual(queries, []);
-  });
+  for (const endpoint of ['overview', 'events']) {
+    test(`${endpoint} rejects ${scenario} before querying analytics`, async t => {
+      const { status, queries } = await analytics(t, endpoint, options);
+      assert.equal(status, expected);
+      assert.deepEqual(queries, []);
+    });
+  }
 }
