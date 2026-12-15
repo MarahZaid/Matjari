@@ -203,11 +203,10 @@ export function registerCustomerAddresses(app, db, auth) {
 
             const [defaults] = await conn.execute(
                 `SELECT id
-         FROM customer_addresses
-         WHERE customer_id = CAST(? AS UNSIGNED)
-           AND is_default = 1
-         LIMIT 1
-         FOR UPDATE`,
+   FROM customer_addresses
+   WHERE customer_id = CAST(? AS UNSIGNED)
+     AND is_default = 1
+   LIMIT 1`,
                 [customerId]
             );
 

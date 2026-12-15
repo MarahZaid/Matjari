@@ -21,4 +21,4 @@ npm-debug.log*
 .DS_Store
 
 # Temporary files
-*.tmp
+*.tmp/apps/api/.env

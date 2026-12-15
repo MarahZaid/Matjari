@@ -30,7 +30,7 @@ function validBody(body, fields) {
         fields.every(field => Object.hasOwn(body, field));
 }
 
-async function lockCart(conn, userId, create = false) {
+export async function lockCart(conn, userId, create = false) {
     // Lock and recheck the authenticated user.
 
     const [users] = await conn.execute(
@@ -324,7 +324,7 @@ async function readCart(db, userId) {
             items.every(item => item.purchasable)
     };
 }
-export function registerCart(app, db, auth) {
+export function registerCart(app, db, auth, redis = null) {
     const path = '/api/cart';
 
     function requireCustomer(req, res, next) {
@@ -340,7 +340,12 @@ export function registerCart(app, db, auth) {
     // GET: Read shopping cart.
 
     app.get(path, ...authorize, async (req, res) => {
-        const cart = await readCart(db, req.user.id);
+        const cart = redis
+            ? await redis.getCart(
+                req.user.id,
+                () => readCart(db, req.user.id)
+            )
+            : await readCart(db, req.user.id);
 
         if (!cart) {
             return fail(res, 403, 'Customer account unavailable');
@@ -476,7 +481,7 @@ export function registerCart(app, db, auth) {
         if (outcome.error) {
             return fail(res, outcome.status, outcome.error);
         }
-
+        await redis?.invalidateCart(req.user.id);
         res.status(adding ? 201 : 200).json(outcome);
     }
 
@@ -536,7 +541,7 @@ export function registerCart(app, db, auth) {
         if (outcome.error) {
             return fail(res, outcome.status, outcome.error);
         }
-
+        await redis?.invalidateCart(req.user.id);
         res.status(204).end();
     }
 

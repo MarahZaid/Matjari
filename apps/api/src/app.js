@@ -13,11 +13,14 @@ import { registerStoreDirectory, storesWithCategories, categorySchemaAbsent, val
 import { registerCustomers } from './customers.js';
 import { registerCustomerAddresses } from './customer-addresses.js';
 import { registerCart } from './cart.js';
+import { randomUUID } from 'node:crypto';
+import { registerCheckout } from './checkout.js';
+import { registerOrders } from './orders.js';
 const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
 
-export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error }) {
+export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error, redis = null }) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
   const app = express();
   app.use(cors({ origin: corsOrigin }));
@@ -53,19 +56,91 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     const [rows] = await db.execute('SELECT id, full_name AS fullName, email, password_hash AS passwordHash, platform_role AS platformRole, status FROM users WHERE email = ?', [email.trim()]);
     const user = rows[0];
     if (!user || user.status !== 'active' || !/^\$2[aby]\$/.test(user.passwordHash) || !await bcrypt.compare(password, user.passwordHash)) return fail(res, 401, 'Invalid credentials');
-    const token = jwt.sign({}, jwtSecret, { subject: String(user.id), expiresIn: '8h', algorithm: 'HS256' });
+    const sessionId = randomUUID();
+
+    const token = jwt.sign({}, jwtSecret, {
+      subject: String(user.id),
+      expiresIn: '8h',
+      algorithm: 'HS256',
+      jwtid: sessionId
+    });
+
+    if (redis) {
+      try {
+        await redis.createSession(sessionId, user.id);
+      } catch {
+        return fail(res, 503, 'Session service unavailable');
+      }
+    }
+
     res.json({ token });
   });
   async function auth(req, res, next) {
     try {
-      const match = /^Bearer (\S+)$/.exec(req.get('authorization') || '');
-      if (!match) return fail(res, 401, 'Authentication required');
-      const payload = jwt.verify(match[1], jwtSecret, { algorithms: ['HS256'] });
-      if (!id(payload.sub)) return fail(res, 401, 'Invalid token');
-      const [rows] = await db.execute('SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users WHERE id = ?', [payload.sub]);
-      if (!rows[0] || rows[0].status !== 'active') return fail(res, 401, 'Invalid token');
-      req.user = rows[0]; next();
-    } catch (e) { if (e.name === 'JsonWebTokenError' || e.name === 'TokenExpiredError' || e.name === 'NotBeforeError') return fail(res, 401, 'Invalid token'); next(e); }
+      const match = /^Bearer (\S+)$/.exec(
+        req.get('authorization') || ''
+      );
+
+      if (!match) {
+        return fail(res, 401, 'Authentication required');
+      }
+
+      const payload = jwt.verify(match[1], jwtSecret, {
+        algorithms: ['HS256']
+      });
+
+      if (!id(payload.sub)) {
+        return fail(res, 401, 'Invalid token');
+      }
+
+      if (redis) {
+        if (typeof payload.jti !== 'string') {
+          return fail(res, 401, 'Invalid session');
+        }
+
+        try {
+          const valid = await redis.validateSession(
+            payload.jti,
+            payload.sub
+          );
+
+          if (!valid) {
+            return fail(res, 401, 'Invalid session');
+          }
+
+          req.sessionId = payload.jti;
+
+        } catch {
+          return fail(res, 503, 'Session service unavailable');
+        }
+      }
+
+      const [rows] = await db.execute(
+        `SELECT id, full_name AS fullName, email,
+              platform_role AS platformRole, status
+       FROM users WHERE id = ?`,
+        [payload.sub]
+      );
+
+      if (!rows[0] || rows[0].status !== 'active') {
+        return fail(res, 401, 'Invalid token');
+      }
+
+      req.user = rows[0];
+
+      next();
+
+    } catch (e) {
+      if (
+        e.name === 'JsonWebTokenError' ||
+        e.name === 'TokenExpiredError' ||
+        e.name === 'NotBeforeError'
+      ) {
+        return fail(res, 401, 'Invalid token');
+      }
+
+      next(e);
+    }
   }
   const admin = (req, res, next) => req.user.platformRole === 'platform_admin' ? next() : fail(res, 403, 'Forbidden');
   async function membership(req, res, next) {
@@ -74,6 +149,20 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     if (!rows[0] || rows[0].status !== 'active') return fail(res, 403, 'Active tenant membership required');
     req.membership = rows[0]; next();
   }
+  app.post('/api/auth/logout', auth, async (req, res) => {
+    if (!redis) {
+      return fail(res, 503, 'Session service unavailable');
+    }
+
+    try {
+      await redis.destroySession(req.sessionId);
+
+      res.status(204).end();
+
+    } catch {
+      return fail(res, 503, 'Session service unavailable');
+    }
+  });
   app.get('/api/auth/me', auth, async (req, res) => {
     const [memberships] = await db.execute('SELECT t.id, t.name, t.slug, t.status, m.role FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? ORDER BY t.name, t.id', [req.user.id]);
     res.json({ user: req.user, memberships });
@@ -162,7 +251,9 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerAdmin(app, db, auth, admin);
   registerCustomers(app, db, auth);
   registerCustomerAddresses(app, db, auth);
-  registerCart(app, db, auth);
+  registerCart(app, db, auth, redis);
+  registerCheckout(app, db, auth, redis);
+  registerOrders(app, db, auth);
   app.use((err, req, res, next) => { logError(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
 }

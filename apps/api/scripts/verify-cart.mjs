@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import mysql from 'mysql2/promise';
 
 import { createApp } from '../src/app.js';
-
+import { createRedisServices } from '../src/redis.js';
 const runId = randomUUID();
 
 const emails = [
@@ -26,6 +26,7 @@ const db = mysql.createPool({
 });
 
 let server;
+let redis = null;
 let passed = 0;
 let verified = false;
 
@@ -194,9 +195,17 @@ try {
 
     console.log('Fixture products:', fixtures);
 
+    redis = process.env.CART_REDIS_TEST === '1'
+        ? await createRedisServices(
+            'redis://127.0.0.1:6379',
+            `matjari:integration:${runId}`
+        )
+        : null;
+
     const app = createApp({
         db,
-        jwtSecret: randomBytes(32).toString('hex')
+        jwtSecret: randomBytes(32).toString('hex'),
+        redis
     });
 
     server = app.listen(0, '127.0.0.1');
@@ -409,7 +418,9 @@ try {
      WHERE product_id = ?`,
         [first.productId]
     );
-
+    if (redis) {
+        await new Promise(resolve => setTimeout(resolve, 10500));
+    }
     cart = await getCart(tokenA);
 
     const unavailable = cart.items.find(
@@ -461,7 +472,37 @@ try {
     assert.equal((await getCart(tokenB)).items.length, 1);
 
     pass('Remove and clear preserve other customer carts');
+    if (redis) {
+        const logout = await request(
+            'POST',
+            '/auth/logout',
+            tokenA
+        );
 
+        assert.equal(logout.status, 204);
+
+        const revoked = await request(
+            'GET',
+            '/cart',
+            tokenA
+        );
+
+        assert.equal(revoked.status, 401);
+
+        pass('Logout revokes the JWT session');
+
+        assert.equal(
+            (await request('GET', '/cart', tokenB)).status,
+            200
+        );
+
+        assert.equal(
+            (await request('POST', '/auth/logout', tokenB)).status,
+            204
+        );
+
+        pass('Revoking one session preserves other sessions');
+    }
     console.log(`\nALL ${passed} CHECKS PASSED`);
 
 } finally {
@@ -474,6 +515,7 @@ try {
             await cleanup();
         }
     } finally {
+        redis?.close();
         await db.end();
     }
 }
