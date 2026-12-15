@@ -180,10 +180,13 @@ async function initializeSchema(conn, paths, ddl, interrupt) {
 }
 
 async function verifyCounts(conn, expected) {
+  const actual = {};
   for (const table of tables) {
     const [[row]] = await conn.query(`SELECT COUNT(*) AS n FROM ${table}`);
     assert.equal(Number(row.n), expected[table] ?? 0, `Unexpected count in ${table}`);
+    actual[table] = Number(row.n);
   }
+  return actual;
 }
 
 async function verifyData(conn, expected) {
@@ -223,6 +226,19 @@ async function verifyData(conn, expected) {
   }
 }
 
+function recordAggregates(expected, table, rows) {
+  const increment = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+  for (const row of rows) {
+    if (table === 'events') increment(expected.types, row.event_type);
+    if (table !== 'orders') continue;
+    increment(expected.statuses, row.status);
+    if (row.status !== 'cancelled') {
+      const cents = BigInt(row.total_amount.replace('.', ''));
+      expected.sales.set(row.currency, (expected.sales.get(row.currency) ?? 0n) + cents);
+    }
+  }
+}
+
 async function checkData(conn, interrupt) {
   const { batches, counts } = await import('../generators/feature4-data.mjs');
   const [[target]] = await conn.query('SELECT DATABASE() AS db, @@foreign_key_checks AS fk');
@@ -230,7 +246,6 @@ async function checkData(conn, interrupt) {
   assert.equal(Number(target.fk), 1);
   assert.equal(Object.values(counts).reduce((sum, n) => sum + n, 0), 449);
   const expected = { statuses: new Map(), types: new Map(), sales: new Map() };
-  const increment = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
 
   await conn.beginTransaction();
   try {
@@ -243,15 +258,7 @@ async function checkData(conn, interrupt) {
       const [result] = await conn.execute(sql, rows.flatMap(row => fields.map(field => row[field])));
       assert.equal(result.affectedRows, rows.length);
       assert.equal(result.warningStatus, 0);
-      for (const row of rows) {
-        if (table === 'events') increment(expected.types, row.event_type);
-        if (table !== 'orders') continue;
-        increment(expected.statuses, row.status);
-        if (row.status !== 'cancelled') {
-          const cents = BigInt(row.total_amount.replace('.', ''));
-          expected.sales.set(row.currency, (expected.sales.get(row.currency) ?? 0n) + cents);
-        }
-      }
+      recordAggregates(expected, table, rows);
     }
     interrupt();
     await verifyCounts(conn, counts);
@@ -267,13 +274,27 @@ async function checkData(conn, interrupt) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--test-parser') return testParser();
-  assert(args.length === 1 && ['--check', '--hold', '--check-data'].includes(args[0]),
-    'Usage: --test-parser, --check, --hold or --check-data');
-  const mysql = createRequire(join(root, 'apps/api/package.json'))('mysql2/promise');
-  const hold = args[0] === '--hold';
+  assert(args.length === 1 && ['--check', '--hold', '--check-data', '--bulk-pilot'].includes(args[0]),
+    'Usage: --test-parser, --check, --hold, --check-data or --bulk-pilot');
+  const mode = args[0];
+  const hold = mode === '--hold';
   assert(!hold || process.stdin.isTTY, '--hold requires an interactive terminal');
   assert(process.platform === 'linux' && process.getuid() !== 0, 'Run as a non-root Linux/WSL user');
   const ddl = await definitions();
+  if (mode === '--bulk-pilot') {
+    const { runPilot } = await import('./feature4-bulk.mjs');
+    return runPilot({
+      digest, fixtureFields, recordAggregates, verifyCounts, verifyData,
+      runInstance: pilot => runInstance(mode, ddl, pilot)
+    });
+  }
+  await runInstance(mode, ddl);
+}
+
+async function runInstance(mode, ddl, pilot) {
+  assert.equal(mode === '--bulk-pilot', Boolean(pilot));
+  const mysql = createRequire(join(root, 'apps/api/package.json'))('mysql2/promise');
+  const hold = mode === '--hold';
   const disk = await statfs('/tmp');
   assert(disk.bavail * disk.bsize >= 1024 ** 3, 'Need at least 1 GiB free in /tmp');
   process.umask(0o077);
@@ -291,6 +312,7 @@ async function main() {
   let stopping = false;
   const stop = () => { stopping = true; };
   function interrupt() {
+    pilot?.check();
     if (stopping) throw new Error('Startup interrupted');
   }
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -300,7 +322,8 @@ async function main() {
     const options = [
       '--no-defaults', '--skip-networking', '--mysqlx=OFF', '--performance-schema=ON',
       '--innodb-buffer-pool-size=128M', '--innodb-buffer-pool-load-at-startup=OFF',
-      '--innodb-buffer-pool-dump-at-shutdown=OFF', '--secure-file-priv=NULL', '--local-infile=OFF',
+      '--innodb-buffer-pool-dump-at-shutdown=OFF', '--local-infile=OFF',
+      pilot && !initializing ? `--secure-file-priv=${pilot.directory}` : '--secure-file-priv=NULL',
       `--datadir=${paths.data}`, `--socket=${paths.socket}`, `--pid-file=${paths.pid}`,
       `--tmpdir=${dir}`, `--log-error=${dir}/${initializing ? 'init' : 'server'}.log`
     ];
@@ -338,6 +361,7 @@ async function main() {
     assert.equal(init.code, 0, 'Private data initialization failed');
     interrupt();
     await verifyDirectory();
+    if (pilot) await pilot.verifyDirectory();
     launch(false);
     for (let attempt = 0; attempt < 300; attempt++) {
       interrupt();
@@ -352,7 +376,8 @@ async function main() {
         await verifyDirectory();
         assert(alive(), 'Private mysqld exited');
         conn = await mysql.createConnection({
-          socketPath: paths.socket, user: 'root', multipleStatements: false, connectTimeout: 2000
+          socketPath: paths.socket, user: 'root', multipleStatements: false, connectTimeout: 2000,
+          ...(pilot && { dateStrings: true, flags: '-LOCAL_FILES' })
         });
         break;
       } catch (error) {
@@ -361,9 +386,17 @@ async function main() {
       }
     }
     assert(conn, 'Private socket startup timeout');
-    await initializeSchema(conn, paths, ddl, interrupt);
+    if (pilot) {
+      await pilot.guard(conn, async () => {
+        await initializeSchema(conn, paths, ddl, interrupt);
+        interrupt();
+        await pilot.measure(conn, interrupt);
+      });
+    } else {
+      await initializeSchema(conn, paths, ddl, interrupt);
+    }
     interrupt();
-    if (args[0] === '--check-data') {
+    if (mode === '--check-data') {
       await checkData(conn, interrupt);
       interrupt();
     }
