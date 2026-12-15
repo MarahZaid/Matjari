@@ -313,18 +313,25 @@ async function timed(conn, remaining, operation) {
   }
 }
 
-async function saveEvidence(report, queries) {
+async function saveEvidence(report, queries, indexes) {
   const base = resolve(import.meta.dirname, '../../docs/db102/feature4');
   assert.equal(await realpath(base), base);
   const output = join(base, 'evidence');
   await mkdir(output, { recursive: true, mode: 0o700 });
   assert.equal(await realpath(output), output);
-  const file = join(output, (queries ? 'query-pilot-' : 'bulk-pilot-') + randomUUID() + '.json');
+  const file = join(output, (indexes ? 'index-pilot-' : queries ? 'query-pilot-' : 'bulk-pilot-') + randomUUID() + '.json');
   await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  console.log(queries ? 'Verified query pilot evidence:' : 'Verified bulk pilot evidence:', file);
+  console.log(indexes ? 'Verified index pilot evidence:' : queries ? 'Verified query pilot evidence:' : 'Verified bulk pilot evidence:', file);
 }
 
-export async function runPilot(tools, queries) {
+// The instance promise includes shutdown and directory removal. A cleanup
+// rejection must stop the sequence before another server can start.
+export async function runSequentially(jobs, run) {
+  for (const job of jobs) await run(job);
+}
+
+export async function runPilot(tools, queries, indexes) {
+  assert(!indexes || queries, 'Index measurements require the T01 workload');
   const start = now();
   let interrupted = false;
   const stop = () => { interrupted = true; };
@@ -357,7 +364,10 @@ export async function runPilot(tools, queries) {
       salesCents: Object.fromEntries([...expected.sales].map(([currency, value]) => [currency, String(value)]))
     };
     if (queries) await queries.verifyDataset(report);
-    for (const method of queries ? ['insert'] : ['insert', 'infile']) {
+    if (indexes) await indexes.verifyReference(report);
+    const jobs = indexes ? indexes.ids : queries ? ['insert'] : ['insert', 'infile'];
+    await runSequentially(jobs, async job => {
+      const method = indexes ? 'insert' : job;
       checkLimits(dataset.total, dataset.bytes, await freeSpace(), now() - start);
       check();
       let result;
@@ -369,16 +379,25 @@ export async function runPilot(tools, queries) {
           if (report.runs.length) assert.deepEqual(settings, report.runs[0].settings, 'Different server settings');
           await verifyDirectory();
           await verifyFiles(directory, dataset.files, interrupt);
+          const experiment = indexes && await indexes.prepare(conn, job, settings);
           result = await measure(conn, method, directory, dataset, tools, settings, interrupt);
-          if (queries) report.baseline = await queries.measure(conn, interrupt);
+          if (indexes) {
+            result.experiment = experiment;
+            result.queries = await queries.measure(conn, interrupt);
+            indexes.verifyResults(result.queries);
+            result.updates = await indexes.updates(conn, interrupt);
+            await tools.verifyCounts(conn, pilotCounts);
+            result.restoredSHA256 = await verifyContent(conn, dataset.files, interrupt);
+          } else if (queries) report.baseline = await queries.measure(conn, interrupt);
           await verifyDirectory();
           await verifyFiles(directory, dataset.files, interrupt);
         }
       });
       assert(result?.integrityVerified);
       report.runs.push({ ...result, serverCleanedUp: true });
-      console.log(method, result.elapsedMs.toFixed(2), 'ms,', result.rowsPerSecond.toFixed(1), 'rows/s');
-    }
+      console.log(job, result.elapsedMs.toFixed(2), 'ms,', result.rowsPerSecond.toFixed(1), 'rows/s');
+    });
+    if (indexes) report.comparisons = indexes.compare(report.runs);
     if (!queries) report.speedup = report.runs[0].elapsedMs / report.runs[1].elapsedMs;
   } finally {
     try {
@@ -399,5 +418,5 @@ export async function runPilot(tools, queries) {
   check();
   report.inputCleanedUp = true;
   report.finished = new Date().toISOString();
-  await saveEvidence(report, queries);
+  await saveEvidence(report, queries, indexes);
 }
