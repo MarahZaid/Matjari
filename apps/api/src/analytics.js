@@ -29,7 +29,39 @@ function validateDateRange(req, res, next) {
   next();
 }
 
+const dayMs = 86_400_000;
+const calendarDate = ms => new Date(ms).toISOString().slice(0, 10);
+
 export function registerAnalytics(app, db, auth, admin) {
+  app.get('/api/admin/analytics/trends', auth, admin, validateDateRange, async (req, res) => {
+    // Use UTC for calendar arithmetic only. The MySQL DATETIME timezone convention
+    // is unverified, so group event_time by its stored date without conversion.
+    const to = req.query.to ?? calendarDate(Date.now());
+    const end = Date.parse(to);
+    const from = req.query.from ?? calendarDate(end - 29 * dayMs);
+    const start = Date.parse(from);
+    const days = (end - start) / dayMs + 1;
+    if (!validDate(from) || days < 1 || days > 90) {
+      return res.status(400).json({ error: 'Expected 1 to 90 calendar days within the MySQL DATETIME range' });
+    }
+
+    const events = dateFilter('event_time', from, to);
+    const [rows] = await db.execute(
+      `SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count
+       FROM events WHERE ${events.sql}
+       GROUP BY eventDate
+       ORDER BY eventDate ASC`,
+      events.params
+    );
+    const counts = new Map(rows.map(row => [row.eventDate, Number(row.count)]));
+    const dailyEvents = Array.from({ length: days }, (_, index) => {
+      const date = calendarDate(start + index * dayMs);
+      return { date, count: counts.get(date) ?? 0 };
+    });
+    const totalEvents = dailyEvents.reduce((total, day) => total + day.count, 0);
+    res.json({ from, to, totalEvents, dailyEvents });
+  });
+
   app.get('/api/admin/analytics/events', auth, admin, validateDateRange, async (req, res) => {
     const { from, to } = req.query;
     const events = dateFilter('event_time', from, to);
