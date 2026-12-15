@@ -40,3 +40,11 @@ The experiment creates a random temporary data directory, initializes its own My
 The query workload is a small deterministic synthetic demonstration, not a production capacity test. Rates are client wall-clock; plan times are server iterator timings; exact counts, cache state, MySQL statistics, host load and disk characteristics affect results. Details and caveats accompany the measurements.
 
 For only the focused authorization review, run `node database/experiments/review-store-authorization.mjs`. It separately creates and cleans up a private socket-only server and `db102_review_disposable` schema; it does not run the benchmark, crash-recovery experiment or proposed index migration. It writes `evidence/review-concurrency.json`. A logged injected audit failure is expected.
+## Orders, Transactions and Concurrency
+
+- [Orders and Transactions — T04/T05](orders-transactions.md)
+- [Deadlock Diagnostics Runbook](deadlock-runbook.md)
+
+The feature includes atomic checkout, inventory consistency,
+order lifecycle management, Redis integration, isolation
+experiments, concurrency benchmarks and crash recovery.

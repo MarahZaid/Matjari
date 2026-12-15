@@ -1,0 +1,54 @@
+Local database verified: {
+  databaseName: 'matjari_orders_test',
+  port: '3308',
+  version: '8.4.11'
+}
+Experiment products: [ '18', '19' ]
+{
+  "mode": "BEFORE_FIX",
+  "workers": 8,
+  "requestedTransactions": 80,
+  "attempts": 80,
+  "commits": 40,
+  "deadlocks1213": 40,
+  "timeouts1205": 0,
+  "retries": 0,
+  "failedTransactions": 40,
+  "unexpectedErrors": 0,
+  "durationMs": 1005.97,
+  "commitsPerSecond": 39.76,
+  "finalStock": [
+    960,
+    960
+  ],
+  "expectedStock": 960,
+  "stockConsistent": true
+}
+{
+  "mode": "AFTER_FIX",
+  "workers": 8,
+  "requestedTransactions": 80,
+  "attempts": 80,
+  "commits": 80,
+  "deadlocks1213": 0,
+  "timeouts1205": 0,
+  "retries": 0,
+  "failedTransactions": 0,
+  "unexpectedErrors": 0,
+  "durationMs": 2114.24,
+  "commitsPerSecond": 37.84,
+  "finalStock": [
+    920,
+    920
+  ],
+  "expectedStock": 920,
+  "stockConsistent": true
+}
+┌─────────┬──────────────┬─────────┬───────────────────────┬──────────┬─────────┬───────────────┬──────────────┬─────────┬────────────────────┬──────────────────┬────────────┬──────────────────┬──────────────┬───────────────┬─────────────────┐
+│ (index) │ mode         │ workers │ requestedTransactions │ attempts │ commits │ deadlocks1213 │ timeouts1205 │ retries │ failedTransactions │ unexpectedErrors │ durationMs │ commitsPerSecond │ finalStock   │ expectedStock │ stockConsistent │
+├─────────┼──────────────┼─────────┼───────────────────────┼──────────┼─────────┼───────────────┼──────────────┼─────────┼────────────────────┼──────────────────┼────────────┼──────────────────┼──────────────┼───────────────┼─────────────────┤
+│ 0       │ 'BEFORE_FIX' │ 8       │ 80                    │ 80       │ 40      │ 40            │ 0            │ 0       │ 40                 │ 0                │ 1005.97    │ 39.76            │ [ 960, 960 ] │ 960           │ true            │
+│ 1       │ 'AFTER_FIX'  │ 8       │ 80                    │ 80       │ 80      │ 0             │ 0            │ 0       │ 0                  │ 0                │ 2114.24    │ 37.84            │ [ 920, 920 ] │ 920           │ true            │
+└─────────┴──────────────┴─────────┴───────────────────────┴──────────┴─────────┴───────────────┴──────────────┴─────────┴────────────────────┴──────────────────┴────────────┴──────────────────┴──────────────┴───────────────┴─────────────────┘
+ALL DEADLOCK BENCHMARK CHECKS PASSED
+Original stock restored
