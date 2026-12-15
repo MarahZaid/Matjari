@@ -258,7 +258,7 @@ The experiment validates MySQL process-crash recovery under the tested configura
 Evidence:
 
 - evidence/t04-crash-recovery.txt
-- evidence/t04-crash-mysql.log
+- evidence/t04-crash-mysql.txt
 - scripts: database/experiments/verify-orders-crash.sh
 
 ## 10. Redis Strategy
