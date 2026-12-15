@@ -3,6 +3,7 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { registerAdmin } from './admin.js';
+import { registerAnalytics } from './analytics.js';
 import { registerCustomers } from './customers.js';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
@@ -153,6 +154,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false }) {
   }
   registerStoreManagement(app, db, auth, membership);
   registerAdmin(app, db, auth, admin);
+  registerAnalytics(app, db, auth, admin);
   registerCustomers(app, db, auth);
   app.use((err, req, res, next) => { console.error(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
   return app;
