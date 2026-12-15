@@ -5,6 +5,11 @@ import './customer.css';
 
 export default function ApiAccount() {
   const { token, signOut } = useAuth();
+  // Keep account data, drafts and pending request results scoped to this session.
+  return <AccountSession key={token} token={token} signOut={signOut} />;
+}
+
+function AccountSession({ token, signOut }) {
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -57,9 +62,6 @@ setLoading(false);
 
 useEffect(() => {
   let active = true;
-
-  setAddressesLoading(true);
-  setAddressesError('');
 
   api.customerAddresses(token)
     .then(result => {
