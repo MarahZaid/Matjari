@@ -447,7 +447,40 @@ export function registerOrders(app, db, auth) {
 
         next();
     }
+    app.get(
+        '/api/customer/checkouts/:reference',
+        auth,
+        customerOnly,
+        async (req, res) => {
+            const { reference } = req.params;
 
+            if (
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reference)
+            ) {
+                return fail(res, 400, 'Invalid checkout reference');
+            }
+
+            const id = await customerId(db, req.user.id);
+
+            if (!id) {
+                return fail(res, 404, 'Checkout not found');
+            }
+
+            const result = await listOrders(
+                db,
+                `o.customer_id = CAST(? AS UNSIGNED)
+       AND o.checkout_reference = ?`,
+                [id, reference],
+                { limit: 100 }
+            );
+
+            if (!result.orders.length) {
+                return fail(res, 404, 'Checkout not found');
+            }
+
+            res.json(result);
+        }
+    );
     // CUSTOMER: Order history.
 
     app.get(

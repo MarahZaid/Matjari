@@ -1,0 +1,5 @@
+id	status	payment_status	total_amount	currency	payment_record_status
+33	cancelled	failed	50.00	USD	failed
+34	delivered	paid	50.00	USD	succeeded
+quantity_on_hand	reserved_quantity
+98	0

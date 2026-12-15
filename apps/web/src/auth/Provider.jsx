@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, apiMode } from '../services/api';
 import { clearAdjustmentRecovery } from '../seller/adjustment-intent.js';
 import { AuthContext } from './context';
+import { shoppingApi } from '../services/shopping.js';
 const key = 'matjari-token';
 export default function AuthProvider({ children }) {
   const [token, setToken] = useState(() => apiMode ? sessionStorage.getItem(key) : null);
@@ -15,9 +16,25 @@ export default function AuthProvider({ children }) {
     api.me(token).then(result => { if (live) { setSession(result); setLoading(false); setError(''); } }).catch(e => { if (!live) return; if (e.status === 401) expireSession(); else { setError(e.message); setLoading(false); } });
     return () => { live = false; };
   }, [token, expireSession]);
-  function signOut() {
-    try { clearAdjustmentRecovery(sessionStorage); }
-    finally { expireSession(); }
+  async function signOut() {
+    try {
+      if (apiMode && token) {
+        await shoppingApi.logout(token);
+      }
+    } catch (e) {
+      if (e.status !== 401) {
+        console.warn(
+          'Server session revocation failed:',
+          e.message
+        );
+      }
+    } finally {
+      try {
+        clearAdjustmentRecovery(sessionStorage);
+      } finally {
+        expireSession();
+      }
+    }
   }
   async function signIn(credentials) {
     const result = await api.login(credentials);
