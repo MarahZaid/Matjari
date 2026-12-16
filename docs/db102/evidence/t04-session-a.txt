@@ -1,0 +1,159 @@
+mysql> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT quantity_on_hand
+    -> INTO @oldA
+    -> FROM inventory
+    -> WHERE product_id = @p;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> 
+mysql> SELECT @oldA;
++-------+
+| @oldA |
++-------+
+|   100 |
++-------+
+1 row in set (0.00 sec)
+
+mysql> UPDATE inventory
+    -> SET quantity_on_hand = @oldA - 3
+    -> WHERE product_id = @p;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> 
+mysql> COMMIT;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> UPDATE inventory
+    -> SET quantity_on_hand = 100
+    -> WHERE product_id = @p;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> UPDATE inventory
+    -> SET quantity_on_hand = quantity_on_hand - 3
+    -> WHERE product_id = @p
+    -> AND quantity_on_hand >= reserved_quantity + 3;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> 
+mysql> COMMIT;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> UPDATE inventory
+    -> SET quantity_on_hand = 100
+    -> WHERE product_id = @p;
+Query OK, 1 row affected (0.08 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> 
+mysql> SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT quantity_on_hand
+    -> FROM inventory
+    -> WHERE product_id = @p;
++------------------+
+| quantity_on_hand |
++------------------+
+|              100 |
++------------------+
+1 row in set (0.01 sec)
+
+mysql> SELECT quantity_on_hand
+    -> FROM inventory
+    -> WHERE product_id = @p;
++------------------+
+| quantity_on_hand |
++------------------+
+|               90 |
++------------------+
+1 row in set (0.00 sec)
+
+mysql> 
+mysql> COMMIT;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> UPDATE inventory
+    -> SET quantity_on_hand = 100
+    -> WHERE product_id = @p;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> 
+mysql> SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT quantity_on_hand
+    -> FROM inventory
+    -> WHERE product_id = @p;
++------------------+
+| quantity_on_hand |
++------------------+
+|              100 |
++------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT quantity_on_hand
+    -> FROM inventory
+    -> WHERE product_id = @p;
++------------------+
+| quantity_on_hand |
++------------------+
+|              100 |
++------------------+
+1 row in set (0.00 sec)
+
+mysql> 
+mysql> COMMIT;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT quantity_on_hand
+    -> FROM inventory
+    -> WHERE product_id = @p;
++------------------+
+| quantity_on_hand |
++------------------+
+|               90 |
++------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT
+    ->     VERSION() AS mysql_version,
+    ->     @@GLOBAL.transaction_isolation AS global_isolation,
+    ->     @@SESSION.transaction_isolation AS session_isolation,
+    ->     @@GLOBAL.innodb_flush_log_at_trx_commit AS flush_at_commit,
+    ->     @@GLOBAL.sync_binlog AS sync_binlog,
+    ->     @@GLOBAL.log_bin AS binary_logging,
+    ->     @@GLOBAL.innodb_deadlock_detect AS deadlock_detection,
+    ->     @@GLOBAL.innodb_lock_wait_timeout AS lock_wait_timeout;
++---------------+------------------+-------------------+-----------------+-------------+----------------+--------------------+-------------------+
+| mysql_version | global_isolation | session_isolation | flush_at_commit | sync_binlog | binary_logging | deadlock_detection | lock_wait_timeout |
++---------------+------------------+-------------------+-----------------+-------------+----------------+--------------------+-------------------+
+| 8.4.11        | REPEATABLE-READ  | REPEATABLE-READ   |               2 |           1 |              1 |                  1 |                50 |
++---------------+------------------+-------------------+-----------------+-------------+----------------+--------------------+-------------------+
+1 row in set (0.01 sec)
+
+mysql> notee

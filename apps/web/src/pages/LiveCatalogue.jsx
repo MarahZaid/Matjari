@@ -6,7 +6,7 @@ import { useProductRequest } from '../services/useProductRequest.js';
 import { useCursor } from '../services/useCursor.js';
 import { CursorPager, PublicProductImage, RequestStatus } from '../components/ProductControls.jsx';
 import { EmptyState, SearchBar } from '../components/Marketplace.jsx';
-
+import { useCart } from '../context/CartContext.js';
 const relevanceEnabled = import.meta.env.VITE_PRODUCT_SEARCH_ENABLED === '1';
 const availability = { IN_STOCK: 'In stock', OUT_OF_STOCK: 'Out of stock', UNKNOWN: 'Availability unknown' };
 
@@ -153,6 +153,7 @@ export function LiveProductDetails() {
 }
 
 function Details({ product }) {
+  const { add, busy, quantity } = useCart();
   const [selected, setSelected] = useState(null);
   const source = product.images.find(image => image.id === selected)?.url ?? product.primaryImage?.url;
   return <div className="product-detail">
@@ -172,6 +173,25 @@ function Details({ product }) {
       <p className="detail-price">{priceLabel(product.price, product.currency)}</p>
       <Availability value={product.availability} />
       {product.description && <p className="description" dir="auto">{product.description}</p>}
+      <button
+        className="button"
+        disabled={
+          busy || product.availability !== 'IN_STOCK'
+        }
+        onClick={() => add(product.id)}
+      >
+        {busy
+          ? 'Adding…'
+          : product.availability === 'IN_STOCK'
+            ? 'Add to shopping bag'
+            : 'Unavailable'}
+      </button>
+
+      {quantity(product.id) > 0 && (
+        <p>
+          {quantity(product.id)} in your shopping bag
+        </p>
+      )}
     </div>
   </div>;
 }

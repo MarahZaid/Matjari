@@ -2,7 +2,7 @@ import 'dotenv/config';
 import mysql from 'mysql2/promise';
 import { readFileSync } from 'node:fs';
 import { createApp } from './app.js';
-
+import { createRedisServices } from './redis.js';
 const serverPublicKey = process.env.DB_SERVER_PUBLIC_KEY_PATH ? readFileSync(process.env.DB_SERVER_PUBLIC_KEY_PATH, 'utf8') : undefined;
 const db = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, waitForConnections: true, connectionLimit: Number(process.env.DB_POOL_SIZE || 10), supportBigNumbers: true, bigNumberStrings: true, ...(serverPublicKey !== undefined && { serverPublicKey }) });
 let productSearch = null;
@@ -15,6 +15,11 @@ if (searchEnabled) {
   await assertLocalSearchDb(db);
   productSearch = candidateSearch(openElastic(process.env), process.env.SEARCH_CURSOR_SECRET);
 }
-
-const app = createApp({ db, jwtSecret: process.env.JWT_SECRET, corsOrigin: process.env.CORS_ORIGIN || false, productSearch });
+const redis = process.env.REDIS_URL
+  ? await createRedisServices(
+    process.env.REDIS_URL,
+    `matjari:${process.env.DB_HOST || '127.0.0.1'}:${process.env.DB_PORT || 3306}:${process.env.DB_NAME}`
+  )
+  : null;
+const app = createApp({ db, jwtSecret: process.env.JWT_SECRET, corsOrigin: process.env.CORS_ORIGIN || false, productSearch, redis, });
 app.listen({ port: Number(process.env.PORT || 5000), ...(searchEnabled && { host: '127.0.0.1' }) }, () => console.log(`Matjari API running on port ${process.env.PORT || 5000}`));

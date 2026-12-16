@@ -1,0 +1,49 @@
+Verified database: {
+  dbName: 'matjari_orders_test',
+  hostname: 'DESKTOP-LUEKL7G',
+  port: '3308',
+  version: '8.4.11'
+}
+Run ID: 1da8629c-23b4-4c6f-8fa0-327a83708ab1
+PASS 1: Empty checkout rejected
+PASS 2: Foreign shipping address rejected
+PASS 3: Insufficient stock preserves all cart items and inventory
+Injected checkout failure
+PASS 4: Real transaction rollback after injected payment failure
+PASS 5: Concurrent duplicate checkout creates orders only once
+PASS 6: Multi-store checkout preserves exact currency totals
+PASS 7: Stock deducted exactly once without touching reservations
+PASS 8: Payment records created atomically
+PASS 9: Successful checkout clears the cart
+PASS 10: Idempotent replay preserves newly added cart items
+PASS 11: Idempotency key reuse with different input rejected
+
+LAST 100 UNITS EVIDENCE:
+{
+  "concurrentWorkers": 12,
+  "initialStock": 100,
+  "requestedUnits": 120,
+  "successfulCheckouts": 10,
+  "rejectedCheckouts": 2,
+  "unexpectedResponses": 0,
+  "soldUnits": 100,
+  "inventoryMovementTotal": -100,
+  "remainingStock": 0,
+  "durationMs": 253.03
+}
+PASS 12: Last 100 units: no overselling under concurrent checkout
+PASS 13: Customer sees own order history
+PASS 14: Order details include snapshots and payments
+PASS 15: Customer cannot read another customer order
+PASS 16: Concurrent cancellation restores stock exactly once
+PASS 17: Cancellation updates order and payment atomically
+PASS 18: Merchant sees orders belonging to own store
+PASS 19: Merchant cannot access another tenant orders
+PASS 20: Non-member cannot update merchant orders
+PASS 21: Invalid order status transitions rejected
+PASS 22: Merchant completes valid order lifecycle
+PASS 23: Cash on delivery payment recorded on delivery
+PASS 24: Delivered order cannot be cancelled or restocked
+
+ALL 24 CHECKOUT AND ORDER CHECKS PASSED
+CLEANUP PASSED

@@ -1,0 +1,37 @@
+Verified database: {
+  dbName: 'matjari_orders_test',
+  hostname: 'DESKTOP-LUEKL7G',
+  port: '3308',
+  version: '8.4.11'
+}
+Run ID: 82c3488c-4aa6-4485-a9d6-e21d6285a511
+PASS 1: Empty checkout rejected
+PASS 2: Foreign shipping address rejected
+PASS 3: Insufficient stock preserves all cart items and inventory
+Injected checkout failure
+PASS 4: Real transaction rollback after injected payment failure
+PASS 5: Concurrent duplicate checkout creates orders only once
+PASS 6: Multi-store checkout preserves exact currency totals
+PASS 7: Stock deducted exactly once without touching reservations
+PASS 8: Payment records created atomically
+PASS 9: Successful checkout clears the cart
+PASS 10: Idempotent replay preserves newly added cart items
+PASS 11: Idempotency key reuse with different input rejected
+
+LAST 100 UNITS EVIDENCE:
+{
+  "concurrentWorkers": 12,
+  "initialStock": 100,
+  "requestedUnits": 120,
+  "successfulCheckouts": 10,
+  "rejectedCheckouts": 2,
+  "unexpectedResponses": 0,
+  "soldUnits": 100,
+  "inventoryMovementTotal": -100,
+  "remainingStock": 0,
+  "durationMs": 359.45
+}
+PASS 12: Last 100 units: no overselling under concurrent checkout
+
+ALL 12 CHECKOUT CHECKS PASSED
+CLEANUP PASSED

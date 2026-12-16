@@ -1,0 +1,39 @@
+2026-12-15T19:53:49.805635Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2026-12-15T19:53:49.860403Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.11) initializing of server in progress as process 18336
+2026-12-15T19:53:50.024401Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+get_mempolicy: Function not implemented
+2026-12-15T19:53:50.060230Z 1 [Warning] [MY-011873] [InnoDB] Failed to set NUMA memory policy to MPOL_INTERLEAVE: Function not implemented
+get_mempolicy: Function not implemented
+2026-12-15T19:53:50.066201Z 0 [Warning] [MY-011879] [InnoDB] Failed to set NUMA memory policy of buffer pool page frames with mbind(0x7f63ebd1f000,137236480,MPOL_INTERLEAVE,...,...,MPOL_MF_MOVE) failed with Function not implemented
+2026-12-15T19:53:50.102464Z 1 [Warning] [MY-011875] [InnoDB] Failed to set NUMA memory policy to MPOL_DEFAULT: Function not implemented
+2026-12-15T19:53:50.538012Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-15T19:53:53.685088Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2026-12-15T19:53:56.577521Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2026-12-15T19:53:56.742149Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-15T19:53:57.019295Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.11) starting as process 18411
+2026-12-15T19:53:57.031404Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+get_mempolicy: Function not implemented
+2026-12-15T19:53:57.040915Z 1 [Warning] [MY-011873] [InnoDB] Failed to set NUMA memory policy to MPOL_INTERLEAVE: Function not implemented
+get_mempolicy: Function not implemented
+2026-12-15T19:53:57.042594Z 0 [Warning] [MY-011879] [InnoDB] Failed to set NUMA memory policy of buffer pool page frames with mbind(0x7f2f97e8f000,68620288,MPOL_INTERLEAVE,...,...,MPOL_MF_MOVE) failed with Function not implemented
+2026-12-15T19:53:57.049216Z 1 [Warning] [MY-011875] [InnoDB] Failed to set NUMA memory policy to MPOL_DEFAULT: Function not implemented
+2026-12-15T19:53:57.361759Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-15T19:53:57.847036Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-15T19:53:57.847125Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-15T19:53:57.859439Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/tmp' in the path is accessible to all OS users. Consider choosing a different directory.
+2026-12-15T19:53:57.931837Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.11'  socket: '/tmp/matjari-crash.67WY5C/mysql.sock'  port: 0  MySQL Community Server - GPL.
+2026-12-15T19:53:59.799462Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-15T19:54:00.028265Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.11) starting as process 18505
+2026-12-15T19:54:00.040726Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+get_mempolicy: Function not implemented
+2026-12-15T19:54:00.063266Z 1 [Warning] [MY-011873] [InnoDB] Failed to set NUMA memory policy to MPOL_INTERLEAVE: Function not implemented
+get_mempolicy: Function not implemented
+2026-12-15T19:54:00.065100Z 0 [Warning] [MY-011879] [InnoDB] Failed to set NUMA memory policy of buffer pool page frames with mbind(0x7fb27fe8f000,68620288,MPOL_INTERLEAVE,...,...,MPOL_MF_MOVE) failed with Function not implemented
+2026-12-15T19:54:00.074544Z 1 [Warning] [MY-011875] [InnoDB] Failed to set NUMA memory policy to MPOL_DEFAULT: Function not implemented
+2026-12-15T19:54:01.257292Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-15T19:54:01.411343Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-15T19:54:01.421195Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-15T19:54:01.514585Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-15T19:54:01.514631Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-15T19:54:01.520039Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/tmp' in the path is accessible to all OS users. Consider choosing a different directory.
+2026-12-15T19:54:01.557750Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.11'  socket: '/tmp/matjari-crash.67WY5C/mysql.sock'  port: 0  MySQL Community Server - GPL.

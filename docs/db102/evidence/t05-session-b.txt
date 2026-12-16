@@ -1,0 +1,54 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT *
+    -> FROM inventory
+    -> WHERE product_id = @q
+    -> FOR UPDATE;
++------------+-----------+----------+------------------+-------------------+-------------------------+
+| product_id | tenant_id | store_id | quantity_on_hand | reserved_quantity | updated_at              |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+|         19 |        17 |       17 |              100 |                 0 | 2026-12-15 21:49:10.233 |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT *
+    -> FROM inventory
+    -> WHERE product_id = @p
+    -> FOR UPDATE;
+ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> 
+mysql> SELECT *
+    -> FROM inventory
+    -> WHERE product_id = @p
+    -> FOR UPDATE;
++------------+-----------+----------+------------------+-------------------+-------------------------+
+| product_id | tenant_id | store_id | quantity_on_hand | reserved_quantity | updated_at              |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+|         18 |        17 |       17 |               90 |                 0 | 2026-12-15 21:47:12.962 |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+1 row in set (9.00 sec)
+
+mysql> SELECT *
+    -> FROM inventory
+    -> WHERE product_id = @q
+    -> FOR UPDATE;
++------------+-----------+----------+------------------+-------------------+-------------------------+
+| product_id | tenant_id | store_id | quantity_on_hand | reserved_quantity | updated_at              |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+|         19 |        17 |       17 |              100 |                 0 | 2026-12-15 21:49:10.233 |
++------------+-----------+----------+------------------+-------------------+-------------------------+
+1 row in set (0.00 sec)
+
+mysql> 
+mysql> COMMIT;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> notee

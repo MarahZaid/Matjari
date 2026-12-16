@@ -1,0 +1,37 @@
+Isolated lab directory: /tmp/matjari-crash.67WY5C
+PASS: Local source server verified
+PASS: Matjari schema exported
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PASS: Isolated MySQL server started
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PASS: Actual Matjari schema imported
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.4.11	/tmp/matjari-crash.67WY5C/data/	/tmp/matjari-crash.67WY5C/mysql.sock	1	1	1
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PASS: Initial inventory created (100 units)
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PASS: Transaction A committed
+PASS: Transaction B is open and uncommitted
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Committed stock before crash: 97
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Crashing ONLY isolated mysqld PID: 18411
+database/experiments/verify-orders-crash.sh: line 291: 18411 Killed                  "$MYSQLD" --no-defaults --datadir="$DATA" --socket="$SOCKET" --pid-file="$PID_FILE" --log-error="$ERROR_LOG" --skip-networking --mysqlx=OFF --server-id=99001 --log-bin="$LAB/binlog" --innodb-buffer-pool-size=64M --innodb-flush-log-at-trx-commit=1 --sync-binlog=1
+PASS: Simulated process crash
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PASS: Isolated MySQL server started
+Checking recovered database...
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Recovered stock: 97
+Committed movements: 1
+Uncommitted movements: 0
+Movement quantity sum: -3
+PASS: Committed transaction survived
+PASS: Uncommitted transaction rolled back
+PASS: Inventory and movement ledger consistent
+ALL CRASH RECOVERY CHECKS PASSED
+Lab directory retained: /tmp/matjari-crash.67WY5C
