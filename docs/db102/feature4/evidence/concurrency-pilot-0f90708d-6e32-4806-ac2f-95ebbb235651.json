@@ -1,0 +1,3685 @@
+{
+  "started": "2026-12-16T17:21:08.006Z",
+  "node": "v26.15.0",
+  "schema": "matjari_feature4_bench",
+  "migrationSHA256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f",
+  "config": {
+    "tenants": 10,
+    "stores": 50,
+    "users": 1000,
+    "customers": 1000,
+    "customer_addresses": 2000,
+    "orders": 5000,
+    "events": 10000,
+    "seed": 42,
+    "batchSize": 500
+  },
+  "limits": {
+    "rows": 19060,
+    "bytes": 104857600,
+    "free": 2147483648,
+    "generationMs": 60000,
+    "loadMs": 120000,
+    "totalMs": 600000
+  },
+  "runs": [
+    {
+      "method": "insert",
+      "settings": {
+        "db": "matjari_feature4_bench",
+        "version": "8.0.46-0ubuntu0.24.04.6",
+        "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "importDir": "NULL",
+        "localInfile": "0",
+        "fk": "1",
+        "uniqueChecks": "1",
+        "isolationLevel": "REPEATABLE-READ",
+        "bufferBytes": "134217728",
+        "flushMode": "1",
+        "syncBinlog": "1",
+        "binaryLog": "1",
+        "charset": "utf8mb4",
+        "collationName": "utf8mb4_0900_ai_ci",
+        "isolated": "1",
+        "instrumented": "1"
+      },
+      "freeBefore": 1015677935616,
+      "elapsedMs": 736.9282400000002,
+      "rowsPerSecond": 25864.119415480665,
+      "loads": {
+        "tenants": {
+          "rows": 10,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 6.113659999999982,
+          "rowsPerSecond": 1635.6814085179794
+        },
+        "stores": {
+          "rows": 50,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 8.358616999999867,
+          "rowsPerSecond": 5981.850825322035
+        },
+        "users": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 55.41364500000054,
+          "rowsPerSecond": 18046.09676912591
+        },
+        "customers": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 23.157373999999436,
+          "rowsPerSecond": 43182.789205720146
+        },
+        "customer_addresses": {
+          "rows": 2000,
+          "warnings": 0,
+          "statements": 4,
+          "elapsedMs": 65.43969000000016,
+          "rowsPerSecond": 30562.491967795006
+        },
+        "orders": {
+          "rows": 5000,
+          "warnings": 0,
+          "statements": 10,
+          "elapsedMs": 258.4343060000001,
+          "rowsPerSecond": 19347.276595700874
+        },
+        "events": {
+          "rows": 10000,
+          "warnings": 0,
+          "statements": 20,
+          "elapsedMs": 319.50816699999996,
+          "rowsPerSecond": 31298.104501973503
+        }
+      },
+      "warnings": 0,
+      "counts": {
+        "tenants": 10,
+        "users": 1000,
+        "tenant_memberships": 0,
+        "stores": 50,
+        "categories": 0,
+        "products": 0,
+        "inventory": 0,
+        "inventory_movements": 0,
+        "customers": 1000,
+        "customer_addresses": 2000,
+        "carts": 0,
+        "cart_items": 0,
+        "orders": 5000,
+        "order_items": 0,
+        "payments": 0,
+        "events": 10000,
+        "audit_logs": 0
+      },
+      "contentSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "storage": {
+        "tenants": {
+          "dataBytes": 16384,
+          "indexBytes": 16384,
+          "bytesPerRow": 3276.8
+        },
+        "stores": {
+          "dataBytes": 16384,
+          "indexBytes": 49152,
+          "bytesPerRow": 1310.72
+        },
+        "users": {
+          "dataBytes": 147456,
+          "indexBytes": 81920,
+          "bytesPerRow": 229.376
+        },
+        "customers": {
+          "dataBytes": 81920,
+          "indexBytes": 49152,
+          "bytesPerRow": 131.072
+        },
+        "customer_addresses": {
+          "dataBytes": 245760,
+          "indexBytes": 98304,
+          "bytesPerRow": 172.032
+        },
+        "orders": {
+          "dataBytes": 1589248,
+          "indexBytes": 1114112,
+          "bytesPerRow": 540.672
+        },
+        "events": {
+          "dataBytes": 1589248,
+          "indexBytes": 2899968,
+          "bytesPerRow": 448.9216
+        }
+      },
+      "integrityVerified": true,
+      "concurrency": {
+        "limits": {
+          "statementMs": 5000,
+          "transactionMs": 15000,
+          "barrierMs": 2000,
+          "attempts": 3,
+          "workers": 8
+        },
+        "connections": {
+          "observer": {
+            "connectionId": "7",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W1": {
+            "connectionId": "8",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W2": {
+            "connectionId": "9",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W3": {
+            "connectionId": "10",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W4": {
+            "connectionId": "11",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W5": {
+            "connectionId": "12",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W6": {
+            "connectionId": "13",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W7": {
+            "connectionId": "14",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          },
+          "W8": {
+            "connectionId": "15",
+            "db": "matjari_feature4_bench",
+            "uuid": "14e1480b-f975-11f1-a1df-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-jXioZo/mysql.sock",
+            "pidFile": "/tmp/matjari-feature4-jXioZo/mysql.pid",
+            "dataDir": "/tmp/matjari-feature4-jXioZo/data/",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ",
+            "detection": "1",
+            "instrumented": "1"
+          }
+        },
+        "scenarios": [
+          {
+            "id": "A",
+            "transactions": [
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 1,
+                "token": "11",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 0.4227080000000569,
+                        "grantedMs": 1.4435109999994893,
+                        "waitMs": 1.0208029999994324
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 3.6108649999996487,
+                        "grantedMs": 3.8928470000000743,
+                        "waitMs": 0.2819820000004256
+                      }
+                    ],
+                    "startedMs": 0.0864689999998518,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 7.584609999999884,
+                "outcome": "commit",
+                "roundStartMs": 0.733541000000514
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 1,
+                "token": "21",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.098595999999816,
+                        "grantedMs": 7.681837999999516,
+                        "waitMs": 5.5832419999997
+                      }
+                    ],
+                    "startedMs": 0.20093900000028952,
+                    "outcome": "rollback"
+                  }
+                ],
+                "latencyMs": 8.150284999999712,
+                "outcome": "rollback",
+                "roundStartMs": 0.733541000000514
+              }
+            ],
+            "observations": [
+              {
+                "round": 1,
+                "edges": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "key": 1042
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "waitingTrx": "1530",
+                    "blockingTrx": "1529",
+                    "requested": "138427607806760:2:11:15:154:138427534210912",
+                    "held": "138427607805952:1364:11:15:154:138427534204928",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1042",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 4.197967000000062
+              }
+            ],
+            "committed": [
+              {
+                "token": "11",
+                "owner": 42
+              }
+            ],
+            "rounds": [
+              {
+                "number": 1,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "logical": 2,
+              "commits": 1,
+              "attempts": 2,
+              "retries": 0,
+              "deadlocks": 0,
+              "elapsedMs": 10.253179000000273,
+              "commitsPerSecond": 97.5307268116526,
+              "medianMs": 7.867447499999798,
+              "p95Ms": 8.150284999999712
+            },
+            "invariants": {
+              "tokensVerified": true,
+              "controlUnchanged": true,
+              "restored": true,
+              "noWaits": true
+            }
+          },
+          {
+            "id": "B",
+            "transactions": [
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 1,
+                "token": "11",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.20413600000028964,
+                        "grantedMs": 0.47799400000076275,
+                        "waitMs": 0.2738580000004731
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 1.2457030000005034,
+                        "grantedMs": 2.6947470000004614,
+                        "waitMs": 1.449043999999958
+                      }
+                    ],
+                    "startedMs": 0.020124000000578235,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 7.524014000000534,
+                "outcome": "commit",
+                "roundStartMs": 0.5554419999998572
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 1,
+                "token": "21",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 0.32251799999994546,
+                        "grantedMs": 0.6169780000000173,
+                        "waitMs": 0.2944600000000719
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 2.0799480000005133
+                      }
+                    ],
+                    "startedMs": 0.09744200000022829,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 3.9938520000005155
+                  }
+                ],
+                "latencyMs": 3.9938520000005155,
+                "outcome": "deadlock",
+                "roundStartMs": 0.5554419999998572
+              }
+            ],
+            "observations": [
+              {
+                "round": 1,
+                "edges": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "key": 1042
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "waitingTrx": "1534",
+                    "blockingTrx": "1535",
+                    "requested": "138427607805952:1366:11:15:155:138427534205272",
+                    "held": "138427607806760:4:11:15:155:138427534210912",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1042",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 2.567818999999872
+              }
+            ],
+            "committed": [
+              {
+                "token": "11",
+                "owner": 42
+              }
+            ],
+            "rounds": [
+              {
+                "number": 1,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046"
+                  }
+                ]
+              }
+            ],
+            "latestDeadlock": "\n------------------------\n2026-12-16 19:21:15 138427153594048\n*** (1) TRANSACTION:\nTRANSACTION 1534, ACTIVE 0 sec starting index read\nmysql tables in use 1, locked 1\nLOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s), undo log entries 1\nMySQL thread id 8, OS thread handle 138427136808640, query id 236 localhost root statistics\nSELECT id, customer_id, label FROM customer_addresses FORCE INDEX (PRIMARY)\n  WHERE id = 1042 AND customer_id = 42 FOR UPDATE\n\n*** (1) HOLDS THE LOCK(S):\nRECORD LOCKS space id 11 page no 6 n bits 232 index PRIMARY of table `matjari_feature4_bench`.`customer_addresses` trx id 1534 lock_mode X locks rec but not gap\nRecord lock, heap no 161 PHYSICAL RECORD: n_fields 12; compact format; info bits 0\n 0: len 8; hex 000000000000002a; asc        *;;\n 1: len 6; hex 0000000005fe; asc       ;;\n 2: len 7; hex 01000000e703e7; asc        ;;\n 3: len 8; hex 000000000000002a; asc        *;;\n 4: len 13; hex 416464726573732034327c3131; asc Address 42|11;;\n 5: len 11; hex 437573746f6d6572203432; asc Customer 42;;\n 6: len 17; hex 3432204578616d706c6520537472656574; asc 42 Example Street;;\n 7: SQL NULL;\n 8: len 8; hex 52616d616c6c6168; asc Ramallah;;\n 9: len 9; hex 50616c657374696e65; asc Palestine;;\n 10: SQL NULL;\n 11: len 1; hex 81; asc  ;;\n\n\n*** (1) WAITING FOR THIS LOCK TO BE GRANTED:\nRECORD LOCKS space id 11 page no 15 n bits 224 index PRIMARY of table `matjari_feature4_bench`.`customer_addresses` trx id 1534 lock_mode X locks rec but not gap waiting\nRecord lock, heap no 155 PHYSICAL RECORD: n_fields 12; compact format; info bits 0\n 0: len 8; hex 0000000000000412; asc         ;;\n 1: len 6; hex 0000000005ff; asc       ;;\n 2: len 7; hex 02000000e7042f; asc       /;;\n 3: len 8; hex 000000000000002a; asc        *;;\n 4: len 15; hex 4164647265737320313034327c3231; asc Address 1042|21;;\n 5: len 11; hex 437573746f6d6572203432; asc Customer 42;;\n 6: len 19; hex 31303432204578616d706c6520537472656574; asc 1042 Example Street;;\n 7: SQL NULL;\n 8: len 6; hex 486562726f6e; asc Hebron;;\n 9: len 9; hex 50616c657374696e65; asc Palestine;;\n 10: SQL NULL;\n 11: len 1; hex 80; asc  ;;\n\n\n*** (2) TRANSACTION:\nTRANSACTION 1535, ACTIVE 0 sec starting index read\nmysql tables in use 1, locked 1\nLOCK WAIT 3 lock struct(s), heap size 1128, 2 row lock(s), undo log entries 1\nMySQL thread id 9, OS thread handle 138427135751872, query id 238 localhost root statistics\nSELECT id, customer_id, label FROM customer_addresses FORCE INDEX (PRIMARY)\n  WHERE id = 42 AND customer_id = 42 FOR UPDATE\n\n*** (2) HOLDS THE LOCK(S):\nRECORD LOCKS space id 11 page no 15 n bits 224 index PRIMARY of table `matjari_feature4_bench`.`customer_addresses` trx id 1535 lock_mode X locks rec but not gap\nRecord lock, heap no 155 PHYSICAL RECORD: n_fields 12; compact format; info bits 0\n 0: len 8; hex 0000000000000412; asc         ;;\n 1: len 6; hex 0000000005ff; asc       ;;\n 2: len 7; hex 02000000e7042f; asc       /;;\n 3: len 8; hex 000000000000002a; asc        *;;\n 4: len 15; hex 4164647265737320313034327c3231; asc Address 1042|21;;\n 5: len 11; hex 437573746f6d6572203432; asc Customer 42;;\n 6: len 19; hex 31303432204578616d706c6520537472656574; asc 1042 Example Street;;\n 7: SQL NULL;\n 8: len 6; hex 486562726f6e; asc Hebron;;\n 9: len 9; hex 50616c657374696e65; asc Palestine;;\n 10: SQL NULL;\n 11: len 1; hex 80; asc  ;;\n\n\n*** (2) WAITING FOR THIS LOCK TO BE GRANTED:\nRECORD LOCKS space id 11 page no 6 n bits 232 index PRIMARY of table `matjari_feature4_bench`.`customer_addresses` trx id 1535 lock_mode X locks rec but not gap waiting\nRecord lock, heap no 161 PHYSICAL RECORD: n_fields 12; compact format; info bits 0\n 0: len 8; hex 000000000000002a; asc        *;;\n 1: len 6; hex 0000000005fe; asc       ;;\n 2: len 7; hex 01000000e703e7; asc        ;;\n 3: len 8; hex 000000000000002a; asc        *;;\n 4: len 13; hex 416464726573732034327c3131; asc Address 42|11;;\n 5: len 11; hex 437573746f6d6572203432; asc Customer 42;;\n 6: len 17; hex 3432204578616d706c6520537472656574; asc 42 Example Street;;\n 7: SQL NULL;\n 8: len 8; hex 52616d616c6c6168; asc Ramallah;;\n 9: len 9; hex 50616c657374696e65; asc Palestine;;\n 10: SQL NULL;\n 11: len 1; hex 81; asc  ;;\n\n*** WE ROLL BACK TRANSACTION (2)\n------------\n",
+            "summary": {
+              "logical": 2,
+              "commits": 1,
+              "attempts": 2,
+              "retries": 0,
+              "deadlocks": 1,
+              "elapsedMs": 10.727249999999913,
+              "commitsPerSecond": 93.22053648418823,
+              "medianMs": 5.758933000000525,
+              "p95Ms": 7.524014000000534
+            },
+            "invariants": {
+              "tokensVerified": true,
+              "controlUnchanged": true,
+              "restored": true,
+              "noWaits": true
+            }
+          },
+          {
+            "id": "C",
+            "transactions": [
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 1,
+                "token": "11",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.16344299999946088,
+                        "grantedMs": 0.3778089999996155,
+                        "waitMs": 0.2143660000001546
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 1.3289479999994,
+                        "grantedMs": 1.584856999999829,
+                        "waitMs": 0.25590900000042893
+                      }
+                    ],
+                    "startedMs": 0.018115999999281485,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 4.293366999999307,
+                "outcome": "commit",
+                "roundStartMs": 0.34645200000068144
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 1,
+                "token": "21",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.6398389999994833,
+                        "grantedMs": 4.378796999999395,
+                        "waitMs": 3.7389579999999114
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 4.737851999999293,
+                        "grantedMs": 5.0535149999996065,
+                        "waitMs": 0.31566300000031333
+                      }
+                    ],
+                    "startedMs": 0.08931999999913387,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 7.549504999999954,
+                "outcome": "commit",
+                "roundStartMs": 0.34645200000068144
+              }
+            ],
+            "observations": [
+              {
+                "round": 1,
+                "edges": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "key": 42
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "waitingTrx": "1541",
+                    "blockingTrx": "1540",
+                    "requested": "138427607806760:6:11:6:162:138427534210912",
+                    "held": "138427607805952:1368:11:6:162:138427534204928",
+                    "indexName": "PRIMARY",
+                    "rowKey": "42",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 1.6520470000004934
+              }
+            ],
+            "committed": [
+              {
+                "token": "11",
+                "owner": 42
+              },
+              {
+                "token": "21",
+                "owner": 42
+              }
+            ],
+            "rounds": [
+              {
+                "number": 1,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "logical": 2,
+              "commits": 2,
+              "attempts": 2,
+              "retries": 0,
+              "deadlocks": 0,
+              "elapsedMs": 9.045121000000108,
+              "commitsPerSecond": 221.1136810662871,
+              "medianMs": 5.92143599999963,
+              "p95Ms": 7.549504999999954
+            },
+            "invariants": {
+              "tokensVerified": true,
+              "controlUnchanged": true,
+              "restored": true,
+              "noWaits": true
+            }
+          },
+          {
+            "id": "D1",
+            "transactions": [
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 1,
+                "token": "11",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.4234859999996843,
+                        "grantedMs": 0.9698429999998552,
+                        "waitMs": 0.546357000000171
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.5554300000003423,
+                        "grantedMs": 4.894616999999926,
+                        "waitMs": 2.3391869999995833
+                      }
+                    ],
+                    "startedMs": 0.040837000000465196,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 10.67576199999985,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 1,
+                "token": "21",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 0.5292099999996935,
+                        "grantedMs": 1.0750120000002426,
+                        "waitMs": 0.545802000000549
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 3.8219850000004953
+                      }
+                    ],
+                    "startedMs": 0.12344899999970949,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 5.909220999999889,
+                    "backoffMs": 29
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 41.60810399999991,
+                        "grantedMs": 41.8900620000004,
+                        "waitMs": 0.2819580000004862
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 42.2181129999999,
+                        "grantedMs": 42.49741400000039,
+                        "waitMs": 0.27930100000048697
+                      }
+                    ],
+                    "startedMs": 41.28440099999989,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 47.29818200000045,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 1,
+                "token": "31",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.5927069999997912,
+                        "grantedMs": 1.6544919999996637,
+                        "waitMs": 1.0617849999998725
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 2.6912720000000263,
+                        "grantedMs": 4.97371800000019,
+                        "waitMs": 2.2824460000001636
+                      }
+                    ],
+                    "startedMs": 0.16521800000009534,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 11.125965999999607,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 1,
+                "token": "41",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 0.6456960000004983,
+                        "grantedMs": 1.8309879999997065,
+                        "waitMs": 1.1852919999992082
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 3.9091889999999694
+                      }
+                    ],
+                    "startedMs": 0.2022930000002816,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.092781000000286,
+                    "backoffMs": 32
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 44.631148000000394,
+                        "grantedMs": 44.940795000000435,
+                        "waitMs": 0.30964700000004086
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 45.35047500000019,
+                        "grantedMs": 45.69333600000027,
+                        "waitMs": 0.34286100000008446
+                      }
+                    ],
+                    "startedMs": 44.416541999999936,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 49.98701299999993,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 1,
+                "token": "51",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.8210429999999178,
+                        "grantedMs": 1.5550160000002506,
+                        "waitMs": 0.7339730000003328
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 2.748816000000261,
+                        "grantedMs": 4.953808999999637,
+                        "waitMs": 2.2049929999993765
+                      }
+                    ],
+                    "startedMs": 0.23980399999982183,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 11.111297999999806,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 1,
+                "token": "61",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 0.7495079999998779,
+                        "grantedMs": 1.8967290000000503,
+                        "waitMs": 1.1472210000001724
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 3.9609520000003613
+                      }
+                    ],
+                    "startedMs": 0.27575700000033976,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.278314000000137,
+                    "backoffMs": 35
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 47.31556100000034,
+                        "grantedMs": 47.648441999999704,
+                        "waitMs": 0.33288099999936094
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 47.95905700000003,
+                        "grantedMs": 48.31423100000029,
+                        "waitMs": 0.355174000000261
+                      }
+                    ],
+                    "startedMs": 47.157320000000254,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 51.11548700000003,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 1,
+                "token": "71",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 0.8852630000001227,
+                        "grantedMs": 1.950858000000153,
+                        "waitMs": 1.0655950000000303
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 2.78937599999972,
+                        "grantedMs": 4.988730000000032,
+                        "waitMs": 2.1993540000003122
+                      }
+                    ],
+                    "startedMs": 0.31379800000013347,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 11.097445999999763,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 1,
+                "token": "81",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 1.2281780000002982,
+                        "grantedMs": 2.0164009999998598,
+                        "waitMs": 0.7882229999995616
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 4.002779000000373
+                      }
+                    ],
+                    "startedMs": 0.3480010000002949,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.46601499999997,
+                    "backoffMs": 27
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 39.277100000000246,
+                        "grantedMs": 39.57465500000035,
+                        "waitMs": 0.29755500000010215
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 39.83579800000007,
+                        "grantedMs": 39.988718999999946,
+                        "waitMs": 0.1529209999998784
+                      }
+                    ],
+                    "startedMs": 38.95567300000039,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 43.28381999999965,
+                "outcome": "commit",
+                "roundStartMs": 0.45271799999954965
+              },
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 2,
+                "token": "12",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.44554000000061933,
+                        "grantedMs": 1.1063580000000002,
+                        "waitMs": 0.6608179999993808
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.6645790000002307,
+                        "grantedMs": 5.095495999999912,
+                        "waitMs": 2.430916999999681
+                      }
+                    ],
+                    "startedMs": 0.016977000000224507,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 10.819024000000354,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 2,
+                "token": "22",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 0.6153690000001006,
+                        "grantedMs": 1.295071999999891,
+                        "waitMs": 0.6797029999997903
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 4.009229000000232
+                      }
+                    ],
+                    "startedMs": 0.11536599999999453,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.543517000000065,
+                    "backoffMs": 30
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 43.55022700000063,
+                        "grantedMs": 43.78349100000014,
+                        "waitMs": 0.2332639999995081
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 44.12281900000016,
+                        "grantedMs": 44.314345000000685,
+                        "waitMs": 0.1915260000005219
+                      }
+                    ],
+                    "startedMs": 43.297623000000385,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 49.30583999999999,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 2,
+                "token": "32",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.7088180000000648,
+                        "grantedMs": 1.4605820000006133,
+                        "waitMs": 0.7517640000005485
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 2.782111000000441,
+                        "grantedMs": 4.970307000000503,
+                        "waitMs": 2.1881960000000618
+                      }
+                    ],
+                    "startedMs": 0.19669000000067172,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 12.335579000000507,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 2,
+                "token": "42",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 0.7930350000006001,
+                        "grantedMs": 1.6420160000006945,
+                        "waitMs": 0.8489810000000944
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 4.113978000000316
+                      }
+                    ],
+                    "startedMs": 0.23292200000014418,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.782570000000305,
+                    "backoffMs": 33
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 47.3725170000007,
+                        "grantedMs": 47.72958999999992,
+                        "waitMs": 0.35707299999921815
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 48.194187000000056,
+                        "grantedMs": 48.41405600000053,
+                        "waitMs": 0.21986900000047171
+                      }
+                    ],
+                    "startedMs": 46.952141000000665,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 52.57826600000044,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 2,
+                "token": "52",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.8940120000006573,
+                        "grantedMs": 2.06496800000059,
+                        "waitMs": 1.1709559999999328
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 2.8475619999999253,
+                        "grantedMs": 5.114683000000696,
+                        "waitMs": 2.2671210000007704
+                      }
+                    ],
+                    "startedMs": 0.2668180000000575,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 12.36494700000003,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 2,
+                "token": "62",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 0.9715630000000601,
+                        "grantedMs": 2.143611999999848,
+                        "waitMs": 1.172048999999788
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 4.169042000000445
+                      }
+                    ],
+                    "startedMs": 0.29899900000054913,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 6.909703000000263,
+                    "backoffMs": 25
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 38.817009000000326,
+                        "grantedMs": 39.24245599999995,
+                        "waitMs": 0.42544699999962177
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 39.59737000000041,
+                        "grantedMs": 39.756358999999975,
+                        "waitMs": 0.15898899999956484
+                      }
+                    ],
+                    "startedMs": 38.44448400000056,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 44.737136000000646,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 2,
+                "token": "72",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 1.9476880000001984,
+                        "grantedMs": 2.2784019999999146,
+                        "waitMs": 0.3307139999997162
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 2.8906059999999343,
+                        "grantedMs": 5.067872999999963,
+                        "waitMs": 2.177267000000029
+                      }
+                    ],
+                    "startedMs": 0.3316720000002533,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 12.39647800000057,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 2,
+                "token": "82",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 1.8525440000003073,
+                        "grantedMs": 2.2113130000007004,
+                        "waitMs": 0.35876900000039313
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 4.211998000000676
+                      }
+                    ],
+                    "startedMs": 0.364900999999918,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 7.06698200000028,
+                    "backoffMs": 28
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 42.35718600000018,
+                        "grantedMs": 42.609763000000385,
+                        "waitMs": 0.2525770000002012
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 42.93670100000054,
+                        "grantedMs": 43.19988900000044,
+                        "waitMs": 0.26318799999990006
+                      }
+                    ],
+                    "startedMs": 42.07211700000062,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 47.90532799999983,
+                "outcome": "commit",
+                "roundStartMs": 52.73995299999933
+              },
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 3,
+                "token": "13",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.4112919999997757,
+                        "grantedMs": 0.8214930000003733,
+                        "waitMs": 0.41020100000059756
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.0644670000001497,
+                        "grantedMs": 4.9045930000002045,
+                        "waitMs": 2.8401260000000548
+                      }
+                    ],
+                    "startedMs": 0.011451000000306522,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 11.714065999999548,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 3,
+                "token": "23",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 0.5321350000003804,
+                        "grantedMs": 0.8980689999998503,
+                        "waitMs": 0.36593399999946996
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 3.8112270000001445
+                      }
+                    ],
+                    "startedMs": 0.10962000000017724,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 7.360278000000108,
+                    "backoffMs": 31
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1042,
+                        "requestedMs": 44.68641000000025,
+                        "grantedMs": 44.981322999999975,
+                        "waitMs": 0.294912999999724
+                      },
+                      {
+                        "key": 42,
+                        "requestedMs": 45.34819200000038,
+                        "grantedMs": 45.60304600000018,
+                        "waitMs": 0.25485399999979563
+                      }
+                    ],
+                    "startedMs": 44.40708699999959,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 49.1098750000001,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 3,
+                "token": "33",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.592609999999695,
+                        "grantedMs": 0.9571939999996175,
+                        "waitMs": 0.3645839999999225
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 2.1901669999997466,
+                        "grantedMs": 5.017375999999786,
+                        "waitMs": 2.827209000000039
+                      }
+                    ],
+                    "startedMs": 0.14875500000016473,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 13.134869000000435,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 3,
+                "token": "43",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 0.6445789999997942,
+                        "grantedMs": 1.4184230000000753,
+                        "waitMs": 0.7738440000002811
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 3.949026000000231
+                      }
+                    ],
+                    "startedMs": 0.1842610000003333,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 7.584214000000429,
+                    "backoffMs": 34
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1044,
+                        "requestedMs": 48.45889799999986,
+                        "grantedMs": 48.856525999999576,
+                        "waitMs": 0.3976279999997132
+                      },
+                      {
+                        "key": 44,
+                        "requestedMs": 49.18790700000045,
+                        "grantedMs": 49.416511999999784,
+                        "waitMs": 0.2286049999993338
+                      }
+                    ],
+                    "startedMs": 48.18987199999992,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 53.02420299999994,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 3,
+                "token": "53",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.7502379999996265,
+                        "grantedMs": 1.5127060000004349,
+                        "waitMs": 0.7624680000008084
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 2.2795640000003914,
+                        "grantedMs": 5.000608000000284,
+                        "waitMs": 2.7210439999998925
+                      }
+                    ],
+                    "startedMs": 0.22347400000035123,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 13.152774000000136,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 3,
+                "token": "63",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 0.6956159999999727,
+                        "grantedMs": 1.0168389999998908,
+                        "waitMs": 0.3212229999999181
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 4.000587000000451
+                      }
+                    ],
+                    "startedMs": 0.25266999999985273,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 7.8296879999998055,
+                    "backoffMs": 26
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1045,
+                        "requestedMs": 40.452274999999645,
+                        "grantedMs": 40.79574899999989,
+                        "waitMs": 0.3434740000002421
+                      },
+                      {
+                        "key": 45,
+                        "requestedMs": 41.17414100000042,
+                        "grantedMs": 41.40990099999999,
+                        "waitMs": 0.23575999999957276
+                      }
+                    ],
+                    "startedMs": 40.13701399999991,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 45.09506099999999,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 3,
+                "token": "73",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 1.0774639999999636,
+                        "grantedMs": 1.32683999999972,
+                        "waitMs": 0.24937599999975646
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 2.3290589999996882,
+                        "grantedMs": 4.9747669999997015,
+                        "waitMs": 2.6457080000000133
+                      }
+                    ],
+                    "startedMs": 0.2838629999996556,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 13.171213999999964,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 3,
+                "token": "83",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 1.174536999999873,
+                        "grantedMs": 1.6277639999998428,
+                        "waitMs": 0.45322699999996985
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 4.039106999999603
+                      }
+                    ],
+                    "startedMs": 0.34220300000015413,
+                    "outcome": "deadlock",
+                    "errno": 1213,
+                    "code": "ER_LOCK_DEADLOCK",
+                    "sqlState": "40001",
+                    "elapsedMs": 7.950714999999946,
+                    "backoffMs": 29
+                  },
+                  {
+                    "number": 2,
+                    "locks": [
+                      {
+                        "key": 1046,
+                        "requestedMs": 43.24136999999973,
+                        "grantedMs": 43.55714199999966,
+                        "waitMs": 0.31577199999992445
+                      },
+                      {
+                        "key": 46,
+                        "requestedMs": 43.9860749999998,
+                        "grantedMs": 44.256394,
+                        "waitMs": 0.2703190000001996
+                      }
+                    ],
+                    "startedMs": 42.9725040000003,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 48.444118000000344,
+                "outcome": "commit",
+                "roundStartMs": 106.77334499999961
+              }
+            ],
+            "observations": [
+              {
+                "round": 1,
+                "edges": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "key": 1042
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "key": 1044
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "key": 1045
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "key": 1046
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "waitingTrx": "1546",
+                    "blockingTrx": "1547",
+                    "requested": "138427607805952:1370:11:15:159:138427534205272",
+                    "held": "138427607806760:8:11:15:159:138427534210912",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1042",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "waitingTrx": "1548",
+                    "blockingTrx": "1550",
+                    "requested": "138427607807568:2:11:15:161:138427534217240",
+                    "held": "138427607809992:2:11:15:161:138427534235200",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1044",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "waitingTrx": "1549",
+                    "blockingTrx": "1551",
+                    "requested": "138427607809184:2:11:15:160:138427534229672",
+                    "held": "138427607808376:2:11:15:160:138427534223168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1045",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "waitingTrx": "1552",
+                    "blockingTrx": "1553",
+                    "requested": "138427607810800:2:11:15:162:138427534241528",
+                    "held": "138427607811608:2:11:15:162:138427534247168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1046",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 4.248845999999503
+              },
+              {
+                "round": 2,
+                "edges": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "key": 1042
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "key": 1044
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "key": 1045
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "key": 1046
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "waitingTrx": "1570",
+                    "blockingTrx": "1571",
+                    "requested": "138427607805952:1372:11:15:160:138427534205272",
+                    "held": "138427607806760:12:11:15:160:138427534210912",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1042",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "waitingTrx": "1572",
+                    "blockingTrx": "1573",
+                    "requested": "138427607807568:4:11:15:161:138427534217240",
+                    "held": "138427607809992:6:11:15:161:138427534235200",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1044",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "waitingTrx": "1574",
+                    "blockingTrx": "1575",
+                    "requested": "138427607809184:4:11:15:163:138427534229672",
+                    "held": "138427607808376:6:11:15:163:138427534223168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1045",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "waitingTrx": "1577",
+                    "blockingTrx": "1576",
+                    "requested": "138427607810800:4:11:15:162:138427534241528",
+                    "held": "138427607811608:6:11:15:162:138427534247168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1046",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 56.72177599999941
+              },
+              {
+                "round": 3,
+                "edges": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "key": 1042
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "key": 1044
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "key": 1045
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "key": 1046
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "8",
+                    "blocker": "9",
+                    "waitingTrx": "1594",
+                    "blockingTrx": "1596",
+                    "requested": "138427607805952:1374:11:15:36:138427534205272",
+                    "held": "138427607806760:16:11:15:36:138427534210912",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1042",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "10",
+                    "blocker": "11",
+                    "waitingTrx": "1595",
+                    "blockingTrx": "1598",
+                    "requested": "138427607807568:6:11:15:153:138427534217240",
+                    "held": "138427607809992:10:11:15:153:138427534235200",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1044",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "12",
+                    "blocker": "13",
+                    "waitingTrx": "1599",
+                    "blockingTrx": "1597",
+                    "requested": "138427607809184:6:11:15:38:138427534229672",
+                    "held": "138427607808376:10:11:15:38:138427534223168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1045",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "14",
+                    "blocker": "15",
+                    "waitingTrx": "1600",
+                    "blockingTrx": "1601",
+                    "requested": "138427607810800:6:11:15:154:138427534241528",
+                    "held": "138427607811608:10:11:15:154:138427534247168",
+                    "indexName": "PRIMARY",
+                    "rowKey": "1046",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 110.54835299999922
+              }
+            ],
+            "committed": [
+              {
+                "token": "11",
+                "owner": 42
+              },
+              {
+                "token": "21",
+                "owner": 42
+              },
+              {
+                "token": "31",
+                "owner": 44
+              },
+              {
+                "token": "41",
+                "owner": 44
+              },
+              {
+                "token": "51",
+                "owner": 45
+              },
+              {
+                "token": "61",
+                "owner": 45
+              },
+              {
+                "token": "71",
+                "owner": 46
+              },
+              {
+                "token": "81",
+                "owner": 46
+              },
+              {
+                "token": "12",
+                "owner": 42
+              },
+              {
+                "token": "22",
+                "owner": 42
+              },
+              {
+                "token": "32",
+                "owner": 44
+              },
+              {
+                "token": "42",
+                "owner": 44
+              },
+              {
+                "token": "52",
+                "owner": 45
+              },
+              {
+                "token": "62",
+                "owner": 45
+              },
+              {
+                "token": "72",
+                "owner": 46
+              },
+              {
+                "token": "82",
+                "owner": 46
+              },
+              {
+                "token": "13",
+                "owner": 42
+              },
+              {
+                "token": "23",
+                "owner": 42
+              },
+              {
+                "token": "33",
+                "owner": 44
+              },
+              {
+                "token": "43",
+                "owner": 44
+              },
+              {
+                "token": "53",
+                "owner": 45
+              },
+              {
+                "token": "63",
+                "owner": 45
+              },
+              {
+                "token": "73",
+                "owner": 46
+              },
+              {
+                "token": "83",
+                "owner": 46
+              }
+            ],
+            "rounds": [
+              {
+                "number": 1,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81"
+                  }
+                ]
+              },
+              {
+                "number": 2,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21|12|22"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41|32|42"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61|52|62"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81|72|82"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21|12|22"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41|32|42"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61|52|62"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81|72|82"
+                  }
+                ]
+              },
+              {
+                "number": 3,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21|12|22|13|23"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41|32|42|33|43"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61|52|62|53|63"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81|72|82|73|83"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21|12|22|13|23"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41|32|42|33|43"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61|52|62|53|63"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81|72|82|73|83"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "logical": 24,
+              "commits": 24,
+              "attempts": 36,
+              "retries": 12,
+              "deadlocks": 12,
+              "elapsedMs": 161.2003679999998,
+              "commitsPerSecond": 148.88303480796043,
+              "medianMs": 28.227516999999807,
+              "p95Ms": 52.57826600000044
+            },
+            "invariants": {
+              "tokensVerified": true,
+              "controlUnchanged": true,
+              "restored": true,
+              "noWaits": true
+            }
+          },
+          {
+            "id": "D2",
+            "transactions": [
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 1,
+                "token": "11",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.4770910000006552,
+                        "grantedMs": 1.150390000000698,
+                        "waitMs": 0.6732990000000427
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 4.194766999999956,
+                        "grantedMs": 4.708067999999912,
+                        "waitMs": 0.5133009999999558
+                      }
+                    ],
+                    "startedMs": 0.010086000000228523,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.53850599999987,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 1,
+                "token": "21",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 2.0097190000005867,
+                        "grantedMs": 8.591625000000022,
+                        "waitMs": 6.581905999999435
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 10.918166999999812,
+                        "grantedMs": 11.28207999999995,
+                        "waitMs": 0.3639130000001387
+                      }
+                    ],
+                    "startedMs": 0.09879799999998795,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 17.52088300000014,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 1,
+                "token": "31",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.6566680000005363,
+                        "grantedMs": 1.2751729999999952,
+                        "waitMs": 0.618504999999459
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 4.369888000000174,
+                        "grantedMs": 4.867597000000387,
+                        "waitMs": 0.49770900000021356
+                      }
+                    ],
+                    "startedMs": 0.137988000000405,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 10.034542000000329,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 1,
+                "token": "41",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 2.1221409999998286,
+                        "grantedMs": 10.125034000000596,
+                        "waitMs": 8.002893000000768
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 10.773648000000321,
+                        "grantedMs": 11.012359000000288,
+                        "waitMs": 0.2387109999999666
+                      }
+                    ],
+                    "startedMs": 0.16927399999985937,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.16008899999997,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 1,
+                "token": "51",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.8142580000003363,
+                        "grantedMs": 1.3728070000006483,
+                        "waitMs": 0.5585490000003119
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 4.430161000000226,
+                        "grantedMs": 5.004909000000225,
+                        "waitMs": 0.5747479999999996
+                      }
+                    ],
+                    "startedMs": 0.20053999999981897,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 10.138551000000007,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 1,
+                "token": "61",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 2.1860820000001695,
+                        "grantedMs": 10.078718000000663,
+                        "waitMs": 7.892636000000493
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 11.089632000000165,
+                        "grantedMs": 11.420866000000387,
+                        "waitMs": 0.3312340000002223
+                      }
+                    ],
+                    "startedMs": 0.23067300000002433,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 17.496736000000055,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 1,
+                "token": "71",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 0.9525650000005044,
+                        "grantedMs": 1.4647869999998875,
+                        "waitMs": 0.5122219999993831
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 4.469852000000174,
+                        "grantedMs": 5.123938000000635,
+                        "waitMs": 0.6540860000004614
+                      }
+                    ],
+                    "startedMs": 0.36945700000069337,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 10.16830200000004,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 1,
+                "token": "81",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 2.231948999999986,
+                        "grantedMs": 10.150981000000684,
+                        "waitMs": 7.919032000000698
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 11.148192000000563,
+                        "grantedMs": 11.358871000000363,
+                        "waitMs": 0.2106789999998
+                      }
+                    ],
+                    "startedMs": 0.4078589999999167,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 17.452054000000317,
+                "outcome": "commit",
+                "roundStartMs": 0.5175879999997051
+              },
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 2,
+                "token": "12",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.3448239999997895,
+                        "grantedMs": 0.5886319999999614,
+                        "waitMs": 0.2438080000001719
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.7468980000003285,
+                        "grantedMs": 3.039864000000307,
+                        "waitMs": 0.2929659999999785
+                      }
+                    ],
+                    "startedMs": 0.008330999999998312,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.276649000000361,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 2,
+                "token": "22",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 1.2803290000001653,
+                        "grantedMs": 8.23466499999995,
+                        "waitMs": 6.954335999999785
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 8.715541999999914,
+                        "grantedMs": 9.104435000000194,
+                        "waitMs": 0.38889300000028015
+                      }
+                    ],
+                    "startedMs": 0.08766199999990931,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.078478999999788,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 2,
+                "token": "32",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.44230700000025536,
+                        "grantedMs": 0.7826970000005531,
+                        "waitMs": 0.34039000000029773
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 2.8699310000001788,
+                        "grantedMs": 3.183530000000246,
+                        "waitMs": 0.31359900000006746
+                      }
+                    ],
+                    "startedMs": 0.12600900000052206,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 6.808782000000065,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 2,
+                "token": "42",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 1.3711380000004283,
+                        "grantedMs": 6.876103999999941,
+                        "waitMs": 5.504965999999513
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 8.870060000000194,
+                        "grantedMs": 9.170066000000588,
+                        "waitMs": 0.3000060000003941
+                      }
+                    ],
+                    "startedMs": 0.15426399999978457,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 13.997019999999793,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 2,
+                "token": "52",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.5000110000000859,
+                        "grantedMs": 0.8451050000003306,
+                        "waitMs": 0.3450940000002447
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 2.919875999999931,
+                        "grantedMs": 3.1227060000001075,
+                        "waitMs": 0.20283000000017637
+                      }
+                    ],
+                    "startedMs": 0.182517000000189,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.318039000000681,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 2,
+                "token": "62",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 1.4148730000006253,
+                        "grantedMs": 8.340162000000419,
+                        "waitMs": 6.925288999999793
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 8.813490000000456,
+                        "grantedMs": 8.997585000000072,
+                        "waitMs": 0.18409499999961554
+                      }
+                    ],
+                    "startedMs": 0.20921799999996438,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 12.69648000000052,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 2,
+                "token": "72",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 0.7063269999998738,
+                        "grantedMs": 0.942203999999947,
+                        "waitMs": 0.23587700000007317
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 2.95689399999992,
+                        "grantedMs": 3.254399999999805,
+                        "waitMs": 0.2975059999998848
+                      }
+                    ],
+                    "startedMs": 0.24729800000022806,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.290456000000631,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 2,
+                "token": "82",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 1.5268370000003415,
+                        "grantedMs": 8.304137000000082,
+                        "waitMs": 6.777299999999741
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 8.925384000000122,
+                        "grantedMs": 9.347298000000592,
+                        "waitMs": 0.42191400000046997
+                      }
+                    ],
+                    "startedMs": 0.2797200000004523,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.054435000000012,
+                "outcome": "commit",
+                "roundStartMs": 19.44652599999972
+              },
+              {
+                "worker": 1,
+                "connectionId": "8",
+                "round": 3,
+                "token": "13",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 0.3500420000000304,
+                        "grantedMs": 0.7329369999997652,
+                        "waitMs": 0.38289499999973486
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 2.879328999999416,
+                        "grantedMs": 3.22034099999928,
+                        "waitMs": 0.3410119999998642
+                      }
+                    ],
+                    "startedMs": 0.01103899999998248,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 7.853090999999949,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 2,
+                "connectionId": "9",
+                "round": 3,
+                "token": "23",
+                "owner": 42,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 42,
+                        "requestedMs": 1.2832079999998314,
+                        "grantedMs": 7.904046999999991,
+                        "waitMs": 6.62083900000016
+                      },
+                      {
+                        "key": 1042,
+                        "requestedMs": 9.051966999999422,
+                        "grantedMs": 9.451842999999826,
+                        "waitMs": 0.399876000000404
+                      }
+                    ],
+                    "startedMs": 0.11102599999958329,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.720949999999903,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 3,
+                "connectionId": "10",
+                "round": 3,
+                "token": "33",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 0.44634299999961513,
+                        "grantedMs": 0.8046429999994871,
+                        "waitMs": 0.35829999999987194
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 2.993536999999378,
+                        "grantedMs": 3.3110539999997854,
+                        "waitMs": 0.3175170000004073
+                      }
+                    ],
+                    "startedMs": 0.13843899999938003,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.415055999999822,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 4,
+                "connectionId": "11",
+                "round": 3,
+                "token": "43",
+                "owner": 44,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 44,
+                        "requestedMs": 1.3603219999995417,
+                        "grantedMs": 8.447723999999653,
+                        "waitMs": 7.087402000000111
+                      },
+                      {
+                        "key": 1044,
+                        "requestedMs": 9.246473000000151,
+                        "grantedMs": 9.599170999999842,
+                        "waitMs": 0.3526979999996911
+                      }
+                    ],
+                    "startedMs": 0.16717499999958818,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.761265999999523,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 5,
+                "connectionId": "12",
+                "round": 3,
+                "token": "53",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 0.5254939999995258,
+                        "grantedMs": 0.876695999999356,
+                        "waitMs": 0.35120199999983015
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 3.0412909999995463,
+                        "grantedMs": 3.376404999999977,
+                        "waitMs": 0.3351140000004307
+                      }
+                    ],
+                    "startedMs": 0.19728699999996024,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.363218999999845,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 6,
+                "connectionId": "13",
+                "round": 3,
+                "token": "63",
+                "owner": 45,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 45,
+                        "requestedMs": 1.397501999999804,
+                        "grantedMs": 8.310045000000173,
+                        "waitMs": 6.912543000000369
+                      },
+                      {
+                        "key": 1045,
+                        "requestedMs": 9.38549199999943,
+                        "grantedMs": 9.53775399999995,
+                        "waitMs": 0.15226200000051904
+                      }
+                    ],
+                    "startedMs": 0.22457499999927677,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 13.758996999999908,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 7,
+                "connectionId": "14",
+                "round": 3,
+                "token": "73",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 0.6555140000000392,
+                        "grantedMs": 0.9879979999996067,
+                        "waitMs": 0.33248399999956746
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 3.0818289999997432,
+                        "grantedMs": 3.4222359999994296,
+                        "waitMs": 0.3404069999996864
+                      }
+                    ],
+                    "startedMs": 0.2540769999995973,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 8.4262549999994,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              },
+              {
+                "worker": 8,
+                "connectionId": "15",
+                "round": 3,
+                "token": "83",
+                "owner": 46,
+                "attempts": [
+                  {
+                    "number": 1,
+                    "locks": [
+                      {
+                        "key": 46,
+                        "requestedMs": 1.4321609999997236,
+                        "grantedMs": 8.475908999999774,
+                        "waitMs": 7.0437480000000505
+                      },
+                      {
+                        "key": 1046,
+                        "requestedMs": 9.330473999999413,
+                        "grantedMs": 9.693083999999544,
+                        "waitMs": 0.36261000000013155
+                      }
+                    ],
+                    "startedMs": 0.2837339999996402,
+                    "outcome": "commit"
+                  }
+                ],
+                "latencyMs": 14.7448289999993,
+                "outcome": "commit",
+                "roundStartMs": 35.07294600000023
+              }
+            ],
+            "observations": [
+              {
+                "round": 1,
+                "edges": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "key": 42
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "key": 44
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "key": 45
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "key": 46
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "waitingTrx": "1624",
+                    "blockingTrx": "1620",
+                    "requested": "138427607806760:20:11:6:98:138427534210912",
+                    "held": "138427607805952:1376:11:6:98:138427534204928",
+                    "indexName": "PRIMARY",
+                    "rowKey": "42",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "waitingTrx": "1625",
+                    "blockingTrx": "1622",
+                    "requested": "138427607808376:14:11:6:100:138427534223168",
+                    "held": "138427607809184:8:11:6:100:138427534229328",
+                    "indexName": "PRIMARY",
+                    "rowKey": "45",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "waitingTrx": "1626",
+                    "blockingTrx": "1621",
+                    "requested": "138427607809992:14:11:6:99:138427534235200",
+                    "held": "138427607807568:8:11:6:99:138427534216896",
+                    "indexName": "PRIMARY",
+                    "rowKey": "44",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "waitingTrx": "1627",
+                    "blockingTrx": "1623",
+                    "requested": "138427607811608:14:11:6:101:138427534247168",
+                    "held": "138427607810800:8:11:6:101:138427534241184",
+                    "indexName": "PRIMARY",
+                    "rowKey": "46",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 4.676193000000239
+              },
+              {
+                "round": 2,
+                "edges": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "key": 42
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "key": 44
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "key": 45
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "key": 46
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "waitingTrx": "1640",
+                    "blockingTrx": "1636",
+                    "requested": "138427607806760:22:11:6:106:138427534210912",
+                    "held": "138427607805952:1378:11:6:106:138427534204928",
+                    "indexName": "PRIMARY",
+                    "rowKey": "42",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "waitingTrx": "1641",
+                    "blockingTrx": "1638",
+                    "requested": "138427607808376:16:11:6:108:138427534223168",
+                    "held": "138427607809184:10:11:6:108:138427534229328",
+                    "indexName": "PRIMARY",
+                    "rowKey": "45",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "waitingTrx": "1642",
+                    "blockingTrx": "1637",
+                    "requested": "138427607809992:16:11:6:107:138427534235200",
+                    "held": "138427607807568:10:11:6:107:138427534216896",
+                    "indexName": "PRIMARY",
+                    "rowKey": "44",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "waitingTrx": "1643",
+                    "blockingTrx": "1639",
+                    "requested": "138427607811608:16:11:6:109:138427534247168",
+                    "held": "138427607810800:10:11:6:109:138427534241184",
+                    "indexName": "PRIMARY",
+                    "rowKey": "46",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 22.164256000000023
+              },
+              {
+                "round": 3,
+                "edges": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "key": 42
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "key": 44
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "key": 45
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "key": 46
+                  }
+                ],
+                "rows": [
+                  {
+                    "waiter": "9",
+                    "blocker": "8",
+                    "waitingTrx": "1656",
+                    "blockingTrx": "1652",
+                    "requested": "138427607806760:24:11:6:114:138427534210912",
+                    "held": "138427607805952:1380:11:6:114:138427534204928",
+                    "indexName": "PRIMARY",
+                    "rowKey": "42",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "11",
+                    "blocker": "10",
+                    "waitingTrx": "1657",
+                    "blockingTrx": "1653",
+                    "requested": "138427607809992:18:11:6:115:138427534235200",
+                    "held": "138427607807568:12:11:6:115:138427534216896",
+                    "indexName": "PRIMARY",
+                    "rowKey": "44",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "15",
+                    "blocker": "14",
+                    "waitingTrx": "1658",
+                    "blockingTrx": "1655",
+                    "requested": "138427607811608:18:11:6:117:138427534247168",
+                    "held": "138427607810800:12:11:6:117:138427534241184",
+                    "indexName": "PRIMARY",
+                    "rowKey": "46",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  },
+                  {
+                    "waiter": "13",
+                    "blocker": "12",
+                    "waitingTrx": "1659",
+                    "blockingTrx": "1654",
+                    "requested": "138427607808376:18:11:6:116:138427534223168",
+                    "held": "138427607809184:12:11:6:116:138427534229328",
+                    "indexName": "PRIMARY",
+                    "rowKey": "45",
+                    "requestedMode": "X,REC_NOT_GAP",
+                    "heldMode": "X,REC_NOT_GAP"
+                  }
+                ],
+                "elapsedMs": 37.88288899999952
+              }
+            ],
+            "committed": [
+              {
+                "token": "11",
+                "owner": 42
+              },
+              {
+                "token": "21",
+                "owner": 42
+              },
+              {
+                "token": "31",
+                "owner": 44
+              },
+              {
+                "token": "41",
+                "owner": 44
+              },
+              {
+                "token": "51",
+                "owner": 45
+              },
+              {
+                "token": "61",
+                "owner": 45
+              },
+              {
+                "token": "71",
+                "owner": 46
+              },
+              {
+                "token": "81",
+                "owner": 46
+              },
+              {
+                "token": "12",
+                "owner": 42
+              },
+              {
+                "token": "22",
+                "owner": 42
+              },
+              {
+                "token": "32",
+                "owner": 44
+              },
+              {
+                "token": "42",
+                "owner": 44
+              },
+              {
+                "token": "52",
+                "owner": 45
+              },
+              {
+                "token": "62",
+                "owner": 45
+              },
+              {
+                "token": "72",
+                "owner": 46
+              },
+              {
+                "token": "82",
+                "owner": 46
+              },
+              {
+                "token": "13",
+                "owner": 42
+              },
+              {
+                "token": "23",
+                "owner": 42
+              },
+              {
+                "token": "33",
+                "owner": 44
+              },
+              {
+                "token": "43",
+                "owner": 44
+              },
+              {
+                "token": "53",
+                "owner": 45
+              },
+              {
+                "token": "63",
+                "owner": 45
+              },
+              {
+                "token": "73",
+                "owner": 46
+              },
+              {
+                "token": "83",
+                "owner": 46
+              }
+            ],
+            "rounds": [
+              {
+                "number": 1,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81"
+                  }
+                ]
+              },
+              {
+                "number": 2,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21|12|22"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41|32|42"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61|52|62"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81|72|82"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21|12|22"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41|32|42"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61|52|62"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81|72|82"
+                  }
+                ]
+              },
+              {
+                "number": 3,
+                "labels": [
+                  {
+                    "id": "42",
+                    "label": "Address 42|11|21|12|22|13|23"
+                  },
+                  {
+                    "id": "43",
+                    "label": "Address 43"
+                  },
+                  {
+                    "id": "44",
+                    "label": "Address 44|31|41|32|42|33|43"
+                  },
+                  {
+                    "id": "45",
+                    "label": "Address 45|51|61|52|62|53|63"
+                  },
+                  {
+                    "id": "46",
+                    "label": "Address 46|71|81|72|82|73|83"
+                  },
+                  {
+                    "id": "1042",
+                    "label": "Address 1042|11|21|12|22|13|23"
+                  },
+                  {
+                    "id": "1043",
+                    "label": "Address 1043"
+                  },
+                  {
+                    "id": "1044",
+                    "label": "Address 1044|31|41|32|42|33|43"
+                  },
+                  {
+                    "id": "1045",
+                    "label": "Address 1045|51|61|52|62|53|63"
+                  },
+                  {
+                    "id": "1046",
+                    "label": "Address 1046|71|81|72|82|73|83"
+                  }
+                ]
+              }
+            ],
+            "summary": {
+              "logical": 24,
+              "commits": 24,
+              "attempts": 24,
+              "retries": 0,
+              "deadlocks": 0,
+              "elapsedMs": 51.065308000000186,
+              "commitsPerSecond": 469.98639467718306,
+              "medianMs": 11.43239100000028,
+              "p95Ms": 17.496736000000055
+            },
+            "invariants": {
+              "tokensVerified": true,
+              "controlUnchanged": true,
+              "restored": true,
+              "noWaits": true
+            }
+          }
+        ]
+      },
+      "restoredSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "serverCleanedUp": true
+    }
+  ],
+  "dataset": {
+    "files": {
+      "tenants": {
+        "fields": [
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 10,
+        "bytes": 805,
+        "sha256": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702"
+      },
+      "stores": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "name",
+          "slug",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 50,
+        "bytes": 3878,
+        "sha256": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5"
+      },
+      "users": {
+        "fields": [
+          "id",
+          "full_name",
+          "email",
+          "password_hash",
+          "platform_role",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 1000,
+        "bytes": 127679,
+        "sha256": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c"
+      },
+      "customers": {
+        "fields": [
+          "id",
+          "user_id",
+          "created_at"
+        ],
+        "rows": 1000,
+        "bytes": 31786,
+        "sha256": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c"
+      },
+      "customer_addresses": {
+        "fields": [
+          "id",
+          "customer_id",
+          "label",
+          "recipient_name",
+          "line1",
+          "city",
+          "country",
+          "is_default"
+        ],
+        "rows": 2000,
+        "bytes": 145577,
+        "sha256": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0"
+      },
+      "orders": {
+        "fields": [
+          "id",
+          "checkout_reference",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "status",
+          "payment_status",
+          "currency",
+          "subtotal",
+          "shipping_amount",
+          "total_amount",
+          "placed_at",
+          "updated_at"
+        ],
+        "rows": 5000,
+        "bytes": 681724,
+        "sha256": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2"
+      },
+      "events": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "event_type",
+          "event_time"
+        ],
+        "rows": 10000,
+        "bytes": 488017,
+        "sha256": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      }
+    },
+    "bytes": 1479466,
+    "total": 19060,
+    "generationMs": 75.23420899999999
+  },
+  "aggregates": {
+    "statuses": {
+      "pending": 834,
+      "confirmed": 834,
+      "processing": 833,
+      "shipped": 833,
+      "delivered": 833,
+      "cancelled": 833
+    },
+    "eventTypes": {
+      "product_view": 3118,
+      "checkout_started": 951,
+      "page_view": 1929,
+      "add_to_cart": 974,
+      "search": 2013,
+      "purchase": 1015
+    },
+    "salesCents": {
+      "ILS": "52676730",
+      "USD": "54075894"
+    }
+  },
+  "inputCleanedUp": true,
+  "finished": "2026-12-16T17:21:20.992Z"
+}

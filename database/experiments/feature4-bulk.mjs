@@ -331,7 +331,8 @@ export async function runSequentially(jobs, run) {
 }
 
 export async function runPilot(tools, queries, indexes) {
-  const { transactions } = tools;
+  const { transactions, concurrency } = tools;
+  assert(!concurrency || (queries && !indexes && !transactions));
   assert(!transactions || (queries && !indexes), 'Transactions require the isolated INSERT path');
   assert(!indexes || queries, 'Index measurements require the T01 workload');
   const start = now();
@@ -383,9 +384,13 @@ export async function runPilot(tools, queries, indexes) {
           await verifyFiles(directory, dataset.files, interrupt);
           const experiment = indexes && await indexes.prepare(conn, job, settings);
           result = await measure(conn, method, directory, dataset, tools, settings, interrupt);
-          if (transactions) {
-            const { peer, paths } = await openPeer();
-            result.transactions = await transactions(conn, peer, paths, interrupt);
+          if (transactions || concurrency) {
+            if (concurrency) {
+              result.concurrency = await concurrency(conn, openPeer, interrupt);
+            } else {
+              const { peer, paths } = await openPeer();
+              result.transactions = await transactions(conn, peer, paths, interrupt);
+            }
             await tools.verifyCounts(conn, pilotCounts);
             await tools.verifyData(conn, expected);
             result.restoredSHA256 = await verifyContent(conn, dataset.files, interrupt);
@@ -426,5 +431,5 @@ export async function runPilot(tools, queries, indexes) {
   check();
   report.inputCleanedUp = true;
   report.finished = new Date().toISOString();
-  await saveEvidence(report, transactions ? 'transaction' : indexes ? 'index' : queries ? 'query' : 'bulk');
+  await saveEvidence(report, concurrency ? 'concurrency' : transactions ? 'transaction' : indexes ? 'index' : queries ? 'query' : 'bulk');
 }

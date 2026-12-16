@@ -274,8 +274,8 @@ async function checkData(conn, interrupt) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--test-parser') return testParser();
-  assert(args.length === 1 && ['--check', '--hold', '--check-data', '--bulk-pilot', '--query-pilot', '--index-pilot', '--transaction-pilot'].includes(args[0]),
-    'Usage: --test-parser, --check, --hold, --check-data, --bulk-pilot, --query-pilot, --index-pilot or --transaction-pilot');
+  assert(args.length === 1 && ['--check', '--hold', '--check-data', '--bulk-pilot', '--query-pilot', '--index-pilot', '--transaction-pilot', '--concurrency-pilot'].includes(args[0]),
+    'Usage: --test-parser, --check, --hold, --check-data, --bulk-pilot, --query-pilot, --index-pilot --transaction-pilot or --concurrency-pilot');
   const mode = args[0];
   const hold = mode === '--hold';
   assert(!hold || process.stdin.isTTY, '--hold requires an interactive terminal');
@@ -285,12 +285,14 @@ async function main() {
     const { runPilot } = await import('./feature4-bulk.mjs');
     const indexes = mode === '--index-pilot'
       ? (await import('./feature4-indexes.mjs')).indexPilot() : undefined;
+    const concurrency = mode === '--concurrency-pilot'
+      ? (await import('./feature4-concurrency.mjs')).runConcurrency : undefined;
     const transactions = mode === '--transaction-pilot'
       ? (await import('./feature4-transactions.mjs')).runTransactions : undefined;
     const queries = mode !== '--bulk-pilot'
       ? (await import('./feature4-queries.mjs')).queryPilot() : undefined;
     return runPilot({
-      transactions, digest, fixtureFields, recordAggregates, verifyCounts, verifyData,
+      concurrency, transactions, digest, fixtureFields, recordAggregates, verifyCounts, verifyData,
       runInstance: pilot => runInstance(mode, ddl, pilot)
     }, queries, indexes);
   }
@@ -323,7 +325,8 @@ async function runInstance(mode, ddl, pilot) {
   }
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
   for (const signal of signals) process.on(signal, stop);
-  let child, exited, conn, peer, dataIdentity;
+  const peers = [];
+  let child, exited, conn, dataIdentity;
   const launch = (initializing) => {
     const options = [
       '--no-defaults', '--skip-networking', '--mysqlx=OFF', '--performance-schema=ON',
@@ -398,17 +401,20 @@ async function runInstance(mode, ddl, pilot) {
         await initializeSchema(conn, paths, ddl, interrupt);
         interrupt();
         const openPeer = async () => {
-          assert(mode === '--transaction-pilot' && !peer && alive());
+          const cap = mode === '--concurrency-pilot' ? 8 : mode === '--transaction-pilot' ? 1 : 0;
+          assert(peers.length < cap && alive());
           await verifyDirectory();
           const socket = await lstat(paths.socket);
           assert(socket.isSocket() && socket.uid === process.getuid());
           assert.equal((await readFile(paths.pid, 'utf8')).trim(), String(child.pid));
           interrupt();
-          peer = await mysql.createConnection({
+          const peer = await mysql.createConnection({
             socketPath: paths.socket, database: schema, user: 'root', multipleStatements: false,
             connectTimeout: 2000, dateStrings: true, flags: '-LOCAL_FILES',
             supportBigNumbers: true, bigNumberStrings: true
           });
+          peers.push(peer);
+          interrupt();
           return { peer, paths };
         };
         await pilot.measure(conn, interrupt, openPeer);
@@ -433,7 +439,7 @@ async function runInstance(mode, ddl, pilot) {
     success = true;
   } finally {
     try {
-      peer?.destroy();
+      for (const peer of peers) peer.destroy();
       conn?.destroy();
       if (alive()) {
         // Signal only our live child handle. Never use a PID read from disk.
