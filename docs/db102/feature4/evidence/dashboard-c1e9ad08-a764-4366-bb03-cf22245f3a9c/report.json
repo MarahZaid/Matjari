@@ -1,0 +1,1340 @@
+{
+  "checks": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B16"
+  ],
+  "accountChecks": [
+    "profile",
+    "phone",
+    "cart",
+    "create",
+    "full edit",
+    "default switch",
+    "delete and promotion",
+    "foreign address denied",
+    "checkout navigation"
+  ],
+  "logout": {
+    "localSessionCleared": true,
+    "status": 503,
+    "redisRevocation": "skipped"
+  },
+  "checkoutSubmission": "blocked",
+  "browserErrors": [
+    "expected HTTP 503",
+    "expected HTTP 503",
+    "expected HTTP 401",
+    "expected HTTP 401",
+    "expected HTTP 401",
+    "expected HTTP 404",
+    "expected HTTP 403",
+    "expected HTTP 403",
+    "expected HTTP 403"
+  ],
+  "requests": [
+    {
+      "key": "overview",
+      "from": "2026-11-20",
+      "to": "2026-12-19",
+      "phase": "default",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 17.482
+    },
+    {
+      "key": "events",
+      "from": "2026-11-20",
+      "to": "2026-12-19",
+      "phase": "default",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 12.094
+    },
+    {
+      "key": "trends",
+      "from": "2026-11-20",
+      "to": "2026-12-19",
+      "phase": "default",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 14.559
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "loading",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 13.796
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "loading",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 133.063
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "loading",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.877
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "filtered",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.708
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "filtered",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.04
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "filtered",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.237
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-05",
+      "to": "2026-02-05",
+      "phase": "single",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 13.223
+    },
+    {
+      "key": "events",
+      "from": "2026-02-05",
+      "to": "2026-02-05",
+      "phase": "single",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.813
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-05",
+      "to": "2026-02-05",
+      "phase": "single",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.337
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-06",
+      "to": "2026-02-06",
+      "phase": "empty",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.461
+    },
+    {
+      "key": "events",
+      "from": "2026-02-06",
+      "to": "2026-02-06",
+      "phase": "empty",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.503
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-06",
+      "to": "2026-02-06",
+      "phase": "empty",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.495
+    },
+    {
+      "key": "overview",
+      "from": "2026-01-01",
+      "to": "2026-03-31",
+      "phase": "maximum",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 14.798
+    },
+    {
+      "key": "events",
+      "from": "2026-01-01",
+      "to": "2026-03-31",
+      "phase": "maximum",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.345
+    },
+    {
+      "key": "trends",
+      "from": "2026-01-01",
+      "to": "2026-03-31",
+      "phase": "maximum",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 13.319
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "partial",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 13.688
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "partial",
+      "injected": true,
+      "status": 503,
+      "elapsedMs": 5.596
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "partial",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.167
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "retry",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.12
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "retry",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 7.956
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "retry",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 7.922
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "warmup",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.967
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "warmup",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.911
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "warmup",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 11.836
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 12.241
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.947
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.467
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.145
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.076
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.606
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.295
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 7.995
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.003
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 14.504
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 12.173
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 15.229
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.698
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.375
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.44
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 10.204
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.728
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.883
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.07
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 7.563
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 7.962
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.855
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.003
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.407
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 9.786
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.44
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.726
+    },
+    {
+      "key": "overview",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.22
+    },
+    {
+      "key": "events",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.43
+    },
+    {
+      "key": "trends",
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "phase": "sample",
+      "injected": false,
+      "status": 200,
+      "elapsedMs": 8.516
+    }
+  ],
+  "version": "160.0.8195.19",
+  "expected": {
+    "overview": {
+      "totalCustomers": 1,
+      "totalOrders": 5,
+      "ordersByStatus": [
+        {
+          "status": "pending",
+          "count": 1
+        },
+        {
+          "status": "confirmed",
+          "count": 1
+        },
+        {
+          "status": "shipped",
+          "count": 1
+        },
+        {
+          "status": "delivered",
+          "count": 1
+        },
+        {
+          "status": "cancelled",
+          "count": 1
+        }
+      ],
+      "salesByCurrency": [
+        {
+          "currency": "ILS",
+          "totalSales": "250.75"
+        },
+        {
+          "currency": "USD",
+          "totalSales": "125.50"
+        }
+      ]
+    },
+    "events": {
+      "totalEvents": 6,
+      "eventsByType": [
+        {
+          "eventType": "add_to_cart",
+          "count": 2
+        },
+        {
+          "eventType": "product_view",
+          "count": 3
+        },
+        {
+          "eventType": "purchase",
+          "count": 1
+        }
+      ]
+    },
+    "trends": {
+      "from": "2026-02-01",
+      "to": "2026-02-05",
+      "totalEvents": 6,
+      "dailyEvents": [
+        {
+          "date": "2026-02-01",
+          "count": 2
+        },
+        {
+          "date": "2026-02-02",
+          "count": 0
+        },
+        {
+          "date": "2026-02-03",
+          "count": 3
+        },
+        {
+          "date": "2026-02-04",
+          "count": 0
+        },
+        {
+          "date": "2026-02-05",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "timingMs": {
+    "overview": {
+      "samples": [
+        12.241,
+        10.145,
+        10.295,
+        14.504,
+        9.698,
+        10.204,
+        9.07,
+        8.855,
+        9.786,
+        8.22
+      ],
+      "min": 8.22,
+      "median": 9.965499999999999,
+      "max": 14.504,
+      "p95": 14.504
+    },
+    "events": {
+      "samples": [
+        9.947,
+        8.076,
+        7.995,
+        12.173,
+        8.375,
+        8.728,
+        7.563,
+        9.003,
+        8.44,
+        8.43
+      ],
+      "min": 7.563,
+      "median": 8.434999999999999,
+      "max": 12.173,
+      "p95": 12.173
+    },
+    "trends": {
+      "samples": [
+        10.467,
+        8.606,
+        8.003,
+        15.229,
+        8.44,
+        8.883,
+        7.962,
+        9.407,
+        8.726,
+        8.516
+      ],
+      "min": 7.962,
+      "median": 8.666,
+      "max": 15.229,
+      "p95": 15.229
+    }
+  },
+  "http": [
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 5.7885120000000825
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/login",
+      "status": 200,
+      "elapsedMs": 265.6981310000001
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 4.741626999999426
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 2.714955000000373
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.631168000000798
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 5.142428999999538
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 5.697470000000067
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 11.813740000000507
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 5.01260000000002
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 6.8069219999997586
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 1.9665750000003754
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.9864019999995435
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.6944069999999556
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 5.262076999999408
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 3.653084999999919
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 3.8169299999999566
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 6.138130999999703
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.3532479999994393
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.312790000001769
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 3.987188999999489
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 4.591078999999809
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 5.056831999998394
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 8.38519400000041
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.6585890000005747
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 5.332145999998829
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.1624529999990045
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.1219179999989137
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 3.8486549999997806
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.252273000000059
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 3.27762199999961
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 3.1518639999994775
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 3.3057860000008077
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.6541770000003453
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 6.053626999999324
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.3022390000005544
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.1663279999993392
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.124952000000121
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.6104139999988547
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.554934999998295
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.828269000001455
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 4.54778400000032
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 6.40649300000041
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 4.079431999998633
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.3224499999996624
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.379285000000891
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.0601000000006024
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.604479999999967
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.367895999999746
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.220940999999584
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 1.8398180000003777
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 1.8417259999987436
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 3.7146609999999782
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 3.6095559999994293
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 1.9433570000001055
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.1580900000008114
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 2.445186000000831
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 2.3911800000005314
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 4.017300999999861
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 200,
+      "elapsedMs": 3.171496000000843
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 200,
+      "elapsedMs": 1.6700020000007498
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 200,
+      "elapsedMs": 1.8687910000007832
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/logout",
+      "status": 503,
+      "elapsedMs": 1.2906829999992624
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.095882999999958
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 6.399904999998398
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 5.086137000000235
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/overview",
+      "status": 200,
+      "elapsedMs": 14.015586999999869
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.076107000000775
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 1.5787710000004154
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 401,
+      "elapsedMs": 0.34060499999941385
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 401,
+      "elapsedMs": 0.23601199999939126
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 401,
+      "elapsedMs": 0.2657390000003943
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 1.9704170000004524
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/login",
+      "status": 200,
+      "elapsedMs": 260.8274820000006
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 1.3605639999987034
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart",
+      "status": 200,
+      "elapsedMs": 3.5881509999999253
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 2.750296000000162
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/profile",
+      "status": 200,
+      "elapsedMs": 4.2901810000003024
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 4.995796999999584
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 5.082866999999169
+    },
+    {
+      "method": "PATCH",
+      "route": "/api/customer/profile",
+      "status": 200,
+      "elapsedMs": 3.9549819999992906
+    },
+    {
+      "method": "POST",
+      "route": "/api/customer/addresses",
+      "status": 201,
+      "elapsedMs": 6.34731500000089
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 1.551117000000886
+    },
+    {
+      "method": "POST",
+      "route": "/api/customer/addresses",
+      "status": 201,
+      "elapsedMs": 4.2359269999997196
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 1.4593070000009902
+    },
+    {
+      "method": "PUT",
+      "route": "/api/customer/addresses/:id",
+      "status": 200,
+      "elapsedMs": 3.953986000000441
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 1.754479999999603
+    },
+    {
+      "method": "PUT",
+      "route": "/api/customer/addresses/:id/default",
+      "status": 200,
+      "elapsedMs": 3.284730999999738
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 1.496034999998301
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/customer/addresses/:id",
+      "status": 204,
+      "elapsedMs": 5.387303999999858
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 1.329316999999719
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/customer/addresses/:id",
+      "status": 404,
+      "elapsedMs": 2.9732960000001185
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.7024560000008933
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 2.5947849999993196
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 2.362573999998858
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart",
+      "status": 200,
+      "elapsedMs": 2.105811999999787
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/profile",
+      "status": 200,
+      "elapsedMs": 3.097853999999643
+    },
+    {
+      "method": "GET",
+      "route": "/api/customer/addresses",
+      "status": 200,
+      "elapsedMs": 2.454897000001438
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.62992099999974
+    },
+    {
+      "method": "GET",
+      "route": "/api/stores",
+      "status": 200,
+      "elapsedMs": 2.577900000000227
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/me",
+      "status": 200,
+      "elapsedMs": 2.262706999999864
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart",
+      "status": 200,
+      "elapsedMs": 1.8789489999999205
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/overview",
+      "status": 403,
+      "elapsedMs": 1.7728380000007746
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/events",
+      "status": 403,
+      "elapsedMs": 1.4071979999989708
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/analytics/trends",
+      "status": 403,
+      "elapsedMs": 1.289081000000806
+    }
+  ],
+  "fixtureRows": 20,
+  "completedAt": "2026-12-19T12:22:10.830Z",
+  "mysqlVersion": "8.0.46-0ubuntu0.24.04.6",
+  "nodeVersion": "v26.15.0",
+  "cleanup": {
+    "rolledBack": true,
+    "allTablesEmpty": true,
+    "browserClosed": true,
+    "httpClosed": true,
+    "emptyTables": 17,
+    "serverCleanedUp": true
+  }
+}

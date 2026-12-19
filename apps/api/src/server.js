@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 import { createApp } from './app.js';
 import { createRedisServices } from './redis.js';
 const serverPublicKey = process.env.DB_SERVER_PUBLIC_KEY_PATH ? readFileSync(process.env.DB_SERVER_PUBLIC_KEY_PATH, 'utf8') : undefined;
-const db = mysql.createPool({ host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, waitForConnections: true, connectionLimit: Number(process.env.DB_POOL_SIZE || 10), supportBigNumbers: true, bigNumberStrings: true, ...(serverPublicKey !== undefined && { serverPublicKey }) });
+const socketPath = process.env.DB_SOCKET_PATH;
+if (socketPath && process.env.PRODUCT_SEARCH_ENABLED === '1') {
+  throw new Error('Local product search requires its approved TCP connection');
+}
+const db = mysql.createPool({ ...(socketPath && { socketPath }), host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME, waitForConnections: true, connectionLimit: Number(process.env.DB_POOL_SIZE || 10), supportBigNumbers: true, bigNumberStrings: true, ...(serverPublicKey !== undefined && { serverPublicKey }) });
 let productSearch = null;
 const searchEnabled = process.env.PRODUCT_SEARCH_ENABLED === '1';
 if (searchEnabled) {

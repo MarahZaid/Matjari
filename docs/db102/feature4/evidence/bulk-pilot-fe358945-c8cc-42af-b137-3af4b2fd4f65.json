@@ -1,0 +1,444 @@
+{
+  "started": "2026-12-15T21:15:09.847Z",
+  "node": "v26.15.0",
+  "schema": "matjari_feature4_bench",
+  "migrationSHA256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f",
+  "config": {
+    "tenants": 10,
+    "stores": 50,
+    "users": 1000,
+    "customers": 1000,
+    "customer_addresses": 2000,
+    "orders": 5000,
+    "events": 10000,
+    "seed": 42,
+    "batchSize": 500
+  },
+  "limits": {
+    "rows": 19060,
+    "bytes": 104857600,
+    "free": 2147483648,
+    "generationMs": 60000,
+    "loadMs": 120000,
+    "totalMs": 600000
+  },
+  "runs": [
+    {
+      "method": "insert",
+      "settings": {
+        "db": "matjari_feature4_bench",
+        "version": "8.0.46-0ubuntu0.24.04.6",
+        "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "importDir": "/tmp/matjari-f4-import-gJnPNj/",
+        "localInfile": 0,
+        "fk": 1,
+        "uniqueChecks": 1,
+        "isolationLevel": "REPEATABLE-READ",
+        "bufferBytes": 134217728,
+        "flushMode": 1,
+        "syncBinlog": 1,
+        "binaryLog": 1,
+        "charset": "utf8mb4",
+        "collationName": "utf8mb4_0900_ai_ci",
+        "isolated": 1,
+        "instrumented": 1
+      },
+      "freeBefore": 1015688101888,
+      "elapsedMs": 809.3659369999996,
+      "rowsPerSecond": 23549.298442986008,
+      "loads": {
+        "tenants": {
+          "rows": 10,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 11.25603300000057,
+          "rowsPerSecond": 888.41246289874
+        },
+        "stores": {
+          "rows": 50,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 10.450488000000405,
+          "rowsPerSecond": 4784.465567540776
+        },
+        "users": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 66.10177599999952,
+          "rowsPerSecond": 15128.186570963046
+        },
+        "customers": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 31.35349700000006,
+          "rowsPerSecond": 31894.368912022735
+        },
+        "customer_addresses": {
+          "rows": 2000,
+          "warnings": 0,
+          "statements": 4,
+          "elapsedMs": 78.7347120000004,
+          "rowsPerSecond": 25401.756724530722
+        },
+        "orders": {
+          "rows": 5000,
+          "warnings": 0,
+          "statements": 10,
+          "elapsedMs": 289.57306699999936,
+          "rowsPerSecond": 17266.79919441545
+        },
+        "events": {
+          "rows": 10000,
+          "warnings": 0,
+          "statements": 20,
+          "elapsedMs": 321.323574,
+          "rowsPerSecond": 31121.27714600859
+        }
+      },
+      "warnings": 0,
+      "counts": {
+        "tenants": 10,
+        "users": 1000,
+        "tenant_memberships": 0,
+        "stores": 50,
+        "categories": 0,
+        "products": 0,
+        "inventory": 0,
+        "inventory_movements": 0,
+        "customers": 1000,
+        "customer_addresses": 2000,
+        "carts": 0,
+        "cart_items": 0,
+        "orders": 5000,
+        "order_items": 0,
+        "payments": 0,
+        "events": 10000,
+        "audit_logs": 0
+      },
+      "contentSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "storage": {
+        "tenants": {
+          "dataBytes": 16384,
+          "indexBytes": 16384,
+          "bytesPerRow": 3276.8
+        },
+        "stores": {
+          "dataBytes": 16384,
+          "indexBytes": 49152,
+          "bytesPerRow": 1310.72
+        },
+        "users": {
+          "dataBytes": 147456,
+          "indexBytes": 81920,
+          "bytesPerRow": 229.376
+        },
+        "customers": {
+          "dataBytes": 81920,
+          "indexBytes": 49152,
+          "bytesPerRow": 131.072
+        },
+        "customer_addresses": {
+          "dataBytes": 245760,
+          "indexBytes": 98304,
+          "bytesPerRow": 172.032
+        },
+        "orders": {
+          "dataBytes": 1589248,
+          "indexBytes": 1114112,
+          "bytesPerRow": 540.672
+        },
+        "events": {
+          "dataBytes": 1589248,
+          "indexBytes": 2899968,
+          "bytesPerRow": 448.9216
+        }
+      },
+      "integrityVerified": true,
+      "serverCleanedUp": true
+    },
+    {
+      "method": "infile",
+      "settings": {
+        "db": "matjari_feature4_bench",
+        "version": "8.0.46-0ubuntu0.24.04.6",
+        "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "importDir": "/tmp/matjari-f4-import-gJnPNj/",
+        "localInfile": 0,
+        "fk": 1,
+        "uniqueChecks": 1,
+        "isolationLevel": "REPEATABLE-READ",
+        "bufferBytes": 134217728,
+        "flushMode": 1,
+        "syncBinlog": 1,
+        "binaryLog": 1,
+        "charset": "utf8mb4",
+        "collationName": "utf8mb4_0900_ai_ci",
+        "isolated": 1,
+        "instrumented": 1
+      },
+      "freeBefore": 1015688101888,
+      "elapsedMs": 565.9776870000005,
+      "rowsPerSecond": 33676.23925428704,
+      "loads": {
+        "tenants": {
+          "rows": 10,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 4.461635999999999,
+          "rowsPerSecond": 2241.3303102270115
+        },
+        "stores": {
+          "rows": 50,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 7.18558700000176,
+          "rowsPerSecond": 6958.373755684504
+        },
+        "users": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 37.03808500000014,
+          "rowsPerSecond": 26999.23605661568
+        },
+        "customers": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 19.364932999998928,
+          "rowsPerSecond": 51639.73456557043
+        },
+        "customer_addresses": {
+          "rows": 2000,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 46.337406000000556,
+          "rowsPerSecond": 43161.67374582807
+        },
+        "orders": {
+          "rows": 5000,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 189.46439199999986,
+          "rowsPerSecond": 26390.183122114067
+        },
+        "events": {
+          "rows": 10000,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 261.69622700000036,
+          "rowsPerSecond": 38212.24369428905
+        }
+      },
+      "warnings": 0,
+      "counts": {
+        "tenants": 10,
+        "users": 1000,
+        "tenant_memberships": 0,
+        "stores": 50,
+        "categories": 0,
+        "products": 0,
+        "inventory": 0,
+        "inventory_movements": 0,
+        "customers": 1000,
+        "customer_addresses": 2000,
+        "carts": 0,
+        "cart_items": 0,
+        "orders": 5000,
+        "order_items": 0,
+        "payments": 0,
+        "events": 10000,
+        "audit_logs": 0
+      },
+      "contentSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "storage": {
+        "tenants": {
+          "dataBytes": 16384,
+          "indexBytes": 16384,
+          "bytesPerRow": 3276.8
+        },
+        "stores": {
+          "dataBytes": 16384,
+          "indexBytes": 49152,
+          "bytesPerRow": 1310.72
+        },
+        "users": {
+          "dataBytes": 147456,
+          "indexBytes": 81920,
+          "bytesPerRow": 229.376
+        },
+        "customers": {
+          "dataBytes": 81920,
+          "indexBytes": 49152,
+          "bytesPerRow": 131.072
+        },
+        "customer_addresses": {
+          "dataBytes": 245760,
+          "indexBytes": 98304,
+          "bytesPerRow": 172.032
+        },
+        "orders": {
+          "dataBytes": 1589248,
+          "indexBytes": 1114112,
+          "bytesPerRow": 540.672
+        },
+        "events": {
+          "dataBytes": 1589248,
+          "indexBytes": 2899968,
+          "bytesPerRow": 448.9216
+        }
+      },
+      "integrityVerified": true,
+      "serverCleanedUp": true
+    }
+  ],
+  "dataset": {
+    "files": {
+      "tenants": {
+        "fields": [
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 10,
+        "bytes": 805,
+        "sha256": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702"
+      },
+      "stores": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "name",
+          "slug",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 50,
+        "bytes": 3878,
+        "sha256": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5"
+      },
+      "users": {
+        "fields": [
+          "id",
+          "full_name",
+          "email",
+          "password_hash",
+          "platform_role",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 1000,
+        "bytes": 127679,
+        "sha256": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c"
+      },
+      "customers": {
+        "fields": [
+          "id",
+          "user_id",
+          "created_at"
+        ],
+        "rows": 1000,
+        "bytes": 31786,
+        "sha256": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c"
+      },
+      "customer_addresses": {
+        "fields": [
+          "id",
+          "customer_id",
+          "label",
+          "recipient_name",
+          "line1",
+          "city",
+          "country",
+          "is_default"
+        ],
+        "rows": 2000,
+        "bytes": 145577,
+        "sha256": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0"
+      },
+      "orders": {
+        "fields": [
+          "id",
+          "checkout_reference",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "status",
+          "payment_status",
+          "currency",
+          "subtotal",
+          "shipping_amount",
+          "total_amount",
+          "placed_at",
+          "updated_at"
+        ],
+        "rows": 5000,
+        "bytes": 681724,
+        "sha256": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2"
+      },
+      "events": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "event_type",
+          "event_time"
+        ],
+        "rows": 10000,
+        "bytes": 488017,
+        "sha256": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      }
+    },
+    "bytes": 1479466,
+    "total": 19060,
+    "generationMs": 72.998214
+  },
+  "aggregates": {
+    "statuses": {
+      "pending": 834,
+      "confirmed": 834,
+      "processing": 833,
+      "shipped": 833,
+      "delivered": 833,
+      "cancelled": 833
+    },
+    "eventTypes": {
+      "product_view": 3118,
+      "checkout_started": 951,
+      "page_view": 1929,
+      "add_to_cart": 974,
+      "search": 2013,
+      "purchase": 1015
+    },
+    "salesCents": {
+      "ILS": "52676730",
+      "USD": "54075894"
+    }
+  },
+  "speedup": 1.4300315287871037,
+  "inputCleanedUp": true,
+  "finished": "2026-12-15T21:15:28.602Z"
+}

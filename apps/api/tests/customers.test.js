@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { once } from 'node:events';
+import { registerCustomerAddresses } from '../src/customer-addresses.js';
 import { registerCustomers } from '../src/customers.js';
 
 async function setup(t, options = {}) {
@@ -40,6 +41,12 @@ async function setup(t, options = {}) {
             };
 
             return [{ affectedRows: 1 }];
+        }
+
+        if (sql.includes('FROM customer_addresses a')) {
+            assert.match(sql, /WHERE u\.id = CAST\(\? AS UNSIGNED\)/);
+            assert.deepEqual(params, [user.id]);
+            return [[{ id: '9007199254740993', label: 'Home', city: 'Gaza', isDefault: 1 }]];
         }
 
         if (sql.includes('LEFT JOIN customers')) {
@@ -107,6 +114,7 @@ async function setup(t, options = {}) {
     }
 
     registerCustomers(app, db, auth);
+    registerCustomerAddresses(app, db, auth);
 
     app.use((err, req, res, next) => {
         res.status(500).json({
@@ -125,9 +133,9 @@ async function setup(t, options = {}) {
 
     const base = `http://127.0.0.1:${server.address().port}`;
 
-    async function request(method = 'GET', body) {
+    async function request(method = 'GET', body, resource = 'profile') {
         const response = await fetch(
-            `${base}/api/customer/profile`,
+            `${base}/api/customer/${resource}`,
             {
                 method,
                 headers: {
@@ -141,7 +149,7 @@ async function setup(t, options = {}) {
 
         return {
             status: response.status,
-            body: await response.json()
+            body: response.status === 204 ? null : await response.json()
         };
     }
 
@@ -176,6 +184,9 @@ test('GET returns identity without creating a customer', async t => {
     assert.equal(result.status, 200);
     assert.equal(result.body.profile.userId, '101');
     assert.equal(result.body.profile.customerId, null);
+    assert.equal(result.body.profile.fullName, 'Test Customer');
+    assert.equal(result.body.profile.email, 'customer@example.test');
+    assert.equal(result.body.profile.phone, null);
     assert.equal(getCustomer(), null);
     assert.deepEqual(calls, []);
 });
@@ -296,4 +307,37 @@ test('database failure rolls back the transaction', async t => {
         'rollback',
         'release'
     ]);
+});
+
+test('account reads back the normalized phone and preserves a large customer ID', async t => {
+    const { request } = await setup(t, {
+        customer: { id: '9007199254740993', phone: null }
+    });
+    const saved = await request('PATCH', { phone: '  +970599123456  ' });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.profile.phone, '+970599123456');
+    assert.equal(saved.body.profile.customerId, '9007199254740993');
+    assert.deepEqual((await request()).body, saved.body);
+});
+
+test('address list is scoped to the signed-in user and maps the default flag', async t => {
+    const { request } = await setup(t);
+    const result = await request('GET', undefined, 'addresses');
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.body.addresses, [
+        { id: '9007199254740993', label: 'Home', city: 'Gaza', isDefault: true }
+    ]);
+});
+
+test('profile and address writes require the customer role before any transaction', async t => {
+    for (const [options, status] of [[{ unauthenticated: true }, 401], [{ role: 'platform_admin' }, 403]]) {
+        const { request, calls } = await setup(t, options);
+        for (const [method, resource] of [
+            ['PATCH', 'profile'], ['POST', 'addresses'], ['PUT', 'addresses/1'],
+            ['PUT', 'addresses/1/default'], ['DELETE', 'addresses/1']
+        ]) {
+            assert.equal((await request(method, {}, resource)).status, status);
+        }
+        assert.deepEqual(calls, []);
+    }
 });
