@@ -21,3 +21,33 @@
 .order-progress { padding-left:24px; color:var(--muted); line-height:2; }
 .order-progress .reached { color:var(--primary); font-weight:600; }
 @media(max-width:767px) { .customer-checkout,.customer-fields { grid-template-columns:1fr; } .customer-card { padding:18px; } .customer-page h1 { font-size:32px; } }
+
+
+/* API account page: responsive two-column layout. */
+@media (min-width: 900px) {
+  .api-account-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .api-account-page > h1 {
+    grid-column: 1 / -1;
+  }
+
+  .api-account-page > .auth-card {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    margin: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .api-account-page > .auth-card {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+}

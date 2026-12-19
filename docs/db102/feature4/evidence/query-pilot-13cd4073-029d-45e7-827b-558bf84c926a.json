@@ -1,0 +1,1252 @@
+{
+  "started": "2026-12-15T21:26:28.079Z",
+  "node": "v26.15.0",
+  "schema": "matjari_feature4_bench",
+  "migrationSHA256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f",
+  "config": {
+    "tenants": 10,
+    "stores": 50,
+    "users": 1000,
+    "customers": 1000,
+    "customer_addresses": 2000,
+    "orders": 5000,
+    "events": 10000,
+    "seed": 42,
+    "batchSize": 500
+  },
+  "limits": {
+    "rows": 19060,
+    "bytes": 104857600,
+    "free": 2147483648,
+    "generationMs": 60000,
+    "loadMs": 120000,
+    "totalMs": 600000
+  },
+  "runs": [
+    {
+      "method": "insert",
+      "settings": {
+        "db": "matjari_feature4_bench",
+        "version": "8.0.46-0ubuntu0.24.04.6",
+        "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "importDir": "NULL",
+        "localInfile": "0",
+        "fk": "1",
+        "uniqueChecks": "1",
+        "isolationLevel": "REPEATABLE-READ",
+        "bufferBytes": "134217728",
+        "flushMode": "1",
+        "syncBinlog": "1",
+        "binaryLog": "1",
+        "charset": "utf8mb4",
+        "collationName": "utf8mb4_0900_ai_ci",
+        "isolated": "1",
+        "instrumented": "1"
+      },
+      "freeBefore": 1015686934528,
+      "elapsedMs": 760.5421580000002,
+      "rowsPerSecond": 25061.069658678927,
+      "loads": {
+        "tenants": {
+          "rows": 10,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 9.696721000000252,
+          "rowsPerSecond": 1031.2764490181517
+        },
+        "stores": {
+          "rows": 50,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 8.188712000000123,
+          "rowsPerSecond": 6105.966359544608
+        },
+        "users": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 48.68200799999977,
+          "rowsPerSecond": 20541.469858844048
+        },
+        "customers": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 25.757361999999375,
+          "rowsPerSecond": 38823.851604058844
+        },
+        "customer_addresses": {
+          "rows": 2000,
+          "warnings": 0,
+          "statements": 4,
+          "elapsedMs": 67.43754499999977,
+          "rowsPerSecond": 29657.07010834998
+        },
+        "orders": {
+          "rows": 5000,
+          "warnings": 0,
+          "statements": 10,
+          "elapsedMs": 273.7261349999999,
+          "rowsPerSecond": 18266.43261521229
+        },
+        "events": {
+          "rows": 10000,
+          "warnings": 0,
+          "statements": 20,
+          "elapsedMs": 326.54792499999985,
+          "rowsPerSecond": 30623.376339016715
+        }
+      },
+      "warnings": 0,
+      "counts": {
+        "tenants": 10,
+        "users": 1000,
+        "tenant_memberships": 0,
+        "stores": 50,
+        "categories": 0,
+        "products": 0,
+        "inventory": 0,
+        "inventory_movements": 0,
+        "customers": 1000,
+        "customer_addresses": 2000,
+        "carts": 0,
+        "cart_items": 0,
+        "orders": 5000,
+        "order_items": 0,
+        "payments": 0,
+        "events": 10000,
+        "audit_logs": 0
+      },
+      "contentSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "storage": {
+        "tenants": {
+          "dataBytes": 16384,
+          "indexBytes": 16384,
+          "bytesPerRow": 3276.8
+        },
+        "stores": {
+          "dataBytes": 16384,
+          "indexBytes": 49152,
+          "bytesPerRow": 1310.72
+        },
+        "users": {
+          "dataBytes": 147456,
+          "indexBytes": 81920,
+          "bytesPerRow": 229.376
+        },
+        "customers": {
+          "dataBytes": 81920,
+          "indexBytes": 49152,
+          "bytesPerRow": 131.072
+        },
+        "customer_addresses": {
+          "dataBytes": 245760,
+          "indexBytes": 98304,
+          "bytesPerRow": 172.032
+        },
+        "orders": {
+          "dataBytes": 1589248,
+          "indexBytes": 1114112,
+          "bytesPerRow": 540.672
+        },
+        "events": {
+          "dataBytes": 1589248,
+          "indexBytes": 2899968,
+          "bytesPerRow": 448.9216
+        }
+      },
+      "integrityVerified": true,
+      "serverCleanedUp": true
+    }
+  ],
+  "dataset": {
+    "files": {
+      "tenants": {
+        "fields": [
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 10,
+        "bytes": 805,
+        "sha256": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702"
+      },
+      "stores": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "name",
+          "slug",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 50,
+        "bytes": 3878,
+        "sha256": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5"
+      },
+      "users": {
+        "fields": [
+          "id",
+          "full_name",
+          "email",
+          "password_hash",
+          "platform_role",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 1000,
+        "bytes": 127679,
+        "sha256": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c"
+      },
+      "customers": {
+        "fields": [
+          "id",
+          "user_id",
+          "created_at"
+        ],
+        "rows": 1000,
+        "bytes": 31786,
+        "sha256": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c"
+      },
+      "customer_addresses": {
+        "fields": [
+          "id",
+          "customer_id",
+          "label",
+          "recipient_name",
+          "line1",
+          "city",
+          "country",
+          "is_default"
+        ],
+        "rows": 2000,
+        "bytes": 145577,
+        "sha256": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0"
+      },
+      "orders": {
+        "fields": [
+          "id",
+          "checkout_reference",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "status",
+          "payment_status",
+          "currency",
+          "subtotal",
+          "shipping_amount",
+          "total_amount",
+          "placed_at",
+          "updated_at"
+        ],
+        "rows": 5000,
+        "bytes": 681724,
+        "sha256": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2"
+      },
+      "events": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "event_type",
+          "event_time"
+        ],
+        "rows": 10000,
+        "bytes": 488017,
+        "sha256": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      }
+    },
+    "bytes": 1479466,
+    "total": 19060,
+    "generationMs": 80.22810700000001
+  },
+  "aggregates": {
+    "statuses": {
+      "pending": 834,
+      "confirmed": 834,
+      "processing": 833,
+      "shipped": 833,
+      "delivered": 833,
+      "cancelled": 833
+    },
+    "eventTypes": {
+      "product_view": 3118,
+      "checkout_started": 951,
+      "page_view": 1929,
+      "add_to_cart": 974,
+      "search": 2013,
+      "purchase": 1015
+    },
+    "salesCents": {
+      "ILS": "52676730",
+      "USD": "54075894"
+    }
+  },
+  "baseline": {
+    "reference": "bulk-pilot-fe358945-c8cc-42af-b137-3af4b2fd4f65.json",
+    "workloadSHA256": "cf855b77bc8513cdcec3bbaf1d22d1e39f08c3bc5203956e3af201bbccb2b3b4",
+    "warmups": 1,
+    "samples": 10,
+    "setup": {
+      "consumers": {
+        "available": true,
+        "rows": [
+          {
+            "NAME": "events_statements_current",
+            "ENABLED": "YES"
+          },
+          {
+            "NAME": "events_statements_history_long",
+            "ENABLED": "NO"
+          },
+          {
+            "NAME": "global_instrumentation",
+            "ENABLED": "YES"
+          },
+          {
+            "NAME": "statements_digest",
+            "ENABLED": "YES"
+          },
+          {
+            "NAME": "thread_instrumentation",
+            "ENABLED": "YES"
+          }
+        ]
+      },
+      "instruments": {
+        "available": true,
+        "rows": [
+          {
+            "NAME": "statement/com/Execute",
+            "ENABLED": "YES",
+            "TIMED": "YES"
+          },
+          {
+            "NAME": "statement/sql/select",
+            "ENABLED": "YES",
+            "TIMED": "YES"
+          },
+          {
+            "NAME": "wait/io/table/sql/handler",
+            "ENABLED": "YES",
+            "TIMED": "YES"
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "id": "Q1-7",
+        "sql": "SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY event_type ORDER BY event_type",
+        "params": [
+          "2026-06-24",
+          "2026-06-30"
+        ],
+        "resultRows": 6,
+        "resultSHA256": "08032830ef5d5ca42add5ee3d30f551b85525804e764486aec5cdf1221c34a5e",
+        "latencyMs": [
+          1.6244999999998981,
+          0.8145230000000083,
+          0.7408240000004298,
+          0.632354000000305,
+          0.7398830000001908,
+          0.765889999999672,
+          0.6958070000000589,
+          0.7087379999993573,
+          0.6290269999999509,
+          0.6794769999996788
+        ],
+        "statisticsMs": {
+          "min": 0.6290269999999509,
+          "max": 1.6244999999998981,
+          "median": 0.724310499999774,
+          "mean": 0.803102299999955
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "6162205000",
+              "SUM_ROWS_EXAMINED": "4890",
+              "SUM_ROWS_SENT": "60",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "60",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": "ix_events_time",
+                "count": "4830",
+                "timerPs": "4981084816"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: `events`.event_type  (actual time=0.506..0.506 rows=6 loops=1)\n    -> Table scan on <temporary>  (actual time=0.494..0.495 rows=6 loops=1)\n        -> Aggregate using temporary table  (actual time=0.493..0.493 rows=6 loops=1)\n            -> Index range scan on events using ix_events_time over ('2026-06-24 00:00:00.000' <= event_time < '2026-07-01 00:00:00.000'), with index condition: ((`events`.event_time >= TIMESTAMP'2026-06-24 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=218 rows=483) (actual time=0.053..0.377 rows=483 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"700.61\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"483.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"range\",\n          \"possible_keys\": [\n            \"ix_events_time\"\n          ],\n          \"key\": \"ix_events_time\",\n          \"used_key_parts\": [\n            \"event_time\"\n          ],\n          \"key_length\": \"7\",\n          \"rows_examined_per_scan\": 483,\n          \"rows_produced_per_join\": 483,\n          \"filtered\": \"100.00\",\n          \"index_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-06-24 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\",\n          \"cost_info\": {\n            \"read_cost\": \"169.31\",\n            \"eval_cost\": \"48.30\",\n            \"prefix_cost\": \"217.61\",\n            \"data_read_per_join\": \"158K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_type\",\n            \"event_time\"\n          ]\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_events_time"
+              ],
+              "key": "ix_events_time",
+              "rows_examined_per_scan": 483,
+              "rows_produced_per_join": 483
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q1-30",
+        "sql": "SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY event_type ORDER BY event_type",
+        "params": [
+          "2026-06-01",
+          "2026-06-30"
+        ],
+        "resultRows": 6,
+        "resultSHA256": "9824b1585c1d3825dab9cf1f56f698a91f753feb6205998cecafd144c6b2da43",
+        "latencyMs": [
+          2.444803999999749,
+          2.1848159999999552,
+          2.0953749999998763,
+          2.515098000000762,
+          2.0838800000001356,
+          2.0398059999997713,
+          2.2617559999998775,
+          2.365774999999303,
+          2.061189000000013,
+          1.829103000000032
+        ],
+        "statisticsMs": {
+          "min": 1.829103000000032,
+          "max": 2.515098000000762,
+          "median": 2.1400954999999158,
+          "mean": 2.1881601999999476
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "19639372000",
+              "SUM_ROWS_EXAMINED": "21030",
+              "SUM_ROWS_SENT": "60",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "60",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": "ix_events_time",
+                "count": "20970",
+                "timerPs": "18093875760"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: `events`.event_type  (actual time=2.04..2.04 rows=6 loops=1)\n    -> Table scan on <temporary>  (actual time=2.03..2.03 rows=6 loops=1)\n        -> Aggregate using temporary table  (actual time=2.02..2.02 rows=6 loops=1)\n            -> Index range scan on events using ix_events_time over ('2026-06-01 00:00:00.000' <= event_time < '2026-07-01 00:00:00.000'), with index condition: ((`events`.event_time >= TIMESTAMP'2026-06-01 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=944 rows=2097) (actual time=0.151..1.5 rows=2097 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"3040.91\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"2097.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"range\",\n          \"possible_keys\": [\n            \"ix_events_time\"\n          ],\n          \"key\": \"ix_events_time\",\n          \"used_key_parts\": [\n            \"event_time\"\n          ],\n          \"key_length\": \"7\",\n          \"rows_examined_per_scan\": 2097,\n          \"rows_produced_per_join\": 2097,\n          \"filtered\": \"100.00\",\n          \"index_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-06-01 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\",\n          \"cost_info\": {\n            \"read_cost\": \"734.21\",\n            \"eval_cost\": \"209.70\",\n            \"prefix_cost\": \"943.91\",\n            \"data_read_per_join\": \"688K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_type\",\n            \"event_time\"\n          ]\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_events_time"
+              ],
+              "key": "ix_events_time",
+              "rows_examined_per_scan": 2097,
+              "rows_produced_per_join": 2097
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q1-90",
+        "sql": "SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY event_type ORDER BY event_type",
+        "params": [
+          "2026-04-02",
+          "2026-06-30"
+        ],
+        "resultRows": 6,
+        "resultSHA256": "2972f495e28d5cc7879f41690ac64851f40e57086c26bfe524a8ba2238ab0488",
+        "latencyMs": [
+          3.4412830000001122,
+          3.3596870000001218,
+          3.266816999999719,
+          2.9834609999998065,
+          2.877002000000175,
+          3.1154710000000705,
+          3.114618000000519,
+          2.8048280000002705,
+          2.818307999999888,
+          2.8498660000004747
+        ],
+        "statisticsMs": {
+          "min": 2.8048280000002705,
+          "max": 3.4412830000001122,
+          "median": 3.0490395000001627,
+          "mean": 3.0631341000001155
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "27933475000",
+              "SUM_ROWS_EXAMINED": "100060",
+              "SUM_ROWS_SENT": "60",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "60",
+              "SUM_SELECT_SCAN": "10",
+              "SUM_NO_INDEX_USED": "10",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": null,
+                "count": "100000",
+                "timerPs": "26328264480"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: `events`.event_type  (actual time=3.24..3.24 rows=6 loops=1)\n    -> Table scan on <temporary>  (actual time=3.22..3.22 rows=6 loops=1)\n        -> Aggregate using temporary table  (actual time=3.22..3.22 rows=6 loops=1)\n            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-04-02 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=1009 rows=5967) (actual time=0.0701..1.96 rows=5967 loops=1)\n                -> Table scan on events  (cost=1009 rows=9851) (actual time=0.0684..1.33 rows=10000 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"6976.35\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"5967.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"ALL\",\n          \"possible_keys\": [\n            \"ix_events_time\"\n          ],\n          \"rows_examined_per_scan\": 9851,\n          \"rows_produced_per_join\": 5966,\n          \"filtered\": \"60.57\",\n          \"cost_info\": {\n            \"read_cost\": \"412.65\",\n            \"eval_cost\": \"596.70\",\n            \"prefix_cost\": \"1009.35\",\n            \"data_read_per_join\": \"1M\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_type\",\n            \"event_time\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-04-02 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "ALL",
+              "possible_keys": [
+                "ix_events_time"
+              ],
+              "rows_examined_per_scan": 9851,
+              "rows_produced_per_join": 5966
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q1-all",
+        "sql": "SELECT event_type AS eventType, COUNT(*) AS count FROM events GROUP BY event_type ORDER BY event_type",
+        "params": [],
+        "resultRows": 6,
+        "resultSHA256": "9d85c778c348b86d680eef3b6c50ae3c17b1c0a1f5dbe648f333a14eed461cf9",
+        "latencyMs": [
+          3.036746000000676,
+          3.2414499999995314,
+          3.356778999999733,
+          3.2429339999998774,
+          3.048048999999992,
+          2.9454219999997804,
+          3.0362279999999373,
+          3.465385000000424,
+          3.244311999999809,
+          3.038032999999814
+        ],
+        "statisticsMs": {
+          "min": 2.9454219999997804,
+          "max": 3.465385000000424,
+          "median": 3.1447494999997616,
+          "mean": 3.1655337999999573
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "29176317000",
+              "SUM_ROWS_EXAMINED": "100060",
+              "SUM_ROWS_SENT": "60",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "60",
+              "SUM_SELECT_SCAN": "10",
+              "SUM_NO_INDEX_USED": "10",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": null,
+                "count": "100000",
+                "timerPs": "27982426472"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: `events`.event_type  (actual time=3.03..3.03 rows=6 loops=1)\n    -> Table scan on <temporary>  (actual time=2.99..2.99 rows=6 loops=1)\n        -> Aggregate using temporary table  (actual time=2.99..2.99 rows=6 loops=1)\n            -> Table scan on events  (cost=1009 rows=9851) (actual time=0.0458..1.08 rows=10000 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"10860.35\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"9851.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"ALL\",\n          \"rows_examined_per_scan\": 9851,\n          \"rows_produced_per_join\": 9851,\n          \"filtered\": \"100.00\",\n          \"cost_info\": {\n            \"read_cost\": \"24.25\",\n            \"eval_cost\": \"985.10\",\n            \"prefix_cost\": \"1009.35\",\n            \"data_read_per_join\": \"3M\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_type\"\n          ]\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 9851,
+              "rows_produced_per_join": 9851
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q2-7",
+        "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY eventDate ORDER BY eventDate ASC",
+        "params": [
+          "2026-06-24",
+          "2026-06-30"
+        ],
+        "resultRows": 7,
+        "resultSHA256": "c1b4aef5271f4c28710e816b6b492fea6e6ae08c3b1c7d3b32a4213fab07b82e",
+        "latencyMs": [
+          0.8445820000006279,
+          0.7984480000004623,
+          0.5372929999994085,
+          0.47354400000040187,
+          0.4679869999999937,
+          0.4985470000001442,
+          0.434001000000535,
+          0.5374499999998079,
+          0.6095790000008492,
+          0.5709919999999329
+        ],
+        "statisticsMs": {
+          "min": 0.434001000000535,
+          "max": 0.8445820000006279,
+          "median": 0.5373714999996082,
+          "mean": 0.5772423000002164
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "3759803000",
+              "SUM_ROWS_EXAMINED": "4900",
+              "SUM_ROWS_SENT": "70",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "70",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": "ix_events_time",
+                "count": "4830",
+                "timerPs": "2232687248"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: eventDate  (actual time=0.26..0.26 rows=7 loops=1)\n    -> Table scan on <temporary>  (actual time=0.253..0.254 rows=7 loops=1)\n        -> Aggregate using temporary table  (actual time=0.253..0.253 rows=7 loops=1)\n            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-06-24 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=97.1 rows=483) (actual time=0.0113..0.108 rows=483 loops=1)\n                -> Covering index range scan on events using ix_events_time over ('2026-06-24 00:00:00.000' <= event_time < '2026-07-01 00:00:00.000')  (cost=97.1 rows=483) (actual time=0.0104..0.0728 rows=483 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"580.08\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"483.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"range\",\n          \"possible_keys\": [\n            \"ix_events_time\",\n            \"ix_events_tenant_time\",\n            \"ix_events_store_time\",\n            \"ix_events_customer_time\"\n          ],\n          \"key\": \"ix_events_time\",\n          \"used_key_parts\": [\n            \"event_time\"\n          ],\n          \"key_length\": \"7\",\n          \"rows_examined_per_scan\": 483,\n          \"rows_produced_per_join\": 483,\n          \"filtered\": \"100.00\",\n          \"using_index\": true,\n          \"cost_info\": {\n            \"read_cost\": \"48.78\",\n            \"eval_cost\": \"48.30\",\n            \"prefix_cost\": \"97.08\",\n            \"data_read_per_join\": \"158K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_time\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-06-24 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_events_time",
+                "ix_events_tenant_time",
+                "ix_events_store_time",
+                "ix_events_customer_time"
+              ],
+              "key": "ix_events_time",
+              "rows_examined_per_scan": 483,
+              "rows_produced_per_join": 483
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q2-30",
+        "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY eventDate ORDER BY eventDate ASC",
+        "params": [
+          "2026-06-01",
+          "2026-06-30"
+        ],
+        "resultRows": 30,
+        "resultSHA256": "ceae7a462e5906760439cf49e872a025110c03262eddb0a710d9f536dd52abb0",
+        "latencyMs": [
+          1.0683500000004642,
+          1.1675750000003973,
+          1.0432770000006713,
+          1.0802910000002157,
+          1.351408999999876,
+          1.505235999999968,
+          1.1812389999995503,
+          1.2049440000000686,
+          1.11113800000021,
+          1.0036220000001776
+        ],
+        "statisticsMs": {
+          "min": 1.0036220000001776,
+          "max": 1.505235999999968,
+          "median": 1.1393565000003036,
+          "mean": 1.17170810000016
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "9667491000",
+              "SUM_ROWS_EXAMINED": "21270",
+              "SUM_ROWS_SENT": "300",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "300",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": "ix_events_time",
+                "count": "20970",
+                "timerPs": "8220010480"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: eventDate  (actual time=0.908..0.909 rows=30 loops=1)\n    -> Table scan on <temporary>  (actual time=0.897..0.899 rows=30 loops=1)\n        -> Aggregate using temporary table  (actual time=0.896..0.896 rows=30 loops=1)\n            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-06-01 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=421 rows=2097) (actual time=0.0604..0.412 rows=2097 loops=1)\n                -> Covering index range scan on events using ix_events_time over ('2026-06-01 00:00:00.000' <= event_time < '2026-07-01 00:00:00.000')  (cost=421 rows=2097) (actual time=0.0594..0.285 rows=2097 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"2517.62\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"2097.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"range\",\n          \"possible_keys\": [\n            \"ix_events_time\",\n            \"ix_events_tenant_time\",\n            \"ix_events_store_time\",\n            \"ix_events_customer_time\"\n          ],\n          \"key\": \"ix_events_time\",\n          \"used_key_parts\": [\n            \"event_time\"\n          ],\n          \"key_length\": \"7\",\n          \"rows_examined_per_scan\": 2097,\n          \"rows_produced_per_join\": 2097,\n          \"filtered\": \"100.00\",\n          \"using_index\": true,\n          \"cost_info\": {\n            \"read_cost\": \"210.92\",\n            \"eval_cost\": \"209.70\",\n            \"prefix_cost\": \"420.62\",\n            \"data_read_per_join\": \"688K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_time\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-06-01 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_events_time",
+                "ix_events_tenant_time",
+                "ix_events_store_time",
+                "ix_events_customer_time"
+              ],
+              "key": "ix_events_time",
+              "rows_examined_per_scan": 2097,
+              "rows_produced_per_join": 2097
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q2-90",
+        "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY eventDate ORDER BY eventDate ASC",
+        "params": [
+          "2026-04-02",
+          "2026-06-30"
+        ],
+        "resultRows": 90,
+        "resultSHA256": "8add65e38d9ae0571edb513990df538b86f6e9f359c4ca3db76bac584fb9822b",
+        "latencyMs": [
+          2.9696040000007997,
+          3.22004300000026,
+          2.6357600000001185,
+          2.5509609999999157,
+          2.419148999999379,
+          2.554830000000038,
+          3.1910810000008496,
+          3.1433969999998226,
+          2.574405000000297,
+          2.507104000000254
+        ],
+        "statisticsMs": {
+          "min": 2.419148999999379,
+          "max": 3.22004300000026,
+          "median": 2.605082500000208,
+          "mean": 2.7766334000001733
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "24348179000",
+              "SUM_ROWS_EXAMINED": "60570",
+              "SUM_ROWS_SENT": "900",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "900",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "events",
+                "index": "ix_events_time",
+                "count": "59670",
+                "timerPs": "22326746144"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: eventDate  (actual time=2.56..2.56 rows=90 loops=1)\n    -> Table scan on <temporary>  (actual time=2.54..2.54 rows=90 loops=1)\n        -> Aggregate using temporary table  (actual time=2.54..2.54 rows=90 loops=1)\n            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-04-02 00:00:00') and (`events`.event_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=1196 rows=5967) (actual time=0.0345..1.09 rows=5967 loops=1)\n                -> Covering index range scan on events using ix_events_time over ('2026-04-02 00:00:00.000' <= event_time < '2026-07-01 00:00:00.000')  (cost=1196 rows=5967) (actual time=0.0337..0.688 rows=5967 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"7163.39\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"5967.00\"\n        },\n        \"table\": {\n          \"table_name\": \"events\",\n          \"access_type\": \"range\",\n          \"possible_keys\": [\n            \"ix_events_time\",\n            \"ix_events_tenant_time\",\n            \"ix_events_store_time\",\n            \"ix_events_customer_time\"\n          ],\n          \"key\": \"ix_events_time\",\n          \"used_key_parts\": [\n            \"event_time\"\n          ],\n          \"key_length\": \"7\",\n          \"rows_examined_per_scan\": 5967,\n          \"rows_produced_per_join\": 5967,\n          \"filtered\": \"100.00\",\n          \"using_index\": true,\n          \"cost_info\": {\n            \"read_cost\": \"599.69\",\n            \"eval_cost\": \"596.70\",\n            \"prefix_cost\": \"1196.39\",\n            \"data_read_per_join\": \"1M\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"event_time\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`events`.`event_time` >= TIMESTAMP'2026-04-02 00:00:00') and (`matjari_feature4_bench`.`events`.`event_time` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "events",
+              "access_type": "range",
+              "possible_keys": [
+                "ix_events_time",
+                "ix_events_tenant_time",
+                "ix_events_store_time",
+                "ix_events_customer_time"
+              ],
+              "key": "ix_events_time",
+              "rows_examined_per_scan": 5967,
+              "rows_produced_per_join": 5967
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q3",
+        "sql": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+        "params": [
+          "2026-01-01",
+          "2026-01-15"
+        ],
+        "resultRows": 1,
+        "resultSHA256": "376f3556492c90fe584db27d138d010de4e5d4314831bbd14a9a343848e2d835",
+        "latencyMs": [
+          0.336420999999973,
+          0.5433000000002721,
+          0.4934430000002976,
+          0.5272559999993973,
+          0.35446500000034575,
+          0.36256200000025274,
+          0.3091939999994793,
+          0.38470500000039465,
+          0.31239299999924697,
+          0.31402499999967404
+        ],
+        "statisticsMs": {
+          "min": 0.3091939999994793,
+          "max": 0.5433000000002721,
+          "median": 0.35851350000029925,
+          "mean": 0.39377639999993336
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "2121733000",
+              "SUM_ROWS_EXAMINED": "10000",
+              "SUM_ROWS_SENT": "10",
+              "SUM_CREATED_TMP_TABLES": "0",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "0",
+              "SUM_SELECT_SCAN": "10",
+              "SUM_NO_INDEX_USED": "10",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "customers",
+                "index": null,
+                "count": "10000",
+                "timerPs": "1289163376"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Aggregate: count(0)  (cost=112 rows=1) (actual time=0.171..0.171 rows=1 loops=1)\n    -> Filter: ((customers.created_at >= TIMESTAMP'2026-01-01 00:00:00') and (customers.created_at < <cache>(('2026-01-15' + interval 1 day))))  (cost=101 rows=111) (actual time=0.0117..0.156 rows=505 loops=1)\n        -> Table scan on customers  (cost=101 rows=1000) (actual time=0.0109..0.0957 rows=1000 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"101.25\"\n    },\n    \"table\": {\n      \"table_name\": \"customers\",\n      \"access_type\": \"ALL\",\n      \"rows_examined_per_scan\": 1000,\n      \"rows_produced_per_join\": 111,\n      \"filtered\": \"11.11\",\n      \"cost_info\": {\n        \"read_cost\": \"90.14\",\n        \"eval_cost\": \"11.11\",\n        \"prefix_cost\": \"101.25\",\n        \"data_read_per_join\": \"16K\"\n      },\n      \"used_columns\": [\n        \"created_at\"\n      ],\n      \"attached_condition\": \"((`matjari_feature4_bench`.`customers`.`created_at` >= TIMESTAMP'2026-01-01 00:00:00') and (`matjari_feature4_bench`.`customers`.`created_at` < <cache>(('2026-01-15' + interval 1 day))))\"\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "customers",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 1000,
+              "rows_produced_per_join": 111
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q4",
+        "sql": "SELECT status, COUNT(*) AS count FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY status ORDER BY status",
+        "params": [
+          "2026-06-01",
+          "2026-06-30"
+        ],
+        "resultRows": 6,
+        "resultSHA256": "933985892d8d8c5ffc41b301384320c73fbe9197202caa5525e4ec62f27702a5",
+        "latencyMs": [
+          1.4109730000000127,
+          1.3487740000000485,
+          1.2984489999998914,
+          1.2716989999998987,
+          1.2653030000001309,
+          1.5018300000001545,
+          1.6512860000002547,
+          1.2806689999997616,
+          1.2137329999995927,
+          1.3520290000005843
+        ],
+        "statisticsMs": {
+          "min": 1.2137329999995927,
+          "max": 1.6512860000002547,
+          "median": 1.32361149999997,
+          "mean": 1.359474500000033
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "11891386000",
+              "SUM_ROWS_EXAMINED": "50060",
+              "SUM_ROWS_SENT": "60",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "60",
+              "SUM_SELECT_SCAN": "10",
+              "SUM_NO_INDEX_USED": "10",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "orders",
+                "index": null,
+                "count": "50000",
+                "timerPs": "10784446288"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: orders.`status`  (actual time=1.29..1.29 rows=6 loops=1)\n    -> Table scan on <temporary>  (actual time=1.29..1.29 rows=6 loops=1)\n        -> Aggregate using temporary table  (actual time=1.29..1.29 rows=6 loops=1)\n            -> Filter: ((orders.placed_at >= TIMESTAMP'2026-06-01 00:00:00') and (orders.placed_at < <cache>(('2026-06-30' + interval 1 day))))  (cost=522 rows=553) (actual time=0.0236..0.946 rows=1035 loops=1)\n                -> Table scan on orders  (cost=522 rows=4974) (actual time=0.0221..0.711 rows=5000 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"1074.21\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"552.56\"\n        },\n        \"table\": {\n          \"table_name\": \"orders\",\n          \"access_type\": \"ALL\",\n          \"rows_examined_per_scan\": 4974,\n          \"rows_produced_per_join\": 552,\n          \"filtered\": \"11.11\",\n          \"cost_info\": {\n            \"read_cost\": \"466.39\",\n            \"eval_cost\": \"55.26\",\n            \"prefix_cost\": \"521.65\",\n            \"data_read_per_join\": \"474K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"status\",\n            \"placed_at\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`orders`.`placed_at` >= TIMESTAMP'2026-06-01 00:00:00') and (`matjari_feature4_bench`.`orders`.`placed_at` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "orders",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 4974,
+              "rows_produced_per_join": 552
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q5",
+        "sql": "SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales FROM orders WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY currency ORDER BY currency",
+        "params": [
+          "cancelled",
+          "2026-06-01",
+          "2026-06-30"
+        ],
+        "resultRows": 2,
+        "resultSHA256": "2f0b8b4539b1b0f416c362ce312cc347d5cc6e824d8d195a4ea47a36430e4b7a",
+        "latencyMs": [
+          1.55465600000025,
+          1.4587770000007367,
+          1.7389379999995072,
+          1.93625400000019,
+          1.4378679999999804,
+          1.5246149999993577,
+          1.3520709999993414,
+          1.3868869999996605,
+          1.4699919999993654,
+          1.4293559999996432
+        ],
+        "statisticsMs": {
+          "min": 1.3520709999993414,
+          "max": 1.93625400000019,
+          "median": 1.464384500000051,
+          "mean": 1.5289413999998032
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "13342242000",
+              "SUM_ROWS_EXAMINED": "50020",
+              "SUM_ROWS_SENT": "20",
+              "SUM_CREATED_TMP_TABLES": "10",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "20",
+              "SUM_SELECT_SCAN": "10",
+              "SUM_NO_INDEX_USED": "10",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "orders",
+                "index": null,
+                "count": "50000",
+                "timerPs": "12135775248"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: orders.currency  (actual time=1.53..1.53 rows=2 loops=1)\n    -> Table scan on <temporary>  (actual time=1.52..1.52 rows=2 loops=1)\n        -> Aggregate using temporary table  (actual time=1.52..1.52 rows=2 loops=1)\n            -> Filter: ((orders.`status` <> 'cancelled') and (orders.placed_at >= TIMESTAMP'2026-06-01 00:00:00') and (orders.placed_at < <cache>(('2026-06-30' + interval 1 day))))  (cost=522 rows=460) (actual time=0.027..1.32 rows=864 loops=1)\n                -> Table scan on orders  (cost=522 rows=4974) (actual time=0.0248..0.931 rows=5000 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"982.11\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": false,\n      \"grouping_operation\": {\n        \"using_temporary_table\": true,\n        \"using_filesort\": true,\n        \"cost_info\": {\n          \"sort_cost\": \"460.46\"\n        },\n        \"table\": {\n          \"table_name\": \"orders\",\n          \"access_type\": \"ALL\",\n          \"rows_examined_per_scan\": 4974,\n          \"rows_produced_per_join\": 460,\n          \"filtered\": \"9.26\",\n          \"cost_info\": {\n            \"read_cost\": \"475.60\",\n            \"eval_cost\": \"46.05\",\n            \"prefix_cost\": \"521.65\",\n            \"data_read_per_join\": \"395K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"status\",\n            \"currency\",\n            \"total_amount\",\n            \"placed_at\"\n          ],\n          \"attached_condition\": \"((`matjari_feature4_bench`.`orders`.`status` <> 'cancelled') and (`matjari_feature4_bench`.`orders`.`placed_at` >= TIMESTAMP'2026-06-01 00:00:00') and (`matjari_feature4_bench`.`orders`.`placed_at` < <cache>(('2026-06-30' + interval 1 day))))\"\n        }\n      }\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "orders",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 4974,
+              "rows_produced_per_join": 460
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q6",
+        "sql": "SELECT c.id AS customerId, u.id AS userId, u.full_name AS fullName, u.email, c.phone FROM users u LEFT JOIN customers c ON c.user_id = u.id WHERE u.id = ?",
+        "params": [
+          "42"
+        ],
+        "resultRows": 1,
+        "resultSHA256": "aa9abeefa1d1967cf7b41fe3e7fc63ef13cf13f0c581572892932d52a8f67e3e",
+        "latencyMs": [
+          0.35951099999965663,
+          0.19182399999954214,
+          0.12450600000011036,
+          0.10620300000027783,
+          0.23932199999944714,
+          0.17301899999984016,
+          0.21102700000028562,
+          0.24561699999958364,
+          0.14855400000033114,
+          0.10463399999935064
+        ],
+        "statisticsMs": {
+          "min": 0.10463399999935064,
+          "max": 0.35951099999965663,
+          "median": 0.18242149999969115,
+          "mean": 0.19042169999984254
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "636697000",
+              "SUM_ROWS_EXAMINED": "10",
+              "SUM_ROWS_SENT": "10",
+              "SUM_CREATED_TMP_TABLES": "0",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "0",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "customers",
+                "index": "uq_customers_user",
+                "count": "10",
+                "timerPs": "35319936"
+              },
+              {
+                "table": "users",
+                "index": "PRIMARY",
+                "count": "10",
+                "timerPs": "55423904"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=56e-6..98e-6 rows=1 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"1.00\"\n    },\n    \"nested_loop\": [\n      {\n        \"table\": {\n          \"table_name\": \"u\",\n          \"access_type\": \"const\",\n          \"possible_keys\": [\n            \"PRIMARY\"\n          ],\n          \"key\": \"PRIMARY\",\n          \"used_key_parts\": [\n            \"id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"const\"\n          ],\n          \"rows_examined_per_scan\": 1,\n          \"rows_produced_per_join\": 1,\n          \"filtered\": \"100.00\",\n          \"cost_info\": {\n            \"read_cost\": \"0.00\",\n            \"eval_cost\": \"0.10\",\n            \"prefix_cost\": \"0.00\",\n            \"data_read_per_join\": \"2K\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"full_name\",\n            \"email\"\n          ]\n        }\n      },\n      {\n        \"table\": {\n          \"table_name\": \"c\",\n          \"access_type\": \"const\",\n          \"possible_keys\": [\n            \"uq_customers_user\"\n          ],\n          \"key\": \"uq_customers_user\",\n          \"used_key_parts\": [\n            \"user_id\"\n          ],\n          \"key_length\": \"8\",\n          \"ref\": [\n            \"const\"\n          ],\n          \"rows_examined_per_scan\": 1,\n          \"rows_produced_per_join\": 1,\n          \"filtered\": \"100.00\",\n          \"cost_info\": {\n            \"read_cost\": \"0.00\",\n            \"eval_cost\": \"0.10\",\n            \"prefix_cost\": \"0.00\",\n            \"data_read_per_join\": \"152\"\n          },\n          \"used_columns\": [\n            \"id\",\n            \"user_id\",\n            \"phone\"\n          ]\n        }\n      }\n    ]\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "u",
+              "access_type": "const",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 1
+            },
+            {
+              "table_name": "c",
+              "access_type": "const",
+              "possible_keys": [
+                "uq_customers_user"
+              ],
+              "key": "uq_customers_user",
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "Q7",
+        "sql": "SELECT a.id, a.label, a.recipient_name AS recipientName, a.line1, a.line2, a.city, a.country, a.postal_code AS postalCode, a.is_default AS isDefault FROM customer_addresses a JOIN customers c ON c.id = a.customer_id WHERE c.user_id = ? ORDER BY a.is_default DESC, a.id DESC",
+        "params": [
+          "42"
+        ],
+        "resultRows": 2,
+        "resultSHA256": "341ccb113508cc8ae6a636a164b64ea42eadc4147b36198b7c2ace63ce5d501a",
+        "latencyMs": [
+          0.28275399999984074,
+          0.15584599999965576,
+          0.1309609999998429,
+          0.18130399999972724,
+          0.22287500000038563,
+          0.1684350000004997,
+          0.1326360000002751,
+          0.12535899999966205,
+          0.3025790000001507,
+          0.20783699999992677
+        ],
+        "statisticsMs": {
+          "min": 0.12535899999966205,
+          "max": 0.3025790000001507,
+          "median": 0.17486950000011348,
+          "mean": 0.19105859999999666
+        },
+        "performanceSchema": {
+          "statement": {
+            "available": true,
+            "counters": {
+              "COUNT_EXECUTE": "10",
+              "SUM_TIMER_EXECUTE": "753751000",
+              "SUM_ROWS_EXAMINED": "40",
+              "SUM_ROWS_SENT": "20",
+              "SUM_CREATED_TMP_TABLES": "0",
+              "SUM_CREATED_TMP_DISK_TABLES": "0",
+              "SUM_SORT_ROWS": "20",
+              "SUM_SELECT_SCAN": "0",
+              "SUM_NO_INDEX_USED": "0",
+              "SUM_NO_GOOD_INDEX_USED": "0"
+            }
+          },
+          "indexUsage": {
+            "available": true,
+            "timerAvailable": true,
+            "reads": [
+              {
+                "table": "customer_addresses",
+                "index": "ix_addresses_customer",
+                "count": "20",
+                "timerPs": "69540448"
+              },
+              {
+                "table": "customers",
+                "index": "uq_customers_user",
+                "count": "10",
+                "timerPs": "34294208"
+              }
+            ]
+          }
+        },
+        "explain": {
+          "analyze": "-> Sort: a.is_default DESC, a.id DESC  (cost=0.7 rows=2) (actual time=0.0237..0.0238 rows=2 loops=1)\n    -> Index lookup on a using ix_addresses_customer (customer_id='42')  (cost=0.7 rows=2) (actual time=0.00691..0.00814 rows=2 loops=1)\n",
+          "formatJson": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"cost_info\": {\n      \"query_cost\": \"0.70\"\n    },\n    \"ordering_operation\": {\n      \"using_filesort\": true,\n      \"nested_loop\": [\n        {\n          \"table\": {\n            \"table_name\": \"c\",\n            \"access_type\": \"const\",\n            \"possible_keys\": [\n              \"PRIMARY\",\n              \"uq_customers_user\"\n            ],\n            \"key\": \"uq_customers_user\",\n            \"used_key_parts\": [\n              \"user_id\"\n            ],\n            \"key_length\": \"8\",\n            \"ref\": [\n              \"const\"\n            ],\n            \"rows_examined_per_scan\": 1,\n            \"rows_produced_per_join\": 1,\n            \"filtered\": \"100.00\",\n            \"using_index\": true,\n            \"cost_info\": {\n              \"read_cost\": \"0.00\",\n              \"eval_cost\": \"0.10\",\n              \"prefix_cost\": \"0.00\",\n              \"data_read_per_join\": \"152\"\n            },\n            \"used_columns\": [\n              \"id\",\n              \"user_id\"\n            ]\n          }\n        },\n        {\n          \"table\": {\n            \"table_name\": \"a\",\n            \"access_type\": \"ref\",\n            \"possible_keys\": [\n              \"ix_addresses_customer\"\n            ],\n            \"key\": \"ix_addresses_customer\",\n            \"used_key_parts\": [\n              \"customer_id\"\n            ],\n            \"key_length\": \"8\",\n            \"ref\": [\n              \"const\"\n            ],\n            \"rows_examined_per_scan\": 2,\n            \"rows_produced_per_join\": 2,\n            \"filtered\": \"100.00\",\n            \"cost_info\": {\n              \"read_cost\": \"0.50\",\n              \"eval_cost\": \"0.20\",\n              \"prefix_cost\": \"0.70\",\n              \"data_read_per_join\": \"7K\"\n            },\n            \"used_columns\": [\n              \"id\",\n              \"customer_id\",\n              \"label\",\n              \"recipient_name\",\n              \"line1\",\n              \"line2\",\n              \"city\",\n              \"country\",\n              \"postal_code\",\n              \"is_default\"\n            ]\n          }\n        }\n      ]\n    }\n  }\n}",
+          "estimatedAccess": [
+            {
+              "table_name": "c",
+              "access_type": "const",
+              "possible_keys": [
+                "PRIMARY",
+                "uq_customers_user"
+              ],
+              "key": "uq_customers_user",
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 1
+            },
+            {
+              "table_name": "a",
+              "access_type": "ref",
+              "possible_keys": [
+                "ix_addresses_customer"
+              ],
+              "key": "ix_addresses_customer",
+              "rows_examined_per_scan": 2,
+              "rows_produced_per_join": 2
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "inputCleanedUp": true,
+  "finished": "2026-12-15T21:26:38.259Z"
+}

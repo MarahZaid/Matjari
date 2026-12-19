@@ -1,3 +1,4 @@
+import ApiAnalytics from './ApiAnalytics';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Store, Package, ShoppingBag, CircleCheck, CirclePause, ArrowUpRight, Activity } from 'lucide-react';
@@ -44,7 +45,7 @@ function Monitoring({ data }) {
 export default function AdminPage({ page }) {
   const {data,setData} = usePlatform();
   if (!apiMode && (page === 'users' || page === 'audit-logs')) return <Unfinished title={page === 'users' ? 'Users & memberships' : 'Audit logs'} />;
-  if (apiMode) return page === 'dashboard' ? <ApiOverview /> : page === 'users' ? <Users /> : page === 'audit-logs' ? <AuditLogs /> : page === 'tenants' || page === 'stores' ? <ApiManagement kind={page} /> : <IntegrationPending title={page === 'analytics' ? 'Analytics' : 'System monitoring'} />;
+  if (apiMode) return page === 'dashboard' ? <ApiOverview /> : page === 'users' ? <Users /> : page === 'audit-logs' ? <AuditLogs /> : page === 'tenants' || page === 'stores' ? <ApiManagement kind={page} /> : page === 'analytics' ? <ApiAnalytics /> : <IntegrationPending title="System monitoring" />;
   if (page === 'dashboard') return <Overview data={data} />;
   if (page === 'tenants' || page === 'stores') return <Management data={data} setData={setData} kind={page} />;
   if (page === 'analytics') return <Analytics data={data} />;

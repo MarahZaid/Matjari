@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { registerAnalytics } from './analytics.js';
 import { registerAdmin } from './admin.js';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
@@ -249,6 +250,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerProductCategories(app, db, auth, membership);
   registerProducts(app, db, auth, membership, { searchOutbox });
   registerAdmin(app, db, auth, admin);
+  registerAnalytics(app, db, auth, admin);
   registerCustomers(app, db, auth);
   registerCustomerAddresses(app, db, auth);
   registerCart(app, db, auth, redis);

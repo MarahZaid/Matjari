@@ -1,0 +1,1962 @@
+{
+  "started": "2026-12-15T21:44:01.552Z",
+  "node": "v26.15.0",
+  "schema": "matjari_feature4_bench",
+  "migrationSHA256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f",
+  "config": {
+    "tenants": 10,
+    "stores": 50,
+    "users": 1000,
+    "customers": 1000,
+    "customer_addresses": 2000,
+    "orders": 5000,
+    "events": 10000,
+    "seed": 42,
+    "batchSize": 500
+  },
+  "limits": {
+    "rows": 19060,
+    "bytes": 104857600,
+    "free": 2147483648,
+    "generationMs": 60000,
+    "loadMs": 120000,
+    "totalMs": 600000
+  },
+  "runs": [
+    {
+      "method": "insert",
+      "settings": {
+        "db": "matjari_feature4_bench",
+        "version": "8.0.46-0ubuntu0.24.04.6",
+        "sqlMode": "IGNORE_SPACE,ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "importDir": "NULL",
+        "localInfile": "0",
+        "fk": "1",
+        "uniqueChecks": "1",
+        "isolationLevel": "REPEATABLE-READ",
+        "bufferBytes": "134217728",
+        "flushMode": "1",
+        "syncBinlog": "1",
+        "binaryLog": "1",
+        "charset": "utf8mb4",
+        "collationName": "utf8mb4_0900_ai_ci",
+        "isolated": "1",
+        "instrumented": "1"
+      },
+      "freeBefore": 1015685169152,
+      "elapsedMs": 675.7830269999995,
+      "rowsPerSecond": 28204.31889894153,
+      "loads": {
+        "tenants": {
+          "rows": 10,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 8.27254399999947,
+          "rowsPerSecond": 1208.8179887590372
+        },
+        "stores": {
+          "rows": 50,
+          "warnings": 0,
+          "statements": 1,
+          "elapsedMs": 6.795460999999705,
+          "rowsPerSecond": 7357.852543043389
+        },
+        "users": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 47.03536299999996,
+          "rowsPerSecond": 21260.599179387664
+        },
+        "customers": {
+          "rows": 1000,
+          "warnings": 0,
+          "statements": 2,
+          "elapsedMs": 24.957429000000047,
+          "rowsPerSecond": 40068.229784406
+        },
+        "customer_addresses": {
+          "rows": 2000,
+          "warnings": 0,
+          "statements": 4,
+          "elapsedMs": 62.77795399999923,
+          "rowsPerSecond": 31858.317650811376
+        },
+        "orders": {
+          "rows": 5000,
+          "warnings": 0,
+          "statements": 10,
+          "elapsedMs": 242.32674599999973,
+          "rowsPerSecond": 20633.29815025868
+        },
+        "events": {
+          "rows": 10000,
+          "warnings": 0,
+          "statements": 20,
+          "elapsedMs": 283.15463499999987,
+          "rowsPerSecond": 35316.39169530106
+        }
+      },
+      "warnings": 0,
+      "counts": {
+        "tenants": 10,
+        "users": 1000,
+        "tenant_memberships": 0,
+        "stores": 50,
+        "categories": 0,
+        "products": 0,
+        "inventory": 0,
+        "inventory_movements": 0,
+        "customers": 1000,
+        "customer_addresses": 2000,
+        "carts": 0,
+        "cart_items": 0,
+        "orders": 5000,
+        "order_items": 0,
+        "payments": 0,
+        "events": 10000,
+        "audit_logs": 0
+      },
+      "contentSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "storage": {
+        "tenants": {
+          "dataBytes": 16384,
+          "indexBytes": 16384,
+          "bytesPerRow": 3276.8
+        },
+        "stores": {
+          "dataBytes": 16384,
+          "indexBytes": 49152,
+          "bytesPerRow": 1310.72
+        },
+        "users": {
+          "dataBytes": 147456,
+          "indexBytes": 81920,
+          "bytesPerRow": 229.376
+        },
+        "customers": {
+          "dataBytes": 81920,
+          "indexBytes": 49152,
+          "bytesPerRow": 131.072
+        },
+        "customer_addresses": {
+          "dataBytes": 245760,
+          "indexBytes": 98304,
+          "bytesPerRow": 172.032
+        },
+        "orders": {
+          "dataBytes": 1589248,
+          "indexBytes": 1114112,
+          "bytesPerRow": 540.672
+        },
+        "events": {
+          "dataBytes": 1589248,
+          "indexBytes": 2899968,
+          "bytesPerRow": 448.9216
+        }
+      },
+      "integrityVerified": true,
+      "transactions": {
+        "statementMs": 5000,
+        "transactionMs": 15000,
+        "connections": {
+          "A": {
+            "connectionId": "7",
+            "db": "matjari_feature4_bench",
+            "uuid": "a433c094-f8d0-11f1-9c09-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-XJuGhS/mysql.sock",
+            "dataDir": "/tmp/matjari-feature4-XJuGhS/data/",
+            "pidFile": "/tmp/matjari-feature4-XJuGhS/mysql.pid",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ"
+          },
+          "B": {
+            "connectionId": "8",
+            "db": "matjari_feature4_bench",
+            "uuid": "a433c094-f8d0-11f1-9c09-00155d4f14ab",
+            "socketPath": "/tmp/matjari-feature4-XJuGhS/mysql.sock",
+            "dataDir": "/tmp/matjari-feature4-XJuGhS/data/",
+            "pidFile": "/tmp/matjari-feature4-XJuGhS/mysql.pid",
+            "isolated": "1",
+            "localFiles": "0",
+            "imports": "NULL",
+            "fk": "1",
+            "autoCommit": "1",
+            "isolationLevel": "REPEATABLE-READ"
+          }
+        },
+        "steps": [
+          {
+            "step": 1,
+            "elapsedMs": 2.94438799999989,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "validate fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 2,
+            "elapsedMs": 3.7901040000006105,
+            "session": "B",
+            "scenario": "atomic rollback",
+            "action": "confirm fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "elapsedMs": 4.087188999999853,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "begin"
+          },
+          {
+            "step": 4,
+            "elapsedMs": 4.59967400000005,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "phone upsert",
+            "affectedRows": 2,
+            "warnings": 0
+          },
+          {
+            "step": 5,
+            "elapsedMs": 5.202393999999913,
+            "session": "B",
+            "scenario": "atomic rollback",
+            "action": "phone still private",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "elapsedMs": 5.808297000000493,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "foreign address rejected",
+            "affectedRows": 0,
+            "warnings": 0
+          },
+          {
+            "step": 7,
+            "elapsedMs": 6.430497000000287,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "writer sees pending changes",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": "+15550100042",
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": "+15550100042",
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 8,
+            "elapsedMs": 7.006522000000587,
+            "session": "B",
+            "scenario": "atomic rollback",
+            "action": "no partial visibility",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "elapsedMs": 8.234078000000409,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "rollback"
+          },
+          {
+            "step": 10,
+            "elapsedMs": 8.723039000000426,
+            "session": "B",
+            "scenario": "atomic rollback",
+            "action": "after transaction",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 11,
+            "elapsedMs": 9.390019000000393,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "cleanup inspection",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "elapsedMs": 9.698026000000027,
+            "session": "A",
+            "scenario": "atomic rollback",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "elapsedMs": 9.963806000000659,
+            "session": "B",
+            "scenario": "atomic rollback",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 14,
+            "elapsedMs": 10.230168000000049,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "validate fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "elapsedMs": 10.625482000000375,
+            "session": "B",
+            "scenario": "atomic commit",
+            "action": "confirm fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 16,
+            "elapsedMs": 10.802818000000116,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "begin"
+          },
+          {
+            "step": 17,
+            "elapsedMs": 11.085385000000315,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "phone upsert",
+            "affectedRows": 2,
+            "warnings": 0
+          },
+          {
+            "step": 18,
+            "elapsedMs": 11.371515000000727,
+            "session": "B",
+            "scenario": "atomic commit",
+            "action": "phone still private",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "elapsedMs": 11.59132899999986,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "owned address",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 20,
+            "elapsedMs": 12.039311000000453,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "writer sees pending changes",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": "+15550100042",
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": "+15550100042",
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 21,
+            "elapsedMs": 12.34467500000028,
+            "session": "B",
+            "scenario": "atomic commit",
+            "action": "no partial visibility",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 22,
+            "elapsedMs": 15.164910999999847,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "commit"
+          },
+          {
+            "step": 23,
+            "elapsedMs": 15.760935000000245,
+            "session": "B",
+            "scenario": "atomic commit",
+            "action": "after transaction",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": "+15550100042",
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": "+15550100042",
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 24,
+            "elapsedMs": 16.20067300000028,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "cleanup inspection",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": "+15550100042",
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": "+15550100042",
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 25,
+            "elapsedMs": 16.380468000000292,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "begin"
+          },
+          {
+            "step": 26,
+            "elapsedMs": 16.75254700000005,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "restore phone",
+            "affectedRows": 2,
+            "warnings": 0
+          },
+          {
+            "step": 27,
+            "elapsedMs": 17.182404000000133,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "restore label",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 28,
+            "elapsedMs": 17.622331000000486,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "restoration before commit",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 29,
+            "elapsedMs": 20.260017999999945,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "commit"
+          },
+          {
+            "step": 30,
+            "elapsedMs": 20.660570000000007,
+            "session": "A",
+            "scenario": "atomic commit",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 31,
+            "elapsedMs": 21.130471000000398,
+            "session": "B",
+            "scenario": "atomic commit",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 32,
+            "elapsedMs": 21.6118120000001,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "validate fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 33,
+            "elapsedMs": 22.058420000000297,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "confirm fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 34,
+            "elapsedMs": 22.843212000000676,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "isolation",
+            "isolationLevel": "READ-COMMITTED"
+          },
+          {
+            "step": 35,
+            "elapsedMs": 23.082691999999952,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "begin"
+          },
+          {
+            "step": 36,
+            "elapsedMs": 24.159312000000682,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "first read",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "Address 1042",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 37,
+            "elapsedMs": 24.54341000000022,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "begin"
+          },
+          {
+            "step": 38,
+            "elapsedMs": 25.09626600000047,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "owned address",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 39,
+            "elapsedMs": 27.838692000000265,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "commit"
+          },
+          {
+            "step": 40,
+            "elapsedMs": 28.165100000000166,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "second read",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "T04 alternate",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 41,
+            "elapsedMs": 28.306164999999964,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "commit"
+          },
+          {
+            "step": 42,
+            "elapsedMs": 28.398529000000053,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "begin"
+          },
+          {
+            "step": 43,
+            "elapsedMs": 28.64969000000019,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "fresh transaction",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "T04 alternate",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 44,
+            "elapsedMs": 28.856580000000577,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "commit"
+          },
+          {
+            "step": 45,
+            "elapsedMs": 29.416721999999936,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "only owned label changed",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 46,
+            "elapsedMs": 29.72952500000065,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "cleanup inspection",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 47,
+            "elapsedMs": 29.842273000000205,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "begin"
+          },
+          {
+            "step": 48,
+            "elapsedMs": 30.151018000000477,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "restore label",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 49,
+            "elapsedMs": 30.497771000000284,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "restoration before commit",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 50,
+            "elapsedMs": 33.586099000000104,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "commit"
+          },
+          {
+            "step": 51,
+            "elapsedMs": 33.95972500000062,
+            "session": "A",
+            "scenario": "READ COMMITTED",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 52,
+            "elapsedMs": 34.410869000000275,
+            "session": "B",
+            "scenario": "READ COMMITTED",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 53,
+            "elapsedMs": 34.778291000000536,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "validate fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 54,
+            "elapsedMs": 35.16918799999985,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "confirm fixtures",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 55,
+            "elapsedMs": 35.50941800000055,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "isolation",
+            "isolationLevel": "REPEATABLE-READ"
+          },
+          {
+            "step": 56,
+            "elapsedMs": 35.592703000000256,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "begin"
+          },
+          {
+            "step": 57,
+            "elapsedMs": 35.80780600000071,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "first read",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "Address 1042",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 58,
+            "elapsedMs": 35.91918100000021,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "begin"
+          },
+          {
+            "step": 59,
+            "elapsedMs": 36.25471500000003,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "owned address",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 60,
+            "elapsedMs": 38.43084900000031,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "commit"
+          },
+          {
+            "step": 61,
+            "elapsedMs": 38.847530000000006,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "second read",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "Address 1042",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 62,
+            "elapsedMs": 39.15337499999987,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "commit"
+          },
+          {
+            "step": 63,
+            "elapsedMs": 39.41140600000017,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "begin"
+          },
+          {
+            "step": 64,
+            "elapsedMs": 39.94607799999994,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "fresh transaction",
+            "observed": [
+              [
+                42,
+                "Address 42",
+                1
+              ],
+              [
+                1042,
+                "T04 alternate",
+                0
+              ]
+            ]
+          },
+          {
+            "step": 65,
+            "elapsedMs": 40.19261499999993,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "commit"
+          },
+          {
+            "step": 66,
+            "elapsedMs": 40.79944500000056,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "only owned label changed",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 67,
+            "elapsedMs": 41.338606000000254,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "cleanup inspection",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "T04 alternate",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 68,
+            "elapsedMs": 41.617450000000645,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "begin"
+          },
+          {
+            "step": 69,
+            "elapsedMs": 42.02856200000042,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "restore label",
+            "affectedRows": 1,
+            "warnings": 0
+          },
+          {
+            "step": 70,
+            "elapsedMs": 42.445042000000285,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "restoration before commit",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 71,
+            "elapsedMs": 45.09189400000014,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "commit"
+          },
+          {
+            "step": 72,
+            "elapsedMs": 45.4337000000005,
+            "session": "A",
+            "scenario": "REPEATABLE READ",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          },
+          {
+            "step": 73,
+            "elapsedMs": 45.77755900000011,
+            "session": "B",
+            "scenario": "REPEATABLE READ",
+            "action": "restoration verified",
+            "rows": [
+              {
+                "userId": "42",
+                "id": "42",
+                "label": "Address 42",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "42",
+                "id": "1042",
+                "label": "Address 1042",
+                "phone": null,
+                "is_default": 0
+              },
+              {
+                "userId": "43",
+                "id": "43",
+                "label": "Address 43",
+                "phone": null,
+                "is_default": 1
+              },
+              {
+                "userId": "43",
+                "id": "1043",
+                "label": "Address 1043",
+                "phone": null,
+                "is_default": 0
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "scenario": "atomic rollback",
+            "ownershipVerified": true,
+            "restored": true
+          },
+          {
+            "scenario": "atomic commit",
+            "ownershipVerified": true,
+            "restored": true
+          },
+          {
+            "scenario": "READ COMMITTED",
+            "ownershipVerified": true,
+            "restored": true
+          },
+          {
+            "scenario": "REPEATABLE READ",
+            "ownershipVerified": true,
+            "restored": true
+          }
+        ]
+      },
+      "restoredSHA256": {
+        "tenants": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702",
+        "stores": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5",
+        "users": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c",
+        "customers": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c",
+        "customer_addresses": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0",
+        "orders": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2",
+        "events": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      },
+      "serverCleanedUp": true
+    }
+  ],
+  "dataset": {
+    "files": {
+      "tenants": {
+        "fields": [
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 10,
+        "bytes": 805,
+        "sha256": "de963a430d88c8b07e74ef3c44b82ce5c0f2446aa34b1549177e6276aa03f702"
+      },
+      "stores": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "name",
+          "slug",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 50,
+        "bytes": 3878,
+        "sha256": "f936ed56e97d960d65767a28cf59fbf51ba7e377e56da65727cfcfa3b49a38c5"
+      },
+      "users": {
+        "fields": [
+          "id",
+          "full_name",
+          "email",
+          "password_hash",
+          "platform_role",
+          "created_at",
+          "updated_at"
+        ],
+        "rows": 1000,
+        "bytes": 127679,
+        "sha256": "909e72dff19be9f86e9be82768b7a4bedcd18ada423fb00d3098d225706f980c"
+      },
+      "customers": {
+        "fields": [
+          "id",
+          "user_id",
+          "created_at"
+        ],
+        "rows": 1000,
+        "bytes": 31786,
+        "sha256": "6a9d06bdef0485e43013f46f61d515d0f743bc3de2792017008a16a67b06c50c"
+      },
+      "customer_addresses": {
+        "fields": [
+          "id",
+          "customer_id",
+          "label",
+          "recipient_name",
+          "line1",
+          "city",
+          "country",
+          "is_default"
+        ],
+        "rows": 2000,
+        "bytes": 145577,
+        "sha256": "1a242587121b57efd7b12f575342b0ac0cea4f944e753f03abb6b8b25ee907b0"
+      },
+      "orders": {
+        "fields": [
+          "id",
+          "checkout_reference",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "status",
+          "payment_status",
+          "currency",
+          "subtotal",
+          "shipping_amount",
+          "total_amount",
+          "placed_at",
+          "updated_at"
+        ],
+        "rows": 5000,
+        "bytes": 681724,
+        "sha256": "30536197fd2a321865913dfe5d7571031388381a9d31247048d7e9d9b45ed3f2"
+      },
+      "events": {
+        "fields": [
+          "id",
+          "tenant_id",
+          "store_id",
+          "customer_id",
+          "event_type",
+          "event_time"
+        ],
+        "rows": 10000,
+        "bytes": 488017,
+        "sha256": "5996f818af4f5c3bf4e3bbd2cc489dbf1d9377573732387f8c5dfef5bce73ac7"
+      }
+    },
+    "bytes": 1479466,
+    "total": 19060,
+    "generationMs": 92.848255
+  },
+  "aggregates": {
+    "statuses": {
+      "pending": 834,
+      "confirmed": 834,
+      "processing": 833,
+      "shipped": 833,
+      "delivered": 833,
+      "cancelled": 833
+    },
+    "eventTypes": {
+      "product_view": 3118,
+      "checkout_started": 951,
+      "page_view": 1929,
+      "add_to_cart": 974,
+      "search": 2013,
+      "purchase": 1015
+    },
+    "salesCents": {
+      "ILS": "52676730",
+      "USD": "54075894"
+    }
+  },
+  "inputCleanedUp": true,
+  "finished": "2026-12-15T21:44:10.608Z"
+}

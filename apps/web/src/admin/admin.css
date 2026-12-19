@@ -80,3 +80,28 @@
 @media(max-width:600px) { .admin-account .seller-avatar { display:grid; width:34px; height:34px; } .admin-shell .seller-top-right { gap:6px; } }
 .admin-shell .admin-kpi>strong { font-size:36px; }.admin-shell .admin-kpi>div { font-size:15px; }.admin-shell .admin-kpi>small,.admin-shell .admin-list-heading p,.admin-shell .admin-person small,.admin-shell .admin-cell-sub,.admin-shell .admin-field,.admin-shell .admin-context,.admin-shell .admin-status-legend { font-size:13px; }.admin-shell .admin-kpi-icon { flex-shrink:0; }.admin-shell .admin-count,.admin-shell .admin-clear,.admin-shell .admin-view-link { font-size:14px; }.admin-shell .admin-list-heading h2 { font-size:20px; }.admin-shell .admin-status-group>div:first-child,.admin-shell .admin-plan-legend>div { font-size:14px; }.admin-coming-soon { max-width:720px; display:flex; gap:20px; padding:30px; align-items:flex-start; }.admin-coming-soon h2 { margin:6px 0 10px; }.admin-coming-soon p { color:var(--muted); font-size:15px; }.admin-coming-label { color:var(--primary); letter-spacing:.1em; font-weight:700; font-size:12px; }
 @media(max-width:600px) { .admin-coming-soon { padding:22px; } .admin-shell .admin-kpi>strong { font-size:32px; } }
+
+/* API analytics */
+.api-analytics > .seller-card { margin-bottom:24px; }
+.api-analytics .admin-range input { min-width:0; width:100%; }
+.api-analytics button:not(.button) { color:var(--primary); font-weight:600; padding:10px; }
+.api-analytics .admin-alert { align-items:center; flex-wrap:wrap; margin:0 0 20px; }
+.api-analytics .admin-bars > div { grid-template-columns:minmax(0,1fr) minmax(24px,1fr) auto; }
+.api-analytics .seller-stat > strong { overflow-wrap:anywhere; }
+.api-analytics dl { margin:0; padding:0 24px 20px; font-variant-numeric:tabular-nums; }
+.api-analytics dl > div { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--border); }
+.api-analytics dd { font-weight:600; overflow-wrap:anywhere; margin:0; }
+.api-analytics .activity-chart { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; padding:0 24px 20px; font-size:12px; }
+.api-analytics .activity-chart svg { width:100%; height:180px; color:var(--primary); }
+.api-analytics .activity-scale, .api-analytics .activity-dates { display:flex; justify-content:space-between; color:var(--muted); font-variant-numeric:tabular-nums; }
+.api-analytics .activity-scale { flex-direction:column; text-align:right; }
+.api-analytics .activity-dates { grid-column:2; }
+.api-analytics details { grid-column:1/-1; }
+.api-analytics summary { cursor:pointer; color:var(--primary); padding-block:8px; }
+.api-analytics details dl { max-height:230px; overflow:auto; padding:0; }
+@media (max-width:600px) {
+  .api-analytics .seller-stats { grid-template-columns:minmax(0,1fr); }
+  .api-analytics .admin-range label { width:100%; }
+  .api-analytics .activity-chart { padding-inline:12px; font-size:10px; }
+  .api-analytics .activity-chart svg { height:130px; }
+}
