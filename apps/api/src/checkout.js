@@ -1,4 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
+import { recordEvent } from './events.js';
 import { withTransaction } from './transaction.js';
 import { lockCart } from './cart.js';
 
@@ -313,10 +314,16 @@ export function registerCheckout(app, db, auth, redis = null) {
                 }
 
                 const checkoutReference = randomUUID();
+                const startedStores = new Set();
                 const orders = [];
 
                 for (const group of groups.values()) {
                     const subtotal = money(group.subtotal);
+                    const storeKey = `${group.tenantId}:${group.storeId}`;
+                    if (!startedStores.has(storeKey)) {
+                        await recordEvent(conn, 'checkout_started', {tenantId:group.tenantId,storeId:group.storeId});
+                        startedStores.add(storeKey);
+                    }
 
                     // Create order.
 
@@ -457,6 +464,10 @@ export function registerCheckout(app, db, auth, redis = null) {
                         ]
                     );
 
+                    await recordEvent(conn, 'purchase', {
+                        tenantId: group.tenantId, storeId: group.storeId,
+                        metadata: { orderId }
+                    });
                     orders.push({
                         orderId,
                         tenantId: group.tenantId,

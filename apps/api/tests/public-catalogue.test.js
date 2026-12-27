@@ -26,10 +26,12 @@ const expectedCard = {
 
 async function withApi(work) {
   const calls = [];
+  const events = [];
   let result = [];
   let acquired = 0;
   const db = {
     async execute(sql, params) {
+      if (sql.startsWith('INSERT INTO events')) { events.push(params); return [{affectedRows:1}]; }
       calls.push([sql.replace(/\s+/g, ' '), params]);
       if (result instanceof Error) throw result;
       return [result];
@@ -43,12 +45,12 @@ async function withApi(work) {
       server.once('error', reject);
     });
     await work({
-      calls,
+      calls, events,
       async request(path, rows, status = 200) {
         result = rows;
         const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`);
         assert.equal(response.status, status, path);
-        assert.equal(response.headers.get('cache-control'), 'no-store');
+        assert.equal(response.headers.get('cache-control'), status===200 && path.includes('/media/') ? 'public, max-age=300' : 'no-store');
         if (response.headers.get('content-type')?.startsWith('application/json')) return response.json();
         return { headers: response.headers, bytes: Buffer.from(await response.arrayBuffer()) };
       },
@@ -235,4 +237,16 @@ test('invalid input and cursor scope mismatches stop before SQL', () => withApi(
 
 test('unexpected database failures return a generic error', () => withApi(async ({ request }) => {
   assert.deepEqual(await request(list, new Error('internal fake query diagnostic'), 500), { error: 'Internal server error' });
+}));
+
+test('store category combines with catalogue filters and binds cursor scope; searches record no text', () => withApi(async ({calls,events,request}) => {
+  const page=await request(list+'?storeCategoryId=3&q=private%20search&limit=1',[row,{...row,id:previous}]);
+  assert.match(calls[0][0],/s.store_category_id = CAST\(\? AS UNSIGNED\)/);
+  assert.deepEqual(calls[0][1].slice(-2),['3',2]);
+  assert.deepEqual(events,[[null,null,'search',null]]);
+  await request(list+'?storeCategoryId=4&q=private%20search&cursor='+page.nextCursor,[],400);
+  await request(scoped+'?storeCategoryId=3',[],400);
+  await request(list+'?storeCategoryId=18446744073709551616',[],400);
+  await request(list+'?storeCategoryId=3&q=private%20search&cursor='+page.nextCursor,[]);
+  assert.equal(events.length,1);
 }));

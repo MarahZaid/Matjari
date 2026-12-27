@@ -1,3 +1,4 @@
+import { recordEvent } from './events.js';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
 
@@ -416,6 +417,11 @@ async function changeStatus(
         ]
     );
 
+    await conn.execute('INSERT INTO audit_logs (actor_user_id,tenant_id,entity_type,entity_id,action,details) VALUES (?,?,?,?,?,?)',
+        [actorId, order.tenantId, 'order', order.id, 'order_status_changed', JSON.stringify({ from: order.status, to: nextStatus })]);
+    if (nextStatus === 'cancelled') await recordEvent(conn, 'order_cancelled', {
+        tenantId: order.tenantId, storeId: order.storeId, metadata: { orderId: order.id }
+    });
     return {
         id: order.id,
         status: nextStatus,

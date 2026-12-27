@@ -1,3 +1,4 @@
+import { recordEvent } from './events.js';
 import { withTransaction } from './transaction.js';
 
 const MAX_QUANTITY = 4294967295;
@@ -220,7 +221,10 @@ async function readCart(db, userId) {
        s.status AS storeStatus,
        t.status AS tenantStatus,
        i.quantity_on_hand AS quantityOnHand,
-       i.reserved_quantity AS reservedQuantity
+       i.reserved_quantity AS reservedQuantity,
+       (SELECT CAST(m.id AS CHAR) FROM product_media m
+        WHERE m.tenant_id=ci.tenant_id AND m.store_id=ci.store_id AND m.product_id=ci.product_id
+        ORDER BY m.position LIMIT 1) AS primaryImageId
      FROM users u
 
      LEFT JOIN customers c
@@ -293,6 +297,8 @@ async function readCart(db, userId) {
             storeSlug: row.storeSlug,
             name: row.name,
             sku: row.sku,
+            primaryImage: row.primaryImageId && row.productActive && row.storeStatus === 'active' && row.tenantStatus === 'active'
+                ? { id: row.primaryImageId, url: `/api/products/${row.productId}/media/${row.primaryImageId}` } : null,
             quantity: row.quantity,
             unitPrice: row.price,
             currency: row.currency,
@@ -468,6 +474,10 @@ export function registerCart(app, db, auth, redis = null) {
                 }
 
                 await touchCart(conn, cartId);
+                if (adding) await recordEvent(conn, 'add_to_cart', {
+                    tenantId: product.tenantId, storeId: product.storeId,
+                    metadata: { productId, quantity: body.quantity }
+                });
 
                 return {
                     item: {

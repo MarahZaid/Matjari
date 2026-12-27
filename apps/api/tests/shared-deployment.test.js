@@ -170,7 +170,7 @@ test('shared HTTP product creation writes outbox with relevance disabled', async
 });
 
 test('shared API blocks catalogue writes before authentication unless approved', async () => {
-  const db = { execute() { assert.fail('Blocked write reached the database'); } };
+  const db = { execute() { assert.fail('Blocked write reached the database'); }, async query({sql}) { assert.equal(sql,'SELECT 1'); return [[{one:1}]]; } };
   const server = createSharedApp({ db, jwtSecret:'synthetic shared secret'.repeat(3),
     webRoot:'/tmp/dist-shared' }).listen(0,'127.0.0.1');
   try {
