@@ -1,0 +1,218 @@
+{
+  "startUTC": "2026-12-24T18:35:47.599870+00:00",
+  "image": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "cleaned": [
+    {
+      "name": "p17-bb9d670e8e97a849",
+      "containerAbsent": true,
+      "volumeAbsent": true
+    }
+  ],
+  "mode": "operations",
+  "mysql": [
+    "8.4.13",
+    "1",
+    "ROW",
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "health": [
+    {
+      "utc": "18:38:58",
+      "phase": "Baseline",
+      "qps": 6.98,
+      "meanMs": 9.024,
+      "errors": 0,
+      "connectionsPct": 0.66,
+      "waits": 0,
+      "counters": [
+        24,
+        1,
+        151,
+        0,
+        3,
+        18340387000,
+        0
+      ],
+      "seconds": 1.00332,
+      "alerts": []
+    },
+    {
+      "utc": "18:39:00",
+      "phase": "Contention",
+      "qps": 19.45,
+      "meanMs": 0.384,
+      "errors": 0,
+      "connectionsPct": 1.99,
+      "waits": 1,
+      "counters": [
+        48,
+        3,
+        151,
+        1,
+        8,
+        20262722000,
+        0
+      ],
+      "seconds": 1.23377,
+      "alerts": [
+        "waits"
+      ]
+    },
+    {
+      "utc": "18:39:01",
+      "phase": "Contention",
+      "qps": 6.51,
+      "meanMs": 1.583,
+      "errors": 0,
+      "connectionsPct": 1.99,
+      "waits": 1,
+      "counters": [
+        55,
+        3,
+        151,
+        1,
+        10,
+        23428044000,
+        0
+      ],
+      "seconds": 1.07465,
+      "alerts": [
+        "waits"
+      ]
+    },
+    {
+      "utc": "18:39:02",
+      "phase": "Contention",
+      "qps": 6.63,
+      "meanMs": 0.848,
+      "errors": 0,
+      "connectionsPct": 1.99,
+      "waits": 1,
+      "counters": [
+        62,
+        3,
+        151,
+        1,
+        12,
+        25123505000,
+        0
+      ],
+      "seconds": 1.0558,
+      "alerts": [
+        "waits"
+      ]
+    },
+    {
+      "utc": "18:39:03",
+      "phase": "Contention",
+      "qps": 6.18,
+      "meanMs": 0.686,
+      "errors": 0,
+      "connectionsPct": 1.99,
+      "waits": 1,
+      "counters": [
+        69,
+        3,
+        151,
+        1,
+        14,
+        26495403000,
+        0
+      ],
+      "seconds": 1.13232,
+      "alerts": [
+        "waits"
+      ]
+    },
+    {
+      "utc": "18:39:04",
+      "phase": "Contention",
+      "qps": 6.84,
+      "meanMs": 0.783,
+      "errors": 0,
+      "connectionsPct": 1.99,
+      "waits": 1,
+      "counters": [
+        76,
+        3,
+        151,
+        1,
+        16,
+        28061844000,
+        0
+      ],
+      "seconds": 1.02271,
+      "alerts": [
+        "waits"
+      ]
+    },
+    {
+      "utc": "18:39:05",
+      "phase": "Contention",
+      "qps": 10.47,
+      "meanMs": 1988.296,
+      "errors": 0,
+      "connectionsPct": 0.66,
+      "waits": 0,
+      "counters": [
+        87,
+        1,
+        151,
+        0,
+        22,
+        11957839585000,
+        0
+      ],
+      "seconds": 1.05107,
+      "alerts": [
+        "meanMs"
+      ]
+    },
+    {
+      "utc": "18:39:06",
+      "phase": "Released",
+      "qps": 6.4,
+      "meanMs": 0.973,
+      "errors": 0,
+      "connectionsPct": 0.66,
+      "waits": 0,
+      "counters": [
+        94,
+        1,
+        151,
+        0,
+        24,
+        11959785005000,
+        0
+      ],
+      "seconds": 1.09427,
+      "alerts": []
+    },
+    {
+      "utc": "18:39:07",
+      "phase": "Recovered",
+      "qps": 6.73,
+      "meanMs": 0.748,
+      "errors": 0,
+      "connectionsPct": 0.66,
+      "waits": 0,
+      "counters": [
+        101,
+        1,
+        151,
+        0,
+        26,
+        11961281285000,
+        0
+      ],
+      "seconds": 1.04014,
+      "alerts": []
+    }
+  ],
+  "diagnosticErrors": [],
+  "status": "FAIL",
+  "finishUTC": "2026-12-24T18:39:23.056046+00:00"
+}

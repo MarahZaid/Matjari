@@ -1,0 +1,106 @@
+{
+  "startUTC": "2026-12-24T18:41:14.244599+00:00",
+  "image": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "cleaned": [
+    {
+      "name": "p17-39ebbe325b63ae55",
+      "containerAbsent": true,
+      "volumeAbsent": true
+    },
+    {
+      "name": "p17-4645a353cc6f7540",
+      "containerAbsent": true,
+      "volumeAbsent": true
+    }
+  ],
+  "mode": "recovery",
+  "mysql": [
+    "8.4.13",
+    "1",
+    "ROW",
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "recovery": {
+    "intervalSeconds": 3,
+    "schedule": [
+      {
+        "startUTC": "2026-12-24T18:44:25.825428+00:00",
+        "latenessMs": 1.74,
+        "seconds": 1.6212,
+        "size": 2191,
+        "sha256": "0e832d4e34df5d24c616ccb988f6c84d2542c9f290caafb070b9e5f6a0118602",
+        "coordinate": [
+          "p17.000004",
+          158
+        ]
+      },
+      {
+        "startUTC": "2026-12-24T18:44:28.828369+00:00",
+        "latenessMs": 4.71,
+        "seconds": 0.6111,
+        "size": 2191,
+        "sha256": "286483f07d4c1041ec9b4f648e78ba898a86efc42590d248b1acbd48ec39418d",
+        "coordinate": [
+          "p17.000004",
+          158
+        ]
+      }
+    ],
+    "baseline": [
+      "1\t125.00",
+      "2\t70.00",
+      "3\t60.00"
+    ],
+    "intended": [
+      "1\t135.00",
+      "2\t75.00",
+      "3\t60.00"
+    ],
+    "damaged": [
+      "1\t1.00",
+      "2\t75.00",
+      "3\t60.00"
+    ],
+    "stopExclusive": [
+      "p17.000004",
+      792
+    ],
+    "afterBadCommit": [
+      "p17.000004",
+      1109
+    ],
+    "events": [
+      "p17.000004\t158\tAnonymous_Gtid\t17\t237\tSET @@SESSION.GTID_NEXT= 'ANONYMOUS'",
+      "p17.000004\t237\tQuery\t17\t317\tBEGIN",
+      "p17.000004\t317\tTable_map\t17\t378\ttable_id: 85 (recovery.products)",
+      "p17.000004\t378\tUpdate_rows\t17\t444\ttable_id: 85 flags: STMT_END_F",
+      "p17.000004\t444\tXid\t17\t475\tCOMMIT /* xid=105 */",
+      "p17.000004\t475\tAnonymous_Gtid\t17\t554\tSET @@SESSION.GTID_NEXT= 'ANONYMOUS'",
+      "p17.000004\t554\tQuery\t17\t634\tBEGIN",
+      "p17.000004\t634\tTable_map\t17\t695\ttable_id: 85 (recovery.products)",
+      "p17.000004\t695\tUpdate_rows\t17\t761\ttable_id: 85 flags: STMT_END_F",
+      "p17.000004\t761\tXid\t17\t792\tCOMMIT /* xid=106 */",
+      "p17.000004\t792\tAnonymous_Gtid\t17\t871\tSET @@SESSION.GTID_NEXT= 'ANONYMOUS'",
+      "p17.000004\t871\tQuery\t17\t951\tBEGIN",
+      "p17.000004\t951\tTable_map\t17\t1012\ttable_id: 85 (recovery.products)",
+      "p17.000004\t1012\tUpdate_rows\t17\t1078\ttable_id: 85 flags: STMT_END_F",
+      "p17.000004\t1078\tXid\t17\t1109\tCOMMIT /* xid=119 */"
+    ],
+    "logSHA256": "45d5638ac131c94ed9ddbfd59f5262389944fd25586febd72a8d1a6f06b8566c",
+    "reader": "/usr/bin/mysqlbinlog  Ver 8.0.46-0ubuntu0.24.04.6 for Linux on x86_64 ((Ubuntu))",
+    "replaySHA256": "04ee757d0c482787fa350113e2def9c9c199837c3c4bffcb35b4ca3b8f111220",
+    "recovered": [
+      "1\t135.00",
+      "2\t75.00",
+      "3\t60.00"
+    ],
+    "restoreSeconds": 4.9872,
+    "replayAndCheckSeconds": 0.8539,
+    "rebuildThroughVerificationSeconds": 204.237
+  },
+  "status": "PASS",
+  "finishUTC": "2026-12-24T18:47:50.264643+00:00"
+}

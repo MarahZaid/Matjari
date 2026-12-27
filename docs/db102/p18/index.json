@@ -1,0 +1,182 @@
+{
+  "image": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "start": "2026-12-24T20:07:11.541840+00:00",
+  "cleaned": [
+    {
+      "name": "p17-ff66222a42ae0a58",
+      "containerAbsent": true,
+      "volumeAbsent": true
+    }
+  ],
+  "rankingSQL": "SELECT DIGEST,COUNT_STAR,AVG_TIMER_WAIT,SUM_ROWS_EXAMINED,SUM_ERRORS,\nDIGEST_TEXT,QUERY_SAMPLE_TEXT FROM performance_schema.events_statements_summary_by_digest\nWHERE SCHEMA_NAME='p18' AND DIGEST_TEXT LIKE 'SELECT %'\nORDER BY AVG_TIMER_WAIT DESC,DIGEST",
+  "status": "PASS",
+  "mysql": [
+    "8.4.13",
+    "1",
+    "ROW",
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "dataset": {
+    "seed": 28102,
+    "prng": "Python random.Random MT19937",
+    "products": 100000,
+    "source": "provisional 40 tenants / 200 stores; no Orders or Events data",
+    "tables": {
+      "tenants": {
+        "rows": 40,
+        "sha256": "9f63e55a89045b863b034fda6b782f301503e60fad9c847d6011a9aeb277b4f8",
+        "columns": "id,name,slug,status"
+      },
+      "stores": {
+        "rows": 200,
+        "sha256": "690350ac1db8187c6ad67c9e0f5f8a3806a8624092661093c842af6b70863b3a",
+        "columns": "id,tenant_id,name,slug,currency,status"
+      },
+      "categories": {
+        "rows": 1200,
+        "sha256": "9f8c1fa6f545b0163ce2eddf5bae20cdf57175c99228175c0c6c9570bb645abc",
+        "columns": "id,tenant_id,store_id,name,slug"
+      },
+      "products": {
+        "rows": 100000,
+        "sha256": "d7438701c71c3778b84b7a53487584be6130f69659acd02cccb6bbd6b40d6403",
+        "columns": "id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at"
+      },
+      "inventory": {
+        "rows": 97941,
+        "sha256": "4ce125900df19188ac2131fcdfea58e96feb57891cd080dae74af05ef09ea219",
+        "columns": "product_id,tenant_id,store_id,quantity_on_hand,reserved_quantity"
+      }
+    }
+  },
+  "schemaSHA256": "0c554247d8cb284f33f66dcb9b7a7630e7d1d6309ea11b32fa7b3ffd4d482f14",
+  "before": {
+    "allocatedBytes": {
+      "PRIMARY": 18399232,
+      "ix_products_category": 6832128,
+      "ix_products_store_active": 4734976,
+      "uq_products_scope_id": 4734976,
+      "uq_products_store_sku": 6832128
+    },
+    "beforeSHA256": "1d5cfcf80f4ffae79cc72f690df82ee15249bd40abcfd25fae15cd8271125819",
+    "page": "99959\tWireless Headphones ?????? ???????\t23.99\tEUR\n98951\tCoffee Grinder\t17.99\tEUR\n98783\tCoffee Grinder\t11.99\tEUR\n98447\t????? ????\t35.99\tEUR\n95759\tCoffee Grinder\t33.99\tEUR\n94583\tWireless Headphones ?????? ???????\t19.99\tEUR\n92903\t????? ????????\t44.99\tEUR\n92231\t?????? ???????\t27.99\tILS\n89711\tCoffee Grinder\t10.99\tEUR\n89375\tCoffee Grinder\t75.99\tEUR\n88031\tWireless Headphones ?????? ???????\t67.99\tEUR\n87191\tCoffee Grinder\t36.99\tEUR\n87023\tCoffee Grinder ????? ????\t23.99\tEUR\n86855\tCoffee Grinder\t57.99\tEUR\n85511\t?????? ???????\t33.99\tEUR\n83831\tCoffee Grinder\t32.99\tEUR\n81479\tWireless Headphones\t23.99\tEUR\n81143\tStudio Microphone ???????? ???????\t89.99\tEUR\n80639\tCoffee Grinder\t36.99\tEUR\n80303\t????? ????????\t29.99\tEUR\n78455\tWireless Headphones ?????? ???????\t33.99\tEUR",
+    "read": {
+      "name": "newest",
+      "digest": "79d7c61b7f12ba87c4d6521db600fbde15f68b8303cc73d58fe9d0cd45edf1dc",
+      "normalized": "SELECT `id` , NAME , `price` , `currency` FROM `products` WHERE `tenant_id` = ? AND `store_id` = ? AND ACTIVE = ? ORDER BY `created_at` DESC , `id` DESC LIMIT ?",
+      "sql": "SELECT id,name,price,currency FROM products WHERE tenant_id=1 AND store_id=1 AND active=1 ORDER BY created_at DESC,id DESC LIMIT 21",
+      "calls": 15,
+      "avgPs": 62546783000,
+      "meanMs": 62.546783,
+      "examinedTotal": 332640,
+      "examinedPerCall": 22176.0,
+      "errors": 0,
+      "plan": "-> Limit: 21 row(s)  (cost=844 rows=21) (actual time=101..101 rows=21 loops=1)\n    -> Sort: products.created_at DESC, products.id DESC, limit input to 21 row(s) per chunk  (cost=844 rows=7802) (actual time=101..101 rows=21 loops=1)\n        -> Filter: ((products.`active` = 1) and (products.tenant_id = 1))  (cost=844 rows=7802) (actual time=0.215..91.4 rows=20803 loops=1)\n            -> Index lookup on products using uq_products_store_sku (store_id=1)  (cost=844 rows=7802) (actual time=0.127..86.1 rows=22155 loops=1)"
+    },
+    "insert": {
+      "sql": "INSERT INTO products(id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at)\n        SELECT id+1000000,tenant_id,store_id,category_id,CONCAT('P18-',sku),name,description,price,currency,active,created_at\n        FROM products WHERE id BETWEEN 1 AND 500 ORDER BY id",
+      "warmupUs": [
+        35235,
+        1318115
+      ],
+      "samplesUs": [
+        14976,
+        23711,
+        14203,
+        119327,
+        27765,
+        35473,
+        18493
+      ],
+      "medianMs": 23.711
+    },
+    "toggle": {
+      "sql": "UPDATE products SET active=1-active,updated_at=updated_at WHERE id BETWEEN 1 AND 500",
+      "warmupUs": [
+        10007,
+        40783
+      ],
+      "samplesUs": [
+        9979,
+        32202,
+        25123,
+        66939,
+        12108,
+        13043,
+        10945
+      ],
+      "medianMs": 13.043
+    },
+    "afterSHA256": "1d5cfcf80f4ffae79cc72f690df82ee15249bd40abcfd25fae15cd8271125819"
+  },
+  "indexDDL": "-- Proposal only. Verify the selected database, target definition, and approval.\n-- Check for an equivalent key and rehearse the exact ALTER on a disposable restore.\nALTER TABLE products\n  ADD INDEX ix_products_store_active_newest\n    (tenant_id, store_id, active, created_at DESC, id DESC),\n  ALGORITHM=INPLACE,\n  LOCK=NONE;\n",
+  "after": {
+    "allocatedBytes": {
+      "PRIMARY": 18399232,
+      "ix_products_category": 6832128,
+      "ix_products_store_active": 4702208,
+      "ix_products_store_active_newest": 4734976,
+      "uq_products_scope_id": 4734976,
+      "uq_products_store_sku": 6815744
+    },
+    "beforeSHA256": "1d5cfcf80f4ffae79cc72f690df82ee15249bd40abcfd25fae15cd8271125819",
+    "page": "99959\tWireless Headphones ?????? ???????\t23.99\tEUR\n98951\tCoffee Grinder\t17.99\tEUR\n98783\tCoffee Grinder\t11.99\tEUR\n98447\t????? ????\t35.99\tEUR\n95759\tCoffee Grinder\t33.99\tEUR\n94583\tWireless Headphones ?????? ???????\t19.99\tEUR\n92903\t????? ????????\t44.99\tEUR\n92231\t?????? ???????\t27.99\tILS\n89711\tCoffee Grinder\t10.99\tEUR\n89375\tCoffee Grinder\t75.99\tEUR\n88031\tWireless Headphones ?????? ???????\t67.99\tEUR\n87191\tCoffee Grinder\t36.99\tEUR\n87023\tCoffee Grinder ????? ????\t23.99\tEUR\n86855\tCoffee Grinder\t57.99\tEUR\n85511\t?????? ???????\t33.99\tEUR\n83831\tCoffee Grinder\t32.99\tEUR\n81479\tWireless Headphones\t23.99\tEUR\n81143\tStudio Microphone ???????? ???????\t89.99\tEUR\n80639\tCoffee Grinder\t36.99\tEUR\n80303\t????? ????????\t29.99\tEUR\n78455\tWireless Headphones ?????? ???????\t33.99\tEUR",
+    "read": {
+      "name": "newest",
+      "digest": "79d7c61b7f12ba87c4d6521db600fbde15f68b8303cc73d58fe9d0cd45edf1dc",
+      "normalized": "SELECT `id` , NAME , `price` , `currency` FROM `products` WHERE `tenant_id` = ? AND `store_id` = ? AND ACTIVE = ? ORDER BY `created_at` DESC , `id` DESC LIMIT ?",
+      "sql": "SELECT id,name,price,currency FROM products WHERE tenant_id=1 AND store_id=1 AND active=1 ORDER BY created_at DESC,id DESC LIMIT 21",
+      "calls": 15,
+      "avgPs": 584599000,
+      "meanMs": 0.584599,
+      "examinedTotal": 315,
+      "examinedPerCall": 21.0,
+      "errors": 0,
+      "plan": "-> Limit: 21 row(s)  (cost=10.1e+6 rows=21) (actual time=0.247..0.251 rows=21 loops=1)\n    -> Index range scan on products using ix_products_store_active_newest over (tenant_id = 1 AND store_id = 1 AND active = 1), with index condition: ((products.`active` = 1) and (products.store_id = 1) and (products.tenant_id = 1))  (cost=10.1e+6 rows=40870) (actual time=0.094..0.0969 rows=21 loops=1)"
+    },
+    "insert": {
+      "sql": "INSERT INTO products(id,tenant_id,store_id,category_id,sku,name,description,price,currency,active,created_at)\n        SELECT id+1000000,tenant_id,store_id,category_id,CONCAT('P18-',sku),name,description,price,currency,active,created_at\n        FROM products WHERE id BETWEEN 1 AND 500 ORDER BY id",
+      "warmupUs": [
+        2729369,
+        2332593
+      ],
+      "samplesUs": [
+        252928,
+        68459,
+        253968,
+        265911,
+        80396,
+        1454256,
+        140340
+      ],
+      "medianMs": 252.928
+    },
+    "toggle": {
+      "sql": "UPDATE products SET active=1-active,updated_at=updated_at WHERE id BETWEEN 1 AND 500",
+      "warmupUs": [
+        1242903,
+        81109
+      ],
+      "samplesUs": [
+        245439,
+        71517,
+        75212,
+        94424,
+        1080184,
+        63806,
+        77046
+      ],
+      "medianMs": 77.046
+    },
+    "afterSHA256": "1d5cfcf80f4ffae79cc72f690df82ee15249bd40abcfd25fae15cd8271125819"
+  },
+  "finish": "2026-12-24T20:12:38.078331+00:00",
+  "scope": "T02 only. Excluded the entire later T01 window because one average exceeded run duration.",
+  "invalidWindowExample": {
+    "name": "newest",
+    "avgPs": 15811494813103138528
+  }
+}

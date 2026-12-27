@@ -1,0 +1,13 @@
+{
+  "startUTC": "2026-12-24T18:07:33.523185+00:00",
+  "image": "mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+  "cleaned": [
+    {
+      "name": "p17-3bb2b7f42bda220c",
+      "containerAbsent": true,
+      "volumeAbsent": true
+    }
+  ],
+  "mode": "all",
+  "finishUTC": "2026-12-24T18:10:36.060905+00:00"
+}

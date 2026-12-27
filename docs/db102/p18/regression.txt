@@ -1,0 +1,31 @@
+Base 4c8519d, Node v22.21.0. Selected command output. Build directory was temporary.
+
+> matjari-api@1.0.0 test
+> node --test tests/*.test.js
+# tests 384
+# pass 384
+# fail 0
+# skipped 0
+# duration_ms 6859.74053
+
+> web@0.0.0 test
+> node --test tests/*.test.js
+# tests 13
+# pass 13
+# fail 0
+# skipped 0
+# duration_ms 2320.554098
+
+> web@0.0.0 lint
+> eslint .
+apps/web/src/context/LiveCartProvider.jsx
+ 55:9 error Error: Calling setState synchronously within an effect can trigger cascading renders
+> 55 | refresh();
+ 58:22 warning The ref value 'revision.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'revision.current' to a variable inside the effect, and use that variable in the cleanup function react-hooks/exhaustive-deps
+apps/web/src/customer/LivePages.jsx
+ 34:17 error Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components react-refresh/only-export-components
+✖ 3 problems (2 errors, 1 warning)
+
+> web@0.0.0 build
+> vite build --outDir TEMP/dist
+✓ built in 2.81s
