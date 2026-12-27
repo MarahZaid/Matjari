@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
 const base = process.env.WEB_URL || 'http://127.0.0.1:5180';
+// Optional: split the theme/width matrix over parallel runs, e.g. THEMES=dark WIDTHS=320,375.
+const themes = (process.env.THEMES || 'light,dark').split(',');
+const widths = (process.env.WIDTHS || '320,390,768,1024,1280,1440,1920').split(',').map(Number);
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 // External photography is not required for deterministic layout/interaction checks.
 await page.route('https://images.unsplash.com/**', route => route.abort());
@@ -54,7 +57,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await setTheme('dark'); await page.reload();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(17, 28, 46)');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(21, 33, 53)');
   check('first visit light; dark preference persists and renders after reload');
   await go('/products/p1');
   await page.getByRole('button', { name: 'Add to cart', exact: true }).click();
@@ -105,9 +108,9 @@ try {
   check('complete guest → checkout → seller update → customer status → admin suspension/restoration → reload workflow');
   await logout();
   let layouts = 0;
-  for (const theme of ['light', 'dark']) {
+  for (const theme of themes) {
     await setTheme(theme);
-    for (const width of [320,375,430,768,1024,1440,1920]) {
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       for (const path of ['/', '/stores', '/stores/' + store.slug, '/products', '/products/p1', '/login', '/register']) { await layout(path,width,theme); layouts++; }
       if (width < 768) {
@@ -123,7 +126,7 @@ try {
       for (const path of ['/seller/dashboard','/seller/stores','/seller/products','/seller/inventory','/seller/orders','/seller/orders/' + order.id]) { await layout(path,width,theme); layouts++; }
       await go('/seller/products'); await page.getByRole('button', { name: 'Add product', exact: true }).click();
       let dialog = page.getByRole('dialog');
-      assert.equal(await dialog.evaluate(el => getComputedStyle(el).backgroundColor), theme === 'dark' ? 'rgb(25, 39, 60)' : 'rgb(255, 255, 255)');
+      assert.equal(await dialog.evaluate(el => getComputedStyle(el).backgroundColor), theme === 'dark' ? 'rgb(21, 33, 53)' : 'rgb(255, 255, 255)');
       let bounds = await dialog.boundingBox(); assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
       await page.keyboard.press('Escape');
       if (width <= 768) {

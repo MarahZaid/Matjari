@@ -3,7 +3,7 @@ import { usePlatform } from "../platform/context";
 import { useAuth } from '../auth/context';
 import { useMarketplace } from "../platform/useMarketplace";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Search,
@@ -16,13 +16,17 @@ import {
   PackageOpen,
   UserRound,
 } from "lucide-react";
-import { photo } from "../data/marketplace";
+import { categories as demoCategories, photo } from "../data/marketplace";
 import { money } from "../services/catalog";
 import { apiMode } from '../services/api';
+import { useStoreCategories } from '../services/useStoreCategories.js';
+import { ImageFallback } from './ProductControls.jsx';
 import StoreCover from './StoreCover';
 import StoreBrand from './StoreBrand';
 import SessionControls from '../auth/SessionControls';
+import AccountMenu from '../auth/AccountMenu';
 import ThemeToggle from '../theme/ThemeToggle';
+import { storeMonogram } from './storeBrand';
 import { useCart } from "../context/CartContext";
 export function Brand() {
   return (
@@ -34,13 +38,10 @@ export function Brand() {
     </Link>
   );
 }
-export function Image({ id, alt, className = "", width = 700, eager = false }) {
+export function Image({ id, alt, className = "", width = 700, eager = false, category }) {
   const [failed, setFailed] = useState(false);
-  return failed ? (
-    <div className={`image-fallback ${className}`} role="img" aria-label={alt}>
-      <ShoppingBag />
-      <span>{alt}</span>
-    </div>
+  return failed || !id ? (
+    <ImageFallback alt={alt || 'Store'} category={category} />
   ) : (
     <img
       className={className}
@@ -56,6 +57,7 @@ export function SearchBar({
   onChange,
   placeholder = "Search products…",
   onSubmit,
+  arrow = true,
 }) {
   return (
     <form
@@ -73,7 +75,7 @@ export function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      {onSubmit && (
+      {onSubmit && arrow && (
         <button className="icon-button" aria-label="Search" type="submit">
           <ArrowRight size={17} />
         </button>
@@ -81,12 +83,41 @@ export function SearchBar({
     </form>
   );
 }
+function CartLink() {
+  const { items } = useCart();
+  const count = items.reduce((n, i) => n + i.quantity, 0);
+  return <Link className="cart-link" to="/cart" aria-label={`Shopping cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+    <ShoppingBag size={20} aria-hidden="true" /><span className="word">Cart</span><span className={`count ${count ? '' : 'zero'}`}>{count}</span>
+  </Link>;
+}
+function CategoryRail() {
+  const { categories } = useStoreCategories();
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const entries = apiMode ? categories.map(c => [String(c.id), c.name]) : demoCategories.map(name => [name, name]);
+  if (!entries.length) return null;
+  const selected = pathname === '/stores' ? params.get('category') || '' : null;
+  return <nav className="category-rail" aria-label="Store categories"><div className="container">
+    <Link to="/stores" className={selected === '' ? 'selected' : ''}>All stores</Link>
+    {entries.map(([value, name]) => <Link key={value} to={`/stores?category=${encodeURIComponent(value)}`} className={selected === value ? 'selected' : ''}>{name}</Link>)}
+  </div></nav>;
+}
+function HeaderSearch({ onSearch }) {
+  const [params] = useSearchParams();
+  const navigate = useNavigate(), { pathname } = useLocation();
+  const [search, setSearch] = useState(pathname === '/products' ? params.get('q') ?? params.get('search') ?? '' : '');
+  return <div className="header-search"><SearchBar value={search} onChange={setSearch} placeholder="Search all products" onSubmit={() => {
+    navigate(search.trim() ? `/products?search=${encodeURIComponent(search.trim())}` : '/products');
+    onSearch();
+  }} /></div>;
+}
 export function Header() {
   const { data } = usePlatform();
   const auth = useAuth();
-  const session = auth.apiMode ? (auth.session ? { role: auth.session.user.platformRole === 'platform_admin' ? 'admin' : auth.session.memberships.some(m => m.status === 'active') ? 'seller' : 'customer' } : null) : sessionFor(data);
-  const [open, setOpen] = useState(false),
-    [search, setSearch] = useState("");
+  const { pathname, search } = useLocation();
+  const session = auth.apiMode ? auth.session : sessionFor(data);
+  const shopper = auth.apiMode ? auth.session?.user.platformRole === 'customer' : session?.role === 'customer';
+  const [open, setOpen] = useState(false);
   const menuButton = useRef(null);
   useEffect(() => {
     if (!open) return;
@@ -94,10 +125,9 @@ export function Header() {
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [open]);
-  const navigate = useNavigate(),
-    { items } = useCart();
+  const shopping = /^\/(?:$|stores|products)/.test(pathname);
   return (
-    <header>
+    <header className="site-header">
       <div className="container header-inner">
         <Brand />
         <nav
@@ -111,103 +141,79 @@ export function Header() {
           </NavLink>
           <NavLink to="/stores">Stores</NavLink>
           <NavLink to="/products">Products</NavLink>
+          {!auth.apiMode && session && session.role !== 'customer' && <NavLink to={homeFor(session.role)}>My workspace</NavLink>}
         </nav>
-        <div className="header-search">
-          <SearchBar
-            value={search}
-            onChange={setSearch}
-            placeholder="Find your next favorite…"
-            onSubmit={() => {
-              navigate(`/products?search=${encodeURIComponent(search)}`);
-              setOpen(false);
-            }}
-          />
+        <HeaderSearch key={pathname === '/products' ? search : 'elsewhere'} onSearch={() => setOpen(false)} />
+        <div className="header-actions">
+          {auth.apiMode && <ThemeToggle />}
+          {auth.apiMode
+            ? auth.session
+              ? <AccountMenu initials={storeMonogram(auth.session.user.fullName)} label={auth.session.user.fullName.split(' ')[0]}><SessionControls /></AccountMenu>
+              : !auth.loading && <Link className="sign-in" to="/login"><UserRound size={20} aria-hidden="true" /><span>Sign in</span></Link>
+            : <Link className="sign-in" to={session ? homeFor(session.role) : "/login"}><UserRound size={20} aria-hidden="true" /><span>{session ? "My account" : "Demo sign in"}</span></Link>}
+          {(shopper || !session) && <CartLink />}
+          <button
+            ref={menuButton}
+            aria-controls="marketplace-navigation"
+            className="icon-button mobile-menu"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
-        {!auth.apiMode && <Link className="sign-in" to={session ? homeFor(session.role) : "/login"}>
-          <UserRound size={18} />
-          {session ? "My workspace" : auth.apiMode ? "Sign in" : "Demo sign in"}
-        </Link>}
-        {auth.apiMode && <><ThemeToggle /><details className="market-account"><summary aria-label="Account menu"><UserRound size={20} /> <span>Account</span></summary><div className="market-account-menu"><SessionControls showTheme={false} /></div></details></>}
-        {!apiMode && session?.role === "customer" && <Link
-          className="cart-link"
-          to="/cart"
-          aria-label={`Shopping cart, ${items.reduce((n, i) => n + i.quantity, 0)} items`}
-        >
-          <ShoppingBag size={22} />
-          <span>{items.reduce((n, i) => n + i.quantity, 0)}</span>
-        </Link>}
-        <button
-          ref={menuButton}
-          aria-controls="marketplace-navigation"
-          className="icon-button mobile-menu"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
+      {shopping && <CategoryRail />}
     </header>
   );
 }
 export function TeamCredits() {
-  return <div className="workspace-credits"><p>Designed &amp; Developed by</p><p>Alaa Dere · Hiba Burhan · Marah Zaid · Shorouq Derieh</p><p>Matjari | Advanced Database Systems Project — Fall 2026</p></div>;
+  return <div className="seller-foot"><p>Designed &amp; developed by Alaa Dere, Hiba Burhan, Marah Zaid, Shorouq Derieh</p><p>Matjari, Advanced Database Systems Project, Fall 2026</p></div>;
 }
 export function Footer() {
   return (
-    <footer>
+    <footer className="site-footer">
       <div className="container footer-top">
         <div>
           <Brand />
-          <p>
-            Independent stores. Everyday discoveries.
-            <br />
-            Your marketplace, all in one place.
-          </p>
+          <p>Many stores. One marketplace. Every order goes straight to the store that sells it.</p>
         </div>
         <div>
-          <h3>Explore Matjari</h3>
-          <Link to="/products">All products</Link>
-          <Link to="/stores">Our stores</Link>
-          <Link to="/products?category=Home+%26+Living">Home & Living</Link>
+          <h2>Shop</h2>
+          <ul>
+            <li><Link to="/products">All products</Link></li>
+            <li><Link to="/stores">All stores</Link></li>
+            <li><Link to="/stores?sort=newest">New stores</Link></li>
+          </ul>
         </div>
         <div>
-          <h3>Make yourself at home.</h3>
-          <p>
-            A little inspiration. A new favorite.
-            <br />
-            There’s always something to discover.
-          </p>
-          <Link className="text-link" to="/products">
-            Find your next favorite <ArrowRight size={16} />
-          </Link>
+          <h2>Your account</h2>
+          <ul>
+            <li><Link to="/account/orders">Orders</Link></li>
+            <li><Link to="/account">Profile and addresses</Link></li>
+            <li><Link to="/cart">Cart</Link></li>
+          </ul>
         </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>
-          © {new Date().getFullYear()} Matjari. A marketplace of possibilities.
-        </span>
-        <span>
-          Made for discovery <span className="brand-dot">✳</span>
-        </span>
+        <div>
+          <h2>For merchants</h2>
+          <ul>
+            <li><Link to="/sell">Sell on Matjari</Link></li>
+            <li><Link to="/register">Create an account</Link></li>
+          </ul>
+        </div>
       </div>
       <div className="container footer-credits">
-        <p className="footer-credits-label">Designed &amp; Developed by</p>
-        <p className="footer-credits-names">
-          Alaa Dere · Hiba Burhan · Marah Zaid · Shorouq Derieh
-        </p>
-        <p className="footer-credits-project">
-          Matjari | Advanced Database Systems Project — Fall 2026
-        </p>
+        <p>Designed &amp; developed by <strong>Alaa Dere, Hiba Burhan, Marah Zaid, Shorouq Derieh</strong></p>
+        <p>© {new Date().getFullYear()} Matjari. Advanced Database Systems Project, Fall 2026</p>
       </div>
     </footer>
   );
 }
-export function SectionHeading({ eyebrow, title, subtitle, to, action }) {
+export function SectionHeading({ title, subtitle, to, action }) {
   return (
     <div className="section-heading">
       <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
       </div>
@@ -225,7 +231,6 @@ export function StockBadge({ product }) {
     <span
       className={`stock ${product.active && product.stock ? "" : "unavailable"}`}
     >
-      <i />
       {!product.active
         ? "Unavailable"
         : product.stock
@@ -241,7 +246,7 @@ export function ProductCard({ product: p }) {
   return (
     <article className="product-card">
       <Link className="product-image" to={`/products/${p.id}`}>
-        <Image id={p.image} alt={p.name} />
+        <Image id={p.image} alt={p.name} category={p.category} />
         {!p.stock && <span className="image-label">Out of stock</span>}
       </Link>
       <div className="product-body">
@@ -251,7 +256,6 @@ export function ProductCard({ product: p }) {
         <Link className="product-name" to={`/products/${p.id}`}>
           {p.name}
         </Link>
-        <StockBadge product={p} />
         <div className="product-bottom">
           <strong>
             {money(p.price, p.currency)} <small>{p.currency}</small>
@@ -270,9 +274,9 @@ export function ProductCard({ product: p }) {
     </article>
   );
 }
-export function ProductGrid({ products }) {
+export function ProductGrid({ products, beside }) {
   return (
-    <div className="product-grid">
+    <div className={`product-grid ${products.length < 3 ? 'sparse' : beside ? '' : 'by-four'}`}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}
@@ -282,16 +286,13 @@ export function ProductGrid({ products }) {
 export function StoreCard({ store: s }) {
   return (
     <article className="store-card">
-      <Link to={`/stores/${s.slug}`} className="store-image">
-        {apiMode ? <StoreCover store={s} /> : <Image id={s.image} alt="" />}
-        <StoreBrand store={s} />
-      </Link>
+      <div className="store-image">
+        {apiMode ? <StoreCover store={s} /> : <Image id={s.image} alt="" category={s.category} />}
+      </div>
       <div className="store-body">
-        {s.category && <span className="category-label">{s.category}</span>}
-        <p>{s.description}</p>
-        <Link to={`/stores/${s.slug}`} className="text-link">
-          Visit store <ArrowRight size={16} />
-        </Link>
+        <StoreBrand store={s} to={`/stores/${s.slug}`} />
+        {s.description && <p>{s.description}</p>}
+        <span className="category-label"><span>{s.category || 'General'}{s.currency && <>, prices in {s.currency}</>}</span><span className="visit" aria-hidden="true">Visit store<ArrowRight size={16} /></span></span>
       </div>
     </article>
   );
@@ -301,25 +302,26 @@ export function EmptyState({
   message = "Try a different search or clear your filters.",
   children,
   error = false,
+  heading: Heading = 'h2',
 }) {
   const Icon = error ? Store : PackageOpen;
   return (
     <div className="empty-state">
       <span className="empty-icon">
-        <Icon size={32} />
+        <Icon size={36} strokeWidth={1.5} />
       </span>
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       <p>{message}</p>
       {children}
     </div>
   );
 }
-export function Quantity({ value, max, onChange }) {
+export function Quantity({ value, max, busy, onChange }) {
   return (
-    <div className="quantity">
+    <div className="quantity" role="group" aria-label="Quantity">
       <button
         aria-label="Decrease quantity"
-        disabled={value <= 1}
+        disabled={busy || value <= 1}
         onClick={() => onChange(value - 1)}
       >
         <Minus size={15} />
@@ -327,7 +329,7 @@ export function Quantity({ value, max, onChange }) {
       <span aria-live="polite">{value}</span>
       <button
         aria-label="Increase quantity"
-        disabled={value >= max}
+        disabled={busy || value >= max}
         onClick={() => onChange(value + 1)}
       >
         <Plus size={15} />
@@ -360,17 +362,9 @@ export function Pagination({ page, pages, onChange }) {
     )
   );
 }
+export function ProductSkeletons({ count = 8, label = 'Loading products…' }) {
+  return <div className="product-grid" role="status"><span className="sr-only">{label}</span>{Array.from({ length: count }, (_, i) => <div key={i} className="skeleton product-tile-skeleton" />)}</div>;
+}
 export function LoadingSkeleton() {
-  return (
-    <div
-      className="container product-grid loading"
-      role="status"
-      aria-label="Loading products"
-    >
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="skeleton" />
-      ))}
-      <span className="sr-only">Loading products…</span>
-    </div>
-  );
+  return <main id="main" className="container page"><ProductSkeletons count={4} label="Loading page…" /></main>;
 }

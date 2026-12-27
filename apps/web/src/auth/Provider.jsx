@@ -16,24 +16,15 @@ export default function AuthProvider({ children }) {
     api.me(token).then(result => { if (live) { setSession(result); setLoading(false); setError(''); } }).catch(e => { if (!live) return; if (e.status === 401) expireSession(); else { setError(e.message); setLoading(false); } });
     return () => { live = false; };
   }, [token, expireSession]);
+  // Leave locally at once, so no page keeps showing private data, then revoke on the server.
   async function signOut() {
+    const ending = token;
+    try { clearAdjustmentRecovery(sessionStorage); } finally { expireSession(); }
+    if (!apiMode || !ending) return;
     try {
-      if (apiMode && token) {
-        await shoppingApi.logout(token);
-      }
+      await shoppingApi.logout(ending);
     } catch (e) {
-      if (e.status !== 401) {
-        console.warn(
-          'Server session revocation failed:',
-          e.message
-        );
-      }
-    } finally {
-      try {
-        clearAdjustmentRecovery(sessionStorage);
-      } finally {
-        expireSession();
-      }
+      if (e.status !== 401) console.warn('Server session revocation failed:', e.message);
     }
   }
   async function signIn(credentials) {

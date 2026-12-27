@@ -145,12 +145,13 @@ export function AddressBook({ token, addresses, refresh }) {
               Set as default
             </button>
           )}
-          <button className="button secondary" disabled={busy || !!editing}
+          <button className="button secondary admin-link-danger" disabled={busy || !!editing}
             onClick={() => remove(address)}>Delete</button>
         </div>
       ))}
       <form key={editing?.id ?? 'new'} onSubmit={submit}>
         <h3>{editing ? 'Edit address' : 'Add a new address'}</h3>
+        <div className="address-fields">
         {addressFields.map(([name, label, maxLength, required]) => (
           <label key={name}>
             {label}{!required && ' (optional)'}
@@ -158,6 +159,7 @@ export function AddressBook({ token, addresses, refresh }) {
               maxLength={maxLength} disabled={busy} />
           </label>
         ))}
+        </div>
         <button className="button" disabled={busy}>
           {busy ? 'Saving...' : editing ? 'Save changes' : 'Add address'}
         </button>

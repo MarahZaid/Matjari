@@ -1,7 +1,9 @@
 import { useMarketplace } from "../platform/useMarketplace";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ShoppingBag, Store } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+import { Breadcrumb } from "../ui/kit";
+import { Monogram } from "../components/StoreBrand";
 import { money, getRelatedProducts } from "../services/catalog";
 import { useCart } from "../context/CartContext";
 import {
@@ -20,7 +22,7 @@ export default function ProductDetails() {
     <Details key={id} product={product} />
   ) : (
     <div className="container page">
-      <EmptyState
+      <EmptyState heading="h1"
         error
         title="Product not found"
         message="This product may have moved or is no longer listed."
@@ -41,27 +43,13 @@ function Details({ product: p }) {
     purchasable = p.active && remaining > 0;
   return (
     <div className="container page">
-      <Link className="back-link" to="/products">
-        <ArrowLeft size={16} />
-        Back to products
-      </Link>
+      <Breadcrumb items={[["Products", "/products"], [p.category, `/products?category=${encodeURIComponent(p.category)}`], [p.name]]} />
       <div className="product-detail">
         <div className="detail-image">
-          <Image eager id={p.image} alt={p.name} />
+          <Image eager id={p.image} alt={p.name} category={p.category} />
         </div>
         <div className="detail-copy">
-          <Link
-            className="eyebrow"
-            to={`/products?category=${encodeURIComponent(p.category)}`}
-          >
-            {p.category}
-          </Link>
           <h1>{p.name}</h1>
-          <Link className="text-link" to={`/stores/${store.slug}`}>
-            <Store size={17} />
-            {store.name}
-            <ArrowRight size={15} />
-          </Link>
           <div className="detail-price">
             {money(p.price, p.currency)} <small>{p.currency}</small>
           </div>
@@ -93,27 +81,19 @@ function Details({ product: p }) {
           </div>
           <p className="muted">
             {p.active && p.stock > 0
-              ? `${p.stock} available · ${quantity(p.id)} in your cart`
+              ? `${p.stock} available · ${quantity(p.id)} already in your cart`
               : "This product is currently unavailable."}
           </p>
           <div className="store-callout">
-            <span className="store-logo" style={{ background: store.color }}>
-              {store.initials}
-            </span>
-            <div>
-              <strong>Discover {store.name}</strong>
-              <p>{store.description}</p>
-              <Link className="text-link" to={`/stores/${store.slug}`}>
-                Visit the store <ArrowRight size={15} />
-              </Link>
-            </div>
+            <Monogram store={store} className="monogram" />
+            <div><strong>{store.name}</strong><p>Sold by this store</p></div>
+            <Link className="button secondary" style={{ marginLeft: "auto" }} to={`/stores/${store.slug}`}>Visit store</Link>
           </div>
         </div>
       </div>
       <section className="section">
         <SectionHeading
-          title="More from the same store"
-          subtitle={`Keep exploring ${store.name}.`}
+          title={`More from ${store.name}`}
           to={`/stores/${store.slug}`}
           action="Visit store"
         />

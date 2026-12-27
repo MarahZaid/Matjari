@@ -1,3 +1,4 @@
+import { withoutCover } from './coverFile.js';
 export const apiMode = Boolean(import.meta.env?.VITE_API_URL);
 export const base = (import.meta.env?.VITE_API_URL || '').replace(/\/$/, '');
 export class ApiError extends Error {
@@ -40,5 +41,6 @@ export const api = {
 export async function changeCover(token, tenantId, storeId, file) {
   const response = await fetch(`${base}/api/tenants/${encodeURIComponent(tenantId)}/stores/${encodeURIComponent(storeId)}/cover`, { method:file ? 'PUT' : 'DELETE', headers:{ Authorization:`Bearer ${token}`, ...(file ? {'Content-Type':file.type} : {}) }, ...(file ? {body:file} : {}) });
   if (!response.ok) { const result = await response.json().catch(() => ({})); throw new ApiError(result.error || `Request failed (${response.status})`,response.status); }
+  withoutCover.clear();
   return response.json();
 }

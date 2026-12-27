@@ -7,9 +7,9 @@ export default function ThemeToggle() {
   function toggle() {
     const next = theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#111c2e' : '#175CD3');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#152135' : '#175CD3');
     setTheme(next);
     setMessage(saveTheme({ setItem: (key, value) => window.localStorage.setItem(key, value) }, next) ? '' : 'Theme changed for this visit. Browser storage is unavailable.');
   }
-  return <><button className="theme-toggle" type="button" aria-label="Dark theme" aria-pressed={theme === 'dark'} onClick={toggle}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span></button>{message && <span role="status">{message}</span>}</>;
+  return <><button className="theme-toggle" type="button" aria-label="Dark theme" aria-pressed={theme === 'dark'} onClick={toggle}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}<span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span></button>{message && <span role="status">{message}</span>}</>;
 }

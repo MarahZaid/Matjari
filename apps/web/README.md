@@ -1,6 +1,6 @@
 # Matjari frontend developer guide
 
-The React/Vite frontend provides a completed browser demo of marketplace, customer, seller and admin workflows. The shared data graph is local; no backend, database, authentication or payment provider is connected. See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
+The React/Vite frontend of the marketplace, customer, merchant and administration areas. With `VITE_API_URL` set it works with the Matjari API; without it, the same site runs as a browser demo on sample data. Endpoints the site still needs are listed in [API_CONTRACTS_NEEDED.md](API_CONTRACTS_NEEDED.md). See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
 
 ## Live Website
 
@@ -22,9 +22,10 @@ apps/web/
 │   ├── platform/       # Shared state, persistence and selectors
 │   ├── seller/         # Tenant-scoped workspace and mutations
 │   ├── services/       # Catalog/cart helpers
+│   ├── styles/         # Tokens, shared controls, shop and workspace styles
 │   ├── theme/          # Theme preference and toggle
-│   ├── App.jsx         # Router and provider composition
-│   └── index.css       # Shared tokens and theme rules
+│   ├── ui/             # Shared headings, dialogs, tables, charts and workspace frame
+│   └── App.jsx         # Router and provider composition
 ├── tests/              # Node assertions and optional Chrome suites
 ├── index.html          # Entry document and early theme initialization
 ├── vite.config.js      # Vite React plugin
@@ -46,7 +47,7 @@ Vite normally serves `http://localhost:5173` and selects another port if occupie
 npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
 ```
 
-`npm install --prefix apps/web` is available when intentionally updating dependencies. The lockfile install is preferred for a repeatable checkout. There is no required `.env` file or API process.
+`npm install --prefix apps/web` is available when intentionally updating dependencies. The lockfile install is preferred for a repeatable checkout. The demo needs no `.env` file or API process. For the connected site set `VITE_API_URL`, as in [.env.example](.env.example).
 
 ## Build, lint and tests
 
@@ -57,7 +58,17 @@ npm run lint --prefix apps/web
 npm test --prefix apps/web
 ```
 
-Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs six test files. Browser scripts `test:browser` and `test:polish` require a running frontend and externally supplied Playwright/Chrome. See [testing](../../docs/frontend/TESTING.md) for exact commands, environment variables, results and limitations.
+Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs every `tests/*.test.js` file. Browser scripts `test:browser` and `test:polish` check the demo and require a running frontend and externally supplied Playwright/Chrome. `test:polish` accepts `THEMES` and `WIDTHS` to split its matrix over parallel runs.
+
+`test:live` checks the connected site. It creates and changes records, so it refuses to start unless both addresses are loopback and `LIVE_DISPOSABLE=yes` is set. Never point it at a shared database:
+
+```bash
+LIVE_DISPOSABLE=yes LIVE_PASSWORD=… WEB_URL=http://127.0.0.1:5180 API_URL=http://127.0.0.1:5998 npm run test:live --prefix apps/web
+```
+
+It signs in as `customer@`, `merchant@` and `admin@example.test` (override with `LIVE_CUSTOMER_EMAIL` and so on). The API allows only a few sign-ins per 15 minutes, so restart the disposable API between runs.
+
+See [testing](../../docs/frontend/TESTING.md) for exact commands, environment variables, results and limitations.
 
 ## Demo login and state reset
 
