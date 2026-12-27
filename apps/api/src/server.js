@@ -2,6 +2,7 @@ import 'dotenv/config';
 import mysql from 'mysql2/promise';
 import { readFileSync } from 'node:fs';
 import { createApp } from './app.js';
+import { createMonitoring } from './monitoring.js';
 import { createRedisServices } from './redis.js';
 const serverPublicKey = process.env.DB_SERVER_PUBLIC_KEY_PATH ? readFileSync(process.env.DB_SERVER_PUBLIC_KEY_PATH, 'utf8') : undefined;
 const socketPath = process.env.DB_SOCKET_PATH;
@@ -25,5 +26,14 @@ const redis = process.env.REDIS_URL
     `matjari:${process.env.DB_HOST || '127.0.0.1'}:${process.env.DB_PORT || 3306}:${process.env.DB_NAME}`
   )
   : null;
-const app = createApp({ db, jwtSecret: process.env.JWT_SECRET, corsOrigin: process.env.CORS_ORIGIN || false, productSearch, redis, });
+// Optional dedicated, restricted monitoring account on the same server.
+const monitoringDb = process.env.DB_MONITOR_USER ? mysql.createPool({
+  ...(socketPath && {socketPath}), host:process.env.DB_HOST || '127.0.0.1',
+  port:Number(process.env.DB_PORT || 3306), user:process.env.DB_MONITOR_USER,
+  password:process.env.DB_MONITOR_PASSWORD, connectionLimit:3, waitForConnections:true,
+  queueLimit:3, connectTimeout:1500, ...(serverPublicKey !== undefined && {serverPublicKey})
+}) : null;
+const monitoring=createMonitoring({monitoringDb,redis});
+monitoring.start();
+const app = createApp({ db, jwtSecret: process.env.JWT_SECRET, corsOrigin: process.env.CORS_ORIGIN || false, productSearch, redis, monitoring });
 app.listen({ port: Number(process.env.PORT || 5000), ...(searchEnabled && { host: '127.0.0.1' }) }, () => console.log(`Matjari API running on port ${process.env.PORT || 5000}`));

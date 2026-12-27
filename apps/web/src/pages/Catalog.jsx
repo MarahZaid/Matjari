@@ -1,6 +1,8 @@
 import { useMarketplace } from "../platform/useMarketplace";
-import { useSearchParams, Link } from "react-router-dom";
-import { SlidersHorizontal } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Tag } from "lucide-react";
+import FilterPanel, { Chips } from "../components/FilterPanel";
+import { Breadcrumb } from "../ui/kit";
 import { categories } from "../data/marketplace";
 import { filterProducts } from "../services/catalog";
 import StoreBrand from "../components/StoreBrand";
@@ -45,198 +47,104 @@ export default function Catalog({ store }) {
         (c) => filterProducts({ store: store.id, category: c }, products).total,
       )
     : categoryOptions;
+  const chips = [
+    query.search && [`“${query.search}”`, () => set("search", "")],
+    query.category && [query.category, () => set("category", "")],
+    !store && query.store && [stores.find(s => s.id === query.store)?.name || "Store", () => set("store", "")],
+    query.currency && [query.currency, () => set("currency", "")],
+    query.min && [`From ${query.min}`, () => set("min", "")],
+    query.max && [`Up to ${query.max}`, () => set("max", "")],
+    query.available && ["In stock", () => set("available", "")],
+  ].filter(Boolean);
   return (
     <div className="container page">
       {store ? (
         <>
-          <div className="breadcrumb">
-            <Link to="/stores">Stores</Link>
-            <span>/</span>
-            {store.name}
-          </div>
+          <Breadcrumb items={[["Stores", "/stores"], [store.name]]} />
           <section className="public-store-hero">
             <div className="public-store-cover">
-              <Image id={store.image} width={1600} alt="" eager />
-              <StoreBrand store={store} heading="h1" />
+              <Image id={store.image} width={1600} alt="" eager category={store.category} />
             </div>
             <div className="public-store-identity">
-              <span className="eyebrow">INDEPENDENT STORE · {store.category}</span>
+              <StoreBrand store={store} heading="h1" />
               <p>{store.description}</p>
+              <div className="store-facts"><span><Tag size={16} aria-hidden="true" />Category: <strong>{store.category}</strong></span></div>
             </div>
           </section>
         </>
       ) : (
         <div className="page-heading">
-          <span className="eyebrow">THE MARKETPLACE</span>
-          <h1>Find your next favorite.</h1>
-          <p>Thoughtful finds from independent stores. All in one place.</p>
+          <h1>{query.search ? `Results for “${query.search}”` : "All products"}</h1>
         </div>
       )}
       <div className="catalog-layout">
-        <details className="filter-panel" open>
-          <summary>
-            <SlidersHorizontal size={18} /> Filters
-          </summary>
-          <div className="filter-content">
-            <div className="filter-title">
-              <strong>Refine your discoveries</strong>
-              <button className="plain-button" onClick={() => setParams({})}>
-                Clear filters
-              </button>
-            </div>
-            <fieldset>
-              <legend>Category</legend>
-              <label className="radio-label">
-                <input
-                  type="radio"
-                  name="category"
-                  checked={!query.category}
-                  onChange={() => set("category", "")}
-                />
-                All categories
+        <FilterPanel count={chips.length} onClear={() => setParams({})}>
+          <fieldset>
+            <legend>Category</legend>
+            {["", ...storeCategories].map((c) => (
+              <label className="radio-label" key={c}>
+                <input type="radio" name="category" checked={query.category === c} onChange={() => set("category", c)} />
+                {c || "All categories"}
               </label>
-              {storeCategories.map((c) => (
-                <label className="radio-label" key={c}>
-                  <input
-                    type="radio"
-                    name="category"
-                    checked={query.category === c}
-                    onChange={() => set("category", c)}
-                  />
-                  {c}
-                </label>
-              ))}
-            </fieldset>
-            {!store && (
-              <label className="field">
-                Store
-                <select
-                  value={query.store}
-                  onChange={(e) => set("store", e.target.value)}
-                >
-                  <option value="">All stores</option>
-                  {stores.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            ))}
+          </fieldset>
+          <label className="radio-label">
+            <input type="checkbox" checked={query.available} onChange={(e) => set("available", e.target.checked ? "true" : "")} />
+            In stock only
+          </label>
+          {!store && (
             <label className="field">
-              Currency
-              <select
-                value={query.currency}
-                onChange={(e) => set("currency", e.target.value)}
-              >
-                <option value="">All currencies</option>
-                {["USD", "EUR", "ILS"].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
+              Store
+              <select value={query.store} onChange={(e) => set("store", e.target.value)}>
+                <option value="">All stores</option>
+                {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
-            <fieldset>
-              <legend>Price range</legend>
-              <div className="price-inputs">
-                <label>
-                  Min
-                  <input
-                    aria-label="Minimum price"
-                    type="number"
-                    min="0"
-                    value={query.min}
-                    onChange={(e) => set("min", e.target.value)}
-                    placeholder="0"
-                  />
-                </label>
-                <span>–</span>
-                <label>
-                  Max
-                  <input
-                    aria-label="Maximum price"
-                    type="number"
-                    min="0"
-                    value={query.max}
-                    onChange={(e) => set("max", e.target.value)}
-                    placeholder="Any"
-                  />
-                </label>
-              </div>
-              <small>
-                Prices use each product’s original currency. Select a currency
-                for direct comparisons.
-              </small>
-            </fieldset>
-            <label className="radio-label">
-              <input
-                type="checkbox"
-                checked={query.available}
-                onChange={(e) =>
-                  set("available", e.target.checked ? "true" : "")
-                }
-              />
-              In stock only
-            </label>
-          </div>
-        </details>
-        <section className="catalog-results" aria-label="Products">
+          )}
+          <label className="field">
+            Currency
+            <select value={query.currency} onChange={(e) => set("currency", e.target.value)}>
+              <option value="">Any currency</option>
+              {["USD", "EUR", "ILS"].map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <fieldset>
+            <legend>Price</legend>
+            <div className="price-inputs">
+              <label>Minimum<input aria-label="Minimum price" type="number" min="0" value={query.min} onChange={(e) => set("min", e.target.value)} placeholder="0" /></label>
+              <span>–</span>
+              <label>Maximum<input aria-label="Maximum price" type="number" min="0" value={query.max} onChange={(e) => set("max", e.target.value)} placeholder="Any" /></label>
+            </div>
+            {!query.currency && <small>Each product keeps its own currency. Choose one to compare prices.</small>}
+          </fieldset>
+        </FilterPanel>
+        <section aria-label="Products">
           <div className="catalog-toolbar">
-            <SearchBar
-              value={query.search}
-              onChange={(v) => set("search", v)}
-              placeholder={store ? "Search this store…" : "Search products…"}
-            />
+            <SearchBar value={query.search} onChange={(v) => set("search", v)} placeholder={store ? "Search this store…" : "Search products…"} />
             <label className="sort-label">
               Sort by
-              <select
-                aria-label="Sort products"
-                value={query.sort}
-                onChange={(e) => set("sort", e.target.value)}
-              >
+              <select aria-label="Sort products" value={query.sort} onChange={(e) => set("sort", e.target.value)}>
                 <option value="featured">Featured</option>
-                <option value="name">Name: A to Z</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
+                <option value="name">Name A–Z</option>
+                <option value="price-asc">Price low to high</option>
+                <option value="price-desc">Price high to low</option>
               </select>
             </label>
           </div>
+          <Chips items={chips} />
           <div className="results-count">
-            <span>
-              <strong>{total}</strong> products to discover
-              {store ? ` at ${store.name}` : ""}
-            </span>
-            <span>
-              Page {currentPage} of {Math.max(1, pages)}
-            </span>
+            <span><strong>{total}</strong> {total === 1 ? "product" : "products"}</span>
+            {pages > 1 && <span>Page {currentPage} of {pages}</span>}
           </div>
           {query.sort.startsWith("price") && !query.currency && (
-            <p className="filter-note">
-              Prices sorted within each currency: EUR, ILS, USD.
-            </p>
+            <p className="filter-note">Prices are sorted within each currency: EUR, ILS, USD.</p>
           )}
-          {items.length ? (
-            <ProductGrid products={items} />
-          ) : (
-            <EmptyState
-              title={
-                store
-                  ? "No finds in this corner of the store"
-                  : "No matching products"
-              }
-            >
-              <button
-                className="button secondary"
-                onClick={() => setParams({})}
-              >
-                Clear filters
-              </button>
-            </EmptyState>
+          {items.length ? <ProductGrid products={items} beside /> : (
+            chips.length ? <EmptyState title="No products found" message="Try a different search or remove a filter.">
+              <button onClick={() => setParams({})}>Clear filters</button>
+            </EmptyState> : <EmptyState title="No products yet" message={store ? `${store.name} has not listed anything yet.` : "Products appear here as soon as a store lists them."} />
           )}
-          <Pagination
-            page={currentPage}
-            pages={Math.max(1, pages)}
-            onChange={(p) => set("page", String(p))}
-          />
+          <Pagination page={currentPage} pages={Math.max(1, pages)} onChange={(p) => set("page", String(p))} />
         </section>
       </div>
     </div>

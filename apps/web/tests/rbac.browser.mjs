@@ -8,7 +8,8 @@ const errors = [];
 page.on('pageerror',e=>errors.push(e.message));
 let checks = 0;
 const check = name => { checks++; console.log('PASS ' + name); };
-const go = async path => { await page.goto(base+path); await page.waitForTimeout(250); };
+const go = async path => { await page.goto(base+path,{waitUntil:'domcontentloaded'}); await page.locator('h1, .empty-state h2').first().waitFor(); await page.waitForTimeout(150); };
+await page.route('https://images.unsplash.com/**', route => route.abort());
 const stored = () => page.evaluate(()=>JSON.parse(localStorage.getItem('matjari-demo-v1')).data);
 async function login(id='c1') {
   await page.getByLabel('Choose a demo account').selectOption(id);

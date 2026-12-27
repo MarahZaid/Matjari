@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { imageKey, primaryImageColumn, productImage } from './product-image.js';
 import { readRelevanceCursor, relevancePage, SearchUnavailable } from './search/relevance.js';
 
 const productSorts = new Map([
@@ -7,7 +8,8 @@ const productSorts = new Map([
   ['price-asc', ['price', 'ASC', 'DECIMAL(13,2)']],
   ['price-desc', ['price', 'DESC', 'DECIMAL(13,2)']],
 ]);
-const productKeys = new Set(['q', 'categoryId', 'availability', 'currency', 'minPrice', 'maxPrice', 'sort']);
+const countLimit = 1000, countTime = 300;
+const productKeys = new Set(['q', 'categoryId', 'storeCategoryId', 'availability', 'currency', 'minPrice', 'maxPrice', 'sort']);
 const availability = `CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
   WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END`;
 const storeJoin = "JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'";
@@ -73,7 +75,7 @@ function pageOptions(query, slug, categories, engine) {
   }
   const sort = categories ? 'name-asc' : query.sort ?? 'newest';
   const q = query.q?.trim() || null;
-  const { categoryId = null, availability: stock = null, currency = null } = query;
+  const { categoryId = null, storeCategoryId = null, availability: stock = null, currency = null } = query;
   const minPrice = price(query.minPrice);
   const maxPrice = price(query.maxPrice);
   const limit = query.limit ?? '20';
@@ -82,6 +84,7 @@ function pageOptions(query, slug, categories, engine) {
   if ((!order && !relevance) || (relevance && !q) || !/^(?:[1-9]\d?|100)$/.test(limit)
     || (q && !validText(q, 100))
     || (categoryId !== null && categoryId !== 'none' && !validId(categoryId))
+    || (storeCategoryId !== null && (slug !== null || !validId(storeCategoryId)))
     || (stock !== null && !states.includes(stock))
     || (currency !== null && !/^[A-Z]{3}$/.test(currency))
     || (query.minPrice !== undefined && minPrice === null)
@@ -89,13 +92,13 @@ function pageOptions(query, slug, categories, engine) {
     || ((minPrice || maxPrice || sort.startsWith('price-')) && currency === null)
     || (minPrice && maxPrice && BigInt(minPrice.replace('.', '')) > BigInt(maxPrice.replace('.', '')))) return null;
   const fingerprint = createHash('sha256').update(JSON.stringify([
-    categories ? 'categories' : 'products', slug, sort, q, categoryId, stock, currency, minPrice, maxPrice,
+    categories ? 'categories' : 'products', slug, sort, q, categoryId, stock, currency, minPrice, maxPrice, ...(storeCategoryId === null ? [] : [storeCategoryId]),
   ])).digest('base64url');
   const after = query.cursor === undefined ? null : relevance
     ? (engine ? readRelevanceCursor(query.cursor, engine.secret, fingerprint) : null)
     : decodeCursor(query.cursor, fingerprint, sort, categories);
   if (query.cursor !== undefined && !after) return null;
-  return { q, categoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), order, after, fingerprint, relevance };
+  return { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), order, after, fingerprint, relevance };
 }
 
 function keyset(alias, { order: [column, direction, type], after }, filters, params) {
@@ -111,7 +114,11 @@ function orderBy(alias, [column, direction]) {
   return `${alias}.${column} ${direction}, ${alias}.id ${direction}`;
 }
 
-function productFilters({ categoryId, stock, currency, minPrice, maxPrice }, filters, params) {
+function productFilters({ categoryId, storeCategoryId, stock, currency, minPrice, maxPrice }, filters, params) {
+  if (storeCategoryId !== null) {
+    filters.push(`s.store_category_id = ${unsigned}`);
+    params.push(storeCategoryId);
+  }
   if (categoryId === 'none') filters.push('p.category_id IS NULL');
   else if (categoryId !== null) {
     filters.push(`c.id = ${unsigned}`);
@@ -165,11 +172,38 @@ async function hydrateSearch(db, slug, store, options, hits) {
   SELECT CAST(page.id AS CHAR) AS id, CAST(page.tenant_id AS CHAR) AS tenantId,
     CAST(page.store_id AS CHAR) AS storeId, page.searchRevision, page.name, CAST(page.price AS CHAR) AS price, page.currency,
     page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName, page.availability,
-    (SELECT CAST(m.id AS CHAR) FROM product_media m WHERE ${mediaScope('page')}
-      ORDER BY m.position LIMIT 1) AS primaryImageId
+    ${primaryImageColumn('page')}
   FROM ${store ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'}`, params);
   if (store && !rows.length) return null;
   return rows.filter(row => row.id !== null);
+}
+
+function textFilter(q, filters, params) {
+  if (!q) return;
+  const pattern = `%${q.replace(/[!%_]/g, '!$&')}%`;
+  filters.push("(p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')");
+  params.push(pattern, pattern);
+}
+
+// An exact total, or none. The row and time limits keep the cost small on large catalogues.
+async function countProducts(db, slug, options) {
+  const filters = ['p.active = 1'];
+  const params = [];
+  if (slug !== null) {
+    filters.push('s.slug = ?');
+    params.push(slug);
+  }
+  textFilter(options.q, filters, params);
+  productFilters(options, filters, params);
+  try {
+    const [[{ total }]] = await db.execute(`SELECT /*+ MAX_EXECUTION_TIME(${countTime}) */ COUNT(*) AS total FROM (
+      SELECT 1 ${productFrom} ${options.categoryId === null ? '' : categoryJoin} ${options.stock === null ? '' : inventoryJoin}
+      WHERE ${filters.join(' AND ')} LIMIT ${countLimit + 1}) matches`, params);
+    return Number(total) <= countLimit ? Number(total) : undefined;
+  } catch (error) {
+    if (error.code === 'ER_QUERY_TIMEOUT') return undefined;
+    throw error;
+  }
 }
 
 function productsPage(slug, options) {
@@ -177,11 +211,7 @@ function productsPage(slug, options) {
   const scoped = slug !== null;
   const filters = ['p.active = 1'];
   const params = scoped ? [slug] : [];
-  if (q) {
-    const pattern = `%${q.replace(/[!%_]/g, '!$&')}%`;
-    filters.push("(p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')");
-    params.push(pattern, pattern);
-  }
+  textFilter(q, filters, params);
   productFilters(options, filters, params);
   keyset('p', options, filters, params);
   params.push(limit + 1);
@@ -198,8 +228,7 @@ function productsPage(slug, options) {
   SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
     page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
     page.availability, ${sortValue} AS sortValue,
-    (SELECT CAST(m.id AS CHAR) FROM product_media m WHERE ${mediaScope('page')}
-      ORDER BY m.position LIMIT 1) AS primaryImageId
+    ${primaryImageColumn('page')}
   FROM ${scoped ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'} ORDER BY ${orderBy('page', order)}`, params];
 }
 
@@ -218,19 +247,17 @@ function categoriesPage(slug, options) {
   FROM eligible_store LEFT JOIN page ON TRUE ORDER BY ${orderBy('page', options.order)}`, params];
 }
 
-const image = (productId, id) => ({ id, url: `/api/products/${productId}/media/${id}` });
-
-function card(row, primaryImageId = row.primaryImageId) {
+function card(row, imageKey = row.primaryImageKey) {
   return {
     id: row.id, name: row.name, price: row.price, currency: row.currency,
     store: { slug: row.storeSlug, name: row.storeName },
     category: row.categoryId === null ? null : { id: row.categoryId, slug: row.categorySlug, name: row.categoryName },
     availability: row.availability,
-    primaryImage: primaryImageId === null ? null : image(row.id, primaryImageId),
+    primaryImage: productImage(row.id, imageKey),
   };
 }
 
-function pageResponse(db, categories = false, engine = null) {
+function pageResponse(db, categories = false, engine = null, event = null) {
   return async (req, res) => {
     const slug = req.params.slug ?? null;
     let options;
@@ -243,6 +270,9 @@ function pageResponse(db, categories = false, engine = null) {
     if (!options || (slug !== null && (!slug || !validText(slug, 190)))) {
       return res.status(400).json({ error: 'Invalid catalogue parameters' });
     }
+    const logPage = async () => {
+      if (req.method === 'GET' && !categories && !req.query.cursor) await event?.(options.q ? 'search' : 'page_view');
+    };
     if (options.relevance) {
       if (!engine) return res.status(503).json({ error: 'Relevance search is temporarily unavailable.' });
       const store = slug === null ? null : await resolveStore(db, slug);
@@ -250,6 +280,7 @@ function pageResponse(db, categories = false, engine = null) {
       try {
         const result = await relevancePage(engine, options, store, hits => hydrateSearch(db, slug, store, options, hits));
         if (!result) return res.status(404).json({ error: 'Store not found' });
+        await logPage();
         return res.json({ products: result.products.map(row => card(row)), nextCursor: result.nextCursor });
       } catch (error) {
         if (error instanceof SearchUnavailable) return res.status(error.status).json({ error: error.message });
@@ -264,35 +295,39 @@ function pageResponse(db, categories = false, engine = null) {
     const nextCursor = last && rows.length > options.limit
       ? encodeCursor(options.fingerprint, last.sortValue, last.id) : null;
     if (categories) return res.json({ categories: page.map(({ id, name, slug }) => ({ id, name, slug })), nextCursor });
-    res.json({ products: page.map(row => card(row)), nextCursor });
+    await logPage();
+    // Later pages keep the total of the first one.
+    const total = options.after ? undefined : nextCursor ? await countProducts(db, slug, options) : page.length;
+    res.json({ products: page.map(row => card(row)), nextCursor, ...(total !== undefined && { total }) });
   };
 }
 
-export function registerPublicCatalogue(app, db, engine) {
+export function registerPublicCatalogue(app, db, engine, event = null) {
   const noStore = (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   };
-  app.get('/api/products', noStore, pageResponse(db, false, engine));
-  app.get('/api/stores/:slug/products', noStore, pageResponse(db, false, engine));
+  app.get('/api/products', noStore, pageResponse(db, false, engine, event));
+  app.get('/api/stores/:slug/products', noStore, pageResponse(db, false, engine, event));
   app.get('/api/stores/:slug/product-categories', noStore, pageResponse(db, true));
   app.get('/api/products/:productId', noStore, async (req, res) => {
     const { productId } = req.params;
     if (!validId(productId)) return res.status(400).json({ error: 'Invalid product ID' });
-    const [rows] = await db.execute(`SELECT CAST(p.id AS CHAR) AS publicId, p.name, CAST(p.price AS CHAR) AS price,
+    const [rows] = await db.execute(`SELECT CAST(p.id AS CHAR) AS publicId, CAST(p.tenant_id AS CHAR) AS eventTenantId, CAST(p.store_id AS CHAR) AS eventStoreId, p.name, CAST(p.price AS CHAR) AS price,
       p.currency, s.slug AS storeSlug, s.name AS storeName, CAST(c.id AS CHAR) AS categoryId,
       c.slug AS categorySlug, c.name AS categoryName, ${availability} AS availability, p.description,
-      CAST(m.id AS CHAR) AS mediaId, m.position
+      ${imageKey('m')} AS mediaKey, m.position
       ${productFrom} ${categoryJoin} ${inventoryJoin}
       LEFT JOIN product_media m ON ${mediaScope('p')}
       WHERE p.id = ${unsigned} AND p.active = 1 ORDER BY m.position`, [productId]);
     if (!rows.length) return res.status(404).json({ error: 'Product not found' });
     const row = rows[0];
+    if (req.method === 'GET') await event?.('product_view', {tenantId:row.eventTenantId, storeId:row.eventStoreId, metadata:{productId}});
     res.json({ product: {
-      ...card({ ...row, id: row.publicId }, row.mediaId),
+      ...card({ ...row, id: row.publicId }, row.mediaKey),
       description: row.description,
-      images: rows.filter(media => media.mediaId !== null).map(media => ({
-        ...image(row.publicId, media.mediaId), position: media.position,
+      images: rows.filter(media => media.mediaKey !== null).map(media => ({
+        ...productImage(row.publicId, media.mediaKey), position: media.position,
       })),
     } });
   });
@@ -303,6 +338,6 @@ export function registerPublicCatalogue(app, db, engine) {
       ${productFrom} JOIN product_media m ON ${mediaScope('p')}
       WHERE p.id = ${unsigned} AND m.id = ${unsigned} AND p.active = 1`, [productId, mediaId]);
     if (!row) return res.status(404).json({ error: 'Image not found' });
-    res.set('Content-Type', 'image/webp').set('X-Content-Type-Options', 'nosniff').end(row.imageData);
+    res.set('Cache-Control', 'public, max-age=300').set('Content-Type', 'image/webp').set('X-Content-Type-Options', 'nosniff').end(row.imageData);
   });
 }

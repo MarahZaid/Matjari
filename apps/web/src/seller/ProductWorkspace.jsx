@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useSeller } from './context.js';
 import { useAuth } from '../auth/context.js';
 import { apiRequest } from '../services/api.js';
-import { priceLabel, sellerProduct, storeScope, validPrice, withQuery } from '../services/products.js';
+import { sellerProduct, storeScope, validPrice, withQuery } from '../services/products.js';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useCursor } from '../services/useCursor.js';
 import { RequestStatus, SellerProductImage } from '../components/ProductControls.jsx';
-import { Badge, Empty, Field, Modal, PageHeading } from './UI.jsx';
+import { useSearchParams } from 'react-router-dom';
+import { Badge, Empty, Field, Modal, PageHeading, Price } from '../ui/kit.jsx';
+import StoreRequired from './StoreRequired.jsx';
+import { ProductThumb } from '../components/ProductThumb.jsx';
 import InventoryWorkspace from './InventoryWorkspace.jsx';
-import './product-workspace.css';
 import { useSellerAction } from './useSellerAction.js';
 import { ActionError, SellerPager } from './ProductFeedback.jsx';
 
@@ -18,16 +20,11 @@ export default function ProductWorkspace({ inventory = false }) {
   const seller = useSeller();
   const { token, session } = useAuth();
   const store = seller.stores.find(row => row.id === seller.storeId && row.tenantId === seller.tenantId);
-  if (!store || seller.loading) return <>
-    <PageHeading title={inventory ? 'Inventory' : 'Products'} />
-    {seller.loading ? <p role="status">Loading stores…</p> : seller.error
-      ? <p role="alert">Unable to load stores. <button onClick={seller.refreshStores}>Retry</button></p>
-      : <Empty text="Select one store in the workspace switcher to continue." />}
-  </>;
+  if (!store || seller.loading) return <><PageHeading title={inventory ? 'Inventory' : 'Products'} /><StoreRequired /></>;
   const actorId = String(session.user.id);
   const scope = storeScope(seller.tenantId, store.id);
   const identity = { actorId, tenantId: seller.tenantId, storeId: store.id };
-  return inventory ? <InventoryWorkspace key={`${actorId}:${scope}`} scope={scope} token={token} identity={identity} />
+  return inventory ? <InventoryWorkspace key={`${actorId}:${scope}`} store={store} scope={scope} token={token} identity={identity} />
     : <Products key={`${actorId}:${scope}`} scope={scope} token={token} store={store} actorId={actorId} />;
 }
 
@@ -36,7 +33,9 @@ function Products({ scope, token, store, actorId }) {
   const [active, setActive] = useState('');
   const [categoryId, setCategory] = useState('');
   const [revision, setRevision] = useState(0);
-  const [dialog, setDialog] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [dialog, setDialog] = useState(() => params.has('add') ? { kind: 'product' } : null);
+  useEffect(() => { if (params.has('add')) setParams({}, { replace: true }); }, [params, setParams]);
   const [notice, setNotice] = useState('');
   const filters = withQuery(`${scope}/products`, { active, categoryId });
   const page = useCursor(filters);
@@ -52,23 +51,22 @@ function Products({ scope, token, store, actorId }) {
     setDialog(null);
   }
   return <>
-    <PageHeading title={`Products · ${store.name}`}>
-      <button className="button secondary" disabled={action.pending || view === 'products'} onClick={() => { setView('products'); setDialog(null); }}>Products</button>
-      <button className="button secondary" disabled={action.pending || view === 'categories'} onClick={() => { setView('categories'); setDialog(null); }}>Categories</button>
+    <PageHeading title="Products" description={`Everything ${store.name} sells`}>
+      <div className="segmented tabs" role="group" aria-label="View">{[['products', 'Products'], ['categories', 'Categories']].map(([value, name]) => <button key={value} aria-pressed={view === value} disabled={action.pending} onClick={() => { setView(value); setDialog(null); }}>{name}</button>)}</div>
       <button className="button" disabled={!categories.data || action.pending} onClick={() => setDialog({ kind: view === 'categories' ? 'category' : 'product' })}>
         {view === 'categories' ? 'Add category' : 'Add product'}
       </button>
     </PageHeading>
     {notice && <p role="status" className="seller-feedback">{notice}</p>}
-    <RequestStatus result={categories} onRetry={() => setRevision(value => value + 1)} />
+    {(categories.error || view === 'categories') && <RequestStatus result={categories} onRetry={() => setRevision(value => value + 1)} />}
     <ActionError error={action.error} />
     {view === 'categories' ? <section className="seller-card seller-table-wrap">
-      {categories.data && (!rows.length ? <Empty text="This store has no product categories." /> : <table>
+      {categories.data && (!rows.length ? <Empty title="No categories yet" text="Categories help shoppers filter this store." /> : <table>
         <thead><tr><th>Name</th><th>Slug</th><th>Actions</th></tr></thead>
-        <tbody>{rows.map(row => <tr key={row.id}><td dir="auto">{row.name}</td><td>{row.slug}</td><td>
-          <button onClick={() => setDialog({ kind: 'category', row })}>Edit</button>{' '}
-          <button onClick={() => setDialog({ kind: 'delete-category', row })}>Delete</button>
-        </td></tr>)}</tbody>
+        <tbody>{rows.map(row => <tr key={row.id}><td dir="auto">{row.name}</td><td className="admin-muted">{row.slug}</td><td><div className="seller-row-actions">
+          <button onClick={() => setDialog({ kind: 'category', row })}>Edit</button>
+          <button className="admin-link-danger" aria-label={`Delete ${row.name}`} onClick={() => setDialog({ kind: 'delete-category', row })}>Delete</button>
+        </div></td></tr>)}</tbody>
       </table>)}
     </section> : <section className="seller-card">
       <div className="seller-filters">
@@ -76,22 +74,22 @@ function Products({ scope, token, store, actorId }) {
         <Field label="Product category"><select value={categoryId} onChange={e => setCategory(e.target.value)}><option value="">All</option><option value="none">Uncategorized</option>{rows.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></Field>
       </div>
       <RequestStatus result={result} onRetry={() => setRevision(value => value + 1)} />
-      {result.data && (!result.data.products.length ? <Empty /> : <div className="seller-table-wrap"><table>
-        <thead><tr>{['Product', 'Category', 'Price', 'Available', 'Status', 'Actions'].map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
+      {result.data && (!result.data.products.length ? <Empty title={active || categoryId ? 'No matching products' : 'No products yet'} text={active || categoryId ? 'Change the filters to see more.' : 'Add your first product, then its photos.'} /> : <div className="seller-table-wrap"><table>
+        <thead><tr>{['Product', 'Category', 'Price', 'Available', 'Status', 'Actions'].map(name => <th key={name} scope="col" className={name === 'Available' ? 'num' : undefined}>{name}</th>)}</tr></thead>
         <tbody>{result.data.products.map(row => <tr key={row.id}>
-          <td><strong dir="auto">{row.name}</strong><small>{row.sku}</small></td>
+          <td><div className="seller-product-cell"><ProductThumb image={row.primaryImage} token={token} /><div><strong dir="auto">{row.name}</strong><small>{row.sku}</small></div></div></td>
           <td>{row.categoryId === null ? 'Uncategorized' : rows.find(category => category.id === row.categoryId)?.name ?? 'Category unavailable'}</td>
-          <td>{priceLabel(row.price, row.currency)}</td><td>{row.inventory?.availableQuantity ?? 'Unavailable'}</td>
+          <td><Price value={row.price} currency={row.currency} /></td><td className="num">{row.inventory ? <span className={row.inventory.availableQuantity ? '' : 'stock unavailable'}>{row.inventory.availableQuantity || 'Out of stock'}</span> : 'Unavailable'}</td>
           <td><Badge>{row.active ? 'active' : 'inactive'}</Badge></td>
-          <td className="product-actions">
+          <td><div className="product-actions">
             <button disabled={!categories.data || action.pending} onClick={() => setDialog({ kind: 'product', row })}>Edit</button>
             <button disabled={action.pending} onClick={() => setDialog({ kind: 'media', row })}>Images</button>
             <button disabled={action.pending} onClick={() => action.run(async () => {
               await apiRequest(sellerProduct(scope, row.id), { token, method: 'PATCH', body: { active: !row.active } });
               refresh(row.active ? 'Product deactivated.' : 'Product activated.');
             })}>{row.active ? 'Deactivate' : 'Activate'}</button>
-            <button disabled={action.pending} onClick={() => setDialog({ kind: 'delete-product', row })}>Delete</button>
-          </td>
+            <button className="admin-link-danger" aria-label={`Delete ${row.name}`} disabled={action.pending} onClick={() => setDialog({ kind: 'delete-product', row })}>Delete</button>
+          </div></td>
         </tr>)}</tbody>
       </table></div>)}
       <SellerPager page={page} result={result} />
@@ -125,8 +123,8 @@ function CategoryForm({ scope, token, row, close, saved }) {
     }}>
       <fieldset disabled={action.pending}>
         <Field label="Name"><input dir="auto" name="name" required defaultValue={row?.name} /></Field>
-        <Field label="Slug"><input name="slug" maxLength={140} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={row?.slug} /></Field>
-        <p>{row ? 'Leave the slug unchanged to preserve it.' : 'Leave the slug blank to generate one.'}</p>
+        <Field label="Address name"><input name="slug" maxLength={140} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={row?.slug} /></Field>
+        <p>{row ? 'Used in links. Leave it unchanged to keep existing links working.' : 'Used in links. Leave it blank to create one from the name.'}</p>
         <button className="button">Save category</button>
       </fieldset>
       <ActionError error={action.error} />
@@ -230,17 +228,17 @@ function ProductForm({ scope, token, row, store, categories, close, saved, creat
 function DeleteRecord({ scope, token, category, row, close, saved }) {
   const action = useSellerAction();
   const path = category ? `${scope}/categories/${row.id}` : sellerProduct(scope, row.id);
-  return <Modal title={`Delete ${category ? 'category' : 'product'}?`} onClose={() => !action.pending && close()}>
-    <p dir="auto">Delete {row.name}?</p>
-    {action.error?.status === 409 ? <p role="alert">{category
+  return <Modal title={`Delete ${category ? 'category' : 'product'}?`} size="narrow" onClose={() => !action.pending && close()}>
+    <p dir="auto"><strong>{row.name}</strong> will be removed from this store.</p>
+    {action.error?.status === 409 ? <p role="alert" className="alert">{category
       ? 'A product still uses this category. Remove the assignment from all products, including inactive products, before deleting.'
       : 'This product has stock, reservations, stock history, or protected references. Review its inventory and deactivate it if you need to hide it.'}</p>
       : <ActionError error={action.error} />}
-    <button className="button secondary" disabled={action.pending} onClick={close}>Cancel</button>{' '}
-    <button className="button" disabled={action.pending} onClick={() => action.run(async () => {
+    <div className="seller-form-actions"><button disabled={action.pending} onClick={close}>Cancel</button>
+    <button className="button danger" disabled={action.pending} onClick={() => action.run(async () => {
       await apiRequest(path, { token, method: 'DELETE' });
       saved(category ? 'Category deleted.' : 'Product deleted.', category);
-    })}>Delete</button>
+    })}>Delete</button></div>
   </Modal>;
 }
 
@@ -278,23 +276,23 @@ function Gallery({ path, token, name, close }) {
     [updated[index], updated[index + offset]] = [updated[index + offset], updated[index]];
     setDraft(updated);
   }
-  return <Modal title={`Images · ${name}`} onClose={() => !action.pending && close()}>
+  return <Modal title={`Images of ${name}`} size="wide" onClose={() => !action.pending && close()}>
     <RequestStatus result={result} onRetry={reload} />
     <ActionError error={action.error} />
     {result.data && <fieldset disabled={action.pending}>
-      <p>{images.length} of 5 images · JPEG, PNG, or WebP up to 5 MiB</p>
+      <p>{images.length} of 5 images. JPEG, PNG or WebP, up to 5 MiB each. The first one is shown in the shop.</p>
       <div className="product-media-grid">
         {order.map((id, index) => {
           const image = images.find(item => item.id === id);
           return <div key={id}>
             <SellerProductImage path={`${path}/${id}`} token={token} revision={revision} alt={`${name}, image ${index + 1}`} />
-            <p>{id === result.data.primaryImageId ? 'Primary · ' : ''}{image.byteLength} bytes</p>
-            <button aria-label={`Move image ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>{' '}
-            <button aria-label={`Move image ${index + 1} down`} disabled={index === order.length - 1} onClick={() => move(index, 1)}>Move down</button>
+            <p>{id === result.data.primaryImageId ? 'Main image, ' : ''}{Math.max(1, Math.round(image.byteLength / 1024)).toLocaleString()} KB</p>
+            <div className="media-actions"><button aria-label={`Move image ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
+            <button aria-label={`Move image ${index + 1} down`} disabled={index === order.length - 1} onClick={() => move(index, 1)}>Move down</button></div>
             <Field label={`Replace image ${index + 1}`}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
               upload(event.target.files[0], id); event.target.value = '';
             }} /></Field>
-            <button onClick={() => window.confirm('Delete this image?') && mutate(`${path}/${id}`, { method: 'DELETE' })}>Delete image</button>
+            <button className="admin-link-danger" onClick={() => window.confirm('Delete this image?') && mutate(`${path}/${id}`, { method: 'DELETE' })}>Delete image</button>
           </div>;
         })}
       </div>

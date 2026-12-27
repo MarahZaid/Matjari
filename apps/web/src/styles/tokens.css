@@ -1,0 +1,66 @@
+/* Matjari design tokens. Components read these variables and never raw colours,
+   so both themes stay in step. Names are shared with the theme contrast test. */
+:root {
+  --font-text: "Inter Variable", system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", system-ui, "Noto Sans Arabic", Arial, sans-serif;
+
+  --navy: #102a56;            /* ink */
+  --muted: #56657e;
+  --page: #f5f7fa;            /* workspace ground */
+  --surface: #ffffff;
+  --sunken: #f0f3f8;          /* wells, table heads, image tiles */
+  --border: #dde4ee;
+  --border-strong: #c0cbdb;
+  --primary: #175cd3;
+  --primary-hover: #104cae;
+  --on-primary: #ffffff;
+  --soft: #e8f0fd;            /* tinted blue */
+  --deep: #102a56;            /* navy panels, in both themes */
+  --on-deep: #ffffff;
+  --on-deep-muted: #c3d3ee;
+
+  --success-bg: #e6f6ee; --success-text: #12664a; --success-border: #b9e3d0;
+  --warning-bg: #fdf3dc; --warning-text: #7a4d00; --warning-border: #f0dcab;
+  --error-bg: #fdeeed;   --error-text: #ad2f2f;   --error-border: #f3cbc9;
+  --toast-bg: #102a56;   --toast-text: #ffffff;
+  --mark: #175cd3;            /* chart ink */
+  --mark-soft: #175cd31f;
+
+  --radius-s: 6px; --radius: 10px; --radius-l: 16px;
+  --shadow: 0 1px 2px #102a560d, 0 1px 1px #102a5608;
+  --shadow-pop: 0 12px 32px #102a5624, 0 2px 6px #102a5614;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2356657e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  --gutter: clamp(16px, 3vw, 40px);
+  --container: 1680px;        /* shop pages, gutters included */
+  --pad: clamp(16px, 2.2vw, 40px); /* workspace pages */
+  --bar: 124px;               /* sticky shop header with its category rail */
+  --text-table: 15px;
+  --good: #175cd3; --bad: #c43d3d; /* open and suspended fills; a pair colour-blind readers can tell apart */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --navy: #e6edf9;
+  --muted: #a5b4cc;
+  --page: #0e1727;
+  --surface: #152135;
+  --sunken: #1c2a42;
+  --border: #2a3b57;
+  --border-strong: #425674;
+  --primary: #8bb7ff;
+  --primary-hover: #a9caff;
+  --on-primary: #0d2247;
+  --soft: #1d3355;
+  --deep: #0a1f45;
+  --success-bg: #143a31; --success-text: #84e0ba; --success-border: #2a6554;
+  --warning-bg: #3a2f1a; --warning-text: #f5cf84; --warning-border: #6d5a33;
+  --error-bg: #432730;   --error-text: #ffb0b5;   --error-border: #74404b;
+  --toast-bg: #dbe8ff;   --toast-text: #102a56;
+  --good: #4d8cf0; --bad: #e0666d;
+  --mark: #6ea3f7;
+  --mark-soft: #6ea3f72b;
+  --shadow: 0 1px 2px #0004;
+  --shadow-pop: 0 16px 40px #0008;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a5b4cc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+@media (min-width: 1440px) { :root { --text-table: 16px; } }

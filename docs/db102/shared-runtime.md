@@ -1,5 +1,7 @@
 # Shared integration runtime on the laptop
 
+> For the full website on the shared database see the [shared deployment runbook](../SHARED_DEPLOYMENT_RUNBOOK.md). This page describes the earlier products and inventory setup with search.
+
 ## Preparation status
 
 This is a separate deployment path for the laptop. Alaa's `matjari_shared` remains authoritative. Migrations 005–010 are already recorded as applied. The existing local Compose project, volumes, index, processes, and environment files are outside the shared runtime. No connection to Alaa, shared process startup, privilege change, backfill, or fixture write is part of preparation.

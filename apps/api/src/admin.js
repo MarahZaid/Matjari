@@ -7,6 +7,7 @@ const paging = q => {
   return pageSize <= 100 ? { page, pageSize, offset: (page - 1) * pageSize } : null;
 };
 const escapeLike = s => s.replace(/[\\%_]/g, '\\$&');
+const productFields = new Set(['name', 'sku', 'description', 'price', 'categoryId', 'active']);
 // Legacy details may contain secrets. Expose only approved values and fields.
 function safeDetails(value, entityType, action) {
   try {
@@ -21,6 +22,22 @@ function safeDetails(value, entityType, action) {
         if (changedFields.length) safe.changedFields = changedFields;
       }
       return safe;
+    }
+    if (entityType === 'product') {
+      const safe = {};
+      if (validId(data.storeId)) safe.storeId = data.storeId;
+      if (action === 'product_updated' && Array.isArray(data.changedFields)) {
+        const changedFields = [...new Set(data.changedFields.filter(field => productFields.has(field)))];
+        if (changedFields.length) safe.changedFields = changedFields;
+      }
+      const numbers = action === 'inventory_adjusted' ? ['quantityDelta', 'beforeOnHand', 'afterOnHand']
+        : action === 'product_created' ? ['initialQuantity'] : [];
+      for (const key of numbers) if (Number.isSafeInteger(data[key])) safe[key] = data[key];
+      return safe;
+    }
+    if (entityType === 'order' && action === 'order_status_changed') {
+      const allowed = ['pending','confirmed','processing','shipped','delivered','cancelled'];
+      return Object.fromEntries(['from','to'].filter(key => allowed.includes(data[key])).map(key => [key,data[key]]));
     }
     const safe = Object.fromEntries(['from', 'to'].filter(k => typeof data[k] === 'string' && ['active','disabled','suspended','owner','seller'].includes(data[k])).map(k => [k, data[k]]));
     if (entityType === 'store' && action === 'store_updated' && Array.isArray(data.fields)) {

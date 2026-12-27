@@ -24,7 +24,7 @@ export function safeDestination(value, role) {
   if (typeof value !== 'string' || !value.startsWith('/') || /[\\\s\u0000-\u001f%]/.test(value) || value.startsWith('//')) return homeFor(role);
   const path = value.split(/[?#]/)[0];
   if (path.split('/').some(segment => segment === '.' || segment === '..')) return homeFor(role);
-  if (routeRole(path) === role || /^\/(?:products(?:\/[^/]+)?|stores(?:\/[^/]+)?)?$/.test(path)) return value;
+  if (routeRole(path) === role || /^\/(?:products(?:\/[^/]+)?|stores(?:\/[^/]+)?|sell)?$/.test(path)) return value;
   return homeFor(role);
 }
 export function access(data, role) {

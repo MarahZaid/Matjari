@@ -4,25 +4,54 @@ import { pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 import express from 'express';
 import { createApp } from '../src/app.js';
+import { createMonitoring } from '../src/monitoring.js';
+import { createRedisServices } from '../src/redis.js';
 import { candidateSearch } from '../src/search/index.js';
 import { uint } from '../src/search/projection.js';
-import { openSharedDb, openSharedElastic, assertSharedElastic, assertSharedAliases } from '../src/search/shared-config.js';
+import { openSharedDb, openSharedMonitorDb, openSharedElastic, assertSharedElastic, assertSharedAliases } from '../src/search/shared-config.js';
 
-export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, catalogueWriteScope = null }) {
-  if (catalogueWriteScope && (!uint(catalogueWriteScope.tenantId) || !uint(catalogueWriteScope.storeId))) {
-    throw new Error('Expected one approved catalogue tenant and store');
-  }
+const approved = scope => !scope || (uint(scope.tenantId) && uint(scope.storeId));
+const inScope = (match, scope) => Boolean(match && scope && match[1] === scope.tenantId && match[2] === scope.storeId);
+const id = '[1-9]\\d*', store = `/tenants/${id}/stores/${id}`;
+// Every write the website uses. Anything not listed stays refused, also with site writes approved.
+// This list only opens the door: sign-in, role, membership and tenant checks still run in the API.
+const siteWrites = [
+  ['POST', '/auth/register'],
+  ['PATCH', '/customer/profile'],
+  ['POST', '/customer/addresses'], ['PUT|DELETE', `/customer/addresses/${id}`], ['PUT', `/customer/addresses/${id}/default`],
+  ['DELETE', '/cart'], ['POST', '/cart/items'], ['PATCH|DELETE', `/cart/items/${id}`],
+  ['POST', '/checkout'], ['POST', `/customer/orders/${id}/cancel`],
+  ['POST', '/merchant/onboarding'], ['POST', `/tenants/${id}/stores`],
+  ['PATCH', store], ['PUT|DELETE', `${store}/cover`], ['PATCH', `${store}/orders/${id}/status`],
+  ['POST', `${store}/categories`], ['PATCH|DELETE', `${store}/categories/${id}`],
+  ['POST', `${store}/products`], ['PATCH|DELETE', `${store}/products/${id}`],
+  ['POST', `${store}/products/${id}/inventory/adjustments`],
+  ['POST', `${store}/products/${id}/media`], ['PATCH', `${store}/products/${id}/media/order`],
+  ['PUT|DELETE', `${store}/products/${id}/media/${id}`],
+  ['PATCH', `/admin/(?:tenants|stores|users)/${id}/status`], ['PUT|DELETE', `/admin/users/${id}/memberships/${id}`],
+].map(([methods, path]) => [methods.split('|'), new RegExp(`^${path}/?$`)]);
+
+export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, catalogueWriteScope = null,
+  storeWriteScope = null, siteWritesApproved = false, redis = null, monitoring = createMonitoring({ redis }) }) {
+  if (!approved(catalogueWriteScope)) throw new Error('Expected one approved catalogue tenant and store');
+  if (!approved(storeWriteScope)) throw new Error('Expected one approved store management tenant and store');
+  if (siteWritesApproved && !redis) throw new Error('Site writes need Redis, so that signing out works');
   const app = express();
+  // Only this machine can connect, so visitors arrive through a local proxy (Tailscale Serve).
+  // Without this they would all share one address and one sign-in limit.
+  app.set('trust proxy', 'loopback');
   app.use('/api', (req, res, next) => {
     const reads = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
     const login = req.method === 'POST' && req.path === '/auth/login';
     const catalogue = /^\/tenants\/([1-9]\d*)\/stores\/([1-9]\d*)\/(categories|products)(?:\/|$)/.exec(req.path);
-    const approvedStore = catalogueWriteScope && catalogue &&
-      catalogue[1] === catalogueWriteScope.tenantId && catalogue[2] === catalogueWriteScope.storeId;
-    if (reads || login || approvedStore) return next();
+    const logout = redis && req.method === 'POST' && req.path === '/auth/logout';
+    const management = (req.method === 'PATCH' ? /^\/tenants\/([1-9]\d*)\/stores\/([1-9]\d*)\/?$/ :
+      ['PUT', 'DELETE'].includes(req.method) ? /^\/tenants\/([1-9]\d*)\/stores\/([1-9]\d*)\/cover\/?$/ : null)?.exec(req.path);
+    if (reads || login || logout || inScope(catalogue, catalogueWriteScope) || inScope(management, storeWriteScope) ||
+        (siteWritesApproved && siteWrites.some(([methods, path]) => methods.includes(req.method) && path.test(req.path)))) return next();
     res.status(403).json({ error: 'Shared deployment write is disabled' });
   });
-  app.use(createApp({ db, jwtSecret, productSearch, searchOutbox: true, logError(error) {
+  app.use(createApp({ db, jwtSecret, productSearch, redis, monitoring, searchOutbox: true, publicEventsEnabled: siteWritesApproved, logError(error) {
     const code = typeof error.code === 'string' && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'UNKNOWN';
     console.error('Shared API request failed', code);
   } }));
@@ -32,8 +61,28 @@ export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, 
   return app;
 }
 
+// One approved tenant and store for a separately approved kind of write.
+export function writeScope(env, kind) {
+  if (env[`SHARED_${kind}_WRITES_APPROVED`] !== '1') return null;
+  const scope = { tenantId: env[`SHARED_${kind}_WRITE_TENANT_ID`], storeId: env[`SHARED_${kind}_WRITE_STORE_ID`] };
+  if (!approved(scope)) throw new Error('Shared writes require an explicit tenant and store scope');
+  return scope;
+}
+
+// Sessions live in Redis: it must be private to this machine and ask for a password.
+export function sharedRedisUrl(value) {
+  const url = new URL(value);
+  if (url.protocol !== 'redis:' || !['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname) || url.password.length < 24) {
+    throw new Error('Expected a loopback Redis with a strong password');
+  }
+  return value;
+}
+
 async function main(env) {
   let db;
+  let monitorDb;
+  let monitoring;
+  let redis;
   let client;
   let server;
   try {
@@ -43,12 +92,14 @@ async function main(env) {
     await access(join(webRoot, 'index.html'));
     if ((env.SHARED_JWT_SECRET?.length ?? 0) < 32) throw new Error('Expected a dedicated shared JWT secret');
     if (!['0', '1'].includes(env.SHARED_PRODUCT_SEARCH_ENABLED)) throw new Error('Explicit shared search mode is required');
-    const catalogueWriteScope = env.SHARED_CATALOGUE_WRITES_APPROVED === '1' ? {
-      tenantId: env.SHARED_CATALOGUE_WRITE_TENANT_ID, storeId: env.SHARED_CATALOGUE_WRITE_STORE_ID,
-    } : null;
-    if (catalogueWriteScope && (!uint(catalogueWriteScope.tenantId) || !uint(catalogueWriteScope.storeId))) {
-      throw new Error('Catalogue writes require an explicit tenant and store scope');
-    }
+    const catalogueWriteScope = writeScope(env, 'CATALOGUE');
+    const storeWriteScope = writeScope(env, 'STORE');
+    const siteWritesApproved = env.SHARED_SITE_WRITES_APPROVED === '1';
+    if (env.SHARED_REDIS_URL) {
+      redis = await createRedisServices(sharedRedisUrl(env.SHARED_REDIS_URL),
+        `matjari:${env.SHARED_DB_IP}:${env.SHARED_DB_PORT ?? 3306}:matjari_shared`);
+      if (!await redis.ping()) throw new Error('Shared Redis is unavailable');
+    } else if (siteWritesApproved) throw new Error('Site writes need Redis, so that signing out works');
     let productSearch = null;
     if (env.SHARED_PRODUCT_SEARCH_ENABLED === '1') {
       if ((env.SHARED_SEARCH_CURSOR_SECRET?.length ?? 0) < 32) throw new Error('Expected a dedicated shared cursor secret');
@@ -57,17 +108,21 @@ async function main(env) {
       await assertSharedAliases(client);
       productSearch = candidateSearch(client, env.SHARED_SEARCH_CURSOR_SECRET);
     }
-    db = await openSharedDb(env, 'api');
-    if (catalogueWriteScope) {
+    db = await openSharedDb(env, 'api', { connectionLimit: siteWritesApproved ? 10 : 3 });
+    if (env.SHARED_DB_MONITOR_ACCOUNT) monitorDb = await openSharedMonitorDb(env);
+    monitoring = createMonitoring({ monitoringDb: monitorDb ?? null, redis: redis ?? null });
+    for (const scope of [catalogueWriteScope, storeWriteScope].filter(Boolean)) {
       const [stores] = await db.execute(`SELECT s.id FROM stores s
         JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'
         WHERE s.tenant_id = ? AND s.id = ? AND s.status = 'active'`,
-      [catalogueWriteScope.tenantId, catalogueWriteScope.storeId]);
-      if (stores.length !== 1) throw new Error('Approved catalogue store is unavailable');
+      [scope.tenantId, scope.storeId]);
+      if (stores.length !== 1) throw new Error('Approved store is unavailable');
     }
-    server = createSharedApp({ db, jwtSecret: env.SHARED_JWT_SECRET, productSearch, webRoot, catalogueWriteScope })
+    server = createSharedApp({ db, jwtSecret: env.SHARED_JWT_SECRET, productSearch, webRoot, catalogueWriteScope,
+      storeWriteScope, siteWritesApproved, redis, monitoring })
       .listen(15000, '127.0.0.1');
     await once(server, 'listening');
+    monitoring.start();
     console.log('Shared API and website listening on 127.0.0.1:15000');
     for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
     await once(server, 'close');
@@ -77,7 +132,9 @@ async function main(env) {
     process.exitCode = 1;
   } finally {
     server?.close();
-    await Promise.allSettled([client?.close(), db?.end()]);
+    monitoring?.stop();
+    redis?.close();
+    await Promise.allSettled([client?.close(), db?.end(), monitorDb?.end()]);
   }
 }
 

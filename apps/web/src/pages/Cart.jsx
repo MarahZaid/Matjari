@@ -12,19 +12,17 @@ export default function Cart() {
   return (
     <div className="container page">
       <div className="page-heading">
-        <span className="eyebrow">YOUR GOOD FINDS</span>
         <h1>
-          Your shopping bag<span className="heading-count">{count}</span>
+          Your cart<span className="heading-count">{count}</span>
         </h1>
-        <p>A little closer to your next everyday favorites.</p>
       </div>
       {!items.length ? (
-        <EmptyState
-          title="Your next favorite is out there."
-          message="Your bag is empty. Explore our independent stores and find something that feels like you."
+        <EmptyState heading="h1"
+          title="Your cart is empty"
+          message="Add something from any store and it will wait for you here."
         >
           <Link className="button" to="/products">
-            Start exploring <ShoppingBag size={18} />
+            Browse products <ShoppingBag size={18} />
           </Link>
         </EmptyState>
       ) : (
@@ -37,7 +35,7 @@ export default function Cart() {
                 return (
                   <article className="cart-item" key={p.id}>
                     <Link to={`/products/${p.id}`} className="cart-image">
-                      <Image id={p.image} alt={p.name} width={300} />
+                      <Image id={p.image} alt={p.name} width={300} category={p.category} />
                     </Link>
                     <div className="cart-item-copy">
                       <Link
@@ -83,9 +81,9 @@ export default function Cart() {
             </Link>
           </div>
           <aside className="cart-summary">
-            <h2>Your bag at a glance</h2>
+            <h2>Order summary</h2>
             <p>
-              {count} {count === 1 ? "item" : "items"} from independent stores
+              {count} {count === 1 ? "item" : "items"} in your cart
             </p>
             <div className="totals">
               {Object.entries(totals).map(([currency, total]) => (
@@ -105,7 +103,7 @@ export default function Cart() {
             </div>
             <Link className="button" to="/checkout" aria-describedby="checkout-note">Continue to demo checkout</Link>
             <small id="checkout-note">
-              No payment will be collected. Your bag is saved on this device
+              No payment will be collected. Your cart is saved on this device
               when browser storage is available.
             </small>
           </aside>

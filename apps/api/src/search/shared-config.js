@@ -9,7 +9,7 @@ function requireValue(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const roles = ['api', 'worker', 'rebuild', 'maintenance'];
+const roles = ['api', 'worker', 'rebuild', 'maintenance', 'monitor'];
 const hostName = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
 export function sharedDbConfig(env, role) {
@@ -22,8 +22,12 @@ export function sharedDbConfig(env, role) {
   const port = Number(env.SHARED_DB_PORT ?? '3306');
   const account = env.SHARED_DB_ACCOUNT;
   const interim = env.SHARED_DB_INTERIM_HEBA_APPROVED === '1';
-  const user = interim ? 'heba' : 'matjari_' + role;
-  requireValue(!interim || role !== 'maintenance', 'Interim account cannot run outbox maintenance');
+  // Marah's existing account may serve only the website and its read-only monitoring probe.
+  const interimMarah = env.SHARED_DB_INTERIM_MARAH_APPROVED === '1';
+  requireValue(!(interim && interimMarah), 'Approve one interim account at a time');
+  requireValue(!interimMarah || ['api', 'monitor'].includes(role), 'Interim account is limited to the website');
+  const user = interim ? 'heba' : interimMarah && env.SHARED_DB_ACCOUNT?.startsWith('marah@') ? 'marah' : 'matjari_' + role;
+  requireValue(!interim || !['maintenance', 'monitor'].includes(role), 'Interim account cannot run outbox maintenance or monitoring');
   const hasPassword = Boolean(env.SHARED_DB_PASSWORD) !== Boolean(env.SHARED_DB_PASSWORD_FILE);
   requireValue(Number.isInteger(port) && port > 0 && port <= 65535 &&
     account?.startsWith(user + '@') && account.length > user.length + 1 &&
@@ -40,7 +44,10 @@ export function sharedDbConfig(env, role) {
     'Database trust settings must match the selected transport');
   const routeMode = env.SHARED_DB_ROUTE_MODE ?? 'native';
   requireValue(['native', 'wsl-nat'].includes(routeMode), 'Unexpected Tailscale runtime route mode');
-  return { ip, port, user, account, version: env.SHARED_DB_VERSION, tls, routeMode };
+  // DATETIME values follow the server's clock. Alaa's server is on EET, so the website sets +02:00 (+03:00 in summer).
+  const timezone = env.SHARED_DB_TIMEZONE || 'Z';
+  requireValue(/^(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.test(timezone), 'Expected a UTC offset such as +02:00');
+  return { ip, port, user, account, version: env.SHARED_DB_VERSION, tls, routeMode, role, timezone };
 }
 
 function output(command, args, run) {
@@ -98,24 +105,27 @@ function passwordFromFile(path) {
 export async function assertSharedDb(db, config) {
   const [[row]] = await db.execute(`SELECT DATABASE() AS db, @@hostname AS host, VERSION() AS version,
     CURRENT_USER() AS account, @@session.foreign_key_checks AS fk, @@port AS port`);
-  requireValue(row.db === 'matjari_shared' && row.host?.toLowerCase() === 'alaadere' &&
+  // The monitoring account has no rights on the schema, so it connects without selecting one.
+  const monitor = config.role === 'monitor';
+  requireValue(row.db === (monitor ? null : 'matjari_shared') && row.host?.toLowerCase() === 'alaadere' &&
     row.version?.split(/[-+]/)[0] === config.version && row.account === config.account &&
     Number(row.fk) === 1 && Number(row.port) === config.port, 'Unexpected shared MySQL identity');
   const [[status]] = await db.execute("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
   requireValue(status && Boolean(status.Value) === config.tls, 'Unexpected shared MySQL transport');
+  if (monitor) return;
   await db.execute('SELECT search_revision FROM products LIMIT 0');
   await db.execute('SELECT id, state, lease_token, revision, payload_version FROM product_search_outbox LIMIT 0');
 }
 
-export async function openSharedDb(env, role) {
+export async function openSharedDb(env, role, { connectionLimit = 3 } = {}) {
   const config = sharedDbConfig(env, role);
   const { ip, port, user, tls } = config;
   const password = env.SHARED_DB_PASSWORD_FILE ? passwordFromFile(env.SHARED_DB_PASSWORD_FILE) : env.SHARED_DB_PASSWORD;
   requireValue(password, 'Expected a nonempty MySQL password');
   const pool = mysql.createPool({
-    database: 'matjari_shared', host: tls ? env.SHARED_DB_TLS_NAME : ip,
-    port, user, password, connectTimeout: 5000, connectionLimit: 3,
-    supportBigNumbers: true, bigNumberStrings: true, timezone: 'Z', multipleStatements: false,
+    ...(role !== 'monitor' && { database: 'matjari_shared' }), host: tls ? env.SHARED_DB_TLS_NAME : ip,
+    port, user, password, connectTimeout: 5000, connectionLimit,
+    supportBigNumbers: true, bigNumberStrings: true, timezone: config.timezone, multipleStatements: false,
     stream: () => {
       if (!tls) {
         const verifyRoute = config.routeMode === 'wsl-nat' ? assertWslTailscaleRoute : assertNativeTailscaleRoute;
@@ -143,15 +153,18 @@ export async function openSharedDb(env, role) {
     await pool.end();
     throw error;
   }
-  return {
-    getConnection,
-    execute: async (...args) => {
-      const connection = await getConnection();
-      try { return await connection.execute(...args); }
-      finally { connection.release(); }
-    },
-    end: () => pool.end(),
+  const run = method => async (...args) => {
+    const connection = await getConnection();
+    try { return await connection[method](...args); }
+    finally { connection.release(); }
   };
+  return { getConnection, execute: run('execute'), query: run('query'), end: () => pool.end() };
+}
+
+// Same server, route and identity checks as the API, with the separate monitoring credentials.
+export function openSharedMonitorDb(env) {
+  return openSharedDb({ ...env, SHARED_DB_ACCOUNT: env.SHARED_DB_MONITOR_ACCOUNT,
+    SHARED_DB_PASSWORD: env.SHARED_DB_MONITOR_PASSWORD, SHARED_DB_PASSWORD_FILE: env.SHARED_DB_MONITOR_PASSWORD_FILE }, 'monitor');
 }
 
 export function openSharedElastic(env) {

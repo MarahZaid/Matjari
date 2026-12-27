@@ -2,6 +2,7 @@ import { projectProduct } from './search/projection.js';
 import { lockTenantMembership } from './tenant-lock.js';
 import { withTransaction } from './transaction.js';
 import { registerProductMedia } from './product-media.js';
+import { merchantImage, primaryImageColumn } from './product-image.js';
 import { inventoryBalance, inventoryFor, registerInventory } from './inventory.js';
 
 const storePath = '/api/tenants/:tenantId/stores/:storeId';
@@ -182,7 +183,7 @@ export function registerProducts(app, db, auth, membership, { searchOutbox = fal
     params.push(tenantId, req.user.id, productId === undefined ? Number(limit) + 1 : 1);
 
     const [rows] = await db.execute(
-      `SELECT s.id AS scopedStoreId, ${fields}, ${stockFields}
+      `SELECT s.id AS scopedStoreId, ${fields}, ${stockFields}${productId === undefined ? `, s.status AS storeStatus, ${primaryImageColumn('p')}` : ''}
        FROM tenant_memberships m
        JOIN tenants t ON t.id = m.tenant_id AND t.status = 'active'
        JOIN users u ON u.id = m.user_id AND u.status = 'active'
@@ -204,7 +205,7 @@ export function registerProducts(app, db, auth, membership, { searchOutbox = fal
     const hasMore = page.length > Number(limit);
     if (hasMore) page.pop();
     res.json({
-      products: page.map(row => response(row, tenantId, storeId)),
+      products: page.map(row => ({ ...response(row, tenantId, storeId), primaryImage: merchantImage(row, tenantId, storeId) })),
       nextCursor: hasMore ? page.at(-1).id : null,
     });
   }

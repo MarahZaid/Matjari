@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlatformContext } from './context';
+import { apiMode } from '../services/api';
 import { loadDemo, saveDemo, resetDemo, browserStorage } from './persistence';
 export default function PlatformProvider({ children }) {
   const [initial] = useState(() => loadDemo(browserStorage));
@@ -18,7 +19,8 @@ export default function PlatformProvider({ children }) {
   const [writable, setWritable] = useState(initial.writable);
   const [message, setMessage] = useState(initial.message);
   useEffect(() => {
-    if (!writable) return;
+    // The live site never uses the demo records, so it must not write them to the visitor's browser.
+    if (apiMode || !writable) return;
     const saved = saveDemo(browserStorage, data);
     const timer = !saved ? setTimeout(() => setMessage('Browser storage is unavailable. Changes remain in memory until this page closes.'), 0) : null;
     return () => clearTimeout(timer);

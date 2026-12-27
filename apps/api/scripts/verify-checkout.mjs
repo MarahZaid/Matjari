@@ -176,6 +176,8 @@ async function cleanup() {
                 [tenantId]
             );
             for (const table of [
+                'events',
+                'audit_logs',
                 'inventory_movements',
                 'inventory',
                 'products',

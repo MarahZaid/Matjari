@@ -8,8 +8,8 @@ import { defaultRange, loadAnalytics, rangeError } from '../src/admin/analytics.
 
 const range = { from: '2024-02-28', to: '2024-03-01' };
 
-test('default includes 30 UTC calendar days across a year boundary', () => {
-  assert.deepEqual(defaultRange(Date.parse('2025-01-05T00:01:00Z')), {
+test('default includes 30 calendar days of the user across a year boundary', () => {
+  assert.deepEqual(defaultRange(new Date(2025, 0, 5, 0, 1).getTime()), {
     from: '2024-12-07', to: '2025-01-05'
   });
 });

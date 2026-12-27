@@ -1,102 +1,67 @@
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState
-} from 'react';
-
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
 import { shoppingApi } from '../services/shopping.js';
 import { CartContext } from './CartContext';
 
+const units = count => `${count} ${count === 1 ? 'item' : 'items'}`;
+
 export default function LiveCartProvider({ children }) {
     const { token, session } = useAuth();
     const navigate = useNavigate();
-
-    const customer =
-        session?.user?.platformRole === 'customer';
+    const customer = session?.user?.platformRole === 'customer';
 
     const [cart, setCart] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(Boolean(token && customer));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [notice, setNotice] = useState(null);
 
     const lock = useRef(false);
     const revision = useRef(0);
 
-    const refresh = useCallback(async () => {
-        if (!token || !customer) return;
-
-        const current = ++revision.current;
-
-        setLoading(true);
-
-        try {
-            const result = await shoppingApi.cart(token);
-
-            if (revision.current === current) {
-                setCart(result.cart);
-                setError('');
-            }
-        } catch (e) {
-            if (revision.current === current) {
-                setError(e.message);
-            }
-        } finally {
-            if (revision.current === current) {
-                setLoading(false);
-            }
-        }
-    }, [token, customer]);
+    // Publishes only the newest response, and never after unmount.
+    const publish = useCallback((current, outcome) => {
+        if (revision.current !== current) return;
+        if (outcome.cart) setCart(outcome.cart);
+        setError(outcome.error || '');
+        setLoading(false);
+    }, []);
 
     useEffect(() => {
-        refresh();
+        if (!token || !customer) return;
+        const counter = revision, current = ++counter.current;
+        shoppingApi.cart(token).then(result => publish(current, result), e => publish(current, { error: e.message }));
+        return () => { counter.current++; };
+    }, [token, customer, publish]);
 
-        return () => {
-            revision.current++;
-        };
-    }, [refresh]);
+    const refresh = useCallback(async () => {
+        if (!token || !customer) return;
+        const current = ++revision.current;
+        setLoading(true);
+        publish(current, await shoppingApi.cart(token).catch(e => ({ error: e.message })));
+    }, [token, customer, publish]);
 
     useEffect(() => {
         if (!notice) return;
-
-        const timer = setTimeout(
-            () => setNotice(''),
-            3000
-        );
-
+        const timer = setTimeout(() => setNotice(null), notice.problem ? 6000 : 3000);
         return () => clearTimeout(timer);
     }, [notice]);
 
-    const items = (cart?.items || []).map(item => ({
-        ...item,
-        id: item.productId
-    }));
-
-    function quantity(id) {
-        return items.find(
-            item => item.productId === String(id)
-        )?.quantity || 0;
-    }
+    const items = (cart?.items || []).map(item => ({ ...item, id: item.productId }));
+    const quantity = id => items.find(item => item.productId === String(id))?.quantity || 0;
 
     async function mutate(operation, message) {
         if (lock.current) return false;
-
         lock.current = true;
         setBusy(true);
-        setError('');
-
         try {
             await operation();
             await refresh();
-            setNotice(message);
-
+            setNotice({ text: message });
             return true;
         } catch (e) {
-            setError(e.message);
-
+            setNotice({ text: e.message, problem: true });
             return false;
         } finally {
             lock.current = false;
@@ -106,55 +71,31 @@ export default function LiveCartProvider({ children }) {
 
     async function add(id, amount = 1) {
         if (!token) {
-            navigate(
-                '/login?next=' +
-                encodeURIComponent(`/products/${id}`)
-            );
-
+            navigate('/login?next=' + encodeURIComponent(`/products/${id}`));
             return false;
         }
-
         if (!customer) {
-            setError('Customer access required');
+            setNotice({ text: 'Sign in with a customer account to shop.', problem: true });
             return false;
         }
-
-        return mutate(
-            () => shoppingApi.addItem(token, id, amount),
-            'Product added to your shopping bag'
-        );
+        return mutate(() => shoppingApi.addItem(token, id, amount), `${units(amount)} added to your cart`);
     }
 
     async function update(id, amount) {
         if (!token || !customer) return false;
-
         return mutate(
             () => amount === 0
                 ? shoppingApi.removeItem(token, id)
                 : shoppingApi.updateItem(token, id, amount),
-            'Shopping bag updated'
+            amount === 0 ? 'Removed from your cart' : 'Cart updated'
         );
     }
 
     return (
-        <CartContext.Provider value={{
-            cart,
-            items,
-            quantity,
-            add,
-            update,
-            refresh,
-            loading,
-            busy,
-            error
-        }}>
+        <CartContext.Provider value={{ cart, items, quantity, add, update, refresh, loading, busy, error }}>
             {children}
-
-            <div
-                className={`toast ${notice || error ? 'visible' : ''}`}
-                role="status"
-            >
-                {error || notice}
+            <div className={`toast ${notice ? 'visible' : ''} ${notice?.problem ? 'problem' : ''}`} role="status">
+                {notice?.text}
             </div>
         </CartContext.Provider>
     );

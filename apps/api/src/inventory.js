@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { merchantImage, primaryImageColumn } from './product-image.js';
 
 const balanceFields = 'i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity';
 const movementFields = `CAST(im.id AS CHAR) AS id, CAST(im.actor_user_id AS CHAR) AS actorUserId,
@@ -127,7 +128,7 @@ export function registerInventory(app, db, { storePath, productPath, authorize, 
     // Keep filters inside the product join so an empty page retains its store
     // sentinel, even when the store contains products excluded by the filters.
     const [rows] = await db.execute(
-      `SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, ${balanceFields}
+      `SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, ${balanceFields}${isList ? `, s.status AS storeStatus, ${primaryImageColumn('p')}` : ''}
        ${authorizedStore}
        LEFT JOIN (products p LEFT JOIN inventory i
          ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id)
@@ -143,7 +144,10 @@ export function registerInventory(app, db, { storePath, productPath, authorize, 
       return res.json(inventoryItem(rows[0], tenantId, storeId));
     }
     const { entries, nextCursor } = page(rows, limit);
-    res.json({ items: entries.map(row => inventoryItem(row, tenantId, storeId)), nextCursor });
+    res.json({ items: entries.map(row => {
+      const item = inventoryItem(row, tenantId, storeId);
+      return { ...item, product: { ...item.product, primaryImage: merchantImage(row, tenantId, storeId) } };
+    }), nextCursor });
   }
 
   app.get(`${storePath}/inventory`, ...authorize, readInventory);

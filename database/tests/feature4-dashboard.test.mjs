@@ -419,6 +419,8 @@ test('savepoints never commit fixtures and outstanding leases cannot outlive rol
   }), /Unverified account transaction/);
   await assert.rejects(lease.execute('DELETE FROM customer_addresses WHERE customer_id = CAST(? AS UNSIGNED) AND id = CAST(? AS UNSIGNED)', ['6', '20']), { name: 'AbortError' });
   await assert.rejects(db.getConnection(), { name: 'AbortError' });
+  // The only other statement is a table private to this connection, which cannot commit the fixtures.
+  assert.match(controls.shift(), /^CREATE TEMPORARY TABLE product_media \([^;]+\)$/);
   assert.deepEqual(controls, ['SAVEPOINT account_request']);
   assert.deepEqual(fake.cleanup, { rolledBack: true, allTablesEmpty: true });
 });

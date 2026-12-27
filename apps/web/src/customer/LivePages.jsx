@@ -1,309 +1,121 @@
-import {
-    useEffect,
-    useRef,
-    useState
-} from 'react';
-
-import {
-    Link,
-    NavLink,
-    useNavigate,
-    useParams
-} from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
+import { Banknote, ChevronRight, CircleCheck, Info, LogOut, Package, ShoppingBag, Trash2, UserRound } from 'lucide-react';
 
 import { useAuth } from '../auth/context';
 import { useCart } from '../context/CartContext';
-import { apiRequest } from '../services/api.js';
 import { shoppingApi } from '../services/shopping.js';
-
+import { publicProduct, publicStore } from '../services/products.js';
+import { EmptyState, Quantity } from '../components/Marketplace.jsx';
+import { Monogram } from '../components/StoreBrand.jsx';
+import { ProductThumb } from '../components/ProductThumb.jsx';
+import { Badge, Breadcrumb, Modal, OrderTimeline, Price } from '../ui/kit.jsx';
+import { day, dayTime, orderStatuses, readable } from '../ui/labels.js';
+import RemoteStatus from './RemoteStatus.jsx';
+import { useRemote } from './useRemote.js';
 import ApiAccount from './ApiAccount.jsx';
-import './customer.css';
 
-const statuses = [
-    'pending',
-    'confirmed',
-    'processing',
-    'shipped',
-    'delivered',
-    'cancelled'
-];
+const amount = (value, currency) => `${value} ${currency}`;
 
-const amount = (value, currency) =>
-    `${value} ${currency}`;
-
-export function useRemote(path, token, revision = 0) {
-    const key = JSON.stringify([path, token, revision]);
-
-    const [result, setResult] = useState(null);
-
-    useEffect(() => {
-        if (!path || !token) return;
-
-        const controller = new AbortController();
-
-        apiRequest(path, {
-            token,
-            signal: controller.signal
-        })
-            .then(data => {
-                if (!controller.signal.aborted) {
-                    setResult({ key, data });
-                }
-            })
-            .catch(error => {
-                if (!controller.signal.aborted) {
-                    setResult({ key, error: error.message });
-                }
-            });
-
-        return () => controller.abort();
-    }, [path, token, key]);
-
-    return result?.key === key
-        ? result
-        : { loading: Boolean(path && token) };
-}
-
-export function RemoteStatus({ result }) {
-    if (result.loading) {
-        return <p role="status">Loading…</p>;
-    }
-
-    if (result.error) {
-        return (
-            <p className="customer-error" role="alert">
-                {result.error}
-            </p>
-        );
-    }
-
-    return null;
-}
-
-function Frame({ title, children }) {
-    return (
-        <div className="container page customer-page">
-            <span className="eyebrow">MATJARI · CUSTOMER</span>
-
-            <h1>{title}</h1>
-
-            <nav className="customer-nav">
-                <NavLink to="/account" end>
-                    My account
-                </NavLink>
-
-                <NavLink to="/account/orders">
-                    My orders
-                </NavLink>
-
-                <NavLink to="/cart">
-                    Shopping bag
-                </NavLink>
+function AccountFrame({ title, breadcrumb, children }) {
+    const { signOut } = useAuth();
+    const navigate = useNavigate();
+    return <div className="container page customer-page">
+        {breadcrumb && <Breadcrumb items={breadcrumb} />}
+        <h1>{title}</h1>
+        <div className="customer-shell">
+            <nav className="customer-nav" aria-label="Customer">
+                <NavLink to="/account" end><UserRound size={18} />Profile and addresses</NavLink>
+                <NavLink to="/account/orders"><Package size={18} />Orders</NavLink>
+                <button onClick={() => { signOut(); navigate('/login', { replace: true }); }}><LogOut size={18} />Sign out</button>
             </nav>
-
-            {children}
+            <div>{children}</div>
         </div>
-    );
+    </div>;
 }
 
 export function LiveAccount() {
-    const { signOut } = useAuth();
-    const navigate = useNavigate();
-
-    return (
-        <Frame title="Your account">
-            <ApiAccount />
-
-            <button
-                className="button secondary"
-                onClick={async () => {
-                    await signOut();
-                    navigate('/login');
-                }}
-            >
-                Sign out
-            </button>
-        </Frame>
-    );
+    return <AccountFrame title="Your account"><ApiAccount /></AccountFrame>;
 }
 
-// SHOPPING CART
+// CART
 
-function CartSummary({ cart }) {
-    return (
-        <section className="customer-card">
-            <h2>Order summary</h2>
+function CartLine({ item }) {
+    const { update, busy } = useCart();
+    const product = publicProduct(item.productId);
+    return <article className="cart-item">
+        <Link className="cart-image" to={product} tabIndex={-1} aria-hidden="true"><ProductThumb image={item.primaryImage} /></Link>
+        <div>
+            <h3><Link to={product} dir="auto">{item.name}</Link></h3>
+            <p>{amount(item.unitPrice, item.currency)} each</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <Quantity value={item.quantity} busy={busy} max={item.purchasable ? item.availableQuantity : 0} onChange={next => update(item.productId, next)} />
+                <button className="plain-button remove" disabled={busy} aria-label={`Remove ${item.name}`} onClick={() => update(item.productId, 0)}><Trash2 size={15} />Remove</button>
+            </div>
+        </div>
+        <div className="cart-item-end"><strong><Price value={item.lineTotal} currency={item.currency} /></strong></div>
+        {!item.purchasable && <p className="customer-error" role="alert">{item.availableQuantity > 0 ? `Only ${item.availableQuantity} left. Lower the quantity to continue.` : 'This product is no longer available. Remove it to continue.'}</p>}
+    </article>;
+}
 
-            {(cart?.totals || []).map(total => (
-                <p key={total.currency}>
-                    Subtotal ({total.currency}):
-                    {' '}
-                    <strong>
-                        {amount(total.amount, total.currency)}
-                    </strong>
-                </p>
-            ))}
+const byStore = items => [...items.reduce((groups, item) => {
+    const key = `${item.storeId}:${item.currency}`;
+    return groups.set(key, [...(groups.get(key) || []), item]);
+}, new Map()).entries()];
 
-            <p>Shipping: Free</p>
+function Totals({ cart }) {
+    return <dl className="totals-list">
+        {(cart?.totals || []).map(total => <div key={total.currency}><dt>Subtotal ({total.currency})</dt><dd>{amount(total.amount, total.currency)}</dd></div>)}
+        <div><dt>Shipping</dt><dd>Free</dd></div>
+        {(cart?.totals || []).map(total => <div className="grand" key={total.currency}><dt>Total</dt><dd>{amount(total.amount, total.currency)}</dd></div>)}
+    </dl>;
+}
 
-            <p>
-                Separate orders are created for each
-                store and currency.
-            </p>
-        </section>
-    );
+function SplitNote({ count }) {
+    return count > 1 && <div className="checkout-info"><Info size={18} aria-hidden="true" /><p>You will get {count} orders, one for each store and currency.</p></div>;
+}
+
+function CartStore({ lines }) {
+    const store = { id: lines[0].storeId, name: lines[0].storeName };
+    return <section className="cart-store"><h2><Monogram store={store} className="monogram" /><Link to={publicStore(lines[0].storeSlug)}>{store.name}</Link></h2>{lines.map(item => <CartLine item={item} key={item.productId} />)}</section>;
 }
 
 export function LiveCart() {
-    const {
-        cart,
-        items,
-        update,
-        refresh,
-        busy,
-        loading,
-        error
-    } = useCart();
-
-    return (
-        <Frame title="Your shopping bag">
-            {loading && <p role="status">Loading bag…</p>}
-
-            {error && <p role="alert">{error}</p>}
-
-            <button
-                className="button secondary"
-                disabled={loading || busy}
-                onClick={refresh}
-            >
-                Refresh bag
-            </button>
-
-            {!items.length && !loading && !error ? (
-                <section className="customer-card">
-                    <h2>Your bag is empty</h2>
-
-                    <Link className="button" to="/products">
-                        Explore products
-                    </Link>
-                </section>
-            ) : (
-                <div className="cart-layout">
-                    <div className="cart-items">
-                        {items.map(item => (
-                            <article
-                                className="customer-card"
-                                key={item.productId}
-                            >
-                                <Link to={`/stores/${item.storeSlug}`}>
-                                    {item.storeName}
-                                </Link>
-
-                                <h3>
-                                    <Link to={`/products/${item.productId}`}>
-                                        {item.name}
-                                    </Link>
-                                </h3>
-
-                                <p>
-                                    {amount(item.unitPrice, item.currency)}
-                                    {' '}each
-                                </p>
-
-                                <p>
-                                    Quantity: {item.quantity}
-                                </p>
-
-                                <button
-                                    disabled={busy}
-                                    onClick={() => update(
-                                        item.productId,
-                                        item.quantity - 1
-                                    )}
-                                >
-                                    −
-                                </button>
-
-                                <button
-                                    disabled={
-                                        busy ||
-                                        !item.purchasable ||
-                                        item.quantity >= item.availableQuantity
-                                    }
-                                    onClick={() => update(
-                                        item.productId,
-                                        item.quantity + 1
-                                    )}
-                                >
-                                    +
-                                </button>
-
-                                <button
-                                    className="plain-button remove"
-                                    disabled={busy}
-                                    onClick={() => update(item.productId, 0)}
-                                >
-                                    Remove
-                                </button>
-
-                                <p>
-                                    <strong>
-                                        {amount(item.lineTotal, item.currency)}
-                                    </strong>
-                                </p>
-
-                                {!item.purchasable && (
-                                    <p role="alert">
-                                        Product or requested quantity
-                                        is no longer available.
-                                    </p>
-                                )}
-                            </article>
-                        ))}
-                    </div>
-
-                    <aside className="cart-summary">
-                        <CartSummary cart={cart} />
-
-                        {cart?.canCheckout && !busy && (
-                            <Link
-                                className="button"
-                                to="/checkout"
-                            >
-                                Continue to checkout
-                            </Link>
-                        )}
-
-                        <Link to="/products">
-                            Continue shopping
-                        </Link>
-                    </aside>
-                </div>
-            )}
-        </Frame>
-    );
+    const { cart, items, refresh, loading, error } = useCart();
+    const groups = byStore(items);
+    if (!cart && loading) return <div className="container page"><h1>Your cart</h1><p role="status">Loading cart…</p></div>;
+    if (!items.length && !error) return <div className="container page"><EmptyState heading="h1" title="Your cart is empty" message="Add something from any store and it will wait for you here."><Link className="button" to="/products">Browse products</Link></EmptyState></div>;
+    return <div className="container page">
+        <div className="page-heading"><h1>Your cart<span className="heading-count">{cart?.itemCount ?? ''}</span></h1></div>
+        {error && <div className="alert"><p role="alert">{error}</p><button disabled={loading} onClick={refresh}>Retry</button></div>}
+        {items.length > 0 && <div className="cart-layout">
+            <div>
+                {groups.map(([key, lines]) => <CartStore key={key} lines={lines} />)}
+            </div>
+            <aside className="cart-summary">
+                <h2>Order summary</h2>
+                <Totals cart={cart} />
+                <SplitNote count={groups.length} />
+                {cart.canCheckout ? <Link className="button" to="/checkout">Continue to checkout</Link> : <button className="button" disabled>Fix the items above to continue</button>}
+                <Link className="text-link" to="/products">Continue shopping</Link>
+            </aside>
+        </div>}
+    </div>;
 }
 
-// ATOMIC CHECKOUT
+// CHECKOUT. One idempotency key per attempt: an unresolved attempt is retried with the same key.
 
 export function LiveCheckout() {
     const { token, session } = useAuth();
-    const { cart, refresh } = useCart();
+    const { cart, items, refresh, loading } = useCart();
     const navigate = useNavigate();
-
-    const addresses = useRemote(
-        '/customer/addresses',
-        token
-    );
-
-    const storageKey =
-        `matjari-checkout:${session.user.id}`;
+    const [revision, setRevision] = useState(0);
+    const addresses = useRemote('/customer/addresses', token, revision);
+    const storageKey = `matjari-checkout:${session.user.id}`;
 
     const [pending, setPending] = useState(() => {
         try {
-            return JSON.parse(
-                sessionStorage.getItem(storageKey)
-            );
+            return JSON.parse(sessionStorage.getItem(storageKey));
         } catch {
             return null;
         }
@@ -312,21 +124,21 @@ export function LiveCheckout() {
     const [selected, setSelected] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-
     const lock = useRef(false);
 
+    const list = addresses.data?.addresses || [];
     const addressId =
         pending?.addressId ||
         selected ||
-        addresses.data?.addresses.find(a => a.isDefault)?.id ||
-        addresses.data?.addresses[0]?.id ||
+        list.find(a => a.isDefault)?.id ||
+        list[0]?.id ||
         '';
+    const address = list.find(a => String(a.id) === String(addressId));
 
     async function submit(event) {
         event.preventDefault();
 
         if (lock.current || !addressId) return;
-
         if (!pending && !cart?.canCheckout) return;
 
         lock.current = true;
@@ -339,41 +151,26 @@ export function LiveCheckout() {
         };
 
         try {
-            sessionStorage.setItem(
-                storageKey,
-                JSON.stringify(intent)
-            );
-
+            sessionStorage.setItem(storageKey, JSON.stringify(intent));
             setPending(intent);
 
-            const result = await shoppingApi.checkout(
-                token,
-                intent.addressId,
-                intent.key
-            );
+            const result = await shoppingApi.checkout(token, intent.addressId, intent.key);
 
             sessionStorage.removeItem(storageKey);
             setPending(null);
 
             await refresh();
 
-            navigate(
-                `/checkout/confirmation/${result.checkoutReference}`,
-                { replace: true }
-            );
+            navigate(`/checkout/confirmation/${result.checkoutReference}`, { replace: true });
         } catch (e) {
             setError(e.message);
 
-            // A definitive business rejection means
-            // the transaction was not committed.
-
+            // A definitive business rejection means the transaction was not committed.
             if ([400, 403, 404, 409].includes(e.status)) {
                 sessionStorage.removeItem(storageKey);
                 setPending(null);
-
                 await refresh();
             }
-
             // For unknown outcomes, keep the same key.
         } finally {
             lock.current = false;
@@ -381,321 +178,163 @@ export function LiveCheckout() {
         }
     }
 
-    return (
-        <Frame title="Checkout">
-            <RemoteStatus result={addresses} />
+    return <div className="container page customer-page">
+        <Breadcrumb items={[['Cart', '/cart'], ['Checkout']]} />
+        <h1>Checkout</h1>
+        <ol className="checkout-steps" aria-label="Checkout progress"><li className="done">Cart</li><li aria-current="step">Delivery and payment</li><li>Confirmation</li></ol>
+        <RemoteStatus result={addresses} onRetry={() => setRevision(n => n + 1)} />
+        {pending && !busy && <p role="status" className="notice warn">We could not confirm your last attempt. Retry it before changing your cart; you will not be charged or sent the order twice.</p>}
 
-            {pending && (
-                <p role="status">
-                    An earlier checkout may still be unresolved.
-                    Retry using the same checkout reference.
-                    Do not modify your bag until it is resolved.
-                </p>
-            )}
-
-            <form
-                className="customer-checkout"
-                onSubmit={submit}
-            >
-                <section className="customer-card">
-                    <h2>Shipping address</h2>
-
-                    <select
-                        value={addressId}
-                        disabled={busy || Boolean(pending)}
-                        required={!pending}
-                        onChange={e => setSelected(e.target.value)}
-                    >
-                        <option value="">Select an address</option>
-
-                        {addresses.data?.addresses.map(address => (
-                            <option
-                                key={address.id}
-                                value={address.id}
-                            >
-                                {address.recipientName} —
-                                {' '}{address.line1},
-                                {' '}{address.city}
-                            </option>
-                        ))}
-                    </select>
-
-                    {!pending && (
-                        <p>
-                            <Link to="/account">
-                                Manage shipping addresses
-                            </Link>
-                        </p>
-                    )}
-
-                    <h3>Cash on delivery</h3>
-
-                    <p>
-                        Payment is collected when your order
-                        is delivered.
-                    </p>
-
-                    <p>
-                        Prices and availability are checked
-                        again by the server.
-                    </p>
-
-                    {error && (
-                        <p className="customer-error" role="alert">
-                            {error}
-                        </p>
-                    )}
-
-                    <button
-                        className="button"
-                        disabled={
-                            busy ||
-                            !addressId ||
-                            (!pending && !cart?.canCheckout)
-                        }
-                    >
-                        {busy
-                            ? 'Placing order…'
-                            : pending
-                                ? 'Retry checkout'
-                                : 'Place order'}
-                    </button>
+        <form className="customer-checkout" onSubmit={submit}>
+            <div>
+                <section className="checkout-block">
+                    <h2>Deliver to</h2>
+                    <label>Shipping address
+                        <select value={addressId} disabled={busy || Boolean(pending)} required={!pending} onChange={e => setSelected(e.target.value)}>
+                            <option value="">Select an address</option>
+                            {list.map(a => <option key={a.id} value={a.id}>{a.recipientName}, {a.line1}, {a.city}</option>)}
+                        </select>
+                    </label>
+                    {addresses.data && !list.length && <p style={{ marginTop: 10 }}>You have no saved addresses yet. Add one to place this order.</p>}
+                    {address && <address className="address-preview" style={{ marginTop: 12 }}><strong>{address.recipientName}</strong>{address.line1}{address.line2 && <><br />{address.line2}</>}<br />{address.city}, {address.country} {address.postalCode}</address>}
+                    {!pending && <p style={{ marginTop: 10 }}><Link className="text-link" to="/account">Manage shipping addresses</Link></p>}
                 </section>
+                <section className="checkout-block">
+                    <h2>Payment</h2>
+                    <div className="pay-option"><Banknote size={22} aria-hidden="true" /><div><strong>Cash on delivery</strong><p>Pay when your order arrives. Each store collects its own payment.</p></div></div>
+                </section>
+                {error && <p className="customer-error" role="alert">{error}</p>}
+            </div>
 
-                <CartSummary cart={cart} />
-            </form>
-        </Frame>
-    );
+            <aside className="cart-summary">
+                <h2>Order summary</h2>
+                {items.map(item => <div className="summary-line" key={item.productId}><span>{item.name} × {item.quantity}</span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                {!items.length && <p>{loading ? 'Loading cart…' : 'Your cart is empty.'}</p>}
+                {items.length > 0 && <Totals cart={cart} />}
+                <SplitNote count={byStore(items).length} />
+                <button className="button" disabled={busy || !addressId || (!pending && !cart?.canCheckout)}>
+                    {busy ? 'Placing order…' : pending ? 'Retry checkout' : 'Place order'}
+                </button>
+                <p style={{ fontSize: 14 }}>Prices and stock are checked again when you place the order.</p>
+            </aside>
+        </form>
+    </div>;
 }
 
 // ORDERS
 
-export function OrderCard({ order, children }) {
-    return (
-        <article className="customer-card">
-            <h2>Order #{order.id}</h2>
-
-            <p>{order.storeName}</p>
-
-            <p>
-                Status: <strong>{order.status}</strong>
-            </p>
-
-            <p>
-                Payment: <strong>{order.paymentStatus}</strong>
-            </p>
-
-            <strong>
-                Total: {amount(order.total, order.currency)}
-            </strong>
-
-            {order.items && (
-                <>
-                    <h3>Ordered items</h3>
-
-                    {order.items.map(item => (
-                        <p key={item.productId}>
-                            {item.name} × {item.quantity}
-                            {' — '}
-                            {amount(item.lineTotal, item.currency)}
-                        </p>
-                    ))}
-
-                    <h3>Shipping information</h3>
-                    <p>{order.shippingName}</p>
-                    <p>{order.shippingAddress}</p>
-
-                    <h3>Payment information</h3>
-
-                    {order.payments?.map(payment => (
-                        <p key={payment.id}>
-                            {payment.method.replaceAll('_', ' ')}
-                            {' — '}{payment.status}
-                            {' — '}
-                            {amount(payment.amount, payment.currency)}
-                        </p>
-                    ))}
-                </>
-            )}
-
-            {children}
-        </article>
-    );
+function OrderRows({ orders }) {
+    return <div className="order-list">{orders.map(order => <Link className="order-row" key={order.id} to={`/account/orders/${order.id}`} aria-label={`View order ${order.id} from ${order.storeName}`}>
+        <span><strong>{order.storeName}</strong><small>Order #{order.id}</small></span>
+        <span><small>{day(order.placedAt)}</small></span>
+        <Badge>{order.status}</Badge>
+        <span className="num"><Price value={order.total} currency={order.currency} /></span>
+        <ChevronRight size={18} aria-hidden="true" />
+    </Link>)}</div>;
 }
 
 export function LiveOrders() {
     const { token } = useAuth();
-
     const [status, setStatus] = useState('');
-    const [cursor, setCursor] = useState('');
-
-    const query = new URLSearchParams({
-        limit: '20'
-    });
-
+    // The API returns only the next cursor, so earlier ones are kept to go back.
+    const [cursors, setCursors] = useState(['']);
+    const [revision, setRevision] = useState(0);
+    const cursor = cursors.at(-1);
+    const query = new URLSearchParams({ limit: '20' });
     if (status) query.set('status', status);
     if (cursor) query.set('cursor', cursor);
+    const result = useRemote(`/customer/orders?${query}`, token, revision);
+    const next = result.data?.nextCursor;
 
-    const result = useRemote(
-        `/customer/orders?${query}`,
-        token
-    );
-
-    return (
-        <Frame title="Your orders">
-            <label>
-                Order status
-
-                <select
-                    value={status}
-                    onChange={e => {
-                        setStatus(e.target.value);
-                        setCursor('');
-                    }}
-                >
-                    <option value="">All statuses</option>
-
-                    {statuses.map(status => (
-                        <option key={status}>{status}</option>
-                    ))}
-                </select>
-            </label>
-
-            <RemoteStatus result={result} />
-
-            {result.data && (
-                <>
-                    <div className="customer-order-grid">
-                        {result.data.orders.map(order => (
-                            <OrderCard key={order.id} order={order}>
-                                <p>
-                                    <Link to={`/account/orders/${order.id}`}>
-                                        View details
-                                    </Link>
-                                </p>
-                            </OrderCard>
-                        ))}
-                    </div>
-
-                    {!result.data.orders.length && (
-                        <p>No orders found.</p>
-                    )}
-
-                    {cursor && (
-                        <button onClick={() => setCursor('')}>
-                            First page
-                        </button>
-                    )}
-
-                    {result.data.nextCursor && (
-                        <button onClick={() => setCursor(
-                            result.data.nextCursor
-                        )}>
-                            Next page
-                        </button>
-                    )}
-                </>
-            )}
-        </Frame>
-    );
+    return <AccountFrame title="Your orders">
+        <div className="customer-filters"><label style={{ maxWidth: 240 }}>Order status
+            <select value={status} onChange={e => { setStatus(e.target.value); setCursors(['']); }}>
+                <option value="">All statuses</option>
+                {orderStatuses.map(value => <option key={value} value={value}>{readable(value)}</option>)}
+            </select>
+        </label></div>
+        {result.loading ? <div role="status"><span className="sr-only">Loading orders…</span><div className="skeleton" style={{ height: 280 }} /></div> : <RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} />}
+        {result.data && (result.data.orders.length ? <OrderRows orders={result.data.orders} />
+            : <EmptyState title={status ? `No ${status} orders` : 'No orders yet'} message={status ? 'Choose another status to see the rest.' : 'When you buy something, you can follow it here.'}>{!status && <Link className="button" to="/products">Browse products</Link>}</EmptyState>)}
+        {(cursors.length > 1 || next) && <div className="shop-pager"><button disabled={cursors.length < 2 || result.loading} onClick={() => setCursors(list => list.slice(0, -1))}>Previous</button><button disabled={!next || result.loading} onClick={() => setCursors(list => [...list, next])}>Next</button></div>}
+    </AccountFrame>;
 }
+
+const statusNote = {
+    pending: 'The store has received your order and will confirm it soon.',
+    confirmed: 'The store confirmed your order.',
+    processing: 'The store is preparing your order. It can no longer be cancelled here.',
+    shipped: 'Your order is on its way.',
+    delivered: 'Your order was delivered.',
+    cancelled: 'This order was cancelled. Nothing will be collected.'
+};
 
 export function LiveOrderDetails() {
     const { id } = useParams();
     const { token } = useAuth();
-
     const [revision, setRevision] = useState(0);
+    const [confirming, setConfirming] = useState(false);
     const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState('');
-
-    const result = useRemote(
-        `/customer/orders/${encodeURIComponent(id)}`,
-        token,
-        revision
-    );
-
+    const [message, setMessage] = useState(null);
+    const result = useRemote(`/customer/orders/${encodeURIComponent(id)}`, token, revision);
     const order = result.data?.order;
 
     async function cancel() {
-        if (!window.confirm('Cancel this order?')) return;
-
         setBusy(true);
-
         try {
             await shoppingApi.cancelOrder(token, id);
-
-            setRevision(n => n + 1);
-            setMessage('Order cancelled successfully');
+            setMessage({ text: 'Your order was cancelled.' });
         } catch (e) {
-            setMessage(e.message);
+            setMessage({ text: e.message, problem: true });
         } finally {
+            // Read the order again either way: a refusal usually means its status moved on.
+            setRevision(n => n + 1);
+            setConfirming(false);
             setBusy(false);
         }
     }
 
-    return (
-        <Frame title="Order details">
-            <RemoteStatus result={result} />
-
-            {order && (
-                <OrderCard order={order}>
-                    {['pending', 'confirmed'].includes(
-                        order.status
-                    ) && (
-                            <button
-                                className="button secondary"
-                                disabled={busy}
-                                onClick={cancel}
-                            >
-                                Cancel order
-                            </button>
-                        )}
-                </OrderCard>
-            )}
-
-            <p role="status">{message}</p>
-
-            <Link to="/account/orders">Back to orders</Link>
-        </Frame>
-    );
+    return <AccountFrame title={`Order #${id}`} breadcrumb={[['Orders', '/account/orders'], [`Order #${id}`]]}>
+        {message && <p role={message.problem ? 'alert' : 'status'} className={message.problem ? 'alert' : 'notice good'}>{message.text}</p>}
+        {result.status === 404 ? <EmptyState title="Order not found" message="It may belong to another account."><Link className="button" to="/account/orders">See your orders</Link></EmptyState> : <RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} />}
+        {order && <>
+            <div className="seller-row-actions" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+                <Badge>{order.status}</Badge><span className="muted">{statusNote[order.status]}</span>
+                {['pending', 'confirmed'].includes(order.status) && <button className="admin-link-danger" style={{ marginLeft: 'auto' }} disabled={busy} onClick={() => setConfirming(true)}>Cancel order</button>}
+            </div>
+            <OrderTimeline status={order.status} />
+            <div className="order-columns">
+                <section><h2>Items from {order.storeName}</h2>
+                    {(order.items || []).map(item => <div className="order-line" key={item.productId}><span>{item.name}<br /><small>Quantity {item.quantity}</small></span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                    <dl className="totals-list order-totals"><div><dt>Subtotal</dt><dd>{amount(order.subtotal, order.currency)}</dd></div><div><dt>Shipping</dt><dd>{amount(order.shippingAmount, order.currency)}</dd></div><div className="grand"><dt>Total</dt><dd>{amount(order.total, order.currency)}</dd></div></dl>
+                </section>
+                <aside className="order-side">
+                    <div><h2>Placed</h2><p>{dayTime(order.placedAt)}</p></div>
+                    <div><h2>Delivery</h2><p>{order.shippingName}<br />{order.shippingAddress}</p></div>
+                    <div><h2>Payment</h2>{order.payments?.length ? order.payments.map(payment => <p key={payment.id}>{readable(payment.method)}, {payment.status}<br />{amount(payment.amount, payment.currency)}</p>) : <p>{readable(order.paymentStatus)}</p>}</div>
+                </aside>
+            </div>
+        </>}
+        {confirming && <Modal title="Cancel this order?" size="narrow" onClose={() => setConfirming(false)}>
+            <p>{order?.storeName} will stop preparing it and the items go back on sale. This cannot be undone.</p>
+            <div className="seller-form-actions"><button onClick={() => setConfirming(false)}>Keep order</button><button className="button danger" disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Cancel order'}</button></div>
+        </Modal>}
+    </AccountFrame>;
 }
 
 export function LiveConfirmation() {
     const { reference } = useParams();
     const { token } = useAuth();
-
-    const result = useRemote(
-        `/customer/checkouts/${encodeURIComponent(reference)}`,
-        token
-    );
-
-    return (
-        <Frame title="Order confirmation">
-            <RemoteStatus result={result} />
-
-            {result.data && (
-                <>
-                    <h2>Your order was placed successfully</h2>
-
-                    <p>Checkout reference: {reference}</p>
-
-                    <div className="customer-order-grid">
-                        {result.data.orders.map(order => (
-                            <OrderCard key={order.id} order={order}>
-                                <Link to={`/account/orders/${order.id}`}>
-                                    View order details
-                                </Link>
-                            </OrderCard>
-                        ))}
-                    </div>
-                </>
-            )}
-
-            <Link className="button" to="/account/orders">
-                View my orders
-            </Link>
-
-            <Link to="/products">Continue shopping</Link>
-        </Frame>
-    );
+    const [revision, setRevision] = useState(0);
+    const result = useRemote(`/customer/checkouts/${encodeURIComponent(reference)}`, token, revision);
+    const orders = result.data?.orders;
+    return <div className="container page customer-page">
+        {!orders && <><h1>Order confirmation</h1><RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} /></>}
+        {orders && <>
+            <div className="confirmation-head"><CircleCheck size={44} strokeWidth={1.6} aria-hidden="true" /><h1>Thank you, your order is placed</h1><p>{orders.length > 1 ? `You bought from ${orders.length} stores or currencies, so there are ${orders.length} orders to follow.` : 'The store will confirm it soon.'} Pay in cash when each delivery arrives.</p></div>
+            <OrderRows orders={orders} />
+            <p style={{ marginTop: 14, fontSize: 14 }}>Checkout reference: {reference}</p>
+        </>}
+        <div className="button-row"><Link className="button" to="/account/orders">View my orders</Link><Link className="button secondary" to="/products"><ShoppingBag size={17} />Continue shopping</Link></div>
+    </div>;
 }

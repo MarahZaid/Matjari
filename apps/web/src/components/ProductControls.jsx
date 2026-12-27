@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { ImageOff } from 'lucide-react';
 import { apiRequest, base } from '../services/api.js';
+import { CategoryIcon } from '../ui/categoryIcons.js';
 
 export function CursorPager({ previous, next, pending, onPrevious, onNext }) {
+  if (!previous && !next) return null;
   return <nav className="seller-pager" aria-label="Result pages">
-    <button className="button secondary" disabled={!previous || pending} onClick={onPrevious}>Previous</button>
-    <button className="button secondary" disabled={!next || pending} onClick={onNext}>Next</button>
+    <button disabled={!previous || pending} onClick={onPrevious}>Previous</button>
+    <button disabled={!next || pending} onClick={onNext}>Next</button>
   </nav>;
 }
 
@@ -15,22 +18,27 @@ export function RequestStatus({ result, onRetry, unavailable = 'This resource is
   const message = status === 404 ? unavailable : status === 401 ? 'Your session has expired. Sign in again.'
     : status === 403 ? 'You no longer have access to this workspace.'
       : status === 400 ? 'Check the selected filters and values.' : 'Unable to load the latest data.';
-  return <div><p role="alert">{message}</p>{onRetry && <button className="button secondary" onClick={onRetry}>Retry</button>}</div>;
+  return <div className="alert"><p role="alert">{message}</p>{onRetry && <button onClick={onRetry}>Retry</button>}</div>;
 }
 
-function Image({ src, alt, eager }) {
+// A missing photo keeps its place in the grid with a quiet tile, never someone else's picture.
+export function ImageFallback({ alt, category, compact }) {
+  return <div className={`image-fallback ${compact ? 'compact' : ''}`} role="img" aria-label={`${alt}, no photo available`}>{category ? <CategoryIcon category={category} strokeWidth={1.5} aria-hidden="true" /> : <ImageOff strokeWidth={1.5} aria-hidden="true" />}<span>No photo yet</span></div>;
+}
+
+function Image({ src, alt, eager, compact }) {
   const [failed, setFailed] = useState(false);
   return src && !failed
-    ? <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
-    : <div className="image-fallback" role="img" aria-label={`${alt} · No image available`}>No image available</div>;
+    ? <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />
+    : <ImageFallback alt={alt} compact={compact} />;
 }
 
-export function PublicProductImage({ path, alt, eager }) {
-  const src = /^\/api\/products\/\d+\/media\/\d+$/.test(path || '') ? `${base}${path}` : '';
-  return <Image key={src} src={src} alt={alt} eager={eager} />;
+export function PublicProductImage({ path, alt, eager, compact }) {
+  const src = /^\/api\/products\/\d+\/media\/\d+(?:\?v=\d+)?$/.test(path || '') ? `${base}${path}` : '';
+  return <Image key={src} src={src} alt={alt} eager={eager} compact={compact} />;
 }
 
-export function SellerProductImage({ path, token, revision, alt }) {
+export function SellerProductImage({ path, token, revision, alt, compact }) {
   const [result, setResult] = useState(null);
   const key = JSON.stringify([path, token, revision]);
   useEffect(() => {
@@ -47,5 +55,5 @@ export function SellerProductImage({ path, token, revision, alt }) {
     };
   }, [key, path, token]);
   const src = result?.key === key ? result.url : '';
-  return <Image key={src} src={src} alt={alt} />;
+  return <Image key={src} src={src} alt={alt} compact={compact} />;
 }

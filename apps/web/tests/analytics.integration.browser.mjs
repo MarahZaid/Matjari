@@ -388,7 +388,9 @@ export async function exerciseDashboard(chromium, origin, nonce, accounts, signa
         from = url.searchParams.get('from');
         to = url.searchParams.get('to');
         assert.equal(Date.parse(to) - Date.parse(from), 29 * day);
-        assert.equal(to, date(Date.now()));
+        // The default ends on the user's own calendar day.
+        const today = await page.evaluate(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-'); });
+        assert.equal(to, today);
       }
       const data = expected(from, to);
       for (const [index, key] of sections.entries()) {

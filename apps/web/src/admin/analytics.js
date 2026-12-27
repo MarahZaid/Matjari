@@ -1,11 +1,10 @@
 import { apiRequest } from '../services/api.js';
+import { lastDays } from '../services/dates.js';
 
 const day = 86400000;
 const isoDate = time => new Date(time).toISOString().slice(0, 10);
 
-export function defaultRange(now = Date.now()) {
-  return { from: isoDate(now - 29 * day), to: isoDate(now) };
-}
+export const defaultRange = now => lastDays(30, now);
 
 function validDate(value) {
   return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) &&

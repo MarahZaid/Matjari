@@ -12,6 +12,7 @@ async function setup(t, options = {}) {
             storeId: '10',
             name: 'Keyboard',
             sku: 'KB-01',
+            primaryImageKey: '91:20261227231500123',
             price: '19.99',
             currency: 'USD',
             storeName: 'Electronics',
@@ -51,6 +52,7 @@ async function setup(t, options = {}) {
     };
 
     let state = {
+        events: [],
         customers: {
             '102': '202'
         },
@@ -324,6 +326,12 @@ async function setup(t, options = {}) {
             return [{
                 affectedRows: before - state.items.length
             }];
+        }
+
+        if (sql.startsWith('INSERT INTO events')) {
+            if (options.eventFailure) throw new Error('Simulated analytics failure');
+            state.events.push(params);
+            return [{ affectedRows: 1 }];
         }
 
         // Update cart timestamp.
@@ -793,4 +801,19 @@ test('C15: unavailable cart item disables checkout', async t => {
     );
 
     assert.equal(result.body.cart.canCheckout, false);
+});
+test('add-to-cart event is transactional and cart returns scoped primary image', async t => {
+    const { add, request, getState } = await setup(t);
+    assert.equal((await add()).status,201);
+    assert.deepEqual(getState().events,[['1','10','add_to_cart',JSON.stringify({productId:'15',quantity:1})]]);
+    const { body } = await request();
+    assert.deepEqual(body.cart.items[0].primaryImage,{id:'91',url:'/api/products/15/media/91?v=20261227231500123'});
+    assert.equal((await add('15',100)).status,409);
+    assert.equal(getState().events.length,1);
+});
+test('failed event write rolls back cart change', async t => {
+    const { add, getState } = await setup(t,{eventFailure:true});
+    const before=getState();
+    assert.equal((await add()).status,500);
+    assert.deepEqual(getState(),before);
 });

@@ -2,13 +2,29 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/context';
 import { api } from '../services/api';
 import { SellerContext } from './context';
+
+const key = 'matjari-workspace';
+const remembered = () => { try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch { return {}; } };
+const remember = value => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* The choice then lasts only for this page. */ } };
+
 export default function ApiSellerProvider({ children }) {
   const { session, token } = useAuth();
   const tenants = session.memberships.filter(m => m.status === 'active').map(m => ({ ...m, id: String(m.id) }));
-  const [tenantId, setTenantId] = useState(() => tenants[0]?.id || ''), [selection, setSelection] = useState('all'), [stores, setStores] = useState([]), [notice, setNotice] = useState(''), [error, setError] = useState(''), [loading, setLoading] = useState(true), [revision, setRevision] = useState(0);
-  useEffect(() => { let live = true; api.tenantStores(token, tenantId).then(result => { if (live) { setStores(result.stores.map(s => ({ ...s, id: String(s.id), tenantId: String(s.tenantId), description: s.description || '' }))); setError(''); setLoading(false); } }).catch(e => { if (live) { setStores([]); setError(e.message); setLoading(false); } }); return () => { live = false; }; }, [token, tenantId, revision]);
-  async function addStore(values) { try { await api.createStore(token, tenantId, { name: values.name, slug: values.slug, description: values.description, currency: values.currency }); setRevision(n => n + 1); setNotice('Store created successfully.'); return ''; } catch (e) { return e.message; } }
-  function selectTenant(id) { if (tenants.some(t => t.id === id)) { setTenantId(id); setSelection('all'); setStores([]); setLoading(true); } }
-  const tenant = tenants.find(t => t.id === tenantId);
-  return <SellerContext.Provider value={{ tenant, tenants, tenantId, selectTenant, storeId: selection, selectStore: setSelection, stores, revision, refreshStores: () => setRevision(n => n + 1), allProducts: [], products: [], orders: [], addStore, notice, setNotice, error, loading, apiMode: true }}>{children}</SellerContext.Provider>;
+  const [choice, setChoice] = useState(remembered);
+  const [loaded, setLoaded] = useState({}), [notice, setNotice] = useState(''), [revision, setRevision] = useState(0);
+  const tenant = tenants.find(t => t.id === choice.tenantId) || tenants[0], tenantId = tenant.id;
+  useEffect(() => {
+    let live = true;
+    api.tenantStores(token, tenantId)
+      .then(result => { if (live) setLoaded({ tenantId, error: '', stores: result.stores.map(s => ({ ...s, id: String(s.id), tenantId: String(s.tenantId), description: s.description || '' })) }); })
+      .catch(e => { if (live) setLoaded({ tenantId, error: e.message, stores: [] }); });
+    return () => { live = false; };
+  }, [token, tenantId, revision]);
+  const loading = loaded.tenantId !== tenantId, stores = loading ? [] : loaded.stores;
+  // Every merchant page works on one store, so start on the first active one.
+  const store = stores.find(s => s.id === choice.stores?.[tenantId]) || stores.find(s => s.status === 'active') || stores[0];
+  function choose(next) { setChoice(next); remember(next); }
+  const selectTenant = id => { if (tenants.some(t => t.id === id)) choose({ ...choice, tenantId: id }); };
+  const selectStore = id => choose({ ...choice, tenantId, stores: { ...choice.stores, [tenantId]: id } });
+  return <SellerContext.Provider value={{ tenant, tenants, tenantId, selectTenant, store, storeId: store?.id || '', selectStore, stores, revision, refreshStores: () => setRevision(n => n + 1), notice, setNotice, error: loading ? '' : loaded.error, loading, apiMode: true }}>{children}</SellerContext.Provider>;
 }
