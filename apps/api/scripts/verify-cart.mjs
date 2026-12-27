@@ -138,6 +138,8 @@ async function cleanup() {
         for (const fixture of fixtures) {
             const { productId, storeId, tenantId, slug } = fixture;
 
+            await conn.execute('DELETE FROM events WHERE tenant_id = ? AND store_id = ?', [tenantId, storeId]);
+
             await conn.execute(
                 'DELETE FROM inventory WHERE product_id = ?',
                 [productId]

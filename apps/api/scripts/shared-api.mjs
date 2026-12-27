@@ -22,7 +22,7 @@ export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, 
     if (reads || login || approvedStore) return next();
     res.status(403).json({ error: 'Shared deployment write is disabled' });
   });
-  app.use(createApp({ db, jwtSecret, productSearch, searchOutbox: true, logError(error) {
+  app.use(createApp({ db, jwtSecret, productSearch, searchOutbox: true, publicEventsEnabled: false, logError(error) {
     const code = typeof error.code === 'string' && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'UNKNOWN';
     console.error('Shared API request failed', code);
   } }));

@@ -22,6 +22,10 @@ function safeDetails(value, entityType, action) {
       }
       return safe;
     }
+    if (entityType === 'order' && action === 'order_status_changed') {
+      const allowed = ['pending','confirmed','processing','shipped','delivered','cancelled'];
+      return Object.fromEntries(['from','to'].filter(key => allowed.includes(data[key])).map(key => [key,data[key]]));
+    }
     const safe = Object.fromEntries(['from', 'to'].filter(k => typeof data[k] === 'string' && ['active','disabled','suspended','owner','seller'].includes(data[k])).map(k => [k, data[k]]));
     if (entityType === 'store' && action === 'store_updated' && Array.isArray(data.fields)) {
       const allowed = new Set(['name', 'slug', 'description', 'currency', 'storeCategoryId']);

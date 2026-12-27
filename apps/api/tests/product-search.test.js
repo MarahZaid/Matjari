@@ -140,6 +140,7 @@ test('candidate budget produces a continuation for an empty result and search ou
 test('HTTP relevance search binds scope, revision, and live filters in authoritative MySQL', async () => {
   let checked = 0;
   const db = { async execute(sql, params) {
+    if (sql.startsWith('INSERT INTO events')) { assert.equal(params[2],'search'); return [{affectedRows:1}]; }
     if (sql.startsWith('SELECT CAST(s.tenant_id')) return [[{ tenantId, storeId }]];
     checked++;
     assert.match(sql, /t.status = 'active'/);

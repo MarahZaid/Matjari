@@ -1,4 +1,7 @@
 import express from 'express';
+import { registerMerchant } from './merchant.js';
+import { createMonitoring, instrumentDatabase, registerMonitoring } from './monitoring.js';
+import { publicEventRecorder } from './events.js';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -21,12 +24,15 @@ const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
 
-export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error, redis = null }) {
+export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error, redis = null, monitoring = createMonitoring({redis}), publicEventsEnabled = true }) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
   const app = express();
+  db = instrumentDatabase(db, monitoring);
+  const recordPublicEvent = publicEventsEnabled ? publicEventRecorder(db,logError) : null;
+  app.use(monitoring.middleware);
+  app.use((req,res,next)=>{ res.set('Cache-Control','no-store'); next(); });
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '16kb' }));
-  app.get('/api/health', (req, res) => res.json({ success: true, message: 'Matjari API is running!' }));
   // Separate bounded per-IP windows; multiple instances need a shared edge limit.
   function attemptLimiter(action) {
     const attempts = new Map(), windowMs = 15 * 60 * 1000;
@@ -168,8 +174,8 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     const [memberships] = await db.execute('SELECT t.id, t.name, t.slug, t.status, m.role FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? ORDER BY t.name, t.id', [req.user.id]);
     res.json({ user: req.user, memberships });
   });
-  registerStoreDirectory(app, db);
-  registerPublicCatalogue(app, db, productSearch);
+  registerStoreDirectory(app, db, recordPublicEvent);
+  registerPublicCatalogue(app, db, productSearch, recordPublicEvent);
   app.get('/api/stores', async (req, res) => {
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
     res.json({ stores: rows });
@@ -177,6 +183,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   app.get('/api/stores/:slug', async (req, res) => {
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.slug = ? AND s.status = 'active' AND t.status = 'active'`, [req.params.slug]);
     if (!rows[0]) return fail(res, 404, 'Store not found');
+    if (req.method === 'GET') await recordPublicEvent?.('page_view', {tenantId:rows[0].tenantId,storeId:rows[0].id});
     res.json({ store: rows[0] });
   });
   app.get('/api/tenants/:tenantId/stores', auth, membership, async (req, res) => {
@@ -203,15 +210,25 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   });
   for (const kind of ['tenants', 'stores']) {
     app.get(`/api/admin/${kind}`, auth, admin, async (req, res) => {
-      const { search = '', status, plan, tenantId } = req.query;
+      const { search = '', status, plan, tenantId, page, pageSize = '20' } = req.query;
+      if ((page !== undefined && (typeof page !== 'string' || !/^[1-9]\d{0,5}$/.test(page))) ||
+          (req.query.pageSize !== undefined && (typeof pageSize !== 'string' || !/^[1-9]\d{0,2}$/.test(pageSize) || Number(pageSize)>100)))
+        return fail(res, 400, 'Invalid pagination');
       if (typeof search !== 'string' || search.length > 180 || (status && !['active', 'suspended'].includes(status)) || (plan && (kind !== 'tenants' || !['starter', 'business', 'enterprise'].includes(plan))) || (tenantId && (kind !== 'stores' || !id(tenantId)))) return fail(res, 400, 'Invalid filters');
       const where = ['name LIKE ?']; const params = [`%${search.replace(/[\\%_]/g, '\\$&')}%`];
       if (status) { where.push('status = ?'); params.push(status); }
       if (plan) { where.push('plan = ?'); params.push(plan); }
       if (tenantId) { where.push('tenant_id = ?'); params.push(tenantId); }
       const columns = kind === 'tenants' ? 'id, name, slug, plan, status, created_at AS createdAt' : 'id, tenant_id AS tenantId, name, slug, description, currency, status, created_at AS createdAt';
-      const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${where.join(' AND ')} ORDER BY name, id`, params);
-      res.json({ [kind]: rows });
+      const clause=where.join(' AND ');
+      if (page === undefined) {
+        const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${clause} ORDER BY name, id`, params);
+        return res.json({ [kind]: rows });
+      }
+      const [[total]] = await db.execute(`SELECT COUNT(*) AS total FROM ${kind} WHERE ${clause}`,params);
+      const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${clause} ORDER BY name, id LIMIT ? OFFSET ?`,
+        [...params, Number(pageSize), (Number(page)-1)*Number(pageSize)]);
+      res.json({ [kind]: rows,total:Number(total.total),page:Number(page),pageSize:Number(pageSize) });
     });
     app.patch(`/api/admin/${kind}/:id/status`, auth, admin, async (req, res) => {
       const status = req.body?.status;
@@ -251,6 +268,8 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerProducts(app, db, auth, membership, { searchOutbox });
   registerAdmin(app, db, auth, admin);
   registerAnalytics(app, db, auth, admin);
+  registerMerchant(app, db, auth);
+  registerMonitoring(app,db,redis,productSearch,auth,admin,monitoring);
   registerCustomers(app, db, auth);
   registerCustomerAddresses(app, db, auth);
   registerCart(app, db, auth, redis);

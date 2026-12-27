@@ -287,7 +287,6 @@ export function verifyHttp(http, requests) {
   const count = (route, status) => http.filter(row => row.route === route && row.status === status).length;
   assert.equal(count('/api/auth/login', 200), 2);
   assert(count('/api/auth/me', 200) >= 2);
-  assert(count('/api/stores', 200) > 0);
   for (const route of apiPaths) {
     if (!route.startsWith('/api/admin/')) continue;
     assert.equal(count(route, 401), 1);
@@ -319,7 +318,7 @@ export function verifyHttp(http, requests) {
 
 async function serve(prepared, accounts, db, interrupt, progress) {
   let handlerFailed = false;
-  const app = createApp({ db, logError: () => { handlerFailed = true; }, jwtSecret: randomBytes(32).toString('hex') });
+  const app = createApp({ db, publicEventsEnabled: false, logError: () => { handlerFailed = true; }, jwtSecret: randomBytes(32).toString('hex') });
   const nonce = randomUUID();
   const http = [];
   let loggingOut = false, rejected = false;

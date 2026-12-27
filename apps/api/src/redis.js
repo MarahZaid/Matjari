@@ -25,12 +25,14 @@ export async function createRedisServices(url, namespace) {
     }
 
     const cartKey = userId =>
-        `${namespace}:cart:${userId}`;
+        `${namespace}:cart:v2:${userId}`;
 
     const sessionKey = sessionId =>
         `${namespace}:session:${sessionId}`;
 
     return {
+        async ping() { return await client.ping() === 'PONG'; },
+
         // Cart cache-aside
 
         async getCart(userId, loadFromDatabase) {

@@ -54,6 +54,7 @@ export function searchQuery(q, store) {
 export function candidateSearch(client, secret) {
   return {
     secret,
+    async ping() { return await client.ping(); },
     async open() { return (await client.openPointInTime({ index: readAlias, keep_alive: '1m' })).id; },
     async close(id) { await client.closePointInTime({ id }); },
     async batch({ pit, after, q, store, size }) {
