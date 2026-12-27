@@ -15,7 +15,7 @@ const date = '2026-12-10 11:09:08.007';
 const row = {
   id, name: 'قهوة Café', price: lastPrice, currency: 'USD', storeSlug: 'demo', storeName: 'Demo',
   categoryId: previous, categorySlug: 'coffee', categoryName: 'Coffee', availability: 'IN_STOCK',
-  primaryImageId: mediaId, sortValue: date, sku: 'PRIVATE', tenantId: '1', reservedQuantity: 3,
+  primaryImageKey: mediaId, sortValue: date, sku: 'PRIVATE', tenantId: '1', reservedQuantity: 3,
   image_url: 'https://legacy.invalid', description: 'Details',
 };
 const expectedCard = {
@@ -26,12 +26,19 @@ const expectedCard = {
 
 async function withApi(work) {
   const calls = [];
+  const counts = [];
   const events = [];
+  let total = 0;
   let result = [];
   let acquired = 0;
   const db = {
     async execute(sql, params) {
       if (sql.startsWith('INSERT INTO events')) { events.push(params); return [{affectedRows:1}]; }
+      if (/ COUNT\(\*\) AS total /.test(sql)) {
+        counts.push([sql.replace(/\s+/g, ' '), params]);
+        if (total instanceof Error) throw total;
+        return [[{ total }]];
+      }
       calls.push([sql.replace(/\s+/g, ' '), params]);
       if (result instanceof Error) throw result;
       return [result];
@@ -45,7 +52,7 @@ async function withApi(work) {
       server.once('error', reject);
     });
     await work({
-      calls, events,
+      calls, counts, events, count(value) { total = value; },
       async request(path, rows, status = 200) {
         result = rows;
         const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`);
@@ -76,7 +83,7 @@ function scopedJoins(sql) {
 }
 
 test('public global list projects only cards and bounds SQL before resolving primary metadata', () => withApi(async ({ calls, request }) => {
-  assert.deepEqual(await request(list, [row]), { products: [expectedCard], nextCursor: null });
+  assert.deepEqual(await request(list, [row]), { products: [expectedCard], nextCursor: null, total: 1 });
   assert.equal(calls.length, 1);
   const [[sql, params]] = calls;
   eligible(sql);
@@ -88,8 +95,8 @@ test('public global list projects only cards and bounds SQL before resolving pri
 }));
 
 test('store list distinguishes eligible empty pages, cross-store filters, and generic hidden/missing stores', () => withApi(async ({ calls, request }) => {
-  assert.deepEqual(await request(scoped, [row]), { products: [expectedCard], nextCursor: null });
-  assert.deepEqual(await request(`${scoped}?categoryId=${previous}`, [{ id: null }]), { products: [], nextCursor: null });
+  assert.deepEqual(await request(scoped, [row]), { products: [expectedCard], nextCursor: null, total: 1 });
+  assert.deepEqual(await request(`${scoped}?categoryId=${previous}`, [{ id: null }]), { products: [], nextCursor: null, total: 0 });
   for (const slug of ['suspended-store', 'suspended-tenant', 'absent']) {
     assert.deepEqual(await request(`/api/stores/${slug}/products`, [], 404), { error: 'Store not found' });
   }
@@ -123,14 +130,14 @@ test('category discovery binds store scope, uses visible product EXISTS and pagi
 }));
 
 test('detail gets one ordered metadata result, uses exact IDs, and maps empty galleries', () => withApi(async ({ calls, request }) => {
-  const first = { ...row, publicId: id, mediaId, position: 2 };
-  const second = { ...first, mediaId: previous, position: 4 };
+  const first = { ...row, publicId: id, mediaKey: mediaId, position: 2 };
+  const second = { ...first, mediaKey: previous, position: 4 };
   assert.deepEqual(await request(detail, [first, second]), { product: {
     ...expectedCard, description: 'Details', images: [
       { id: mediaId, position: 2, url: binary }, { id: previous, position: 4, url: `${detail}/media/${previous}` },
     ],
   } });
-  assert.deepEqual(await request(detail, [{ ...first, mediaId: null, description: null, categoryId: null, availability: 'UNKNOWN' }]),
+  assert.deepEqual(await request(detail, [{ ...first, mediaKey: null, description: null, categoryId: null, availability: 'UNKNOWN' }]),
     { product: { ...expectedCard, category: null, availability: 'UNKNOWN', primaryImage: null, description: null, images: [] } });
   assert.deepEqual(await request(detail, [], 404), { error: 'Product not found' });
   const [[sql, params]] = calls;
@@ -177,7 +184,7 @@ test('search escapes literal wildcards and binds mixed Unicode and SQL-looking i
     assert.equal(products[0].availability, availability);
     assert.deepEqual(calls.at(-1)[1], [availability, 21]);
   }
-  assert.deepEqual(await request(`${list}?q=%20%20`, []), { products: [], nextCursor: null });
+  assert.deepEqual(await request(`${list}?q=%20%20`, []), { products: [], nextCursor: null, total: 0 });
   assert.deepEqual(calls.at(-1)[1], [21]);
   await request(`${list}?q=${encodeURIComponent('🍵'.repeat(100))}`, []);
   assert.deepEqual(calls.at(-1)[1], [`%${'🍵'.repeat(100)}%`, `%${'🍵'.repeat(100)}%`, 21]);
@@ -249,4 +256,44 @@ test('store category combines with catalogue filters and binds cursor scope; sea
   await request(list+'?storeCategoryId=18446744073709551616',[],400);
   await request(list+'?storeCategoryId=3&q=private%20search&cursor='+page.nextCursor,[]);
   assert.equal(events.length,1);
+}));
+
+test('C-14 total is exact, bounded, asked once, and left out when it is unknown', () => withApi(async ({ calls, counts, count, request }) => {
+  const rows = [row, { ...row, id: previous }];
+  count('37');
+  const page = await request(`${scoped}?limit=1&q=50%25&categoryId=${previous}&availability=IN_STOCK`, rows);
+  assert.equal(page.total, 37);
+  const [[sql, params]] = counts;
+  assert.match(sql, /^SELECT \/\*\+ MAX_EXECUTION_TIME\(300\) \*\/ COUNT\(\*\) AS total FROM \( SELECT 1 .* LIMIT 1001\) matches$/);
+  eligible(sql);
+  assert.match(sql, /c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id/);
+  assert.match(sql, /i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id/);
+  assert.deepEqual(params, ['demo', '%50!%%', '%50!%%', previous, 'IN_STOCK']);
+  // The pages after the first keep the total they already have.
+  const next = await request(`${scoped}?limit=1&q=50%25&categoryId=${previous}&availability=IN_STOCK&cursor=${page.nextCursor}`, rows);
+  assert.equal('total' in next, false);
+  assert.equal(counts.length, 1);
+  assert.equal(calls.length, 2);
+  count('1001');
+  assert.equal('total' in await request(`${list}?limit=1`, rows), false);
+  assert.doesNotMatch(counts[1][0], /JOIN (inventory|categories)/);
+  count(Object.assign(new Error('late'), { code: 'ER_QUERY_TIMEOUT' }));
+  assert.equal('total' in await request(`${list}?limit=1`, rows), false);
+  count(new Error('other failure'));
+  assert.deepEqual(await request(`${list}?limit=1`, rows, 500), { error: 'Internal server error' });
+}));
+
+test('C-12 image addresses change with the image, and the version is not needed to read it', () => withApi(async ({ calls, request }) => {
+  const version = '20261227231500123';
+  const { products } = await request(list, [{ ...row, primaryImageKey: `${mediaId}:${version}` }]);
+  assert.deepEqual(products[0].primaryImage, { id: mediaId, url: `${binary}?v=${version}` });
+  assert.match(calls[0][0], /m.updated_at.*AS primaryImageKey/);
+  const { product } = await request(detail, [{ ...row, publicId: id, mediaKey: `${mediaId}:${version}`, position: 1 }]);
+  assert.equal(product.primaryImage.url, `${binary}?v=${version}`);
+  assert.equal(product.images[0].url, `${binary}?v=${version}`);
+  for (const url of [binary, products[0].primaryImage.url]) {
+    const response = await request(url, [{ imageData: Buffer.from('image') }]);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=300');
+  }
+  assert.deepEqual(calls.at(-1)[1], [id, mediaId]);
 }));

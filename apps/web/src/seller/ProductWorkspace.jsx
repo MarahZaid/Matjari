@@ -10,7 +10,6 @@ import { useSearchParams } from 'react-router-dom';
 import { Badge, Empty, Field, Modal, PageHeading, Price } from '../ui/kit.jsx';
 import StoreRequired from './StoreRequired.jsx';
 import { ProductThumb } from '../components/ProductThumb.jsx';
-import { useStorePhotos } from '../services/useStorePhotos.js';
 import InventoryWorkspace from './InventoryWorkspace.jsx';
 import { useSellerAction } from './useSellerAction.js';
 import { ActionError, SellerPager } from './ProductFeedback.jsx';
@@ -44,7 +43,6 @@ function Products({ scope, token, store, actorId }) {
   const categories = useProductRequest(`${scope}/categories`, token, revision);
   const action = useSellerAction();
   const rows = categories.data?.categories ?? [];
-  const photos = useStorePhotos(store.status === 'active' && store.slug, revision);
   function refresh(message, resetCategory = false) {
     if (resetCategory) setCategory('');
     page.reset();
@@ -79,7 +77,7 @@ function Products({ scope, token, store, actorId }) {
       {result.data && (!result.data.products.length ? <Empty title={active || categoryId ? 'No matching products' : 'No products yet'} text={active || categoryId ? 'Change the filters to see more.' : 'Add your first product, then its photos.'} /> : <div className="seller-table-wrap"><table>
         <thead><tr>{['Product', 'Category', 'Price', 'Available', 'Status', 'Actions'].map(name => <th key={name} scope="col" className={name === 'Available' ? 'num' : undefined}>{name}</th>)}</tr></thead>
         <tbody>{result.data.products.map(row => <tr key={row.id}>
-          <td><div className="seller-product-cell"><ProductThumb id={row.id} photos={photos} /><div><strong dir="auto">{row.name}</strong><small>{row.sku}</small></div></div></td>
+          <td><div className="seller-product-cell"><ProductThumb image={row.primaryImage} token={token} /><div><strong dir="auto">{row.name}</strong><small>{row.sku}</small></div></div></td>
           <td>{row.categoryId === null ? 'Uncategorized' : rows.find(category => category.id === row.categoryId)?.name ?? 'Category unavailable'}</td>
           <td><Price value={row.price} currency={row.currency} /></td><td className="num">{row.inventory ? <span className={row.inventory.availableQuantity ? '' : 'stock unavailable'}>{row.inventory.availableQuantity || 'Out of stock'}</span> : 'Unavailable'}</td>
           <td><Badge>{row.active ? 'active' : 'inactive'}</Badge></td>

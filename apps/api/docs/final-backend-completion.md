@@ -113,7 +113,7 @@ Every 5 seconds (single in-flight sample, no overlap):
 - lockWaits: current number of rows in performance_schema.data_lock_waits (blocking relationships).
 - longestTransactionSeconds: max age from information_schema.innodb_trx; 0 only if observable and no transactions.
 - bufferPoolHitRate: interval 1 - delta(Innodb_buffer_pool_reads)/delta(Innodb_buffer_pool_read_requests).
-- deadlocks: cumulative Innodb_deadlocks; deadlocksPerSecond: delta / elapsed seconds (additive fields).
+- deadlocks: cumulative Innodb_deadlocks, or lock_deadlocks from information_schema.INNODB_METRICS on MySQL Community, which has no such status variable; deadlocksPerSecond: delta / elapsed seconds (additive fields).
 - api.requestsPerSecond: completed HTTP responses per sample interval; api.errorRate: proportion HTTP 5xx (null with no requests);
   api.latencyP95Ms: measured HTTP response duration; api.checkoutsPerMinute: successful newly created checkout responses
   in the last 60 seconds (not idempotent replays).

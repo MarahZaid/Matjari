@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { imageKey, primaryImageColumn, productImage } from './product-image.js';
 import { readRelevanceCursor, relevancePage, SearchUnavailable } from './search/relevance.js';
 
 const productSorts = new Map([
@@ -7,6 +8,7 @@ const productSorts = new Map([
   ['price-asc', ['price', 'ASC', 'DECIMAL(13,2)']],
   ['price-desc', ['price', 'DESC', 'DECIMAL(13,2)']],
 ]);
+const countLimit = 1000, countTime = 300;
 const productKeys = new Set(['q', 'categoryId', 'storeCategoryId', 'availability', 'currency', 'minPrice', 'maxPrice', 'sort']);
 const availability = `CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
   WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END`;
@@ -170,11 +172,38 @@ async function hydrateSearch(db, slug, store, options, hits) {
   SELECT CAST(page.id AS CHAR) AS id, CAST(page.tenant_id AS CHAR) AS tenantId,
     CAST(page.store_id AS CHAR) AS storeId, page.searchRevision, page.name, CAST(page.price AS CHAR) AS price, page.currency,
     page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName, page.availability,
-    (SELECT CAST(m.id AS CHAR) FROM product_media m WHERE ${mediaScope('page')}
-      ORDER BY m.position LIMIT 1) AS primaryImageId
+    ${primaryImageColumn('page')}
   FROM ${store ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'}`, params);
   if (store && !rows.length) return null;
   return rows.filter(row => row.id !== null);
+}
+
+function textFilter(q, filters, params) {
+  if (!q) return;
+  const pattern = `%${q.replace(/[!%_]/g, '!$&')}%`;
+  filters.push("(p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')");
+  params.push(pattern, pattern);
+}
+
+// An exact total, or none. The row and time limits keep the cost small on large catalogues.
+async function countProducts(db, slug, options) {
+  const filters = ['p.active = 1'];
+  const params = [];
+  if (slug !== null) {
+    filters.push('s.slug = ?');
+    params.push(slug);
+  }
+  textFilter(options.q, filters, params);
+  productFilters(options, filters, params);
+  try {
+    const [[{ total }]] = await db.execute(`SELECT /*+ MAX_EXECUTION_TIME(${countTime}) */ COUNT(*) AS total FROM (
+      SELECT 1 ${productFrom} ${options.categoryId === null ? '' : categoryJoin} ${options.stock === null ? '' : inventoryJoin}
+      WHERE ${filters.join(' AND ')} LIMIT ${countLimit + 1}) matches`, params);
+    return Number(total) <= countLimit ? Number(total) : undefined;
+  } catch (error) {
+    if (error.code === 'ER_QUERY_TIMEOUT') return undefined;
+    throw error;
+  }
 }
 
 function productsPage(slug, options) {
@@ -182,11 +211,7 @@ function productsPage(slug, options) {
   const scoped = slug !== null;
   const filters = ['p.active = 1'];
   const params = scoped ? [slug] : [];
-  if (q) {
-    const pattern = `%${q.replace(/[!%_]/g, '!$&')}%`;
-    filters.push("(p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')");
-    params.push(pattern, pattern);
-  }
+  textFilter(q, filters, params);
   productFilters(options, filters, params);
   keyset('p', options, filters, params);
   params.push(limit + 1);
@@ -203,8 +228,7 @@ function productsPage(slug, options) {
   SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
     page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
     page.availability, ${sortValue} AS sortValue,
-    (SELECT CAST(m.id AS CHAR) FROM product_media m WHERE ${mediaScope('page')}
-      ORDER BY m.position LIMIT 1) AS primaryImageId
+    ${primaryImageColumn('page')}
   FROM ${scoped ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'} ORDER BY ${orderBy('page', order)}`, params];
 }
 
@@ -223,15 +247,13 @@ function categoriesPage(slug, options) {
   FROM eligible_store LEFT JOIN page ON TRUE ORDER BY ${orderBy('page', options.order)}`, params];
 }
 
-const image = (productId, id) => ({ id, url: `/api/products/${productId}/media/${id}` });
-
-function card(row, primaryImageId = row.primaryImageId) {
+function card(row, imageKey = row.primaryImageKey) {
   return {
     id: row.id, name: row.name, price: row.price, currency: row.currency,
     store: { slug: row.storeSlug, name: row.storeName },
     category: row.categoryId === null ? null : { id: row.categoryId, slug: row.categorySlug, name: row.categoryName },
     availability: row.availability,
-    primaryImage: primaryImageId === null ? null : image(row.id, primaryImageId),
+    primaryImage: productImage(row.id, imageKey),
   };
 }
 
@@ -274,7 +296,9 @@ function pageResponse(db, categories = false, engine = null, event = null) {
       ? encodeCursor(options.fingerprint, last.sortValue, last.id) : null;
     if (categories) return res.json({ categories: page.map(({ id, name, slug }) => ({ id, name, slug })), nextCursor });
     await logPage();
-    res.json({ products: page.map(row => card(row)), nextCursor });
+    // Later pages keep the total of the first one.
+    const total = options.after ? undefined : nextCursor ? await countProducts(db, slug, options) : page.length;
+    res.json({ products: page.map(row => card(row)), nextCursor, ...(total !== undefined && { total }) });
   };
 }
 
@@ -292,7 +316,7 @@ export function registerPublicCatalogue(app, db, engine, event = null) {
     const [rows] = await db.execute(`SELECT CAST(p.id AS CHAR) AS publicId, CAST(p.tenant_id AS CHAR) AS eventTenantId, CAST(p.store_id AS CHAR) AS eventStoreId, p.name, CAST(p.price AS CHAR) AS price,
       p.currency, s.slug AS storeSlug, s.name AS storeName, CAST(c.id AS CHAR) AS categoryId,
       c.slug AS categorySlug, c.name AS categoryName, ${availability} AS availability, p.description,
-      CAST(m.id AS CHAR) AS mediaId, m.position
+      ${imageKey('m')} AS mediaKey, m.position
       ${productFrom} ${categoryJoin} ${inventoryJoin}
       LEFT JOIN product_media m ON ${mediaScope('p')}
       WHERE p.id = ${unsigned} AND p.active = 1 ORDER BY m.position`, [productId]);
@@ -300,10 +324,10 @@ export function registerPublicCatalogue(app, db, engine, event = null) {
     const row = rows[0];
     if (req.method === 'GET') await event?.('product_view', {tenantId:row.eventTenantId, storeId:row.eventStoreId, metadata:{productId}});
     res.json({ product: {
-      ...card({ ...row, id: row.publicId }, row.mediaId),
+      ...card({ ...row, id: row.publicId }, row.mediaKey),
       description: row.description,
-      images: rows.filter(media => media.mediaId !== null).map(media => ({
-        ...image(row.publicId, media.mediaId), position: media.position,
+      images: rows.filter(media => media.mediaKey !== null).map(media => ({
+        ...productImage(row.publicId, media.mediaKey), position: media.position,
       })),
     } });
   });

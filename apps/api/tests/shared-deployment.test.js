@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import jwt from 'jsonwebtoken';
-import { createSharedApp } from '../scripts/shared-api.mjs';
+import { createSharedApp, sharedRedisUrl, writeScope } from '../scripts/shared-api.mjs';
+import { createApp } from '../src/app.js';
 import { assertNativeTailscaleRoute, assertWslTailscaleRoute, assertSharedAliases, assertSharedDb, assertSharedElastic,
   openSharedElastic, sharedDbConfig } from '../src/search/shared-config.js';
 
@@ -22,6 +23,9 @@ test('shared DB settings pin the tailnet IP and distinct service identity', () =
     { SHARED_DB_TRANSPORT:'tailscale' },
   ]) assert.throws(() => sharedDbConfig({ ...tls, ...override },'api'));
   assert.throws(() => sharedDbConfig(tls,'worker'));
+  assert.equal(sharedDbConfig(tls,'api').timezone,'Z');
+  assert.equal(sharedDbConfig({ ...tls, SHARED_DB_TIMEZONE:'+02:00' },'api').timezone,'+02:00');
+  assert.throws(() => sharedDbConfig({ ...tls, SHARED_DB_TIMEZONE:'EET' },'api'));
   const native = { ...tls, SHARED_DB_TLS_NAME:'', SHARED_DB_CA_FILE:'', SHARED_DB_TRANSPORT:'tailscale',
     SHARED_DB_TAILSCALE_ONLY_APPROVED:'1', SHARED_DB_RSA_FILE:'/test/rsa', SHARED_DB_PEER_DNS:'alaa.tail.example', SHARED_DB_PEER_ID:'fixture-peer' };
   assert.equal(sharedDbConfig(native,'api').tls, false);
@@ -179,4 +183,69 @@ test('shared API blocks catalogue writes before authentication unless approved',
     assert.equal((await fetch(base+'/api/tenants/1/stores/2/products', { method:'POST' })).status,403);
     assert.equal((await fetch(base+'/api/health')).status,200);
   } finally { await new Promise(resolve=>server.close(resolve)); }
+});
+
+test('store management has its own scoped switch', async () => {
+  assert.equal(writeScope({ SHARED_STORE_WRITE_TENANT_ID:'1', SHARED_STORE_WRITE_STORE_ID:'2' },'STORE'),null);
+  assert.throws(() => writeScope({ SHARED_STORE_WRITES_APPROVED:'1', SHARED_STORE_WRITE_TENANT_ID:'1' },'STORE'));
+  const scope = writeScope({ SHARED_STORE_WRITES_APPROVED:'1', SHARED_STORE_WRITE_TENANT_ID:'1', SHARED_STORE_WRITE_STORE_ID:'2' },'STORE');
+  const db = { execute() { assert.fail('Unauthenticated write reached the database'); } };
+  const server = createSharedApp({ db, jwtSecret:'synthetic shared secret'.repeat(3), webRoot:'/tmp/dist-shared', storeWriteScope:scope }).listen(0,'127.0.0.1');
+  try {
+    await once(server,'listening');
+    const status = async (method,path) => (await fetch('http://127.0.0.1:'+server.address().port+'/api'+path,{ method })).status;
+    for (const [method,path] of [['PATCH',''],['PUT','/cover'],['DELETE','/cover']]) {
+      assert.equal(await status(method,'/tenants/1/stores/2'+path),401); // the guard opened, sign-in still required
+      assert.equal(await status(method,'/tenants/1/stores/3'+path),403);
+      assert.equal(await status(method,'/tenants/5/stores/2'+path),403);
+    }
+    for (const [method,path] of [['DELETE',''],['PUT',''],['POST','/cover'],['POST','/products'],['PATCH','/orders/1/status']])
+      assert.equal(await status(method,'/tenants/1/stores/2'+path),403);
+    assert.equal(await status('POST','/auth/logout'),403);
+  } finally { await new Promise(resolve=>server.close(resolve)); }
+});
+
+test('site writes cover every write route of the API, need Redis, and nothing else', async () => {
+  const jwtSecret = 'synthetic shared secret'.repeat(3), redis = {};
+  const db = { execute() { throw new Error('No database here'); } };
+  assert.throws(() => createSharedApp({ db, jwtSecret, webRoot:'/tmp/dist-shared', siteWritesApproved:true }),/Redis/);
+  const routes = createApp({ db, jwtSecret }).router.stack.filter(layer => layer.route)
+    .flatMap(({ route }) => Object.keys(route.methods).map(method => [method.toUpperCase(),route.path]))
+    .filter(([method]) => !['GET','HEAD'].includes(method));
+  assert(routes.length > 25);
+  const server = createSharedApp({ db, jwtSecret, webRoot:'/tmp/dist-shared', redis, siteWritesApproved:true }).listen(0,'127.0.0.1');
+  try {
+    await once(server,'listening');
+    const status = async (method,path) => (await fetch('http://127.0.0.1:'+server.address().port+path,{ method })).status;
+    for (const [method,path] of routes) {
+      const expected = /auth\/(login|register)$/.test(path) ? 400 : 401;
+      assert.equal(await status(method,path.replace(/:\w+/g,'7')),expected,method+' '+path);
+    }
+    for (const [method,path] of [['POST','/api/not-a-route'],['DELETE','/api/tenants/1/stores/2'],['DELETE','/api/admin/users/3']])
+      assert.equal(await status(method,path),403);
+  } finally { await new Promise(resolve=>server.close(resolve)); }
+});
+
+test('Redis is loopback only with a strong password', () => {
+  const secret = 'x'.repeat(24);
+  assert.ok(sharedRedisUrl(`redis://:${secret}@127.0.0.1:6379`));
+  for (const url of ['redis://127.0.0.1:6379','redis://:short@127.0.0.1:6379',`redis://:${secret}@100.64.0.9:6379`]) assert.throws(() => sharedRedisUrl(url));
+});
+
+test('interim marah serves only the website; monitoring connects without a schema', async () => {
+  const env = { ...tls, SHARED_DB_ACCOUNT:'marah@%' };
+  assert.throws(() => sharedDbConfig(env,'api'));
+  env.SHARED_DB_INTERIM_MARAH_APPROVED = '1';
+  for (const role of ['api','monitor']) assert.equal(sharedDbConfig(env,role).user,'marah');
+  for (const role of ['worker','rebuild','maintenance']) assert.throws(() => sharedDbConfig(env,role));
+  assert.throws(() => sharedDbConfig({ ...env, SHARED_DB_INTERIM_HEBA_APPROVED:'1' },'api'));
+  assert.equal(sharedDbConfig({ ...env, SHARED_DB_ACCOUNT:'matjari_monitor@localhost' },'monitor').user,'matjari_monitor');
+  const config = sharedDbConfig(env,'monitor');
+  const db = name => ({ execute: async sql => {
+    if (sql.startsWith('SELECT DATABASE')) return [[{ db:name, host:'alaadere', account:'marah@%', version:'8.0.46', fk:1, port:3306 }]];
+    if (sql.startsWith('SHOW SESSION')) return [[{ Value:'TLS_AES_256_GCM_SHA384' }]];
+    throw new Error('Monitoring must not read tables');
+  } });
+  await assertSharedDb(db(null),config);
+  await assert.rejects(assertSharedDb(db('matjari_shared'),config));
 });

@@ -1,6 +1,6 @@
 // Browser check of the connected site (API mode). It creates and changes records.
 // Run it only against a disposable database: both addresses must be loopback and
-// LIVE_DISPOSABLE=yes must be set. LIVE_GROUPS=guest,admin limits the run.
+// LIVE_DISPOSABLE=yes must be set. tests/live.stack.sh starts such a stack and runs this file. The API needs MySQL, Redis and a monitoring account. LIVE_GROUPS=guest,admin limits the run.
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -19,6 +19,11 @@ const tokens = {};
 let passed = 0;
 const pass = text => { passed++; console.log(`PASS ${text}`); };
 
+async function send(method, path, token, body) {
+  const file = Buffer.isBuffer(body);
+  const response = await fetch(`${api}/api${path}`, { method, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body ? { 'content-type': file ? 'image/png' : 'application/json' } : {}) }, ...(body ? { body: file ? body : JSON.stringify(body) } : {}) });
+  return { status: response.status, body: response.status === 204 ? null : await response.json().catch(() => null) };
+}
 async function call(path, token) {
   const response = await fetch(`${api}/api${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
   assert.ok(response.ok, `${path}: ${response.status}`);
@@ -106,8 +111,28 @@ async function guest() {
   await page.visit('/stores/does-not-exist'); await page.getByText(/not found/i).first().waitFor();
   await page.visit('/products/99999999'); await page.getByText(/no longer available|not found/i).first().waitFor();
   await page.visit('/nope'); await page.heading('Page not found');
-  await page.visit('/sell'); await page.getByText('Applying online is not available yet.').waitFor();
-  pass('guest: protected pages ask for sign-in; missing pages say so; /sell states what is unavailable');
+  await page.visit('/sell'); await page.heading('Open your business');
+  assert.equal(await page.locator('aside').getByRole('link', { name: 'Create an account' }).getAttribute('href'), '/register?next=/sell');
+  pass('guest: protected pages ask for sign-in; missing pages say so; /sell starts with an account');
+
+  const { categories } = await call('/store-categories');
+  const { products: any } = await call('/products?limit=100');
+  const category = categories.find(entry => entry.slug === 'books') || categories[0];
+  const inCategory = await call(`/products?storeCategoryId=${category.id}&limit=20`);
+  await page.visit('/products');
+  const all = await call('/products?limit=20');
+  await page.locator('.results-count').getByText(`${all.total.toLocaleString('en-US')} products`).waitFor();
+  assert.ok(all.total > 20 && inCategory.total < all.total && any.length > 20);
+  await page.button('Next').click(); await page.button('Previous').isEnabled();
+  await page.waitForFunction(() => !document.querySelector('nav[aria-label="Result pages"] button')?.disabled);
+  await page.locator('.results-count').getByText(`${all.total.toLocaleString('en-US')} products`).waitFor();
+  await page.locator('.filter-panel').getByLabel('Category').selectOption(String(category.id));
+  await page.waitForURL(new RegExp(`storeCategoryId=${category.id}`));
+  await page.locator('.results-count').getByText(`${inCategory.total} products`).waitFor();
+  const names = await page.locator('.product-card .product-name').allTextContents();
+  assert.deepEqual(names, inCategory.products.map(entry => entry.name));
+  await page.getByRole('button', { name: `Remove filter: ${category.name}` }).click(); await page.waitForURL(url => !url.search);
+  pass('guest: the category filter and the total come from the server and survive paging');
   await finish(page);
 }
 
@@ -130,6 +155,45 @@ async function register() {
   await page.visit('/seller/dashboard'); await page.heading('Access denied');
   await page.visit('/admin/dashboard'); await page.heading('Access denied');
   pass('new customer: validation, registration, sign-in, empty states, no access to workspaces');
+
+  await page.visit('/sell'); await page.heading('Tell us about your business');
+  const input = name => page.locator(`form.auth-form [name=${name}]`), create = page.button('Create my business');
+  const taken = (await call('/store-directory?pageSize=1')).stores[0].slug, slug = `shop-${stamp}`;
+  await input('businessName').fill(`Business ${stamp}`); await input('storeName').fill(`Shop ${stamp}`);
+  await input('storeSlug').fill('Not Valid'); await input('storeCategoryId').selectOption({ index: 2 }); await input('currency').fill('usd');
+  await create.click(); assert.equal(await input('storeSlug').evaluate(field => field.validity.patternMismatch), true); assert.equal(path(page), '/sell');
+  await input('storeSlug').fill(taken); await create.click(); await page.getByRole('alert').filter({ hasText: 'Store slug already exists' }).waitFor();
+  await input('storeSlug').fill(slug); await create.click();
+  await page.waitForURL('**/seller/dashboard'); await page.heading(`Shop ${stamp}`);
+  await page.locator('#workspace-navigation').getByRole('link', { name: 'Sales' }).click(); await page.heading('Sales'); await page.getByText('No orders in this period').waitFor();
+  await page.visit('/sell'); await page.heading('You already sell here');
+  await page.visit(`/stores/${slug}`); await page.heading(`Shop ${stamp}`);
+  pass('registration of a merchant: validation, taken address, new business, its workspace and public page');
+
+  const own = await page.evaluate(() => sessionStorage.getItem('matjari-token'));
+  const { memberships } = await call('/auth/me', own); assert.equal(memberships.length, 1); assert.equal(memberships[0].role, 'owner');
+  const { stores } = await call(`/tenants/${memberships[0].id}/stores`, own); assert.equal(stores[0].currency, 'USD');
+  const form = { businessName: 'Second', storeName: 'Second', storeSlug: `second-${stamp}`, currency: 'USD', storeCategoryId: null };
+  assert.deepEqual(await send('POST', '/merchant/onboarding', own, form), { status: 409, body: { error: 'You already own a business' } });
+  assert.equal((await send('POST', '/merchant/onboarding', own, { ...form, platformRole: 'platform_admin' })).status, 400);
+  assert.equal((await send('POST', '/merchant/onboarding', tokens.admin, form)).status, 403);
+  const foreign = (await call('/auth/me', tokens.merchant)).memberships.find(entry => entry.status === 'active');
+  const other = (await call(`/tenants/${foreign.id}/stores`, tokens.merchant)).stores[0];
+  for (const area of ['analytics/sales', 'orders', 'products', 'inventory']) {
+    assert.equal((await send('GET', `/tenants/${foreign.id}/stores/${other.id}/${area}`, own)).status, 403, area);
+    assert.equal((await send('GET', `/tenants/${memberships[0].id}/stores/${other.id}/${area}`, own)).status, 404, area);
+  }
+  assert.equal((await send('GET', '/admin/monitoring/summary', own)).status, 403);
+  pass('tenant isolation: a new owner cannot read another business, or its store through their own');
+
+  await page.visit('/'); await page.getByLabel('Account menu').click();
+  const [ended] = await Promise.all([page.waitForResponse(response => response.url().endsWith('/api/auth/logout')), page.button('Sign out').click()]);
+  assert.equal(ended.status(), 204);
+  assert.deepEqual(await send('GET', '/auth/me', own), { status: 401, body: { error: 'Invalid session' } });
+  await page.evaluate(token => sessionStorage.setItem('matjari-token', token), own);
+  await page.goto(`${web}/seller/dashboard`); await page.waitForURL(/\/login\?next=/);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('matjari-token')), null);
+  pass('sign-out: Redis revokes the token, the API refuses it and the site asks for sign-in again');
   await finish(page);
 }
 
@@ -146,6 +210,11 @@ async function customer() {
   await page.visit('/cart');
   const line = page.locator('.cart-item').filter({ hasText: product.name }).first();
   await line.waitFor();
+  const item = (await call('/cart', tokens.customer)).cart.items.find(entry => entry.productId === String(product.id));
+  const stock = async () => (await call(`/tenants/${item.tenantId}/stores/${item.storeId}/products/${item.productId}/inventory`, tokens.merchant)).inventory.quantityOnHand;
+  const stocked = await stock();
+  if (item.primaryImage) await page.waitForFunction(([name, url]) => [...document.querySelectorAll('.cart-item')].find(entry => entry.textContent.includes(name))?.querySelector('.cart-image img')?.src.endsWith(url), [product.name, item.primaryImage.url]);
+  assert.ok(!page.calls.some(entry => /\/stores\/[^/]+\/products/.test(entry)), 'the cart no longer looks photos up in the public lists');
   const start = await number();
   await line.getByRole('button', { name: /increase|more|add one/i }).first().click();
   await page.waitForFunction(n => Number(document.querySelector('.cart-link .count').textContent) === n + 1, start);
@@ -159,6 +228,7 @@ async function customer() {
   await page.setViewportSize({ width: 1280, height: 900 });
   pass('customer: add, change and remove cart items; account menu on a phone');
 
+  const bought = (await call('/cart', tokens.customer)).cart.items.find(entry => entry.productId === item.productId)?.quantity ?? 0;
   await page.getByRole('link', { name: 'Continue to checkout' }).click();
   await page.waitForURL('**/checkout');
   await page.waitForFunction(() => document.querySelector('form.customer-checkout select')?.value);
@@ -166,10 +236,12 @@ async function customer() {
   await page.waitForURL('**/checkout/confirmation/**');
   await page.heading('Thank you, your order is placed');
   assert.equal(await number(), 0);
+  assert.equal(await stock(), stocked - bought, 'checkout takes exactly the bought quantity');
   await page.visit('/account/orders');
   const label = await page.locator('.order-row').first().getAttribute('aria-label');
   await page.locator('.order-row').first().click();
-  const id = label.match(/\d+/)[0];
+  const id = label.match(/\d+/)[0], placed = (await call(`/customer/orders/${id}`, tokens.customer)).order;
+  const returned = placed.items.filter(entry => String(entry.productId) === item.productId).reduce((sum, entry) => sum + entry.quantity, 0);
   await page.heading(`Order #${id}`);
   await page.button('Cancel order').click();
   const dialog = page.getByRole('dialog');
@@ -177,19 +249,29 @@ async function customer() {
   await page.button('Cancel order').click(); await page.button('Cancel order', page.getByRole('dialog')).click();
   await page.getByText('Your order was cancelled.').waitFor();
   assert.equal(await page.button('Cancel order').count(), 0);
-  pass('customer: checkout, confirmation, order history and cancellation');
+  assert.equal(await stock(), stocked - bought + returned, 'cancellation returns the stock of that order');
+  pass('customer: checkout, confirmation, order history and cancellation, with exact stock after each step');
 
   await page.visit('/account');
   await page.getByLabel('Phone number').fill('0599000111'); await page.button('Save phone').click();
   await page.getByRole('status').filter({ hasText: /saved|updated/i }).first().waitFor();
   await page.visit('/account/orders/99999999'); await page.getByText('Order not found').waitFor();
   await page.visit('/seller/dashboard'); await page.heading('Access denied');
+  pass('customer: profile and a foreign order that stays hidden');
+  await finish(page);
+}
+
+// Signing out revokes the token that the other groups share, so this runs after them.
+async function signOut() {
+  const page = await open({ role: 'customer' });
   await page.visit('/');
   await page.getByLabel('Account menu').click(); await page.button('Sign out').click();
   await page.heading('Sign in to Matjari');
   assert.equal(await page.evaluate(() => sessionStorage.getItem('matjari-token')), null);
   await page.goto(`${web}/account`); await page.waitForURL(/\/login/);
-  pass('customer: profile, foreign order hidden, sign-out ends access');
+  for (const path of ['/cart', '/customer/orders']) assert.equal((await send('GET', path, tokens.customer)).status, 401);
+  assert.equal((await send('GET', '/auth/me', tokens.merchant)).status, 200, 'other sessions stay valid');
+  pass('customer: sign-out ends access, in the browser and at the API');
   await finish(page);
 }
 
@@ -260,6 +342,8 @@ async function images() {
   await inApp(`/stores/${slug}`); await shown(cover, 'default');
   pass('images: removal waits for Save, then the default cover returns');
 
+  await photos(page, slug, png, shown);
+
   const { stores } = await call(`/store-directory?search=${encodeURIComponent(store)}`), own = stores.find(item => item.slug === slug);
   const { memberships } = await call('/auth/me', tokens.merchant);
   let tenantId; for (const { id } of memberships.filter(item => item.status === 'active')) if ((await call(`/tenants/${id}/stores`, tokens.merchant)).stores.some(item => String(item.id) === String(own.id))) tenantId = id;
@@ -269,6 +353,44 @@ async function images() {
   }
   pass('images: guests, customers and administrators cannot change a cover');
   await finish(page);
+}
+
+// A replaced product image keeps its ID while browsers may cache it for five minutes, so its address has to change.
+async function photos(page, slug, png, shown) {
+  const name = `Photo lamp ${stamp}`;
+  let base;
+  for (const { id } of (await call('/auth/me', tokens.merchant)).memberships.filter(entry => entry.status === 'active')) {
+    const entry = (await call(`/tenants/${id}/stores`, tokens.merchant)).stores.find(item => item.slug === slug);
+    if (entry) base = `/tenants/${id}/stores/${entry.id}/products`;
+  }
+  const { product } = (await send('POST', base, tokens.merchant, { name, sku: `PHOTO-${stamp}`, price: '5.00', active: true, initialQuantity: 3 })).body;
+  const { image } = (await send('POST', `${base}/${product.id}/media`, tokens.merchant, (await png('red')).buffer)).body;
+  const first = (await call(`/products/${product.id}`)).product.primaryImage.url;
+  const served = await fetch(api + first); assert.equal(served.headers.get('cache-control'), 'public, max-age=300'); assert.equal(served.headers.get('content-type'), 'image/webp');
+  const color = (selector, wanted) => page.waitForFunction(async ([selector, wanted]) => {
+    const image = document.querySelector(selector); if (!image?.complete || !image.naturalWidth) return false;
+    const copy = await createImageBitmap(await (await fetch(image.src)).blob()), canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d'); context.drawImage(copy, 0, 0, 1, 1);
+    const [r, , b] = context.getImageData(0, 0, 1, 1).data; return wanted === 'red' ? r > 200 && b < 60 : b > 200 && r < 60;
+  }, [selector, wanted]);
+  await page.visit(`/products/${product.id}`); await color('.detail-image img', 'red');
+  assert.equal((await send('PUT', `${base}/${product.id}/media/${image.id}`, tokens.merchant, (await png('blue')).buffer)).status, 200);
+  const second = (await call(`/products/${product.id}`)).product.primaryImage;
+  assert.equal(second.id, image.id); assert.notEqual(second.url, first);
+  await page.visit(`/products/${product.id}`); await color('.detail-image img', 'blue');
+  await page.visit(`/stores/${slug}`); await color('.product-card img', 'blue');
+  pass('product images: cached for five minutes, yet a replaced image appears at once');
+
+  const row = 'main table tbody tr .seller-product-cell img';
+  const open = async page => { const [, tenant, , storeId] = base.split('/').slice(1); await page.evaluate(([tenantId, storeId]) => sessionStorage.setItem('matjari-workspace', JSON.stringify({ tenantId, stores: { [tenantId]: storeId } })), [tenant, storeId]); };
+  await open(page);
+  await page.visit('/seller/products'); await color(row, 'blue'); assert.ok(!page.calls.some(entry => entry.startsWith('/api/stores/')));
+  await page.visit('/seller/inventory'); await color(row, 'blue'); assert.ok(!page.calls.some(entry => entry.startsWith('/api/stores/')));
+  assert.equal((await send('PATCH', `${base}/${product.id}`, tokens.merchant, { active: false })).status, 200);
+  assert.equal((await fetch(api + second.url)).status, 404);
+  await page.visit('/seller/products'); await color(row, 'blue');
+  assert.match(await page.locator(row).getAttribute('src'), /^blob:/);
+  pass('product images: merchants see them in both lists, also for a product that shoppers cannot open');
 }
 
 async function merchant() {
@@ -321,8 +443,7 @@ async function merchant() {
   pass('merchant: stock adjustment and history');
 
   await page.locator('#workspace-navigation').getByRole('link', { name: 'Sales' }).click(); await page.heading('Sales');
-  await page.getByText(/not (connected|available)/i).first().waitFor();
-  pass('merchant: sales page states that its endpoint is missing');
+  await page.getByText('No orders in this period').waitFor();
 
   const me = await call('/auth/me', tokens.merchant);
   let found;
@@ -346,6 +467,30 @@ async function merchant() {
   await page.button('Mark delivered').click(); await page.button('Mark delivered', page.getByRole('dialog')).click();
   await page.getByText('Order is now delivered.').waitFor(); await page.getByText('This order is finished.').waitFor();
   pass('merchant: an order from confirmed to delivered');
+
+  // Expected figures come from the order list, not from the report itself.
+  const scope = `/tenants/${found.tenantId}/stores/${found.storeId}`, orders = [];
+  for (let cursor = ''; cursor !== null;) { const list = await call(`${scope}/orders?limit=100${cursor && `&cursor=${encodeURIComponent(cursor)}`}`, tokens.merchant); orders.push(...list.orders); cursor = list.nextCursor ?? null; }
+  const cents = value => Math.round(Number(value) * 100), sum = list => (list.reduce((total, entry) => total + cents(entry.total), 0) / 100).toFixed(2);
+  const local = value => { const date = new Date(value); return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
+  await page.locator('#workspace-navigation').getByRole('link', { name: 'Sales' }).click(); await page.heading('Sales');
+  const figures = async () => { await page.locator('.seller-stat').first().waitFor(); return Object.fromEntries(await page.locator('.seller-stat').evaluateAll(list => list.map(card => [card.querySelector('p, span')?.textContent.trim(), card.querySelector('strong').textContent.trim()]))); };
+  const currencies = [...new Set(orders.map(entry => entry.currency))].sort();
+  for (const currency of currencies) {
+    if (currencies.length > 1) await page.button(currency).click();
+    const mine = orders.filter(entry => entry.currency === currency), kept = mine.filter(entry => entry.status !== 'cancelled'), shown = await figures();
+    assert.equal(shown[`Order value (${currency})`], sum(kept)); assert.equal(shown[`Paid (${currency})`], sum(mine.filter(entry => entry.paymentStatus === 'paid'))); assert.equal(shown.Orders, String(mine.length));
+  }
+  assert.ok(orders.some(entry => entry.paymentStatus === 'paid'), 'the delivered cash order counts as paid');
+  await page.getByRole('img', { name: /Order value per day/ }).waitFor();
+  const best = (await call(`${scope}/analytics/sales`, tokens.merchant)).topProducts;
+  assert.ok(best.length && best.every((entry, i) => !i || entry.units <= best[i - 1].units)); await page.getByRole('cell', { name: best[0].name, exact: true }).first().waitFor();
+  const last = local(orders.map(entry => entry.placedAt).sort().at(-1)), thatDay = orders.filter(entry => local(entry.placedAt) === last);
+  await page.getByLabel('From').fill(last); await page.getByLabel('Through').fill(last); await page.button('Apply').click();
+  await page.waitForFunction(count => [...document.querySelectorAll('.seller-stat')].some(card => /^Orders/.test(card.textContent.trim()) && card.querySelector('strong').textContent.trim() === count), String(thatDay.filter(entry => entry.currency === [...new Set(thatDay.map(entry => entry.currency))].sort()[0]).length));
+  await page.getByLabel('From').fill('2020-01-01'); await page.getByLabel('Through').fill('2020-01-31'); await page.button('Apply').click(); await page.getByText('No orders in this period').waitFor();
+  await page.getByLabel('Through').fill('2021-02-01'); await page.getByText('Choose up to 366 days, including both dates.').waitFor(); assert.equal(await page.button('Apply').isDisabled(), true);
+  pass('merchant: sales equal the store\'s own orders, per currency and per period');
   await page.visit('/admin/dashboard'); await page.heading('Access denied');
   await finish(page);
 }
@@ -364,6 +509,22 @@ async function admin() {
     }
   }
   pass('admin: suspend and activate a store and a tenant');
+
+  const newest = await call('/admin/stores?page=1&pageSize=5&sort=id&direction=desc', tokens.admin);
+  await page.visit('/admin/stores');
+  await page.getByLabel('Rows per page').selectOption('5'); await page.getByLabel('Sort records').selectOption('id'); await page.getByRole('button', { name: /Ascending/ }).click();
+  await page.waitForFunction(id => document.querySelector('tbody td')?.textContent === id && document.querySelectorAll('tbody tr').length === 5, String(newest.stores[0].id));
+  assert.ok(page.calls.every(entry => !/^\/api\/admin\/(stores|tenants)(\?(?!.*page=)|$)/.test(entry)), 'no unpaged list');
+  assert.ok(page.calls.some(entry => /sort=id/.test(entry) && /direction=desc/.test(entry) && /pageSize=5/.test(entry)));
+  await page.button('Next').click();
+  const following = await call('/admin/stores?page=2&pageSize=5&sort=id&direction=desc', tokens.admin);
+  await page.waitForFunction(id => document.querySelector('tbody td')?.textContent === id, String(following.stores[0].id));
+  const tenant = following.stores[0]; await page.getByLabel('Filter by tenant').selectOption(String(tenant.tenantId));
+  const theirs = await call(`/admin/stores?page=1&pageSize=5&tenantId=${tenant.tenantId}&sort=id&direction=desc`, tokens.admin);
+  await page.locator('.admin-count').getByText(new RegExp(`^${theirs.total} result`)).waitFor();
+  await page.waitForFunction(name => [...document.querySelectorAll('tbody tr')].every(row => row.children[2].textContent === name), tenant.tenantName);
+  await page.getByLabel('Filter by status').selectOption('suspended'); await page.getByLabel('Search stores by name').fill('no such store'); await page.getByText('No records match').waitFor();
+  pass('admin: the server sorts, filters, searches and pages the lists');
   const person = (await call('/admin/users?pageSize=50', tokens.admin)).users.find(user => user.platformRole === 'customer' && !user.memberships.length && user.email !== email('customer'));
   await page.visit('/admin/users');
   await page.getByLabel('Search users').fill(person.email);
@@ -379,8 +540,31 @@ async function admin() {
   await dialog.getByText('No tenant memberships yet.').waitFor(); await page.button('Done', dialog).click();
   pass('admin: search users, add and remove a membership');
   await page.visit('/admin/audit-logs'); await page.locator('main table tbody tr, main .admin-audit-row, main article').first().waitFor();
-  await page.visit('/admin/monitoring'); await page.getByText('API is responding').waitFor(); await page.getByText('Metrics and alerts are not connected yet').waitFor();
-  pass('admin: audit log, live health and an honest pending state for metrics');
+  await page.visit('/admin/monitoring'); await page.getByText('API is responding').waitFor(); assert.equal(await page.locator('.health-tile').getByText('Reachable').count(), 2);
+  const card = name => page.locator('.seller-stat').filter({ hasText: name }).locator('strong');
+  await page.waitForFunction(() => { const card = [...document.querySelectorAll('.seller-stat')].find(entry => entry.textContent.includes('Queries per second')); return card && /^[\d.,]+$/.test(card.querySelector('strong').textContent.trim()); });
+  for (const name of ['Connections', 'Lock waits', 'Deadlocks']) assert.match((await card(name).textContent()).trim(), /^[\d.,]+$/, name);
+  await page.getByRole('heading', { name: 'Alerts', exact: true }).waitFor(); assert.equal(await page.getByText(/not (connected|configured)/).count(), 0);
+  pass('admin: audit log, live health, and MySQL figures measured by the API');
+
+  const { eventsByType, totalEvents } = await call('/admin/analytics/events', tokens.admin);
+  assert.ok(['page_view', 'search', 'product_view'].every(type => eventsByType.some(entry => entry.eventType === type)));
+  await page.visit('/admin/analytics'); await page.getByText('Events by type').waitFor(); assert.ok(totalEvents > 0);
+  await page.getByLabel('From').fill('2020-01-01'); await page.getByLabel('Through').fill('2020-01-02'); await page.button('Apply').click(); await page.getByText('No events recorded for these dates.').waitFor();
+  pass('admin: analytics count recorded events and follow the dates');
+  await finish(page);
+}
+
+// Runs after the workflows: every change they made must be readable in the audit log.
+async function audit() {
+  const page = await open({ role: 'admin' });
+  await page.visit('/admin/audit-logs');
+  for (const [action, text] of [['order_status_changed', /shipped.*delivered/], ['order_status_changed', /pending.*cancelled/], ['inventory_adjusted', /Stock \+4 \(8 to 12\)\. Store #\d+/], ['product_created', /Starting stock 8/], ['store_updated', /Changed: description/], ['status_changed', /active.*suspended/], ['tenant_created', /./]]) {
+    await page.getByLabel('Action', { exact: true }).fill(action);
+    await page.waitForFunction(action => { const rows = [...document.querySelectorAll('tbody tr')]; return rows.length && rows.every(row => row.children[4].textContent.replaceAll(' ', '_').toLowerCase() === action); }, action);
+    await page.locator('tbody tr').filter({ hasText: text }).first().waitFor();
+  }
+  pass('audit log: orders, stock, products, stores, status changes and the new business, with safe details');
   await finish(page);
 }
 
@@ -404,7 +588,26 @@ async function faults() {
   await slow.route('**/api/admin/overview', async route => { await sleep(700); await route.fulfill({ status: 500, headers: cors, json: { message: 'Failed' } }); });
   await slow.goto(`${web}/admin/dashboard`); await slow.getByRole('status').first().waitFor(); await slow.getByRole('alert').first().waitFor();
   await finish(slow);
-  // The pages for contracts that the API does not have yet must read their documented answers.
+  // An outage: a 503 names the failed service, and older answers must not stay on screen.
+  const outage = await open({ role: 'admin' });
+  await outage.visit('/admin/monitoring'); await outage.getByText('API is responding').waitFor();
+  await outage.route('**/api/health', route => route.fulfill({ status: 503, headers: cors, json: { success: false, error: 'Service unavailable', status: 'degraded', checks: { mysql: 'up', redis: 'down', search: 'disabled' } } }));
+  await outage.button('Check now').click(); await outage.getByText('A service is down').waitFor();
+  await outage.getByRole('region', { name: 'Redis' }).getByText('Unreachable').waitFor(); await outage.getByRole('region', { name: 'MySQL' }).getByText('Reachable').waitFor();
+  await outage.route('**/monitoring/alerts?*', route => route.fulfill({ status: 503, headers: cors, json: { error: 'Session service unavailable' } }));
+  await outage.getByText('Alerts could not be refreshed: Session service unavailable').waitFor(); assert.equal(await outage.getByText('Nothing is firing now').count(), 0, 'an old alert answer is not shown as current');
+  await finish(outage);
+  const locked = await open({ role: 'merchant' });
+  await locked.route('**/api/auth/me', route => route.fulfill({ status: 503, headers: cors, json: { error: 'Session service unavailable' } }));
+  await locked.goto(`${web}/seller/dashboard`); await locked.getByText('Could not verify session: Session service unavailable').waitFor();
+  assert.ok(await locked.evaluate(() => sessionStorage.getItem('matjari-token')), 'an outage does not end the session');
+  await finish(locked);
+  // A deployment with an older API: the pages say so and show no figures.
+  const older = await open({ role: 'merchant' });
+  await older.route('**/analytics/sales?*', route => route.fulfill({ status: 404, headers: cors, contentType: 'text/html', body: 'Cannot GET' }));
+  await older.visit('/seller/sales'); await older.getByText('Sales reports are not connected yet').waitFor(); assert.equal(await older.locator('.seller-stat').count(), 0);
+  await finish(older);
+  // Rare answers that test data does not produce reliably.
   const today = new Date().toISOString().slice(0, 10), answer = json => route => route.fulfill({ json, headers: cors });
   const seller = await open({ role: 'merchant' });
   await seller.route('**/analytics/sales?*', answer({ from: today, to: today, totals: [{ currency: 'USD', orders: 120, cancelledOrders: 4, grossSales: '5400.00', paidSales: '3100.00', averageOrder: '46.55' }, { currency: 'EUR', orders: 1, cancelledOrders: 0, grossSales: '9.00', paidSales: '0.00', averageOrder: '9.00' }],
@@ -432,7 +635,7 @@ async function faults() {
   await lost.getByRole('link', { name: 'Stores', exact: true }).first().click();
   await lost.heading('This page could not be opened');
   await lost.context().close();
-  pass('faults: failed request with retry, missing images, expired session, loading then error, outdated page files, documented sales and monitoring answers');
+  pass('faults: failed request with retry, missing images, expired session, service outages, an older API, loading then error, outdated page files, rare sales and monitoring answers');
 }
 
 const routes = {
@@ -447,12 +650,12 @@ async function layout(width, theme) {
     const page = await open({ role: role === 'guest' ? undefined : role, width, theme });
     for (const route of list) {
       const target = route.replace(':product', product.id).replace(':store', product.store.slug);
-      await page.visit(target); await page.waitForLoadState('networkidle');
+      await page.visit(target); await page.waitForLoadState('networkidle').catch(() => { throw new Error(`${role} ${target} at ${width}px never becomes idle: ${page.calls.slice(-6)}`); });
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(wide <= 0, `${role} ${target} overflows by ${wide}px at ${width}px`);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
       assert.match(await page.title(), /\| Matjari$/);
-      const repeated = page.calls.filter((entry, i) => page.calls.indexOf(entry) !== i && !/health/.test(entry));
+      const repeated = page.calls.filter((entry, i) => page.calls.indexOf(entry) !== i && !/health|monitoring/.test(entry));
       assert.deepEqual(repeated, [], `${target} repeats requests`);
       assert.ok(!page.calls.includes('/api/stores'), `${target} downloads the whole store list`);
     }
@@ -483,6 +686,8 @@ try {
       try { await groups[name](); } catch (error) { failed++; console.error(`FAIL ${name}: ${error.stack}`); }
     }
   }));
+  const last = [...(['register', 'customer', 'merchant', 'admin'].every(name => chosen.includes(name)) ? [audit] : []), ...(chosen.includes('customer') ? [signOut] : [])];
+  for (const check of last) try { await check(); } catch (error) { failed++; console.error(`FAIL ${check.name}: ${error.stack}`); }
 } finally { await browser.close(); }
 console.log(`${passed} live checks passed, ${failed} groups failed`);
 process.exitCode = failed ? 1 : 0;

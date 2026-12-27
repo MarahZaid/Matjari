@@ -34,7 +34,7 @@ function Image({ src, alt, eager, compact }) {
 }
 
 export function PublicProductImage({ path, alt, eager, compact }) {
-  const src = /^\/api\/products\/\d+\/media\/\d+$/.test(path || '') ? `${base}${path}` : '';
+  const src = /^\/api\/products\/\d+\/media\/\d+(?:\?v=\d+)?$/.test(path || '') ? `${base}${path}` : '';
   return <Image key={src} src={src} alt={alt} eager={eager} compact={compact} />;
 }
 

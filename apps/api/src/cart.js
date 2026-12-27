@@ -1,4 +1,5 @@
 import { recordEvent } from './events.js';
+import { primaryImageColumn, productImage } from './product-image.js';
 import { withTransaction } from './transaction.js';
 
 const MAX_QUANTITY = 4294967295;
@@ -222,9 +223,7 @@ async function readCart(db, userId) {
        t.status AS tenantStatus,
        i.quantity_on_hand AS quantityOnHand,
        i.reserved_quantity AS reservedQuantity,
-       (SELECT CAST(m.id AS CHAR) FROM product_media m
-        WHERE m.tenant_id=ci.tenant_id AND m.store_id=ci.store_id AND m.product_id=ci.product_id
-        ORDER BY m.position LIMIT 1) AS primaryImageId
+       ${primaryImageColumn('ci', 'ci.product_id')}
      FROM users u
 
      LEFT JOIN customers c
@@ -297,8 +296,8 @@ async function readCart(db, userId) {
             storeSlug: row.storeSlug,
             name: row.name,
             sku: row.sku,
-            primaryImage: row.primaryImageId && row.productActive && row.storeStatus === 'active' && row.tenantStatus === 'active'
-                ? { id: row.primaryImageId, url: `/api/products/${row.productId}/media/${row.primaryImageId}` } : null,
+            primaryImage: row.productActive && row.storeStatus === 'active' && row.tenantStatus === 'active'
+                ? productImage(row.productId, row.primaryImageKey) : null,
             quantity: row.quantity,
             unitPrice: row.price,
             currency: row.currency,

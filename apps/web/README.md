@@ -1,6 +1,6 @@
 # Matjari frontend developer guide
 
-The React/Vite frontend of the marketplace, customer, merchant and administration areas. With `VITE_API_URL` set it works with the Matjari API; without it, the same site runs as a browser demo on sample data. Endpoints the site still needs are listed in [API_CONTRACTS_NEEDED.md](API_CONTRACTS_NEEDED.md). See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
+The React/Vite frontend of the marketplace, customer, merchant and administration areas. With `VITE_API_URL` set it works with the Matjari API; without it, the same site runs as a browser demo on sample data. The verified status of every endpoint, and what the shared deployment still needs, is in [API_CONTRACTS_NEEDED.md](API_CONTRACTS_NEEDED.md). See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
 
 ## Live Website
 
@@ -58,7 +58,7 @@ npm run lint --prefix apps/web
 npm test --prefix apps/web
 ```
 
-Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs every `tests/*.test.js` file. Browser scripts `test:browser` and `test:polish` check the demo and require a running frontend and externally supplied Playwright/Chrome. `test:polish` accepts `THEMES` and `WIDTHS` to split its matrix over parallel runs.
+Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs every `tests/*.test.js` file. Browser scripts `test:browser` and `test:polish` check the demo and require a running frontend and externally supplied Playwright/Chrome. `test:stack` checks the connected site on a private MySQL, Redis and API that it starts and stops itself (`tests/live.stack.sh`). `test:polish` accepts `THEMES` and `WIDTHS` to split its matrix over parallel runs.
 
 `test:live` checks the connected site. It creates and changes records, so it refuses to start unless both addresses are loopback and `LIVE_DISPOSABLE=yes` is set. Never point it at a shared database:
 

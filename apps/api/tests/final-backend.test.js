@@ -177,6 +177,16 @@ test('C-09 admin tenant/store paging binds count and offset, preserves legacy re
     assert.deepEqual(queries.at(-1)[1],['%hello%',10,10]);
     assert.deepEqual(queries.at(-2)[1],['%hello%']);
     result=await request(path,{user:'2'});assert.deepEqual(Object.keys(result.body),[resource]);
+    assert.match(queries.at(-1)[0],/ORDER BY name, id$/);
+    for(const [query,order] of [['sort=id','id'],['sort=id&direction=desc','id DESC'],['sort=created&direction=desc','created_at DESC, id'],
+      ['sort=status&direction=asc','status, id'],['direction=desc','name DESC, id']]) {
+      assert.equal((await request(path+'?page=1&'+query,{user:'2'})).status,200);
+      assert.ok(queries.at(-1)[0].endsWith('ORDER BY '+order+' LIMIT ? OFFSET ?'),query);
+    }
+    const before=queries.length;
+    for(const query of ['sort=slug','sort=toString','sort=name;','sort=id&sort=name','direction=down','direction=asc&direction=desc'])
+      assert.equal((await request(path+'?'+query,{user:'2'})).status,400,query);
+    assert.equal(queries.length,before);
   }
 });
 
@@ -187,4 +197,38 @@ test('C-10 admin order audit only exposes valid status transitions',async t=>{
   }});
   const {body}=await request('/api/admin/audit-logs',{user:'2'});
   assert.deepEqual(body.logs[0].details,{from:'pending',to:'confirmed'});
+});
+
+test('C-15 product audit rows expose field names and quantities, never values or free text',async t=>{
+  const rows=[
+    ['product_updated',{storeId:'11',changedFields:['price','name','price','cost','__proto__',7],name:'private',price:'9.99'},{storeId:'11',changedFields:['price','name']}],
+    ['inventory_adjusted',{storeId:'11',movementId:'5',quantityDelta:-3,beforeOnHand:10,afterOnHand:7,note:'private'},{storeId:'11',quantityDelta:-3,beforeOnHand:10,afterOnHand:7}],
+    ['inventory_adjusted',{storeId:'<b>',quantityDelta:'3; private',beforeOnHand:1.5,afterOnHand:null},{}],
+    ['product_created',{storeId:'11',initialQuantity:0,quantityDelta:4},{storeId:'11',initialQuantity:0}],
+    ['product_media_replaced',{storeId:'11',mediaId:'9',fileName:'private.png'},{storeId:'11'}],
+    ['product_deleted',{storeId:11},{}],
+  ];
+  const request=await setup(t,{execute:async sql=>sql.includes('COUNT(*)')?[[{total:rows.length}]]:
+    [rows.map(([action,details])=>({entityType:'product',action,details}))]});
+  const {body}=await request('/api/admin/audit-logs',{user:'2'});
+  assert.deepEqual(body.logs.map(log=>log.details),rows.map(([,,safe])=>safe));
+  assert(!JSON.stringify(body).includes('private'));
+});
+
+test('C-04 deadlocks come from the InnoDB metric when the server has no status variable, else stay null',async()=>{
+  let now=0, metric=4, granted=true;
+  const monitoringDb={async query({sql}){
+    if(sql.startsWith('SHOW GLOBAL STATUS')) return [[{Variable_name:'Questions',Value:'1'}]];
+    if(/INNODB_METRICS WHERE NAME='lock_deadlocks'/.test(sql)) {if(!granted)throw Error('not granted');return [metric===null?[]:[{value:String(metric)}]];}
+    return [[{value:0}]];
+  }};
+  const monitor=createMonitoring({monitoringDb,clock:()=>now});
+  const sample=async()=>{now+=5000;await monitor.sample();return monitor.summary().database;};
+  assert.equal((await sample()).deadlocks,4);
+  metric=6;
+  const second=await sample();
+  assert.equal(second.deadlocks,6);assert.equal(second.deadlocksPerSecond,.4);
+  assert.equal(monitor.alerts({page:1,pageSize:20,state:'firing'}).alerts[0].rule,'deadlocks');
+  metric=null;assert.equal((await sample()).deadlocks,null);
+  granted=false;assert.equal((await sample()).deadlocks,null);
 });

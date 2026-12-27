@@ -17,6 +17,8 @@ export default function StoreCover({ store, privateAccess = false, revision = 0,
     let live = true, objectUrl; const controller = new AbortController();
     fetch(`${base}${path}`, { ...(privateAccess ? {headers:{Authorization:`Bearer ${token}`}} : {}), signal:controller.signal })
       .then(async response => {
+        // An unread error body keeps the request (and its connection) open in the browser.
+        if (!response.ok) await response.arrayBuffer();
         if (response.status === 404) { withoutCover.add(key); return { missing:true }; }
         if (!response.ok) return {};
         return { blob:await response.blob() };

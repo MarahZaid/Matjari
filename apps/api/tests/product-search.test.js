@@ -22,7 +22,7 @@ const hit = (id, override = {}) => ({
 });
 const row = id => ({ tenantId, storeId, id, searchRevision: '1', name: 'Café',
   price, currency: 'USD', storeSlug: 'catalogue', storeName: 'Test',
-  categoryId: null, availability: 'OUT_OF_STOCK', primaryImageId: null });
+  categoryId: null, availability: 'OUT_OF_STOCK', primaryImageKey: null });
 
 test('projection preserves maximum ID, exact cents and nonprivate fields', () => {
   assert.equal(payload.productId, productId);

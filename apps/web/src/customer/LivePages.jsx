@@ -9,7 +9,6 @@ import { publicProduct, publicStore } from '../services/products.js';
 import { EmptyState, Quantity } from '../components/Marketplace.jsx';
 import { Monogram } from '../components/StoreBrand.jsx';
 import { ProductThumb } from '../components/ProductThumb.jsx';
-import { useStorePhotos } from '../services/useStorePhotos.js';
 import { Badge, Breadcrumb, Modal, OrderTimeline, Price } from '../ui/kit.jsx';
 import { day, dayTime, orderStatuses, readable } from '../ui/labels.js';
 import RemoteStatus from './RemoteStatus.jsx';
@@ -41,11 +40,11 @@ export function LiveAccount() {
 
 // CART
 
-function CartLine({ item, photos }) {
+function CartLine({ item }) {
     const { update, busy } = useCart();
     const product = publicProduct(item.productId);
     return <article className="cart-item">
-        <Link className="cart-image" to={product} tabIndex={-1} aria-hidden="true"><ProductThumb id={item.productId} photos={photos} /></Link>
+        <Link className="cart-image" to={product} tabIndex={-1} aria-hidden="true"><ProductThumb image={item.primaryImage} /></Link>
         <div>
             <h3><Link to={product} dir="auto">{item.name}</Link></h3>
             <p>{amount(item.unitPrice, item.currency)} each</p>
@@ -77,8 +76,8 @@ function SplitNote({ count }) {
 }
 
 function CartStore({ lines }) {
-    const store = { id: lines[0].storeId, name: lines[0].storeName }, photos = useStorePhotos(lines[0].storeSlug);
-    return <section className="cart-store"><h2><Monogram store={store} className="monogram" /><Link to={publicStore(lines[0].storeSlug)}>{store.name}</Link></h2>{lines.map(item => <CartLine item={item} photos={photos} key={item.productId} />)}</section>;
+    const store = { id: lines[0].storeId, name: lines[0].storeName };
+    return <section className="cart-store"><h2><Monogram store={store} className="monogram" /><Link to={publicStore(lines[0].storeSlug)}>{store.name}</Link></h2>{lines.map(item => <CartLine item={item} key={item.productId} />)}</section>;
 }
 
 export function LiveCart() {

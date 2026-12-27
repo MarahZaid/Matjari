@@ -4,8 +4,8 @@ import { fillDays, lastDays, periodError } from '../src/services/dates.js';
 import { badgeTone, day, readable } from '../src/ui/labels.js';
 
 test('reporting periods include both ends and respect the limit', () => {
-  const now = Date.parse('2026-03-02T10:00:00Z');
-  assert.deepEqual(lastDays(3, now), { from: '2026-02-28', to: '2026-03-02' });
+  // The first and last minute of the user's own day, whatever the time zone.
+  for (const [hour, minute] of [[0, 1], [10, 0], [23, 59]]) assert.deepEqual(lastDays(3, new Date(2026, 2, 2, hour, minute).getTime()), { from: '2026-02-28', to: '2026-03-02' });
   assert.equal(periodError({ from: '2026-02-28', to: '2026-03-02' }, 3), '');
   assert.match(periodError({ from: '2026-02-27', to: '2026-03-02' }, 3), /up to 3 days/);
   assert.match(periodError({ from: '2026-03-03', to: '2026-03-02' }, 90), /on or before/);

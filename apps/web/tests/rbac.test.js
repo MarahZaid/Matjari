@@ -35,6 +35,7 @@ test('only safe permitted destinations are restored', () => {
   assert.equal(safeDestination('/cart','customer'),'/cart');
   assert.equal(safeDestination('/account/orders?status=paid#top','customer'),'/account/orders?status=paid#top');
   assert.equal(safeDestination('/products/p1','customer'),'/products/p1');
+  for (const role of ['customer','seller']) assert.equal(safeDestination('/sell',role),'/sell');
   for (const target of ['https://example.com','//example.com','/\\example.com','/%2fexample.com','/admin/dashboard','/seller/dashboard','/login','/account/../admin/dashboard','/cart\n']) assert.equal(safeDestination(target,'customer'),'/account');
 });
 test('tenant and customer data remain scoped', () => {

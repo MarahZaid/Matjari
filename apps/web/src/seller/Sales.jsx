@@ -57,7 +57,7 @@ export function SalesReport({ report }) {
     ]} />
     <Panel title="Order value per day" description={`${currency}, without cancelled orders`}><LineChart name={`Order value per day in ${currency}`} points={fillDays(report, only(report.daily), row => Number(row.grossSales))} format={money} /></Panel>
     <div className="split">
-      <Panel title="Best-selling products" description={`By order value in ${currency}`}>{top.length ? <div className="seller-table-wrap"><table><thead><tr><th scope="col">Product</th><th scope="col" className="num">Units</th><th scope="col" className="num">Order value</th></tr></thead><tbody>{top.map(row => <tr key={row.productId}><td>{row.name}</td><td className="num">{row.units.toLocaleString()}</td><td className="num">{row.grossSales}</td></tr>)}</tbody></table></div> : <Empty text="No products sold in this period." />}</Panel>
+      <Panel title="Best-selling products" description={`By units sold in ${currency}, without cancelled orders`}>{top.length ? <div className="seller-table-wrap"><table><thead><tr><th scope="col">Product</th><th scope="col" className="num">Units</th><th scope="col" className="num">Order value</th></tr></thead><tbody>{top.map(row => <tr key={row.productId}><td>{row.name}</td><td className="num">{row.units.toLocaleString()}</td><td className="num">{row.grossSales}</td></tr>)}</tbody></table></div> : <Empty text="No products sold in this period." />}</Panel>
       <Panel title="Orders by status" description="All currencies">{report.ordersByStatus.length ? <BarList rows={report.ordersByStatus.map(row => [row.status, row.count])} /> : <Empty text="No orders in this period." />}</Panel>
     </div>
   </>;

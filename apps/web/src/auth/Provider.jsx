@@ -27,11 +27,17 @@ export default function AuthProvider({ children }) {
       if (e.status !== 401) console.warn('Server session revocation failed:', e.message);
     }
   }
+  // After the account gained a membership, for example by opening a business.
+  async function refreshSession() {
+    const identity = await api.me(token);
+    setSession(identity);
+    return identity;
+  }
   async function signIn(credentials) {
     const result = await api.login(credentials);
     const identity = await api.me(result.token);
     sessionStorage.setItem(key, result.token); setSession(identity); setToken(result.token); setError('');
     return identity;
   }
-  return <AuthContext.Provider value={{ apiMode, token, session, loading, error, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ apiMode, token, session, loading, error, signIn, signOut, refreshSession }}>{children}</AuthContext.Provider>;
 }

@@ -12,7 +12,7 @@ async function setup(t, options = {}) {
             storeId: '10',
             name: 'Keyboard',
             sku: 'KB-01',
-            primaryImageId: '91',
+            primaryImageKey: '91:20261227231500123',
             price: '19.99',
             currency: 'USD',
             storeName: 'Electronics',
@@ -807,7 +807,7 @@ test('add-to-cart event is transactional and cart returns scoped primary image',
     assert.equal((await add()).status,201);
     assert.deepEqual(getState().events,[['1','10','add_to_cart',JSON.stringify({productId:'15',quantity:1})]]);
     const { body } = await request();
-    assert.deepEqual(body.cart.items[0].primaryImage,{id:'91',url:'/api/products/15/media/91'});
+    assert.deepEqual(body.cart.items[0].primaryImage,{id:'91',url:'/api/products/15/media/91?v=20261227231500123'});
     assert.equal((await add('15',100)).status,409);
     assert.equal(getState().events.length,1);
 });

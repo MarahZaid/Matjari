@@ -208,9 +208,12 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
       res.status(201).json(outcome);
     } catch (e) { if (e.code === 'ER_DUP_ENTRY') return fail(res, 409, 'Store slug already exists'); if (e.code === 'ER_NO_REFERENCED_ROW_2') return fail(res, 400, 'Invalid store category'); if (storeCategoryId !== null && categorySchemaAbsent(e)) return fail(res, 503, 'Store categories are not available until the migration is applied'); throw e; }
   });
+  const adminSorts = { name: 'name', id: 'id', created: 'created_at', status: 'status' };
   for (const kind of ['tenants', 'stores']) {
     app.get(`/api/admin/${kind}`, auth, admin, async (req, res) => {
-      const { search = '', status, plan, tenantId, page, pageSize = '20' } = req.query;
+      const { search = '', status, plan, tenantId, page, pageSize = '20', sort = 'name', direction = 'asc' } = req.query;
+      if (!Object.hasOwn(adminSorts, sort) || !['asc', 'desc'].includes(direction)) return fail(res, 400, 'Invalid sort');
+      const order = `ORDER BY ${adminSorts[sort]}${direction === 'desc' ? ' DESC' : ''}${sort === 'id' ? '' : ', id'}`;
       if ((page !== undefined && (typeof page !== 'string' || !/^[1-9]\d{0,5}$/.test(page))) ||
           (req.query.pageSize !== undefined && (typeof pageSize !== 'string' || !/^[1-9]\d{0,2}$/.test(pageSize) || Number(pageSize)>100)))
         return fail(res, 400, 'Invalid pagination');
@@ -222,11 +225,11 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
       const columns = kind === 'tenants' ? 'id, name, slug, plan, status, created_at AS createdAt' : 'id, tenant_id AS tenantId, name, slug, description, currency, status, created_at AS createdAt';
       const clause=where.join(' AND ');
       if (page === undefined) {
-        const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${clause} ORDER BY name, id`, params);
+        const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${clause} ${order}`, params);
         return res.json({ [kind]: rows });
       }
       const [[total]] = await db.execute(`SELECT COUNT(*) AS total FROM ${kind} WHERE ${clause}`,params);
-      const [rows] = await db.execute(`SELECT ${columns} FROM ${kind} WHERE ${clause} ORDER BY name, id LIMIT ? OFFSET ?`,
+      const [rows] = await db.execute(`SELECT ${columns}${kind === 'stores' ? ', (SELECT t.name FROM tenants t WHERE t.id = stores.tenant_id) AS tenantName' : ''} FROM ${kind} WHERE ${clause} ${order} LIMIT ? OFFSET ?`,
         [...params, Number(pageSize), (Number(page)-1)*Number(pageSize)]);
       res.json({ [kind]: rows,total:Number(total.total),page:Number(page),pageSize:Number(pageSize) });
     });

@@ -18,7 +18,7 @@ export const priceLabel = (price, currency) => `${price} ${currency}`;
 export function catalogueQuery(params, scoped, relevanceEnabled = false) {
   const get = name => params.get(name) || '';
   const q = (params.has('q') ? get('q') : get('search')).trim();
-  const categoryId = scoped ? get('categoryId') : '';
+  const categoryId = scoped ? get('categoryId') : '', storeCategoryId = scoped ? '' : get('storeCategoryId');
   const currency = get('currency');
   const availability = get('availability');
   const minPrice = get('minPrice');
@@ -30,7 +30,7 @@ export function catalogueQuery(params, scoped, relevanceEnabled = false) {
   else if ((minPrice || maxPrice || sort.startsWith('price-')) && !currency) error = 'Select a currency to compare prices.';
   else if ([minPrice, maxPrice].some(value => value && !validPrice(value))) error = 'Enter a price with up to eleven whole digits and two decimal places.';
   else if (minPrice && maxPrice && cents(minPrice) > cents(maxPrice)) error = 'Minimum price must not exceed maximum price.';
-  return { error, filters: { q, categoryId, currency, availability, minPrice, maxPrice, sort } };
+  return { error, filters: { q, categoryId, storeCategoryId, currency, availability, minPrice, maxPrice, sort } };
 }
 
 export function cursorHistory(history, scope, direction, next) {

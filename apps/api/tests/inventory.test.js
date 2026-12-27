@@ -22,8 +22,11 @@ const member = (rows = [{ role: 'seller', status: 'active' }]) =>
   step(/FROM tenant_memberships m JOIN tenants t .* WHERE m.tenant_id = \? AND m.user_id = \?$/, [tenant, actor], rows);
 const storeJoin = "FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id AND t.status = 'active' JOIN users u ON u.id = m.user_id AND u.status = 'active' LEFT JOIN stores s ON s.tenant_id = m.tenant_id AND s.id = ?";
 const membershipWhere = 'WHERE m.tenant_id = ? AND m.user_id = ?';
-const inventoryQuery = condition => `SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity ${storeJoin} LEFT JOIN (products p LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id) ON p.tenant_id = s.tenant_id AND p.store_id = s.id ${condition}${membershipWhere} ORDER BY p.id ASC LIMIT ?`;
+// Lists also carry the first image; the lookup of one product does not.
+const listImage = ", s.status AS storeStatus, (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m WHERE m.tenant_id = p.tenant_id AND m.store_id = p.store_id AND m.product_id = p.id ORDER BY m.position LIMIT 1) AS primaryImageKey";
+const inventoryQuery = (condition, image = listImage) => `SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity${image} ${storeJoin} LEFT JOIN (products p LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id) ON p.tenant_id = s.tenant_id AND p.store_id = s.id ${condition}${membershipWhere} ORDER BY p.id ASC LIMIT ?`;
 const historyQuery = (cursor = '') => `SELECT s.id AS scopedStoreId, p.id AS scopedProductId, CAST(im.id AS CHAR) AS id, CAST(im.actor_user_id AS CHAR) AS actorUserId, im.movement_type AS movementType, CAST(im.quantity_delta AS CHAR) AS quantityDelta, im.note, im.created_at AS createdAt ${storeJoin} LEFT JOIN products p ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND p.id = CAST(? AS UNSIGNED) LEFT JOIN inventory_movements im ON im.tenant_id = p.tenant_id AND im.store_id = p.store_id AND im.product_id = p.id ${cursor}${membershipWhere} ORDER BY im.id DESC LIMIT ?`;
+const listed = (entry, primaryImage = null) => ({ ...entry, product: { ...entry.product, primaryImage } });
 const item = (onHand, reserved, stockStatus, row = productRow) => ({
   product: { id: row.id, tenantId: tenant, storeId: store, name: row.name, sku: row.sku, active: Boolean(row.active) },
   inventory: onHand == null ? null : {
@@ -132,11 +135,14 @@ test('seller lists all stock bands from available quantity without reading BLOBs
   const balances = [[2, 2, 'OUT'], [3, 2, 'LOW'], [12, 2, 'LOW'], [13, 2, 'IN'], [null, null, 'UNKNOWN']];
   const rows = balances.map(([quantityOnHand, reservedQuantity], index) => ({
     ...productRow, id: String(BigInt(product) - 4n + BigInt(index)),
-    active: index % 2, quantityOnHand, reservedQuantity,
+    active: index % 2, quantityOnHand, reservedQuantity, storeStatus: 'active',
+    primaryImageKey: index < 2 ? '77:5' : null,
   }));
   return run({
     reads: [auth(), member(), step(inventoryQuery(''), [store, tenant, actor, 21], rows)],
-    expected: { items: rows.map((row, i) => item(...balances[i], row)), nextCursor: null },
+    expected: { items: rows.map((row, i) => listed(item(...balances[i], row), [
+      { id: '77', url: `/api/tenants/${tenant}/stores/${store}/products/${row.id}/media/77?v=5` },
+      { id: '77', url: `/api/products/${row.id}/media/77?v=5` }][i])), nextCursor: null },
   });
 });
 
@@ -159,7 +165,7 @@ test('inventory lookahead returns the last emitted numeric-ID position as an exa
   return run({
     url: `${listPath}?limit=1`,
     reads: [auth(), member(), step(inventoryQuery(''), [store, tenant, actor, 2], [first, productRow])],
-    expected: { items: [item(4294967295, 1, 'IN', first)], nextCursor: first.id },
+    expected: { items: [listed(item(4294967295, 1, 'IN', first))], nextCursor: first.id },
   });
 });
 
@@ -167,7 +173,7 @@ for (const [onHand, reserved, status] of [[9, 3, 'LOW'], [null, null, 'UNKNOWN']
   test(`owner inventory detail reports ${status}, including legacy missing inventory`, () => run({
     url: itemPath,
     reads: [auth(), member([{ role: 'owner', status: 'active' }]),
-      step(inventoryQuery('AND p.id = CAST(? AS UNSIGNED) '), [store, product, tenant, actor, 1],
+      step(inventoryQuery('AND p.id = CAST(? AS UNSIGNED) ', ''), [store, product, tenant, actor, 1],
         [{ ...productRow, quantityOnHand: onHand, reservedQuantity: reserved }])],
     expected: item(onHand, reserved, status),
   }));
@@ -210,7 +216,7 @@ test('history does not round an out-of-domain unsafe stored delta', () => run({
 
 for (const [label, url, query, parameters, sentinel, expected] of [
   ['store outside tenant', listPath, inventoryQuery(''), [store, tenant, actor, 21], { scopedStoreId: null, id: null }, 'Store not found'],
-  ['product outside store', itemPath, inventoryQuery('AND p.id = CAST(? AS UNSIGNED) '), [store, product, tenant, actor, 1],
+  ['product outside store', itemPath, inventoryQuery('AND p.id = CAST(? AS UNSIGNED) ', ''), [store, product, tenant, actor, 1],
     { scopedStoreId: store, id: null }, 'Product not found'],
   ['history outside store', `${itemPath}/movements`, historyQuery(), [store, product, tenant, actor, 21],
     { scopedStoreId: store, scopedProductId: null, id: null }, 'Product not found'],

@@ -6,6 +6,7 @@ import { catalogueQuery, loadCurrent, publicProduct, publicStore, withQuery } fr
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useDebounced } from '../services/useDebounced.js';
 import { useCursor } from '../services/useCursor.js';
+import { useStoreCategories } from '../services/useStoreCategories.js';
 import { CursorPager, PublicProductImage, RequestStatus } from '../components/ProductControls.jsx';
 import FilterPanel, { Chips } from '../components/FilterPanel.jsx';
 import { EmptyState, ProductSkeletons, Quantity, SearchBar, SectionHeading } from '../components/Marketplace.jsx';
@@ -99,7 +100,13 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
   const page = useCursor(queryKey);
   const result = useProductRequest(waiting || error ? null : withQuery(path, { ...filters, cursor: page.cursor }), undefined, revision);
   const categories = useCategories(slug ? `${publicStore(slug)}/product-categories` : null, revision);
+  const storeCategories = useStoreCategories();
   const retry = () => setRevision(value => value + 1);
+  // Only the first page brings the total; the pages after it show the same one.
+  const [counted, setCounted] = useState({});
+  const firstPage = !page.previous && result.data;
+  if (firstPage && (counted.key !== queryKey || counted.total !== firstPage.total)) setCounted({ key: queryKey, total: firstPage.total });
+  const total = counted.key === queryKey ? counted.total : undefined;
   function update(changes, replace = false) {
     const next = new URLSearchParams(params);
     for (const [name, value] of Object.entries(changes)) {
@@ -123,9 +130,11 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
   const priced = Boolean(storeCurrency) || /^[A-Z]{3}$/.test(filters.currency);
   const priceCurrency = storeCurrency || filters.currency;
   const categoryName = filters.categoryId === 'none' ? 'Uncategorized' : categories.data?.find(c => String(c.id) === filters.categoryId)?.name || 'Category';
+  const storeCategoryName = storeCategories.categories.find(c => String(c.id) === filters.storeCategoryId)?.name || 'Category';
   const chips = [
     filters.q && [`“${filters.q}”`, () => update({ q: '' })],
     filters.categoryId && [categoryName, () => update({ categoryId: '' })],
+    filters.storeCategoryId && [storeCategoryName, () => update({ storeCategoryId: '' })],
     filters.availability && [availability[filters.availability] || filters.availability, () => update({ availability: '' })],
     filters.currency && filters.currency !== storeCurrency && [filters.currency, () => update({ currency: '' })],
     filters.minPrice && [`From ${filters.minPrice}`, () => update({ minPrice: '' })],
@@ -141,6 +150,12 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
             <input type="radio" name="category" checked={filters.categoryId === value} onChange={() => update({ categoryId: value })} />{name}</label>)}
           {categories.error && <RequestStatus result={categories} onRetry={retry} />}
         </fieldset>}
+        {!slug && (storeCategories.categories.length > 0 || filters.storeCategoryId) && <label className="field">Category
+          <select value={filters.storeCategoryId} onChange={event => update({ storeCategoryId: event.target.value })}>
+            <option value="">All categories</option>
+            {storeCategories.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>}
         <fieldset><legend>Availability</legend>
           {[['', 'Any'], ...Object.entries(availability)].map(([value, name]) => <label className="radio-label" key={value}>
             <input type="radio" name="availability" checked={filters.availability === value} onChange={() => update({ availability: value })} />{name}</label>)}
@@ -168,8 +183,8 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
           </select></label>
         </div>
         <Chips items={chips} />
-        {!error && !waiting && result.data?.products.length > 0 && <p className="results-count" role="status"><span>{!page.previous && !result.data.nextCursor
-          ? <><strong>{result.data.products.length}</strong> {result.data.products.length === 1 ? 'product' : 'products'}</>
+        {!error && !waiting && result.data?.products.length > 0 && <p className="results-count" role="status"><span>{total !== undefined || (!page.previous && !result.data.nextCursor)
+          ? <><strong>{(total ?? result.data.products.length).toLocaleString()}</strong> {(total ?? result.data.products.length) === 1 ? 'product' : 'products'}</>
           : <>Showing <strong>{result.data.products.length}</strong> products on this page</>}</span></p>}
         {relevanceEnabled && filters.q && <p className="filter-note">Relevance uses ranked search. Other sorts match the exact text you typed.</p>}
         {error ? <p role="alert" className="alert">{error}</p>

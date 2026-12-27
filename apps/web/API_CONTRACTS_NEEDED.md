@@ -1,33 +1,54 @@
-# API contracts the frontend is waiting for
+# API contracts: verified status
 
-The redesigned site calls only endpoints that exist, apart from the ones below. Where one is missing, the page says so and shows no figures. Nothing here changes an existing field.
+Checked on 2026-12-28 on branch `feature/final-frontend-redesign`, in a real browser against the real API with a private MySQL 8.4 and Redis 7.4 filled with invented data. The shared server was only read, never written to. "Verified" describes the code, not the shared deployment; see "What the shared deployment still needs".
 
-## What the site does today
+| Contract | Page | Status | What was checked |
+| --- | --- | --- | --- |
+| C-01 Merchant sales | `/seller/sales` | Verified | Figures equal the store's own orders, per currency and period; other tenants get 403 or 404 |
+| C-02 Merchant registration | `/sell` | Verified | Validation, taken address, new business, owner membership, straight into the new workspace |
+| C-03 Health details | `/admin/monitoring` | Verified | MySQL, Redis, and a real Redis stop (503, "Redis unreachable") |
+| C-04 Monitoring summary | `/admin/monitoring` | Verified | Real throughput, latency, connections, lock wait and deadlock count |
+| C-05 Alerts | `/admin/monitoring` | Verified | Lock-wait alert fired and resolved; deadlock and Redis alerts recorded |
+| C-06 Logout | Account menu | Verified, needs Redis | The revoked token gets 401. Without Redis the server answers 503 |
+| C-07 Products by store category | `/products` | Verified | Filter combines with paging and the other filters |
+| C-08 Cart images | `/cart` | Verified | Image comes with the cart. The 100-product lookup is removed |
+| C-09 Admin list paging | `/admin/tenants`, `/admin/stores` | Verified | Search, filter, sort and pages come from the server |
+| C-10 Order audit rows | `/admin/audit-logs` | Verified | Real order changes with old and new status |
+| C-11 Event types | `/admin/analytics` | Verified | Browsing, cart, checkout and cancellation raise the counts |
+| C-12 Public image caching | Product images | Verified | Cached five minutes; a replaced image shows at once |
+| C-13 Merchant product photos | `/seller/products`, `/seller/inventory` | Verified | Both lists, including inactive products |
+| C-14 Product totals | `/products`, `/stores/:slug` | Verified, with a limit | Exact up to 1,000 matches. Above that the API leaves `total` out |
+| C-15 Audit details | `/admin/audit-logs` | Verified | Changed field names and stock before and after. No names, prices or free text |
+| C-16 Store logo | None | Withdrawn | Store initials are the chosen design |
+| C-17 Covers on the shared deployment | `/seller/stores` | Ready, off by default | Works through `shared-api.mjs` on a private MySQL 8.0.46. Not yet switched on for the shared site; see C-17 |
 
-| Contract | Needed by | Until it exists |
-| --- | --- | --- |
-| C-01 Merchant sales | `/seller/sales` | "Sales reports are not connected yet", with a link to Orders |
-| C-02 Merchant registration | `/sell` | Explains that an administrator sets up merchant access. The form is off unless `VITE_MERCHANT_SIGNUP=1` |
-| C-03 Health details | `/admin/monitoring` | API status and response time are live; MySQL and Redis show "Not reported" |
-| C-04 Monitoring summary | `/admin/monitoring` | "Metrics and alerts are not connected yet" |
-| C-05 Alerts | `/admin/monitoring` | Same message as C-04 |
-| C-06 Logout | Account menu | The browser session always ends. Without Redis the server answers 503 and the token stays valid until it expires |
-| C-07 Products by store category | `/products` | The filter is not offered, because the API rejects unknown keys |
-| C-08 Cart images | `/cart` | One public request per store finds the photos of its 100 newest products; others show a neutral tile |
-| C-09 Admin list paging | `/admin/tenants`, `/admin/stores` | The full list is downloaded and paged in the browser |
-| C-10 Order audit rows | `/admin/audit-logs` | Order changes do not appear |
-| C-11 Event types | `/admin/analytics` | Only the event types already stored appear |
-| C-12 Public image caching | Product images | Images are downloaded again on each visit |
-| C-13 Merchant product photos | `/seller/products`, `/seller/inventory` | Same workaround as C-08, so inactive products and stores with more than 100 products show neutral tiles |
-| C-14 Product totals | `/products`, `/stores/:slug` | The exact count appears only when all results fit on one page; otherwise "Showing 20 products on this page" |
-| C-15 Audit details | `/admin/audit-logs` | Product, image and stock rows say "Not provided", because the API withholds their details |
-| C-17 Covers on the shared deployment | `/seller/stores` | Upload and removal work on the normal API. Through `shared-api.mjs` they get 403 and the page shows the server's message |
+No contract is missing. The page still explains itself when an older API lacks C-01, C-04 or C-05.
 
-The site recognises a missing route by a 404 without a JSON `error`. A 404 for a missing store must keep its `{"error":"…"}` body.
+Build flags: `VITE_API_URL` turns on the connected site (unset means the browser demo). `VITE_MERCHANT_SIGNUP=0` hides the merchant form, which is otherwise on. `VITE_PRODUCT_SEARCH_ENABLED=1` offers sorting by relevance and needs the search service.
 
-One backend script needs a change too: `verifyHttp` in `apps/api/scripts/test-analytics-dashboard.mjs` requires at least one `GET /api/stores`. The redesigned site no longer downloads that list, so the assertion now fails and should be removed.
+## What the shared deployment still needs
 
-Build flags: `VITE_API_URL` turns on the connected site (unset means the browser demo). `VITE_MERCHANT_SIGNUP=1` shows the merchant form (C-02). `VITE_PRODUCT_SEARCH_ENABLED=1` offers sorting by relevance and needs the search service.
+Checked read-only on 2026-12-28. The exact steps are in `docs/SHARED_DEPLOYMENT_RUNBOOK.md`.
+
+1. **API process.** `apps/api/scripts/run-shared.sh` starts the site on the shared database. `read` allows sign-in and reading. `site` also allows every customer, merchant and admin action, and needs `SHARED_SITE_WRITES_APPROVED=1`.
+2. **Database rights.** Marah's existing account already has every table right the site needs. For a separate account, the `matjari_api` list in `docs/db102/shared-runtime.md` is too small even for catalogue edits: MySQL refuses `FOR UPDATE` on `users` with SELECT alone. `apps/api/docs/runtime-grants.sql` holds the smallest set the whole site passed with. No statement was refused.
+3. **Redis.** `infrastructure/redis/start.sh` starts it with a password and persistence. For the normal API set `REDIS_URL`. Every API process must share one Redis and one `JWT_SECRET`. Turn persistence on: sessions live only in Redis, so an empty restart signs everybody out. While a configured Redis is down, signed-in pages answer 503 and public pages keep working.
+4. **Monitoring account.** Set `DB_MONITOR_USER` and `DB_MONITOR_PASSWORD`. Grant PROCESS, and SELECT on `performance_schema.data_lock_waits`. `apps/api/docs/monitoring-grants.sql` holds the statements. An account without them still gives throughput, connections and lock waits; deadlocks and the longest transaction stay unknown. With no account the page says database monitoring is not configured.
+5. **Migrations.** The code uses 002 (covers), 003 (store categories), 005 (product images; the cart needs it too), 006 to 008 (inventory) and 011 (checkout). 004 and 010 are indexes; 007 adds product constraints. 009 is needed only with product search. On the shared database 002, 003 and 005 to 011 are applied and match the files. Only 004 is missing, and no page needs it. This work adds no migration.
+6. **Website.** Build with `VITE_API_URL` set to the API, and set the API's `CORS_ORIGIN` to the website's address.
+
+Database dates follow the MySQL server clock, and the site asks for days in the visitor's time zone. Around midnight the newest orders can therefore fall on the neighbouring day.
+
+## Run the checks
+
+```bash
+npm --prefix apps/api test
+npm --prefix apps/web test
+npm --prefix apps/web run lint
+bash apps/api/scripts/verify-final-backend.sh     # private MySQL and Redis
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm --prefix apps/web run test:stack
+```
+`test:stack` starts a private MySQL, Redis, API and website, fills them with invented data, runs the whole connected browser suite and stops them again. It reads no `.env` file for the API and uses the rights in `runtime-grants.sql`.
 
 ## Contracts
 
@@ -38,13 +59,13 @@ Build flags: `VITE_API_URL` turns on the connected site (unset means the browser
 - Changes are additive only. Existing fields keep their names and types.
 - After approval, a contract changes only when both students agree in writing. Student B then updates `docs/MULTI_TENANCY_API.md`.
 
-### C-01 · Merchant sales — NEW
+### C-01 · Merchant sales
 `GET /api/tenants/:tenantId/stores/:storeId/analytics/sales?from=2026-12-01&to=2026-12-28`
 
 - **Auth:** signed in, with an active membership (owner or seller) in an active tenant.
 - **Query:** `from` and `to` are optional and inclusive. Default: the last 30 days. Maximum: 366 days. Unknown keys return 400. No pagination; `topProducts` has at most 10 rows.
 - **Isolation:** 403 if not a member of `tenantId`. 404 if the store is not in that tenant. Every query filters by `tenant_id` and `store_id`.
-- **Sales rule:** `grossSales` excludes cancelled orders and is not confirmed payment. `paidSales` counts only `payment_status = 'paid'`. Currencies are never added together.
+- **Sales rule:** `grossSales` excludes cancelled orders and is not confirmed payment. `paidSales` counts only `payment_status = 'paid'`. Currencies are never added together. `topProducts` is ranked by units.
 - **Errors:** 400 invalid IDs or dates, 401, 403, 404.
 
 ```json
@@ -58,7 +79,7 @@ Build flags: `VITE_API_URL` turns on the connected site (unset means the browser
 ```
 `orders` includes cancelled orders. `averageOrder` is `grossSales / (orders - cancelledOrders)`, or `null`. Days without orders are omitted from `daily`; the client fills the gaps.
 
-### C-02 · Merchant registration — NEW
+### C-02 · Merchant registration
 `POST /api/merchant/onboarding`
 
 - **Auth:** signed in with platform role `customer`.
@@ -67,14 +88,14 @@ Build flags: `VITE_API_URL` turns on the connected site (unset means the browser
 - **201:** `{"tenant":{"id":"201","name":"…","slug":"…","status":"active","role":"owner"},"store":{"id":"1001","tenantId":"201","name":"…","slug":"my-store","currency":"USD","status":"active"}}`
 - **Errors:** 400 invalid fields; 401; 403 platform admin; 409 `Store slug already exists`; 409 `You already own a business`.
 
-### C-03 · Health — CHANGED, additive
+### C-03 · Health
 `GET /api/health` — public.
 
 - **200** when MySQL answers; **503** when it does not. Redis being off reports `disabled`; Redis configured but unreachable reports `down` and returns 503.
 - `{"success":true,"message":"Matjari API is running!","status":"ok","checks":{"mysql":"up","redis":"up","search":"disabled"},"time":"2026-12-28T10:00:00.000Z"}`
 - No hostnames, versions or error text.
 
-### C-04 · Monitoring summary — NEW
+### C-04 · Monitoring summary
 `GET /api/admin/monitoring/summary` — platform admin only. Errors: 401, 403. The client polls every 5 seconds.
 
 ```json
@@ -90,54 +111,57 @@ Build flags: `VITE_API_URL` turns on the connected site (unset means the browser
   "history": [{"t":"2026-12-28T09:59:55.000Z","queriesPerSecond":40.2,"latencyP95Ms":11.9,"errorsPerSecond":0,"threadsConnected":14,"lockWaits":0}]
 }
 ```
-Optional addition: `database.deadlocks`, the number since the server started, or `null`. The page shows a Deadlocks card only when the field is present.
+`database.deadlocks` is the number since the server started, or `null`. MySQL Community has no `Innodb_deadlocks` status value, so the API reads `lock_deadlocks` from `information_schema.INNODB_METRICS`.
 
 `history` holds up to 180 points, oldest first. If the monitoring account is not configured, `database` is `{"available":false}` and the page must say so. A value that cannot be measured is `null`, never 0.
 
-### C-05 · Alerts — NEW
+### C-05 · Alerts
 `GET /api/admin/monitoring/alerts?state=firing|resolved&page=1&pageSize=20` — platform admin only. `state` is optional; `pageSize` is at most 50. Newest first. Errors: 400, 401, 403.
 
 `{"alerts":[{"id":"7","rule":"lock_waits","severity":"warning","state":"firing","value":1,"threshold":1,"condition":"At least 1 lock wait for 10 s","openedAt":"…","resolvedAt":null,"runbook":"…"}],"firing":1,"total":7,"page":1,"pageSize":20}`
 
 `runbook` is plain text: the first three things to check. `severity` is `warning` or `critical`.
 
-### C-06 · Logout — BEHAVIOUR CONFIRMED
+### C-06 · Logout
 `POST /api/auth/logout` — signed in. **204** with Redis; the same token then returns 401. **503** if Redis is off or unreachable. The client always clears its own session.
 
-### C-07 · Filter products by store category — NEW, optional
+### C-07 · Filter products by store category
 `GET /api/products?storeCategoryId=3`. Combines with the existing filters and cursor. 400 for an invalid ID. Not allowed on `/api/stores/:slug/products`.
-**Warning:** today's API rejects unknown keys with 400, so the client must not send this.
 
-### C-08 · Cart images — CHANGED, additive
-Each item in `GET /api/cart`, and in every cart mutation that returns a cart, gains `"primaryImage": {"id":"9","url":"/api/products/42/media/9"}` or `null`. A missing field means `null`.
+### C-08 · Cart images
+Each item in `GET /api/cart` has `"primaryImage": {"id":"9","url":"/api/products/42/media/9?v=20261228100000000"}` or `null`. `v` changes when the image is replaced, so a cached copy is never shown for a new image.
 
-### C-09 · Admin lists — CHANGED, optional paging
-`GET /api/admin/tenants` and `GET /api/admin/stores` accept `page` and `pageSize` (at most 100). With `page`, the response adds `total`, `page` and `pageSize`. Without it, the response is unchanged. Today's API ignores these keys, so the client can send them now and page locally when `total` is missing.
+### C-09 · Admin lists
+`GET /api/admin/tenants` and `GET /api/admin/stores` accept `page` and `pageSize` (at most 100), `sort=name|id|created|status` and `direction=asc|desc`; other values return 400. With `page`, the response adds `total`, `page` and `pageSize`, and each store has `tenantName`. Without it, the full list is returned.
 
-### C-10 · Order audit rows — NEW data in an existing endpoint
-`GET /api/admin/audit-logs` will include `entityType: "order"`, `action: "order_status_changed"`, `details: {"from":"pending","to":"confirmed"}`.
+### C-10 · Order audit rows
+`GET /api/admin/audit-logs` includes `entityType: "order"`, `action: "order_status_changed"`, `details: {"from":"pending","to":"confirmed"}`.
 
-### C-11 · Event types — NEW data in existing analytics
+### C-11 · Event types
 `page_view`, `product_view`, `search`, `add_to_cart`, `checkout_started`, `purchase`, `order_cancelled`. The client must display unknown types safely.
 
-### C-12 · Public image caching — CHANGED header
+### C-12 · Public image caching
 `GET /api/products/:productId/media/:mediaId` returns `Cache-Control: public, max-age=300`. JSON endpoints stay `no-store`.
 
-**Unchanged and safe to build on now:** registration, login, `/api/auth/me`, store directory and categories, `/api/stores/:slug`, products, cart, checkout, customer profile, addresses and orders, merchant stores, products, media, categories, inventory and orders, admin users and memberships, and the three `/api/admin/analytics/*` endpoints. `/api/stores` stays for compatibility, but the redesigned site stops using it.
+### C-13 · Photos in the merchant product and inventory lists
+Each product in `GET /api/tenants/:tenantId/stores/:storeId/products`, and `product` in the inventory list, has `primaryImage` as in C-08. When shoppers cannot open the product, the address is the merchant one, `/api/tenants/…/media/:id`, and needs the bearer token. The single-product answer does not have the field.
 
-### C-13 · Photos in the merchant product and inventory lists — ADDITIVE
-Add `primaryImage` (`{"id","url"}` or `null`) to each product in `GET /api/tenants/:tenantId/stores/:storeId/products` and to `product` in the inventory list, in the shape the public list already uses. Then the extra public request can be removed.
+### C-14 · Total number of matching products
+The first page of `GET /api/products` and `GET /api/stores/:slug/products` has `total` when it is at most 1,000 and can be counted within 300 ms. Otherwise the field is left out, never estimated.
 
-### C-14 · Total number of matching products — ADDITIVE
-Add `total` to `GET /api/products` and `GET /api/stores/:slug/products` if it can be counted cheaply. Leave it out rather than estimate it.
+### C-15 · Safe audit details
+`product_updated` gives `changedFields`; `inventory_adjusted` gives `quantityDelta`, `beforeOnHand` and `afterOnHand`; `product_created` gives `initialQuantity`. Product rows also give `storeId`. Names, prices and free text are never returned.
 
-### C-15 · Safe audit details — ADDITIVE
-`safeDetails` returns `{}` for products, images and stock. Useful and harmless to allow: `changedFields` for `product_updated`, and `quantityDelta`, `beforeOnHand` and `afterOnHand` for `inventory_adjusted`. Never return names, prices or free text.
+### C-17 · Store covers on the shared deployment (owner: Shorouq, with Alaa for the grants)
+Tested on a private database, one layer at a time:
 
-### C-17 · Allow store covers on the shared deployment — CONFIGURATION (owner: Shorouq, with Alaa for the grants)
-No route is missing, but `apps/api/scripts/shared-api.mjs` answers `403 Shared deployment write is disabled` to every write outside its allowed list, which includes `PUT` and `DELETE` on `/cover` and the store `PATCH` that Manage store sends first. The `matjari_api` role proposed in `docs/db102/shared-runtime.md` also has only SELECT on `store_media`.
+| Setup | Edit store | Upload or remove cover |
+| --- | --- | --- |
+| `shared-api.mjs`, account with every right | 403 from the route guard | 403 from the route guard |
+| Normal API, `matjari_api` rights as documented | 500, refused by MySQL | 500, refused by MySQL |
+| Normal API, those rights plus the four below | 200 | 200 |
 
-If merchants should manage covers there:
-1. Allow `PATCH /api/tenants/:tenantId/stores/:storeId`, and `PUT` and `DELETE` on `/api/tenants/:tenantId/stores/:storeId/cover`, behind an explicit approval switch like the catalogue one.
-2. Grant INSERT, UPDATE and DELETE on `store_media`, and UPDATE on the `stores` columns `name`, `slug`, `description`, `currency` and `store_category_id`.
-3. Confirm that migration `002_proposed_store_media.sql` is applied. Without the table, uploads answer 503.
+The guard now has two switches in `shared-api.mjs`, both off by default: `SHARED_STORE_WRITES_APPROVED=1` with `SHARED_STORE_WRITE_TENANT_ID` and `SHARED_STORE_WRITE_STORE_ID` for one store, and `SHARED_SITE_WRITES_APPROVED=1` for the whole site. Sign-in, membership and tenant checks still apply. The table above shows the state before that change. What was needed:
+1. **Route guard (done):** allow `PATCH /api/tenants/:tenantId/stores/:storeId`, and `PUT` and `DELETE` on its `/cover`, behind an approval switch like the catalogue one. `catalogueWriteScope` does not cover them.
+2. **Database rights (Marah's account has them; `matjari_api` would need them):** UPDATE on `stores`; INSERT, UPDATE and DELETE on `store_media`; UPDATE on `users (status)` and `tenants (status)`; UPDATE on `tenant_memberships (role)`. The last three are there for row locks.
+3. **Migration (applied on shared):** `002_proposed_store_media.sql`. Without the table, uploads answer 503.

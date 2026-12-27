@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
+import { merchantImage } from '../src/product-image.js';
 
 const secret = 'product-test-secret'.repeat(2);
 const actor = '9007199254740993';
@@ -198,14 +199,26 @@ test('invalid route IDs stop before membership or product SQL', () => {
 
 test('owner lists products using scoped keyset pagination and bound filters', () => {
   const id = '18446744073709551614';
-  const rows = [{ ...current, id, active: 1, categoryId, quantityOnHand: 15, reservedQuantity: 4, scopedStoreId: store },
+  const image = { storeStatus: 'active', primaryImageKey: '91:7' };
+  const primaryImage = { id: '91', url: `/api/products/${id}/media/91?v=7` };
+  const rows = [{ ...current, id, active: 1, categoryId, quantityOnHand: 15, reservedQuantity: 4, scopedStoreId: store, ...image },
     { ...current, scopedStoreId: store }];
   return run({
     reads: [user(), member('owner'), scopedRead(rows, ['9007199254740993', 1, categoryId], 2,
       'AND p.id > CAST(? AS UNSIGNED) AND p.active = ? AND p.category_id = CAST(? AS UNSIGNED) ')],
     requests: [{ url: `${path()}?limit=1&cursor=9007199254740993&active=true&categoryId=${categoryId}`,
-      status: 200, expected: { products: [result({ id, active: true, categoryId }, rows[0]).product], nextCursor: id } }],
+      status: 200, expected: { products: [{ ...result({ id, active: true, categoryId }, rows[0]).product, primaryImage }], nextCursor: id } }],
   });
+});
+
+test('C-13 list images use the public address only when shoppers can open it', async () => {
+  const image = { primaryImageKey: '91:7' };
+  const member91 = `${path()}/${productId}/media/91?v=7`;
+  for (const [fields, url] of [
+    [{ active: 1, storeStatus: 'active' }, `/api/products/${productId}/media/91?v=7`],
+    [{ active: 0, storeStatus: 'active' }, member91], [{ active: 1, storeStatus: 'suspended' }, member91],
+  ]) assert.deepEqual(merchantImage({ id: productId, ...image, ...fields }, tenant, store), { id: '91', url });
+  assert.equal(merchantImage({ id: productId, active: 1, storeStatus: 'active', primaryImageKey: null }, tenant, store), null);
 });
 
 test('seller can filter uncategorized inactive products and receives an empty page for an existing store', () => run({

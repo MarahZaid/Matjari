@@ -57,7 +57,7 @@ export function instrumentDatabase(db, monitor) {
   return wrap(db);
 }
 
-const statusNames = ['Questions','Com_commit','Com_rollback','Threads_connected','Innodb_deadlocks',
+const statusNames = ['Questions','Com_commit','Com_rollback','Threads_connected','Innodb_deadlocks','Innodb_row_lock_current_waits',
   'Innodb_buffer_pool_read_requests','Innodb_buffer_pool_reads'];
 async function readStatus(db) {
   const [rows] = await db.query({sql:`SHOW GLOBAL STATUS WHERE Variable_name IN (${statusNames.map(name => "'" + name + "'").join(',')})`,timeout:1500});
@@ -66,12 +66,15 @@ async function readStatus(db) {
     try { const [[row]] = await timeout(() => db.query({sql,timeout:1500})); return numeric(row?.value); }
     catch { return null; }
   };
-  const [maxConnections,lockWaits,longestTransactionSeconds] = await Promise.all([
+  // MySQL Community has no Innodb_deadlocks status variable; the same counter is an InnoDB metric there.
+  const [maxConnections,lockWaits,longestTransactionSeconds,innodb_deadlocks] = await Promise.all([
     optional('SELECT @@GLOBAL.max_connections AS value'),
     optional('SELECT COUNT(*) AS value FROM performance_schema.data_lock_waits'),
-    optional('SELECT COALESCE(MAX(TIMESTAMPDIFF(SECOND,trx_started,NOW())),0) AS value FROM information_schema.innodb_trx')
+    optional('SELECT COALESCE(MAX(TIMESTAMPDIFF(SECOND,trx_started,NOW())),0) AS value FROM information_schema.innodb_trx'),
+    result.innodb_deadlocks ?? optional("SELECT `COUNT` AS value FROM information_schema.INNODB_METRICS WHERE NAME='lock_deadlocks' AND STATUS='enabled'")
   ]);
-  return { ...result,maxConnections,lockWaits,longestTransactionSeconds };
+  // Any account may read the row-lock counter; data_lock_waits needs its own grant.
+  return { ...result,maxConnections,lockWaits:lockWaits ?? result.innodb_row_lock_current_waits ?? null,longestTransactionSeconds,innodb_deadlocks };
 }
 const delta = (current, previous, key) => {
   const a=current?.[key], b=previous?.[key];

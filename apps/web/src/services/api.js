@@ -2,7 +2,7 @@ import { withoutCover } from './coverFile.js';
 export const apiMode = Boolean(import.meta.env?.VITE_API_URL);
 export const base = (import.meta.env?.VITE_API_URL || '').replace(/\/$/, '');
 export class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status, details) { super(message); this.status = status; this.details = details; }
 }
 export async function apiRequest(path, { token, body, file, binary = false, headers, ...options } = {}) {
   const requestHeaders = new Headers(headers);
@@ -19,7 +19,7 @@ export async function apiRequest(path, { token, body, file, binary = false, head
   if (response.ok && binary) return response.blob();
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    throw new ApiError(result.error || `Request failed (${response.status})`, response.status);
+    throw new ApiError(result.error || `Request failed (${response.status})`, response.status, result);
   }
   return response.json();
 }

@@ -106,6 +106,8 @@ const filter = "WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.nam
 const stores = 'FROM stores s JOIN tenants t ON t.id = s.tenant_id';
 const categories = `SELECT ${fields} , s.store_category_id AS categoryId, sc.name AS category, sc.slug AS categorySlug ${stores} LEFT JOIN store_categories sc ON sc.id=s.store_category_id ${filter}`;
 reads.add(categories);
+const categoryList = 'SELECT id, name, slug FROM store_categories ORDER BY name, id';
+reads.add(categoryList);
 reads.add(`SELECT ${fields} ${stores} ${filter}`);
 
 // Frozen SQL shapes from customers.js, customer-addresses.js and cart.js.
@@ -113,7 +115,7 @@ reads.add(`SELECT ${fields} ${stores} ${filter}`);
 const accountReads = new Set([
   "SELECT CAST(u.id AS CHAR) AS userId, CAST(c.id AS CHAR) AS customerId, u.full_name AS fullName, u.email, c.phone FROM users u LEFT JOIN customers c ON c.user_id = u.id WHERE u.id = CAST(? AS UNSIGNED) AND u.status = 'active' AND u.platform_role = 'customer'",
   "SELECT CAST(a.id AS CHAR) AS id, a.label, a.recipient_name AS recipientName, a.line1, a.line2, a.city, a.country, a.postal_code AS postalCode, a.is_default AS isDefault FROM customer_addresses a JOIN customers c ON c.id = a.customer_id JOIN users u ON u.id = c.user_id WHERE u.id = CAST(? AS UNSIGNED) AND u.status = 'active' AND u.platform_role = 'customer' ORDER BY a.is_default DESC, a.id ASC",
-  "SELECT CAST(ca.id AS CHAR) AS cartId, CAST(ci.id AS CHAR) AS itemId, CAST(ci.product_id AS CHAR) AS productId, CAST(ci.tenant_id AS CHAR) AS tenantId, CAST(ci.store_id AS CHAR) AS storeId, ci.quantity, p.name, p.sku, CAST(p.price AS CHAR) AS price, p.currency, p.active AS productActive, s.name AS storeName, s.slug AS storeSlug, s.status AS storeStatus, t.status AS tenantStatus, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity FROM users u LEFT JOIN customers c ON c.user_id = u.id LEFT JOIN carts ca ON ca.customer_id = c.id LEFT JOIN cart_items ci ON ci.cart_id = ca.id LEFT JOIN products p ON p.tenant_id = ci.tenant_id AND p.store_id = ci.store_id AND p.id = ci.product_id LEFT JOIN stores s ON s.tenant_id = ci.tenant_id AND s.id = ci.store_id LEFT JOIN tenants t ON t.id = ci.tenant_id LEFT JOIN inventory i ON i.tenant_id = ci.tenant_id AND i.store_id = ci.store_id AND i.product_id = ci.product_id WHERE u.id = CAST(? AS UNSIGNED) AND u.status = 'active' AND u.platform_role = 'customer' ORDER BY ci.id ASC"
+  "SELECT CAST(ca.id AS CHAR) AS cartId, CAST(ci.id AS CHAR) AS itemId, CAST(ci.product_id AS CHAR) AS productId, CAST(ci.tenant_id AS CHAR) AS tenantId, CAST(ci.store_id AS CHAR) AS storeId, ci.quantity, p.name, p.sku, CAST(p.price AS CHAR) AS price, p.currency, p.active AS productActive, s.name AS storeName, s.slug AS storeSlug, s.status AS storeStatus, t.status AS tenantStatus, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity, (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m WHERE m.tenant_id = ci.tenant_id AND m.store_id = ci.store_id AND m.product_id = ci.product_id ORDER BY m.position LIMIT 1) AS primaryImageKey FROM users u LEFT JOIN customers c ON c.user_id = u.id LEFT JOIN carts ca ON ca.customer_id = c.id LEFT JOIN cart_items ci ON ci.cart_id = ca.id LEFT JOIN products p ON p.tenant_id = ci.tenant_id AND p.store_id = ci.store_id AND p.id = ci.product_id LEFT JOIN stores s ON s.tenant_id = ci.tenant_id AND s.id = ci.store_id LEFT JOIN tenants t ON t.id = ci.tenant_id LEFT JOIN inventory i ON i.tenant_id = ci.tenant_id AND i.store_id = ci.store_id AND i.product_id = ci.product_id WHERE u.id = CAST(? AS UNSIGNED) AND u.status = 'active' AND u.platform_role = 'customer' ORDER BY ci.id ASC"
 ]);
 const accountStatements = new Map([
   ["SELECT CAST(u.id AS CHAR) AS userId, CAST(c.id AS CHAR) AS customerId, u.full_name AS fullName, u.email, c.phone FROM users u LEFT JOIN customers c ON c.user_id = u.id WHERE u.id = CAST(? AS UNSIGNED) AND u.status = 'active' AND u.platform_role = 'customer'", ['id', 0]],
@@ -216,7 +218,7 @@ export function restrictedDb(conn, accounts, signal = new AbortController().sign
         return await conn.execute(query, params);
       } catch (error) {
         const safe = Error('Dashboard query failed');
-        if (query === categories && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
+        if ([categories, categoryList].includes(query) && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
           safe.code = error.code;
         }
         throw safe;
@@ -240,6 +242,10 @@ export async function withFixtures(conn, paths, verifyEmpty, work, cleanup = {})
   assert.equal(Number(info.fk), 1);
   assert(info.imports === null || info.imports === 'NULL');
   await verifyEmpty();
+  // The cart reads product images (migration 005), which the migration 001 schema of this lab lacks.
+  // A temporary table exists for this connection only and does not end or join a transaction.
+  await conn.query(`CREATE TEMPORARY TABLE product_media (id BIGINT UNSIGNED PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL,
+    store_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL, position TINYINT UNSIGNED NOT NULL, updated_at DATETIME(3) NOT NULL)`);
   const lifetime = new AbortController();
   try {
     await conn.beginTransaction();
@@ -266,7 +272,7 @@ export async function withFixtures(conn, paths, verifyEmpty, work, cleanup = {})
   }
 }
 
-const apiPaths = new Set(['/api/auth/me', '/api/stores', '/api/cart', '/api/customer/profile', '/api/customer/addresses',
+const apiPaths = new Set(['/api/auth/me', '/api/stores', '/api/store-categories', '/api/cart', '/api/customer/profile', '/api/customer/addresses',
   ...['overview', 'events', 'trends'].map(key => '/api/admin/analytics/' + key)]);
 export function permitted(method, path, loggingOut = false) {
   if (method === 'GET' && loggingOut && path === '/api/admin/overview') return true;
@@ -310,7 +316,7 @@ export function verifyHttp(http, requests) {
     for (const row of matches) remaining.delete(row);
   }
   for (const row of remaining) {
-    assert(['/api/auth/login', '/api/auth/me', '/api/stores', '/api/admin/overview'].includes(row.route)
+    assert(['/api/auth/login', '/api/auth/me', '/api/stores', '/api/store-categories', '/api/admin/overview'].includes(row.route)
       ? row.status === 200 : apiPaths.has(row.route) && row.route.startsWith('/api/admin/') &&
         [200, 401, 403].includes(row.status));
   }

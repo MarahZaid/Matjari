@@ -50,11 +50,13 @@ function Service({ icon, name, value }) {
 }
 
 function Health({ state, retry }) {
-  const { data, error, at, checked, took } = state;
+  const { error, at, checked, took } = state;
+  // A 503 still says which service is down. Never keep showing the answer from before a failure.
+  const data = error ? error.details : state.data;
   if (state.loading) return <section className="seller-card health-tile" role="status" style={{ marginBottom: 24 }}>Checking the API…</section>;
-  const up = !error && data?.success !== false;
+  const up = !error && data?.success !== false, degraded = Boolean(error?.details?.checks);
   return <div className="health-grid">
-    <Tile icon={up ? CircleCheck : CircleX} name="API" value={up ? 'API is responding' : 'API is not healthy'} tone={up ? 'up' : 'down'}>{!up && <p>{error?.status ? error.message : 'No answer from the server'}</p>}</Tile>
+    <Tile icon={up ? CircleCheck : CircleX} name="API" value={up ? 'API is responding' : degraded ? 'A service is down' : 'API is not healthy'} tone={up ? 'up' : 'down'}>{!up && <p>{error?.status ? error.message : 'No answer from the server'}</p>}</Tile>
     <Service icon={Database} name="MySQL" value={data?.checks?.mysql} />
     <Service icon={Zap} name="Redis" value={data?.checks?.redis} />
     <Tile icon={Timer} name="API answer time" value={up ? `${Math.round(took)} ms` : 'Not measured'}><p>Checked {time(checked || at)}. <button className="plain-button" onClick={retry}>Check now</button></p></Tile>
@@ -86,10 +88,11 @@ function Signals({ data }) {
 }
 
 function Alerts({ state }) {
-  const { data, error } = state;
+  const { data, error, at } = state;
   if (state.loading) return <Panel title="Alerts"><p role="status">Loading alerts…</p></Panel>;
   if (error && !data) return <Panel title="Alerts"><p role="alert" className="alert">{error.message}</p></Panel>;
-  return <Panel title="Alerts" description={data.firing ? `${data.firing} firing now` : 'Nothing is firing now'}>
+  return <Panel title="Alerts" description={error ? undefined : data.firing ? `${data.firing} firing now` : 'Nothing is firing now'}>
+    {error && <p role="alert" className="alert">Alerts could not be refreshed: {error.message}. The list below is from {time(at)}.</p>}
     {data.alerts.length ? <div className="seller-table-wrap"><table><thead><tr><th scope="col">Alert</th><th scope="col">State</th><th scope="col">Severity</th><th scope="col" className="num">Value</th><th scope="col">Opened</th><th scope="col">What to check</th></tr></thead>
       <tbody>{data.alerts.map(alert => <tr key={alert.id}><td><strong>{alert.rule.replaceAll('_', ' ')}</strong><small>{alert.condition}</small></td><td><Badge>{alert.state}</Badge></td><td><Badge tone={alert.severity === 'critical' ? 'bad' : 'wait'}>{alert.severity}</Badge></td><td className="num">{measured(alert.value, 2)}</td><td>{dayTime(alert.openedAt)}{alert.resolvedAt && <small>Resolved {dayTime(alert.resolvedAt)}</small>}</td><td style={{ minWidth: 260 }}>{alert.runbook}</td></tr>)}</tbody></table></div>
       : <Empty title="No alerts" text="No alert has been recorded." />}

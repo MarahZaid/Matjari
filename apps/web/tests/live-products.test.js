@@ -73,9 +73,12 @@ test('catalogue query preserves Unicode and decimal strings and requires currenc
     search: '  قهوة Café  ', categoryId: maxId, currency: 'EUR', minPrice: '0.00', maxPrice, sort: 'price-desc',
   }), true);
   assert.equal(error, '');
-  assert.deepEqual(filters, { q: 'قهوة Café', categoryId: maxId, currency: 'EUR', minPrice: '0.00', maxPrice, sort: 'price-desc', availability: '' });
+  assert.deepEqual(filters, { q: 'قهوة Café', categoryId: maxId, storeCategoryId: '', currency: 'EUR', minPrice: '0.00', maxPrice, sort: 'price-desc', availability: '' });
   assert.equal(priceLabel(maxPrice, 'EUR'), maxPrice + ' EUR');
   assert.equal(catalogueQuery(new URLSearchParams({ categoryId: maxId }), false).filters.categoryId, '');
+  // The store category filters the whole marketplace; the API refuses it inside one store.
+  assert.equal(catalogueQuery(new URLSearchParams({ storeCategoryId: '3' }), false).filters.storeCategoryId, '3');
+  assert.equal(catalogueQuery(new URLSearchParams({ storeCategoryId: '3' }), true).filters.storeCategoryId, '');
   assert.equal(catalogueQuery(new URLSearchParams({ q: '', search: 'obsolete' }), true).filters.q, '');
   assert.match(catalogueQuery(new URLSearchParams({ sort: 'price-asc' }), false).error, /currency/);
   assert.match(catalogueQuery(new URLSearchParams({ currency: 'USD', minPrice: maxPrice, maxPrice: '99999999999.98' }), false).error, /exceed/);
