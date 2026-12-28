@@ -1,0 +1,92 @@
+{
+ "note": "Repeat of the recorded experiments on the merged branch, private socket-only servers. \"same\" compares with the files in evidence/, which were not changed.",
+ "date": "2026-12-28",
+ "mysql": "8.4.13",
+ "T03": {
+  "records": 1000000,
+  "sameCounts": true,
+  "sameSkew": true,
+  "integrityViolations": {
+   "order_totals": 0,
+   "item_scope_currency_math": 0,
+   "payment_totals_status": 0,
+   "payment_duplicates": 0,
+   "store_currency": 0,
+   "inventory": 0,
+   "events_scope": 0,
+   "event_order_link": 0,
+   "missing_or_duplicate_purchase": 0,
+   "missing_or_duplicate_cancellation": 0,
+   "owner_membership": 0
+  },
+  "loadSeconds": 46.6,
+  "schemaByteIdentical": true
+ },
+ "T06": [
+  {
+   "case": "one_month",
+   "sameResultAndPartitions": true,
+   "medianMs": {
+    "events_plain": 37.5,
+    "events_partitioned": 38.3
+   }
+  },
+  {
+   "case": "two_months",
+   "sameResultAndPartitions": true,
+   "medianMs": {
+    "events_plain": 71.1,
+    "events_partitioned": 75.3
+   }
+  },
+  {
+   "case": "scoped",
+   "sameResultAndPartitions": true,
+   "medianMs": {
+    "events_plain": 7.4,
+    "events_partitioned": 7.8
+   }
+  },
+  {
+   "case": "unbounded",
+   "sameResultAndPartitions": true,
+   "medianMs": {
+    "events_plain": 283.7,
+    "events_partitioned": 352.4
+   }
+  }
+ ],
+ "T07": {
+  "sameSnapshotChecksums": true,
+  "recoveredEqualsDesired": true,
+  "recoveredPrices": "1\t85.44\n2\t165.88",
+  "validCommitsRecovered": 2,
+  "validCommitsLost": 0,
+  "incidentToCheckedRestoreSeconds": 10.2
+ },
+ "T09": {
+  "success": true,
+  "checks": [
+   "MySQL and Redis health; admin-only endpoint; dedicated monitor privileges",
+   "Generated products, customer histories, scoped merchant sales, analytics and RBAC through actual API",
+   "Measured DB latency, traffic, connections, and Performance Schema slow digest",
+   "Real lock-wait alert fired and resolved; no data writes",
+   "Real MySQL deadlock counter increment and alert",
+   "Actual Redis failure and recovery; real HTTP monitoring alert history"
+  ],
+  "alerts": [
+   {
+    "rule": "redis_unavailable",
+    "state": "resolved"
+   },
+   {
+    "rule": "deadlocks",
+    "state": "resolved"
+   },
+   {
+    "rule": "lock_waits",
+    "state": "resolved"
+   }
+  ]
+ }
+}

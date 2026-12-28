@@ -2,7 +2,9 @@
 
 [Documentation index](../README.md)
 
-The interface uses handwritten CSS and Lucide React icons. Shared semantic tokens are defined in [index.css](../../apps/web/src/index.css); marketplace rules are in [App.css](../../apps/web/src/App.css), with separate seller, admin and customer stylesheets. There is no separate component-library or utility-CSS dependency.
+The interface uses handwritten CSS and Lucide React icons. Shared semantic tokens are defined in [tokens.css](../../apps/web/src/styles/tokens.css), and elements and controls in [base.css](../../apps/web/src/styles/base.css). [shop.css](../../apps/web/src/styles/shop.css) holds the marketplace, customer and sign-in pages, and [workspace.css](../../apps/web/src/styles/workspace.css) the merchant and administrator workspaces. There is no separate component-library or utility-CSS dependency.
+
+> The values, sizes and breakpoints below were recorded before the redesign (commit `e0f2217`), which replaced `index.css` and `App.css`. Where they differ, the stylesheets above are right.
 
 ## Colors and themes
 

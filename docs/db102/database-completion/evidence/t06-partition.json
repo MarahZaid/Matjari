@@ -1,0 +1,176 @@
+{
+  "source_count": 800000,
+  "lab_only": true,
+  "load_and_index_build": {
+    "events_plain": {
+      "load_seconds": 10.153466366999965,
+      "index_build_seconds": 5.852470869000172,
+      "count": 800000
+    },
+    "events_partitioned": {
+      "load_seconds": 18.334924992000197,
+      "index_build_seconds": 13.118655057999604,
+      "count": 800000
+    }
+  },
+  "comparisons": [
+    {
+      "case": "one_month",
+      "sql": {
+        "events_plain": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_plain WHERE event_time >= '2026-06-01' AND event_time < '2026-07-01' GROUP BY event_type ORDER BY event_type",
+        "events_partitioned": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_partitioned WHERE event_time >= '2026-06-01' AND event_time < '2026-07-01' GROUP BY event_type ORDER BY event_type"
+      },
+      "result": "add_to_cart\t16620\ncheckout_started\t16620\norder_cancelled\t672\npage_view\t5353\nproduct_view\t5171\npurchase\t16620\nsearch\t5424",
+      "partitions": "p06",
+      "explain": {
+        "events_plain": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_plain\tNULL\trange\tix_time_type,ix_scope_time_type\tix_time_type\t7\tNULL\t135378\t100.00\tUsing where; Using index; Using temporary; Using filesort",
+        "events_partitioned": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_partitioned\tp06\trange\tix_time_type,ix_scope_time_type\tix_time_type\t7\tNULL\t33224\t100.00\tUsing where; Using index; Using temporary; Using filesort"
+      },
+      "wall_ms": {
+        "events_plain": [
+          46.310061999975005,
+          49.26453299958666,
+          73.75527000021975,
+          55.70789499961393,
+          52.883105999171676,
+          49.85084799955075,
+          63.00563399963721,
+          53.17256400030601
+        ],
+        "events_partitioned": [
+          47.6241710002796,
+          74.49286300015956,
+          95.47980999923311,
+          60.98342800032697,
+          51.70157900010963,
+          57.21227699996234,
+          48.44835200037778,
+          56.77074100003665
+        ]
+      },
+      "median_ms": {
+        "events_plain": 53.02783499973884,
+        "events_partitioned": 56.991508999999496
+      }
+    },
+    {
+      "case": "two_months",
+      "sql": {
+        "events_plain": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_plain WHERE event_time >= '2026-06-01' AND event_time < '2026-08-01' GROUP BY event_type ORDER BY event_type",
+        "events_partitioned": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_partitioned WHERE event_time >= '2026-06-01' AND event_time < '2026-08-01' GROUP BY event_type ORDER BY event_type"
+      },
+      "result": "add_to_cart\t33794\ncheckout_started\t33794\norder_cancelled\t1362\npage_view\t10835\nproduct_view\t10784\npurchase\t33794\nsearch\t10813",
+      "partitions": "p06,p07",
+      "explain": {
+        "events_plain": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_plain\tNULL\trange\tix_time_type,ix_scope_time_type\tix_time_type\t7\tNULL\t272106\t100.00\tUsing where; Using index; Using temporary; Using filesort",
+        "events_partitioned": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_partitioned\tp06,p07\trange\tix_time_type,ix_scope_time_type\tix_time_type\t7\tNULL\t67488\t100.00\tUsing where; Using index; Using temporary; Using filesort"
+      },
+      "wall_ms": {
+        "events_plain": [
+          94.78271100033453,
+          92.0704050004133,
+          88.56551600001694,
+          90.3064620006262,
+          89.5029789999171,
+          98.61495299992384,
+          122.53577299998142,
+          96.13781400003063
+        ],
+        "events_partitioned": [
+          103.91198300021642,
+          116.7955079999956,
+          91.60057400004007,
+          96.59154799919634,
+          101.27836499941623,
+          97.53811000064161,
+          94.07871300027182,
+          98.44247799992445
+        ]
+      },
+      "median_ms": {
+        "events_plain": 93.42655800037392,
+        "events_partitioned": 97.99029400028303
+      }
+    },
+    {
+      "case": "scoped",
+      "sql": {
+        "events_plain": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_plain WHERE tenant_id=1 AND store_id=1 AND event_time >= '2026-06-01' AND event_time < '2026-07-01' GROUP BY event_type ORDER BY event_type",
+        "events_partitioned": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_partitioned WHERE tenant_id=1 AND store_id=1 AND event_time >= '2026-06-01' AND event_time < '2026-07-01' GROUP BY event_type ORDER BY event_type"
+      },
+      "result": "add_to_cart\t570\ncheckout_started\t570\norder_cancelled\t20\npage_view\t176\nproduct_view\t193\npurchase\t570\nsearch\t181",
+      "partitions": "p06",
+      "explain": {
+        "events_plain": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_plain\tNULL\trange\tix_time_type,ix_scope_time_type\tix_scope_time_type\t25\tNULL\t2280\t100.00\tUsing where; Using index; Using temporary; Using filesort",
+        "events_partitioned": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_partitioned\tp06\trange\tix_time_type,ix_scope_time_type\tix_scope_time_type\t25\tNULL\t2280\t100.00\tUsing where; Using index; Using temporary; Using filesort"
+      },
+      "wall_ms": {
+        "events_plain": [
+          19.631443999969633,
+          18.38622499963094,
+          13.598122000075819,
+          10.356892999880074,
+          10.407585999928415,
+          10.598357999697328,
+          10.767932999442564,
+          9.714386999803537
+        ],
+        "events_partitioned": [
+          21.932108999862976,
+          12.7491450002708,
+          14.219931000297947,
+          10.557964000327047,
+          10.074634000375227,
+          10.482175000106508,
+          10.705042999688885,
+          8.647141999972519
+        ]
+      },
+      "median_ms": {
+        "events_plain": 10.683145499569946,
+        "events_partitioned": 10.631503500007966
+      }
+    },
+    {
+      "case": "unbounded",
+      "sql": {
+        "events_plain": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_plain WHERE 1=1 GROUP BY event_type ORDER BY event_type",
+        "events_partitioned": "SELECT event_type,COUNT(*) FROM matjari_completion_analysis.events_partitioned WHERE 1=1 GROUP BY event_type ORDER BY event_type"
+      },
+      "result": "add_to_cart\t200000\ncheckout_started\t200000\norder_cancelled\t8089\npage_view\t64156\nproduct_view\t63837\npurchase\t200000\nsearch\t63918",
+      "partitions": "p_before,p01,p02,p03,p04,p05,p06,p07,p08,p09,p10,p11,p12,p_future",
+      "explain": {
+        "events_plain": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_plain\tNULL\tindex\tix_time_type,ix_scope_time_type\tix_time_type\t289\tNULL\t796181\t100.00\tUsing index; Using temporary; Using filesort",
+        "events_partitioned": "id\tselect_type\ttable\tpartitions\ttype\tpossible_keys\tkey\tkey_len\tref\trows\tfiltered\tExtra\n1\tSIMPLE\tevents_partitioned\tp_before,p01,p02,p03,p04,p05,p06,p07,p08,p09,p10,p11,p12,p_future\tindex\tix_time_type,ix_scope_time_type\tix_time_type\t289\tNULL\t796137\t100.00\tUsing index; Using temporary; Using filesort"
+      },
+      "wall_ms": {
+        "events_plain": [
+          524.5740840000508,
+          454.02194800044526,
+          456.1488380004448,
+          1010.1348439993671,
+          480.4581019998295,
+          464.53161900080886,
+          596.2280590001683,
+          1016.9291550000708
+        ],
+        "events_partitioned": [
+          453.23706199997105,
+          458.6752710001747,
+          517.8950549998262,
+          721.8432839999878,
+          459.99077999931615,
+          471.15895500064653,
+          480.4760990000432,
+          720.3058089999104
+        ]
+      },
+      "median_ms": {
+        "events_plain": 502.51609299994016,
+        "events_partitioned": 475.81752700034485
+      }
+    }
+  ],
+  "partition_rows": "TABLE_NAME\tPARTITION_NAME\tTABLE_ROWS\tDATA_LENGTH\tINDEX_LENGTH\nevents_partitioned\tp_before\t3\t16384\t32768\nevents_partitioned\tp01\t68560\t5783552\t7372800\nevents_partitioned\tp02\t61903\t5783552\t6324224\nevents_partitioned\tp03\t67376\t5783552\t7372800\nevents_partitioned\tp04\t66402\t5783552\t7372800\nevents_partitioned\tp05\t67264\t5783552\t7372800\nevents_partitioned\tp06\t66448\t5783552\t7372800\nevents_partitioned\tp07\t68528\t5783552\t7372800\nevents_partitioned\tp08\t68528\t5783552\t7372800\nevents_partitioned\tp09\t66417\t5783552\t7372800\nevents_partitioned\tp10\t68528\t5783552\t7372800\nevents_partitioned\tp11\t66433\t5783552\t7372800\nevents_partitioned\tp12\t59747\t4734976\t6324224\nevents_partitioned\tp_future\t0\t16384\t32768\nevents_plain\tNULL\t796181\t61472768\t77840384",
+  "note": "Equivalent analytics projection, not replacement for FK-bearing events. Timings include local CLI startup; warm medians, not endpoint latency."
+}

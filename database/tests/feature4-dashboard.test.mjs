@@ -190,6 +190,8 @@ test('admin overview is GET-only during the logout transition', () => {
 test('the exact five analytics statements pass the adapter with bound application dates', async () => {
   const calls = [];
   const db = restrictedDb({ async execute(sql, params) {
+    // Migration 018 is not part of this schema, so both event reports count events.
+    if (sql.includes('FROM event_rollup_state')) throw Object.assign(Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
     calls.push(sql);
     assert.deepEqual(params.slice(-2), [query.from, query.to]);
     return [sql.includes('totalCustomers') ? [{ totalCustomers: '0' }] : []];
@@ -481,6 +483,7 @@ test('checkout rejects foreign ownership and changed keys, replay returns before
     [{ request_hash: digest, response_json: { checkoutReference: 'fixture' } }, 200]]) {
     const log = [];
     const conn = {
+      async query(sql) { assert.equal(sql, 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED'); log.push('isolation'); },
       async beginTransaction() { log.push('begin'); },
       async commit() { log.push('commit'); },
       async rollback() { log.push('rollback'); },
@@ -504,7 +507,7 @@ test('checkout rejects foreign ownership and changed keys, replay returns before
     const reply = await handlers({ getConnection: async () => conn }, registerCheckout)('post /api/checkout', body);
     assert.equal(reply.code, status);
     if (status === 200) assert.deepEqual(reply.data, { checkoutReference: 'fixture', replayed: true });
-    assert.deepEqual(log, ['begin', ...(previous ? [] : ['ownership']), status === 200 ? 'commit' : 'rollback', 'release']);
+    assert.deepEqual(log, ['isolation', 'begin', ...(previous ? [] : ['ownership']), status === 200 ? 'commit' : 'rollback', 'release']);
   }
 });
 

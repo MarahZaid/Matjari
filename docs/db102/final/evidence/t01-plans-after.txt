@@ -1,0 +1,328 @@
+#1  total 4055 ms (36.2%)  calls 30  avg 135.167 ms  max 301.181 ms  examined/call 749  sent/call 0.8  rows read (sample) 95777
+params: ["%Vintage Clock%","%Vintage Clock%"]
+SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (
+      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  
+      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches
+
+EXPLAIN ANALYZE
+-> Aggregate: count(0)  (cost=8147..8147 rows=1) (actual time=207..207 rows=1 loops=1)
+    -> Table scan on matches  (cost=8032..8047 rows=1001) (actual time=207..207 rows=449 loops=1)
+        -> Materialize  (cost=8032..8032 rows=1001) (actual time=207..207 rows=449 loops=1)
+            -> Limit: 1001 row(s)  (cost=7932 rows=1001) (actual time=0.0864..207 rows=449 loops=1)
+                -> Nested loop inner join  (cost=7932 rows=4699) (actual time=0.0831..207 rows=449 loops=1)
+                    -> Nested loop inner join  (cost=95.5 rows=500) (actual time=0.015..0.753 rows=980 loops=1)
+                        -> Filter: (t.`status` = 'active')  (cost=20.2 rows=100) (actual time=0.00681..0.101 rows=200 loops=1)
+                            -> Table scan on t  (cost=20.2 rows=200) (actual time=0.00628..0.0726 rows=200 loops=1)
+                        -> Filter: (s.`status` = 'active')  (cost=0.257 rows=5) (actual time=0.00143..0.00297 rows=4.9 loops=200)
+                            -> Covering index lookup on s using ix_stores_tenant_status (tenant_id=t.id, status='active')  (cost=0.257 rows=5) (actual time=0.00128..0.00225 rows=4.9 loops=200)
+                    -> Filter: ((p.`name` like '%Vintage Clock%' escape '!') or (p.`description` like '%Vintage Clock%' escape '!'))  (cost=11.2 rows=9.4) (actual time=0.157..0.21 rows=0.458 loops=980)
+                        -> Index lookup on p using ix_products_store_active (tenant_id=t.id, store_id=s.id, active=1)  (cost=11.2 rows=44.8) (actual time=0.00213..0.11 rows=94.9 loops=980)
+
+
+====================================================================================================
+#2  total 1818.3 ms (16.2%)  calls 46  avg 39.529 ms  max 105.134 ms  examined/call 35.8  sent/call 13.7  rows read (sample) 35902
+params: ["%zzz%","%zzz%",21]
+WITH page AS (
+    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,
+  s.slug AS storeSlug, s.name AS storeName,
+  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,
+  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
+  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at
+    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id
+    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?
+  )
+  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
+    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
+    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,
+    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m
+    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id
+    ORDER BY m.position LIMIT 1) AS primaryImageKey
+  FROM page ORDER BY page.created_at DESC, page.id DESC
+
+EXPLAIN ANALYZE
+-> Sort: `page`.created_at DESC, `page`.id DESC  (cost=8202..8202 rows=21) (actual time=99.9..99.9 rows=0 loops=1)
+    -> Table scan on page  (cost=8188..8191 rows=21) (never executed)
+        -> Materialize CTE page  (cost=8188..8188 rows=21) (never executed)
+            -> Limit: 21 row(s)  (cost=8186 rows=21) (actual time=99.9..99.9 rows=0 loops=1)
+                -> Nested loop left join  (cost=8186 rows=256) (actual time=99.9..99.9 rows=0 loops=1)
+                    -> Nested loop left join  (cost=8097 rows=256) (actual time=99.9..99.9 rows=0 loops=1)
+                        -> Nested loop inner join  (cost=8007 rows=256) (actual time=99.9..99.9 rows=0 loops=1)
+                            -> Nested loop inner join  (cost=6216 rows=5117) (actual time=99.9..99.9 rows=0 loops=1)
+                                -> Filter: ((p.`name` like '%zzz%' escape '!') or (p.`description` like '%zzz%' escape '!'))  (cost=2634 rows=10234) (actual time=99.9..99.9 rows=0 loops=1)
+                                    -> Index lookup on p using ix_products_active_newest (active=1)  (cost=2634 rows=48766) (actual time=0.00791..61.3 rows=37138 loops=1)
+                                -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (never executed)
+                                    -> Single-row index lookup on t using PRIMARY (id=p.tenant_id)  (cost=0.25 rows=1) (never executed)
+                            -> Filter: ((s.`status` = 'active') and (s.tenant_id = p.tenant_id))  (cost=0.25 rows=0.05) (never executed)
+                                -> Single-row index lookup on s using PRIMARY (id=p.store_id)  (cost=0.25 rows=1) (never executed)
+                        -> Filter: ((c.store_id = p.store_id) and (c.tenant_id = p.tenant_id))  (cost=0.25 rows=1) (never executed)
+                            -> Single-row index lookup on c using PRIMARY (id=p.category_id)  (cost=0.25 rows=1) (never executed)
+                    -> Filter: ((i.store_id = p.store_id) and (i.tenant_id = p.tenant_id))  (cost=0.25 rows=1) (never executed)
+                        -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.25 rows=1) (never executed)
+-> Select #2 (subquery in projection; dependent)
+    -> Limit: 1 row(s)  (cost=0.803 rows=1) (never executed)
+        -> Sort: m.position, limit input to 1 row(s) per chunk  (cost=0.803 rows=1.11) (never executed)
+            -> Index lookup on m using uq_product_media_scope_position (tenant_id=`page`.tenant_id, store_id=`page`.store_id, product_id=`page`.id)  (cost=0.803 rows=1.11) (never executed)
+
+
+====================================================================================================
+#3  total 715.2 ms (6.4%)  calls 482  avg 1.484 ms  max 8.984 ms  examined/call 0  sent/call 0  rows read (sample) -
+params: [null,null,"page_view",null]
+INSERT INTO events (tenant_id,store_id,event_type,metadata) VALUES (?,?,?,?)
+
+EXPLAIN ANALYZE
+(not a SELECT)
+
+====================================================================================================
+#4  total 523.9 ms (4.7%)  calls 11  avg 47.625 ms  max 126.483 ms  examined/call 44820.6  sent/call 5.5  rows read (sample) 196278
+params: ["2026-09-30","2026-12-28"]
+SELECT status, COUNT(*) AS count
+       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY status
+       ORDER BY status
+
+EXPLAIN ANALYZE
+-> Sort: orders.`status`  (actual time=61.6..61.6 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=61.6..61.6 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=61.6..61.6 rows=6 loops=1)
+            -> Filter: ((orders.placed_at >= TIMESTAMP'2026-09-30 00:00:00') and (orders.placed_at < <cache>(('2026-12-28' + interval 1 day))))  (cost=37096 rows=181612) (actual time=0.0223..24.7 rows=98135 loops=1)
+                -> Covering index range scan on orders using ix_orders_placed_report over ('2026-09-30 00:00:00.000' <= placed_at < '2026-12-29 00:00:00.000')  (cost=37096 rows=181612) (actual time=0.0214..16.3 rows=98135 loops=1)
+
+
+====================================================================================================
+#5  total 518.1 ms (4.6%)  calls 11  avg 47.1 ms  max 115.946 ms  examined/call 44817.6  sent/call 2  rows read (sample) 188263
+params: ["cancelled","2026-09-30","2026-12-28"]
+SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales
+       FROM orders
+       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY currency
+       ORDER BY currency
+
+EXPLAIN ANALYZE
+-> Sort: orders.currency  (actual time=54.5..54.5 rows=2 loops=1)
+    -> Table scan on <temporary>  (actual time=54.5..54.5 rows=2 loops=1)
+        -> Aggregate using temporary table  (actual time=54.5..54.5 rows=2 loops=1)
+            -> Filter: ((orders.`status` <> 'cancelled') and (orders.placed_at >= TIMESTAMP'2026-09-30 00:00:00') and (orders.placed_at < <cache>(('2026-12-28' + interval 1 day))))  (cost=37096 rows=151343) (actual time=0.0276..31.2 rows=90124 loops=1)
+                -> Covering index range scan on orders using ix_orders_placed_report over ('2026-09-30 00:00:00.000' <= placed_at < '2026-12-29 00:00:00.000')  (cost=37096 rows=181612) (actual time=0.0259..19.6 rows=98135 loops=1)
+
+
+====================================================================================================
+#6  total 449.3 ms (4%)  calls 9  avg 49.917 ms  max 57.288 ms  examined/call 99538  sent/call 1  rows read (sample) 99543
+params: ["%Wallet%","%77%","%Wallet%","%77%","%Wallet%","%77%","2026-12-28 16:10:41.360000","%Wallet%","%77%"]
+SELECT /*+ SET_VAR(group_concat_max_len = 65536) */ CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n0, CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n1,
+      COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w0, COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w1, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids0, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids1,
+      (SELECT COUNT(*) FROM (SELECT 1 FROM products FORCE INDEX (ix_products_updated) WHERE updated_at >= ? LIMIT 20001) recent) AS recent
+      FROM search_words WHERE word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!' OR word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
+
+EXPLAIN ANALYZE
+-> Aggregate: sum(((search_words.word collate utf8mb4_0900_ai_ci) like '%77%' escape '!')), sum(((search_words.word collate utf8mb4_0900_ai_ci) like '%Wallet%' escape '!')), sum(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%77%' escape '!'),search_words.products,0)), sum(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%Wallet%' escape '!'),search_words.products,0)), group_concat(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%Wallet%' escape '!'),search_words.id,NULL) separator ','), group_concat(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%77%' escape '!'),search_words.id,NULL) separator ',')  (cost=20027 rows=1) (actual time=28.3..28.3 rows=1 loops=1)
+    -> Filter: (((search_words.word collate utf8mb4_0900_ai_ci) like '%Wallet%' escape '!') or ((search_words.word collate utf8mb4_0900_ai_ci) like '%77%' escape '!'))  (cost=10041 rows=99852) (actual time=0.0259..26.2 rows=3678 loops=1)
+        -> Table scan on search_words  (cost=10041 rows=99852) (actual time=0.0179..13.1 rows=99538 loops=1)
+-> Select #2 (subquery in projection; run only once)
+    -> Aggregate: count(0)  (cost=3.92..3.92 rows=1) (actual time=0.0129..0.0129 rows=1 loops=1)
+        -> Table scan on recent  (cost=3.82..3.82 rows=1) (actual time=0.0119..0.0119 rows=0 loops=1)
+            -> Materialize  (cost=1.3..1.3 rows=1) (actual time=0.0115..0.0115 rows=0 loops=1)
+                -> Limit: 20001 row(s)  (cost=1.2 rows=1) (actual time=0.00682..0.00682 rows=0 loops=1)
+                    -> Filter: (products.updated_at >= TIMESTAMP'2026-12-28 16:10:41.36')  (cost=1.2 rows=1) (actual time=0.00645..0.00645 rows=0 loops=1)
+                        -> Covering index range scan on products using ix_products_updated over ('2026-12-28 16:10:41.360' <= updated_at)  (cost=1.2 rows=1) (actual time=0.00601..0.00601 rows=0 loops=1)
+
+
+====================================================================================================
+#7  total 352.2 ms (3.1%)  calls 6  avg 58.706 ms  max 69.962 ms  examined/call 146  sent/call 53  rows read (sample) 114525
+params: ["%77%","2026-12-28 16:10:41.360000","%Wallet 77%","%Wallet 77%",1001]
+WITH page AS (
+    SELECT /*+ JOIN_PREFIX(found, p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,
+  s.slug AS storeSlug, s.name AS storeName,
+  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,
+  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
+  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at
+    FROM (SELECT wp.product_id AS id FROM search_words w JOIN search_word_products wp ON wp.word_id = w.id WHERE w.word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
+      UNION SELECT id FROM products FORCE INDEX (ix_products_updated) WHERE updated_at >= ?) found JOIN products p ON p.id = found.id JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id
+    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?
+  )
+  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
+    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
+    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,
+    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m
+    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id
+    ORDER BY m.position LIMIT 1) AS primaryImageKey
+  FROM page ORDER BY page.created_at DESC, page.id DESC
+
+EXPLAIN ANALYZE
+-> Sort: `page`.created_at DESC, `page`.id DESC  (cost=2.6..2.6 rows=0) (actual time=34.8..34.8 rows=53 loops=1)
+    -> Table scan on page  (cost=2.5..2.5 rows=0) (actual time=34.8..34.8 rows=53 loops=1)
+        -> Materialize CTE page  (cost=0..0 rows=0) (actual time=34.8..34.8 rows=53 loops=1)
+            -> Limit: 1001 row(s)  (actual time=34.8..34.8 rows=53 loops=1)
+                -> Sort: p.created_at DESC, p.id DESC, limit input to 1001 row(s) per chunk  (actual time=34.8..34.8 rows=53 loops=1)
+                    -> Stream results  (cost=537429 rows=2125) (actual time=30.3..34.7 rows=53 loops=1)
+                        -> Nested loop left join  (cost=537429 rows=2125) (actual time=30.3..34.7 rows=53 loops=1)
+                            -> Nested loop left join  (cost=536685 rows=2125) (actual time=30.3..34.6 rows=53 loops=1)
+                                -> Nested loop inner join  (cost=535941 rows=2125) (actual time=30.3..34.5 rows=53 loops=1)
+                                    -> Nested loop inner join  (cost=521063 rows=42510) (actual time=30.3..34.5 rows=53 loops=1)
+                                        -> Nested loop inner join  (cost=491306 rows=85020) (actual time=30.3..34.4 rows=53 loops=1)
+                                            -> Table scan on found  (cost=197579..207710 rows=810272) (actual time=25.4..25.6 rows=3677 loops=1)
+                                                -> Union materialize with deduplication  (cost=197579..197579 rows=810272) (actual time=25.4..25.4 rows=3677 loops=1)
+                                                    -> Nested loop inner join  (cost=116551 rows=810271) (actual time=0.0517..24.8 rows=3677 loops=1)
+                                                        -> Filter: ((w.word collate utf8mb4_0900_ai_ci) like '%77%' escape '!')  (cost=10041 rows=99852) (actual time=0.0458..19.7 rows=3677 loops=1)
+                                                            -> Covering index scan on w using uq_search_words_word  (cost=10041 rows=99852) (actual time=0.0316..12 rows=99538 loops=1)
+                                                        -> Covering index lookup on wp using PRIMARY (word_id=w.id)  (cost=0.255 rows=8.11) (actual time=0.00105..0.00127 rows=1 loops=3677)
+                                                    -> Filter: (products.updated_at >= TIMESTAMP'2026-12-28 16:10:41.36')  (cost=1.2 rows=1) (actual time=0.00618..0.00618 rows=0 loops=1)
+                                                        -> Covering index range scan on products using ix_products_updated over ('2026-12-28 16:10:41.360' <= updated_at)  (cost=1.2 rows=1) (actual time=0.00566..0.00566 rows=0 loops=1)
+                                            -> Filter: ((p.`active` = 1) and ((p.`name` like '%Wallet 77%' escape '!') or (p.`description` like '%Wallet 77%' escape '!')))  (cost=0.25 rows=0.105) (actual time=0.00234..0.00234 rows=0.0144 loops=3677)
+                                                -> Single-row index lookup on p using PRIMARY (id=`found`.id)  (cost=0.25 rows=1) (actual time=0.00124..0.00126 rows=1 loops=3677)
+                                        -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=669e-6..721e-6 rows=1 loops=53)
+                                            -> Single-row index lookup on t using PRIMARY (id=p.tenant_id)  (cost=0.25 rows=1) (actual time=483e-6..500e-6 rows=1 loops=53)
+                                    -> Filter: ((s.`status` = 'active') and (s.tenant_id = p.tenant_id))  (cost=0.25 rows=0.05) (actual time=747e-6..803e-6 rows=1 loops=53)
+                                        -> Single-row index lookup on s using PRIMARY (id=p.store_id)  (cost=0.25 rows=1) (actual time=544e-6..564e-6 rows=1 loops=53)
+                                -> Filter: ((c.store_id = p.store_id) and (c.tenant_id = p.tenant_id))  (cost=0.25 rows=1) (actual time=0.0011..0.00115 rows=1 loops=53)
+                                    -> Single-row index lookup on c using PRIMARY (id=p.category_id)  (cost=0.25 rows=1) (actual time=972e-6..990e-6 rows=1 loops=53)
+                            -> Filter: ((i.store_id = p.store_id) and (i.tenant_id = p.tenant_id))  (cost=0.25 rows=1) (actual time=0.00136..0.00141 rows=1 loops=53)
+                                -> Single-row index lookup on i using PRIMARY (product_id=`found`.id)  (cost=0.25 rows=1) (actual time=0.00123..0.00125 rows=1 loops=53)
+-> Select #2 (subquery in projection; dependent)
+    -> Limit: 1 row(s)  (cost=0.803 rows=1) (actual time=0.00267..0.00267 rows=0.377 loops=53)
+        -> Sort: m.position, limit input to 1 row(s) per chunk  (cost=0.803 rows=1.11) (actual time=0.00259..0.00259 rows=0.377 loops=53)
+            -> Index lookup on m using uq_product_media_scope_position (tenant_id=`page`.tenant_id, store_id=`page`.store_id, product_id=`page`.id)  (cost=0.803 rows=1.11) (actual time=0.00213..0.00223 rows=0.377 loops=53)
+
+
+====================================================================================================
+#8  total 335.7 ms (3%)  calls 6  avg 55.943 ms  max 67.9 ms  examined/call 50202  sent/call 11  rows read (sample) 50204
+params: ["%user 4321%","%user 4321%",20,0]
+SELECT u.id, u.full_name AS fullName, u.email, u.platform_role AS platformRole, u.status, u.created_at AS createdAt FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?) ORDER BY u.id DESC LIMIT ? OFFSET ?
+
+EXPLAIN ANALYZE
+-> Limit: 20 row(s)  (cost=1.62 rows=4.2) (actual time=4..28.6 rows=11 loops=1)
+    -> Filter: ((u.full_name like '%user 4321%') or (u.email like '%user 4321%'))  (cost=1.62 rows=4.2) (actual time=4..28.6 rows=11 loops=1)
+        -> Index scan on u using PRIMARY (reverse)  (cost=1.62 rows=20) (actual time=0.00609..14.2 rows=50202 loops=1)
+
+
+====================================================================================================
+#9  total 237.2 ms (2.1%)  calls 6  avg 39.536 ms  max 48.271 ms  examined/call 50202  sent/call 1  rows read (sample) 50205
+params: ["%user 4321%","%user 4321%"]
+SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)
+
+EXPLAIN ANALYZE
+-> Aggregate: count(0)  (cost=6133 rows=1) (actual time=21.2..21.2 rows=1 loops=1)
+    -> Filter: ((u.full_name like '%user 4321%') or (u.email like '%user 4321%'))  (cost=5084 rows=10484) (actual time=1.83..21.2 rows=11 loops=1)
+        -> Table scan on u  (cost=5084 rows=49959) (actual time=0.0144..6.58 rows=50202 loops=1)
+
+
+====================================================================================================
+#10  total 214.3 ms (1.9%)  calls 23  avg 9.316 ms  max 48.886 ms  examined/call 29.2  sent/call 9.7  rows read (sample) 34233
+params: ["1","1","2026-11-29","2026-12-28","1","1"]
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+
+EXPLAIN ANALYZE
+-> Nested loop inner join  (cost=5.1 rows=0) (actual time=28.8..28.8 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=28.8..28.8 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=28.8..28.8 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=28.8..28.8 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=28.7..28.7 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=28.7..28.7 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=28.1..28.3 rows=2748 loops=1)
+                            -> Aggregate using temporary table  (actual time=28.1..28.1 rows=2748 loops=1)
+                                -> Nested loop inner join  (cost=18761 rows=17843) (actual time=0.0416..23.4 rows=10320 loops=1)
+                                    -> Filter: ((o.store_id = 1) and (o.tenant_id = 1) and (o.placed_at >= TIMESTAMP'2026-11-29 00:00:00') and (o.placed_at < <cache>(('2026-12-28' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=2221 rows=8965) (actual time=0.0298..2.46 rows=5162 loops=1)
+                                        -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1 AND store_id = 1 AND '2026-11-29 00:00:00.000' <= placed_at < '2026-12-29 00:00:00.000')  (cost=2221 rows=10758) (actual time=0.028..1.46 rows=5660 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=1, store_id=1, order_id=o.id), with index condition: ((i.store_id = 1) and (i.tenant_id = 1))  (cost=1.65 rows=1.99) (actual time=0.00352..0.00389 rows=2 loops=5162)
+    -> Filter: ((p.store_id = 1) and (p.tenant_id = 1))  (cost=0.251 rows=0.05) (actual time=0.00187..0.00193 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.251 rows=1) (actual time=0.00171..0.00174 rows=1 loops=10)
+
+
+====================================================================================================
+#11  total 212.7 ms (1.9%)  calls 7  avg 30.391 ms  max 35.245 ms  examined/call 99538  sent/call 1  rows read (sample) 99543
+params: ["%zzz%","%zzz%","%zzz%","2026-12-28 16:10:41.360000","%zzz%"]
+SELECT /*+ SET_VAR(group_concat_max_len = 65536) */ CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n0,
+      COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w0, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids0,
+      (SELECT COUNT(*) FROM (SELECT 1 FROM products FORCE INDEX (ix_products_updated) WHERE updated_at >= ? LIMIT 20001) recent) AS recent
+      FROM search_words WHERE word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
+
+EXPLAIN ANALYZE
+-> Aggregate: sum(((search_words.word collate utf8mb4_0900_ai_ci) like '%zzz%' escape '!')), sum(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%zzz%' escape '!'),search_words.products,0)), group_concat(if(((search_words.word collate utf8mb4_0900_ai_ci) like '%zzz%' escape '!'),search_words.id,NULL) separator ',')  (cost=20027 rows=1) (actual time=20..20 rows=1 loops=1)
+    -> Filter: ((search_words.word collate utf8mb4_0900_ai_ci) like '%zzz%' escape '!')  (cost=10041 rows=99852) (actual time=20..20 rows=0 loops=1)
+        -> Table scan on search_words  (cost=10041 rows=99852) (actual time=0.0167..13.1 rows=99538 loops=1)
+-> Select #2 (subquery in projection; run only once)
+    -> Aggregate: count(0)  (cost=3.92..3.92 rows=1) (actual time=0.00998..0.0101 rows=1 loops=1)
+        -> Table scan on recent  (cost=3.82..3.82 rows=1) (actual time=0.00948..0.00948 rows=0 loops=1)
+            -> Materialize  (cost=1.3..1.3 rows=1) (actual time=0.00914..0.00914 rows=0 loops=1)
+                -> Limit: 20001 row(s)  (cost=1.2 rows=1) (actual time=0.00528..0.00528 rows=0 loops=1)
+                    -> Filter: (products.updated_at >= TIMESTAMP'2026-12-28 16:10:41.36')  (cost=1.2 rows=1) (actual time=0.00499..0.00499 rows=0 loops=1)
+                        -> Covering index range scan on products using ix_products_updated over ('2026-12-28 16:10:41.360' <= updated_at)  (cost=1.2 rows=1) (actual time=0.00447..0.00447 rows=0 loops=1)
+
+
+====================================================================================================
+#12  total 158.4 ms (1.4%)  calls 57  avg 2.779 ms  max 6.497 ms  examined/call 55  sent/call 21  rows read (sample) 1217
+params: ["lab-store-2",21]
+WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name
+  FROM stores s JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' WHERE s.slug = ? AND s.status = 'active'), page AS (
+    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,
+  s.slug AS storeSlug, s.name AS storeName,
+  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,
+  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
+  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at
+    FROM eligible_store s JOIN products p ON p.tenant_id = s.tenant_id AND p.store_id = s.id LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id
+    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?
+  )
+  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
+    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
+    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,
+    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m
+    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id
+    ORDER BY m.position LIMIT 1) AS primaryImageKey
+  FROM eligible_store LEFT JOIN page ON TRUE ORDER BY page.created_at DESC, page.id DESC
+
+EXPLAIN ANALYZE
+-> Sort: `page`.created_at DESC, `page`.id DESC  (actual time=1.73..1.73 rows=21 loops=1)
+    -> Stream results  (cost=4.86 rows=21) (actual time=1.62..1.72 rows=21 loops=1)
+        -> Nested loop left join  (cost=4.86 rows=21) (actual time=1.61..1.61 rows=21 loops=1)
+            -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=158e-6..198e-6 rows=1 loops=1)
+            -> Table scan on page  (cost=1127..4.86 rows=21) (actual time=1.61..1.61 rows=21 loops=1)
+                -> Materialize CTE page  (cost=1183..1183 rows=21) (actual time=1.6..1.6 rows=21 loops=1)
+                    -> Limit: 21 row(s)  (cost=1181 rows=21) (actual time=1.53..1.58 rows=21 loops=1)
+                        -> Nested loop left join  (cost=1181 rows=1125) (actual time=1.53..1.58 rows=21 loops=1)
+                            -> Nested loop left join  (cost=788 rows=1125) (actual time=1.52..1.55 rows=21 loops=1)
+                                -> Sort: p.created_at DESC, p.id DESC  (cost=394 rows=1125) (actual time=1.52..1.52 rows=21 loops=1)
+                                    -> Index lookup on p using ix_products_store_active (tenant_id='2', store_id='2', active=1)  (cost=394 rows=1125) (actual time=0.0323..1.32 rows=1125 loops=1)
+                                -> Filter: ((c.store_id = '2') and (c.tenant_id = '2'))  (cost=0.25 rows=1) (actual time=0.00108..0.00113 rows=1 loops=21)
+                                    -> Single-row index lookup on c using PRIMARY (id=p.category_id)  (cost=0.25 rows=1) (actual time=929e-6..946e-6 rows=1 loops=21)
+                            -> Filter: ((i.store_id = '2') and (i.tenant_id = '2'))  (cost=0.25 rows=1) (actual time=0.00143..0.00148 rows=1 loops=21)
+                                -> Single-row index lookup on i using PRIMARY (product_id=p.id)  (cost=0.25 rows=1) (actual time=0.00131..0.00133 rows=1 loops=21)
+
+
+====================================================================================================
+#13  total 150.8 ms (1.3%)  calls 17  avg 8.868 ms  max 12.126 ms  examined/call 1001  sent/call 1  rows read (sample) 4088
+params: ["USD","36.00","86.00"]
+SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (
+      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  
+      WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) LIMIT 1001) matches
+
+EXPLAIN ANALYZE
+-> Aggregate: count(0)  (cost=4712..4712 rows=1) (actual time=4.25..4.25 rows=1 loops=1)
+    -> Table scan on matches  (cost=4696..4700 rows=120) (actual time=4.17..4.22 rows=1001 loops=1)
+        -> Materialize  (cost=4696..4696 rows=120) (actual time=4.17..4.17 rows=1001 loops=1)
+            -> Limit: 1001 row(s)  (cost=4684 rows=120) (actual time=0.0696..4.08 rows=1001 loops=1)
+                -> Nested loop inner join  (cost=4684 rows=120) (actual time=0.0694..4.05 rows=1001 loops=1)
+                    -> Nested loop inner join  (cost=3843 rows=2402) (actual time=0.0667..2.84 rows=1032 loops=1)
+                        -> Index range scan on p using ix_products_active_price over (active = 1 AND currency = 'USD' AND 36.00 <= price <= 86.00), with index condition: ((p.currency = 'USD') and (p.`active` = 1) and (p.price >= <cache>(cast('36.00' as decimal(13,2)))) and (p.price <= <cache>(cast('86.00' as decimal(13,2)))))  (cost=2162 rows=4804) (actual time=0.0633..1.86 rows=1032 loops=1)
+                        -> Filter: (t.`status` = 'active')  (cost=0.25 rows=0.5) (actual time=796e-6..848e-6 rows=1 loops=1032)
+                            -> Single-row index lookup on t using PRIMARY (id=p.tenant_id)  (cost=0.25 rows=1) (actual time=654e-6..672e-6 rows=1 loops=1032)
+                    -> Filter: ((s.`status` = 'active') and (s.tenant_id = p.tenant_id))  (cost=0.25 rows=0.05) (actual time=0.00101..0.00106 rows=0.97 loops=1032)
+                        -> Single-row index lookup on s using PRIMARY (id=p.store_id)  (cost=0.25 rows=1) (actual time=849e-6..865e-6 rows=1 loops=1032)
+
+
+====================================================================================================
+#14  total 134.8 ms (1.2%)  calls 11  avg 12.254 ms  max 17.651 ms  examined/call 50000  sent/call 1  rows read (sample) 50003
+params: ["2026-11-29","2026-12-28"]
+SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+
+EXPLAIN ANALYZE
+-> Aggregate: count(0)  (cost=5633 rows=1) (actual time=7.15..7.15 rows=1 loops=1)
+    -> Filter: ((customers.created_at >= TIMESTAMP'2026-11-29 00:00:00') and (customers.created_at < <cache>(('2026-12-28' + interval 1 day))))  (cost=5074 rows=5592) (actual time=0.075..7.07 rows=2873 loops=1)
+        -> Table scan on customers  (cost=5074 rows=50337) (actual time=0.0446..4.79 rows=50000 loops=1)
+

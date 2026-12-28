@@ -1,0 +1,208 @@
+{
+  "config": {
+    "version": 1,
+    "records": 1000000,
+    "orders": 200000,
+    "events": 800000,
+    "seed": 28102,
+    "batch_orders": 5000,
+    "stores": 200,
+    "customers": 50000,
+    "products_per_store": 60
+  },
+  "counts": {
+    "tenants": 200,
+    "users": 50200,
+    "tenant_memberships": 200,
+    "stores": 200,
+    "categories": 200,
+    "products": 12000,
+    "inventory": 12000,
+    "customers": 50000,
+    "customer_addresses": 50000,
+    "orders": 200000,
+    "order_items": 279772,
+    "payments": 200000,
+    "events": 800000
+  },
+  "integrity_violations": {
+    "order_totals": 0,
+    "item_scope_currency_math": 0,
+    "payment_totals_status": 0,
+    "payment_duplicates": 0,
+    "store_currency": 0,
+    "inventory": 0,
+    "events_scope": 0,
+    "event_order_link": 0,
+    "missing_or_duplicate_purchase": 0,
+    "missing_or_duplicate_cancellation": 0,
+    "owner_membership": 0
+  },
+  "skew": "tier\tCOUNT(*)\nlarge\t140136\nmedium\t39962\nsmall\t19902",
+  "information_schema_footprint": {
+    "audit_logs": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 32768,
+      "allocated_bytes_per_exact_row": null
+    },
+    "cart_items": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 32768,
+      "allocated_bytes_per_exact_row": null
+    },
+    "carts": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 16384,
+      "allocated_bytes_per_exact_row": null
+    },
+    "categories": {
+      "approximate_rows": 200,
+      "data_bytes": 16384,
+      "index_bytes": 32768,
+      "allocated_bytes_per_exact_row": 245.76
+    },
+    "checkout_requests": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 0,
+      "allocated_bytes_per_exact_row": null
+    },
+    "customer_addresses": {
+      "approximate_rows": 49860,
+      "data_bytes": 5783552,
+      "index_bytes": 1589248,
+      "allocated_bytes_per_exact_row": 147.456
+    },
+    "customers": {
+      "approximate_rows": 49075,
+      "data_bytes": 2637824,
+      "index_bytes": 1589248,
+      "allocated_bytes_per_exact_row": 84.54144
+    },
+    "events": {
+      "approximate_rows": 794314,
+      "data_bytes": 96092160,
+      "index_bytes": 143065088,
+      "allocated_bytes_per_exact_row": 298.94656
+    },
+    "inventory": {
+      "approximate_rows": 12070,
+      "data_bytes": 1589248,
+      "index_bytes": 393216,
+      "allocated_bytes_per_exact_row": 165.20533333333333
+    },
+    "inventory_adjustment_requests": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 32768,
+      "allocated_bytes_per_exact_row": null
+    },
+    "inventory_movements": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 65536,
+      "allocated_bytes_per_exact_row": null
+    },
+    "order_items": {
+      "approximate_rows": 277715,
+      "data_bytes": 36241408,
+      "index_bytes": 35799040,
+      "allocated_bytes_per_exact_row": 257.49699040647386
+    },
+    "orders": {
+      "approximate_rows": 197849,
+      "data_bytes": 40452096,
+      "index_bytes": 41074688,
+      "allocated_bytes_per_exact_row": 407.63392
+    },
+    "payments": {
+      "approximate_rows": 199271,
+      "data_bytes": 15253504,
+      "index_bytes": 4734976,
+      "allocated_bytes_per_exact_row": 99.9424
+    },
+    "product_media": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 16384,
+      "allocated_bytes_per_exact_row": null
+    },
+    "product_search_outbox": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 65536,
+      "allocated_bytes_per_exact_row": null
+    },
+    "products": {
+      "approximate_rows": 11680,
+      "data_bytes": 2637824,
+      "index_bytes": 3342336,
+      "allocated_bytes_per_exact_row": 498.3466666666667
+    },
+    "store_categories": {
+      "approximate_rows": 9,
+      "data_bytes": 16384,
+      "index_bytes": 16384,
+      "allocated_bytes_per_exact_row": null
+    },
+    "store_media": {
+      "approximate_rows": 0,
+      "data_bytes": 16384,
+      "index_bytes": 0,
+      "allocated_bytes_per_exact_row": null
+    },
+    "stores": {
+      "approximate_rows": 200,
+      "data_bytes": 49152,
+      "index_bytes": 81920,
+      "allocated_bytes_per_exact_row": 655.36
+    },
+    "tenant_memberships": {
+      "approximate_rows": 200,
+      "data_bytes": 16384,
+      "index_bytes": 16384,
+      "allocated_bytes_per_exact_row": 163.84
+    },
+    "tenants": {
+      "approximate_rows": 200,
+      "data_bytes": 49152,
+      "index_bytes": 16384,
+      "allocated_bytes_per_exact_row": 327.68
+    },
+    "users": {
+      "approximate_rows": 47657,
+      "data_bytes": 6832128,
+      "index_bytes": 4734976,
+      "allocated_bytes_per_exact_row": 230.4203984063745
+    }
+  },
+  "resources": {
+    "disk_free_bytes": 1012130885632,
+    "cpu_count": 8,
+    "platform": "Linux 5.15.167.4-microsoft-standard-WSL2",
+    "meminfo": [
+      "MemTotal:        8077332 kB",
+      "MemFree:         4802844 kB",
+      "MemAvailable:    5907656 kB"
+    ]
+  },
+  "server": "VERSION()\t@@innodb_buffer_pool_size\t@@innodb_page_size\t@@log_bin\t@@sync_binlog\t@@innodb_flush_log_at_trx_commit\n8.4.11\t268435456\t16384\t1\t1\t1",
+  "recorded_batch_seconds": 74.88829935600188,
+  "recorded_database_seconds": 53.611718053000914,
+  "recorded_loaded_rows": 1654772,
+  "recorded_fact_records": 1000000,
+  "complete_timing": true,
+  "recorded_rows_per_database_second": 30865.864033010115,
+  "target_records_per_end_to_end_second": 13353.220844904332,
+  "datadir_bytes": 897581306,
+  "full_scale_estimate": {
+    "factor": 50,
+    "projected_datadir_bytes_conservative": 44879065300,
+    "minimum_free_bytes_with_two_copy_headroom": 136784679548,
+    "estimated_batch_seconds": 3744.414967800094,
+    "note": "Linear upper planning heuristic including fixed overhead; not a measured 50M result. Additional backup/archive and index-rebuild capacity may be required."
+  }
+}

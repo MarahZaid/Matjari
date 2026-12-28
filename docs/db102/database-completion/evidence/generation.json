@@ -1,0 +1,50 @@
+{
+  "mode": "generator-only; no MySQL load",
+  "config": {
+    "version": 1,
+    "records": 1000000,
+    "orders": 200000,
+    "events": 800000,
+    "seed": 28102,
+    "batch_orders": 5000,
+    "stores": 200,
+    "customers": 50000,
+    "products_per_store": 60
+  },
+  "counts": {
+    "tenants": 200,
+    "users": 50200,
+    "tenant_memberships": 200,
+    "stores": 200,
+    "categories": 200,
+    "products": 12000,
+    "inventory": 12000,
+    "customers": 50000,
+    "customer_addresses": 50000,
+    "orders": 200000,
+    "order_items": 279772,
+    "payments": 200000,
+    "events": 800000
+  },
+  "tsv_bytes": {
+    "tenants": 22303,
+    "users": 6854680,
+    "tenant_memberships": 7384,
+    "stores": 20495,
+    "categories": 5695,
+    "products": 1790271,
+    "inventory": 503934,
+    "customers": 1778296,
+    "customer_addresses": 3422254,
+    "orders": 38491018,
+    "order_items": 22251264,
+    "payments": 17412012,
+    "events": 70407479
+  },
+  "total_tsv_bytes": 162967085,
+  "peak_batch_tsv_bytes": 14405312,
+  "sha256_batch_stream": "59c916c81d2398952470f7ece60c7f19e09ba937861ae038ab1220ee010746d1",
+  "elapsed_s": 11.415491018000012,
+  "target_records_per_s": 87600.26164649372,
+  "disk_free_bytes": 19798421504
+}

@@ -108,7 +108,16 @@ export function createMonitoring({ monitoringDb = null, redis = null, clock = Da
     while (alerts.length > 500) { const index=alerts.findIndex(a=>a.state==='resolved'); if (index<0) break; alerts.splice(index,1); }
   }
   async function sample() {
-    const now=clock(), seconds=(now-lastTime)/1000;
+    const now=clock();
+    if (now < lastTime) {
+      // The wall clock was set back. Assume that one normal interval passed, and move the remembered times
+      // with the clock; otherwise sampling would stand still until the old time is reached again.
+      const shift=now-lastTime-intervalSeconds*1000;
+      for (const [name,since] of pending) pending.set(name,since+shift);
+      checkoutTimes.forEach((time,i) => { if (time > now) checkoutTimes[i]=time+shift; });
+      lastTime+=shift;
+    }
+    const seconds=(now-lastTime)/1000;
     if (!(seconds > 0)) return current;
     const a=apiBucket, d=dbBucket; apiBucket=fresh(); dbBucket=fresh(); lastTime=now;
     while (checkoutTimes.length && checkoutTimes[0] <= now-60000) checkoutTimes.shift();

@@ -1,0 +1,9 @@
+{
+  "name": "matjari-schema-tools",
+  "private": true,
+  "type": "module",
+  "description": "Generates the Matjari DDL and ERD from the migrations",
+  "scripts": { "build": "node build.mjs", "check": "node build.mjs --check" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "elkjs": "0.12.2" }
+}

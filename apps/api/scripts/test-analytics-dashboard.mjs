@@ -89,6 +89,8 @@ const fixtureReads = new Map([
   ['SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users WHERE id = ?', 'id'],
   ['SELECT t.id, t.name, t.slug, t.status, m.role FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHERE m.user_id = ? ORDER BY t.name, t.id', 'id']
 ]);
+// Migration 018 is not part of this schema: the API asks for the daily totals and then counts events.
+const dailyTotals = "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id = 1";
 const reads = new Set([
   ...adminOverviewReads,
   ...fixtureReads.keys(),
@@ -96,7 +98,8 @@ const reads = new Set([
   'SELECT status, COUNT(*) AS count FROM orders WHERE ' + range('placed_at') + ' GROUP BY status ORDER BY status',
   'SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales FROM orders WHERE status <> ? AND ' + range('placed_at') + ' GROUP BY currency ORDER BY currency',
   'SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY event_type ORDER BY event_type',
-  "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count FROM events WHERE " + range('event_time') + ' GROUP BY eventDate ORDER BY eventDate ASC'
+  'SELECT CAST(day AS CHAR) AS eventDate, count FROM ( SELECT DATE(event_time) AS day, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY day) daily ORDER BY day ASC',
+  dailyTotals
 ]);
 
 // PublicStoresProvider requests the real directory during navigation. Migration
@@ -218,7 +221,7 @@ export function restrictedDb(conn, accounts, signal = new AbortController().sign
         return await conn.execute(query, params);
       } catch (error) {
         const safe = Error('Dashboard query failed');
-        if ([categories, categoryList].includes(query) && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
+        if ([categories, categoryList, dailyTotals].includes(query) && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
           safe.code = error.code;
         }
         throw safe;

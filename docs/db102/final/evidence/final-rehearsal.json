@@ -1,0 +1,752 @@
+{
+ "label": "rehearsal",
+ "version": "8.4.13",
+ "tables": [
+  {
+   "t": "events",
+   "estimatedRows": "2531802",
+   "dataBytes": "305070080",
+   "indexBytes": "520470528"
+  },
+  {
+   "t": "inventory_movements",
+   "estimatedRows": "968939",
+   "dataBytes": "92930048",
+   "indexBytes": "230408192"
+  },
+  {
+   "t": "order_items",
+   "estimatedRows": "795481",
+   "dataBytes": "115032064",
+   "indexBytes": "111542272"
+  },
+  {
+   "t": "search_word_products",
+   "estimatedRows": "766341",
+   "dataBytes": "31014912",
+   "indexBytes": "0"
+  },
+  {
+   "t": "payments",
+   "estimatedRows": "397720",
+   "dataBytes": "40452096",
+   "indexBytes": "8929280"
+  },
+  {
+   "t": "orders",
+   "estimatedRows": "395329",
+   "dataBytes": "78233600",
+   "indexBytes": "83181568"
+  },
+  {
+   "t": "search_words",
+   "estimatedRows": "99538",
+   "dataBytes": "98304",
+   "indexBytes": "65536"
+  },
+  {
+   "t": "audit_logs",
+   "estimatedRows": "99180",
+   "dataBytes": "14172160",
+   "indexBytes": "14204928"
+  },
+  {
+   "t": "products",
+   "estimatedRows": "97533",
+   "dataBytes": "35192832",
+   "indexBytes": "32063488"
+  },
+  {
+   "t": "inventory",
+   "estimatedRows": "82582",
+   "dataBytes": "9977856",
+   "indexBytes": "5783552"
+  },
+  {
+   "t": "customers",
+   "estimatedRows": "50337",
+   "dataBytes": "2637824",
+   "indexBytes": "1589248"
+  },
+  {
+   "t": "users",
+   "estimatedRows": "49959",
+   "dataBytes": "5783552",
+   "indexBytes": "3686400"
+  },
+  {
+   "t": "customer_addresses",
+   "estimatedRows": "49849",
+   "dataBytes": "4734976",
+   "indexBytes": "1589248"
+  },
+  {
+   "t": "product_media",
+   "estimatedRows": "32595",
+   "dataBytes": "11026432",
+   "indexBytes": "2637824"
+  },
+  {
+   "t": "categories",
+   "estimatedRows": "5956",
+   "dataBytes": "442368",
+   "indexBytes": "737280"
+  },
+  {
+   "t": "event_daily_counts",
+   "estimatedRows": "2555",
+   "dataBytes": "16384",
+   "indexBytes": "0"
+  },
+  {
+   "t": "stores",
+   "estimatedRows": "1000",
+   "dataBytes": "147456",
+   "indexBytes": "262144"
+  },
+  {
+   "t": "tenant_memberships",
+   "estimatedRows": "200",
+   "dataBytes": "16384",
+   "indexBytes": "16384"
+  },
+  {
+   "t": "tenants",
+   "estimatedRows": "200",
+   "dataBytes": "16384",
+   "indexBytes": "16384"
+  },
+  {
+   "t": "store_categories",
+   "estimatedRows": "9",
+   "dataBytes": "16384",
+   "indexBytes": "16384"
+  },
+  {
+   "t": "event_rollup_state",
+   "estimatedRows": "1",
+   "dataBytes": "16384",
+   "indexBytes": "0"
+  },
+  {
+   "t": "search_word_state",
+   "estimatedRows": "1",
+   "dataBytes": "16384",
+   "indexBytes": "0"
+  },
+  {
+   "t": "inventory_adjustment_requests",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "32768"
+  },
+  {
+   "t": "product_search_outbox",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "65536"
+  },
+  {
+   "t": "checkout_requests",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "0"
+  },
+  {
+   "t": "carts",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "16384"
+  },
+  {
+   "t": "store_media",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "0"
+  },
+  {
+   "t": "cart_items",
+   "estimatedRows": "0",
+   "dataBytes": "16384",
+   "indexBytes": "32768"
+  }
+ ],
+ "largestStoreOrders": 70961,
+ "latestOrderDay": "2026-12-28",
+ "clients": 8,
+ "proposedIndexes": [
+  "ix_events_time_type",
+  "ix_orders_placed_report",
+  "ix_orders_store_report",
+  "ix_orders_store_status",
+  "ix_products_active_newest",
+  "ix_products_active_price",
+  "ix_products_updated",
+  "ix_users_platform_role"
+ ],
+ "derived": {
+  "eventTotals": {
+   "sealedThrough": "2026-12-27",
+   "refreshedAt": "2026-12-28 17:59:48.194"
+  },
+  "searchWords": {
+   "indexedThrough": "2026-12-28 15:59:48.203",
+   "products": 99503,
+   "productsChangedSince": "0"
+  }
+ },
+ "pages": {
+  "home: newest products": {
+   "status": 200,
+   "limitMs": 1000,
+   "ms": {
+    "n": 15,
+    "min": 3.301,
+    "median": 8.141,
+    "p95": 89.708,
+    "max": 89.708
+   },
+   "firstMs": 89.7,
+   "concurrentMs": {
+    "n": 4785,
+    "min": 4.555,
+    "median": 7.878,
+    "p95": 12.002,
+    "max": 26.712
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "largest store page": {
+   "status": 200,
+   "limitMs": 1000,
+   "ms": {
+    "n": 15,
+    "min": 3.498,
+    "median": 4.285,
+    "p95": 11.483,
+    "max": 11.483
+   },
+   "firstMs": 11.5,
+   "concurrentMs": {
+    "n": 4691,
+    "min": 5.271,
+    "median": 8.194,
+    "p95": 11.342,
+    "max": 28.735
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "product page": {
+   "status": 200,
+   "limitMs": 1000,
+   "ms": {
+    "n": 15,
+    "min": 0.779,
+    "median": 0.843,
+    "p95": 3.334,
+    "max": 3.334
+   },
+   "firstMs": 3.3,
+   "concurrentMs": {
+    "n": 9873,
+    "min": 2.142,
+    "median": 3.927,
+    "p95": 6.009,
+    "max": 12.89
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "store directory": {
+   "status": 200,
+   "limitMs": 1000,
+   "ms": {
+    "n": 15,
+    "min": 3.439,
+    "median": 6.992,
+    "p95": 17.123,
+    "max": 17.123
+   },
+   "firstMs": 17.1,
+   "concurrentMs": {
+    "n": 4471,
+    "min": 5.606,
+    "median": 8.646,
+    "p95": 11.76,
+    "max": 26.228
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "search, common word": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 32.303,
+    "median": 32.871,
+    "p95": 51.864,
+    "max": 51.864
+   },
+   "firstMs": 51.9,
+   "concurrentMs": {
+    "n": 493,
+    "min": 50.577,
+    "median": 81.568,
+    "p95": 87.675,
+    "max": 108.472
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "search, two words": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 300.711,
+    "median": 301.839,
+    "p95": 330.615,
+    "max": 330.615
+   },
+   "firstMs": 330.6,
+   "concurrentMs": {
+    "n": 120,
+    "min": 328.071,
+    "median": 343.801,
+    "p95": 355.434,
+    "max": 374.664
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "search, few matches": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 191.523,
+    "median": 192.261,
+    "p95": 222.27,
+    "max": 222.27
+   },
+   "firstMs": 222.3,
+   "concurrentMs": {
+    "n": 120,
+    "min": 299.397,
+    "median": 336.289,
+    "p95": 353.975,
+    "max": 378.566
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "search, no match": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 122.592,
+    "median": 123.054,
+    "p95": 126.223,
+    "max": 126.223
+   },
+   "firstMs": 125.1,
+   "concurrentMs": {
+    "n": 256,
+    "min": 129.205,
+    "median": 158.264,
+    "p95": 168.555,
+    "max": 188.993
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "price filter": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 6.797,
+    "median": 11.422,
+    "p95": 17.261,
+    "max": 17.261
+   },
+   "firstMs": 17.3,
+   "concurrentMs": {
+    "n": 2445,
+    "min": 9.873,
+    "median": 15.981,
+    "p95": 21.084,
+    "max": 37.662
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "order history": {
+   "status": 200,
+   "limitMs": 1000,
+   "ms": {
+    "n": 15,
+    "min": 1.057,
+    "median": 1.286,
+    "p95": 8.16,
+    "max": 8.16
+   },
+   "firstMs": 8.2,
+   "concurrentMs": {
+    "n": 5223,
+    "min": 4.096,
+    "median": 7.49,
+    "p95": 9.845,
+    "max": 17.897
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "merchant orders": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 1.4,
+    "median": 1.607,
+    "p95": 12.176,
+    "max": 12.176
+   },
+   "firstMs": 12.2,
+   "concurrentMs": {
+    "n": 4082,
+    "min": 5.495,
+    "median": 9.649,
+    "p95": 11.906,
+    "max": 20.061
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "merchant orders by status": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 1.3,
+    "median": 1.363,
+    "p95": 3.015,
+    "max": 3.015
+   },
+   "firstMs": 3,
+   "concurrentMs": {
+    "n": 4200,
+    "min": 5.085,
+    "median": 9.419,
+    "p95": 11.526,
+    "max": 19.135
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "merchant low stock": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 8.992,
+    "median": 9.92,
+    "p95": 21.429,
+    "max": 21.429
+   },
+   "firstMs": 21.4,
+   "concurrentMs": {
+    "n": 1556,
+    "min": 14.607,
+    "median": 25.139,
+    "p95": 33.041,
+    "max": 54.697
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "merchant sales, 30 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 58.809,
+    "median": 61.388,
+    "p95": 104.131,
+    "max": 104.131
+   },
+   "firstMs": 104.1,
+   "concurrentMs": {
+    "n": 276,
+    "min": 102.455,
+    "median": 145.265,
+    "p95": 159.682,
+    "max": 181.609
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin overview, 30 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 48.776,
+    "median": 49.866,
+    "p95": 93.469,
+    "max": 93.469
+   },
+   "firstMs": 93.5,
+   "concurrentMs": {
+    "n": 287,
+    "min": 98.122,
+    "median": 138.258,
+    "p95": 166.862,
+    "max": 214.719
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin events, 30 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 4.025,
+    "median": 9.114,
+    "p95": 14,
+    "max": 14
+   },
+   "firstMs": 14,
+   "concurrentMs": {
+    "n": 3295,
+    "min": 5.49,
+    "median": 11.441,
+    "p95": 18.079,
+    "max": 46.45
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin trends, 30 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 4.062,
+    "median": 4.809,
+    "p95": 10.138,
+    "max": 10.138
+   },
+   "firstMs": 6.8,
+   "concurrentMs": {
+    "n": 3053,
+    "min": 7.102,
+    "median": 12.162,
+    "p95": 21.137,
+    "max": 40.066
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "merchant sales, 90 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 165.88,
+    "median": 178.587,
+    "p95": 244.912,
+    "max": 244.912
+   },
+   "firstMs": 242.9,
+   "concurrentMs": {
+    "n": 90,
+    "min": 319.608,
+    "median": 452.072,
+    "p95": 535.489,
+    "max": 576.975
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin overview, 90 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 133.614,
+    "median": 135.496,
+    "p95": 154.151,
+    "max": 154.151
+   },
+   "firstMs": 149.9,
+   "concurrentMs": {
+    "n": 103,
+    "min": 283.885,
+    "median": 395.054,
+    "p95": 447.048,
+    "max": 589.603
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin events, 90 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 5.678,
+    "median": 7.141,
+    "p95": 12.76,
+    "max": 12.76
+   },
+   "firstMs": 7.1,
+   "concurrentMs": {
+    "n": 2823,
+    "min": 7.351,
+    "median": 13.529,
+    "p95": 20.076,
+    "max": 45.343
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin trends, 90 days": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 5.588,
+    "median": 8.872,
+    "p95": 15.974,
+    "max": 15.974
+   },
+   "firstMs": 8.1,
+   "concurrentMs": {
+    "n": 2282,
+    "min": 7.235,
+    "median": 16.854,
+    "p95": 25.478,
+    "max": 54.912
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin users search": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 23.494,
+    "median": 24.268,
+    "p95": 39.255,
+    "max": 39.255
+   },
+   "firstMs": 29.3,
+   "concurrentMs": {
+    "n": 641,
+    "min": 33.252,
+    "median": 62.073,
+    "p95": 75.262,
+    "max": 87.895
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  },
+  "admin audit log": {
+   "status": 200,
+   "limitMs": 2000,
+   "ms": {
+    "n": 15,
+    "min": 11.478,
+    "median": 12.342,
+    "p95": 21.805,
+    "max": 21.805
+   },
+   "firstMs": 17.8,
+   "concurrentMs": {
+    "n": 1444,
+    "min": 15.839,
+    "median": 27.721,
+    "p95": 33.859,
+    "max": 43.281
+   },
+   "clientCpuThrottled": false,
+   "withinLimit": true
+  }
+ },
+ "slowestStatements": [
+  {
+   "page": "search, two words",
+   "ms": 302,
+   "rowsRead": 90020,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches"
+  },
+  {
+   "page": "merchant sales, 90 days",
+   "ms": 174.6,
+   "rowsRead": 99319,
+   "sql": "SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,\n        top.units, CAST(top.gross AS CHAR) AS grossSales\n        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross\n          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id\n          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'\n          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top\n        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id\n        ORDER BY top.units DESC,top.product_id,top.currency"
+  },
+  {
+   "page": "search, few matches",
+   "ms": 105.3,
+   "rowsRead": 24806,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC"
+  },
+  {
+   "page": "search, few matches",
+   "ms": 93.6,
+   "rowsRead": 99543,
+   "sql": "SELECT /*+ SET_VAR(group_concat_max_len = 65536) */ CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n0, CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n1, CAST(COALESCE(SUM(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', products, 0)), 0) AS CHAR) AS n2,\n      COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w0, COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w1, COALESCE(SUM(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'), 0) AS w2, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids0, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids1, GROUP_CONCAT(IF(word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!', id, NULL)) AS ids2,\n      (SELECT COUNT(*) FROM (SELECT 1 FROM products FORCE INDEX (ix_products_updated) WHERE updated_at >= ? LIMIT 20001) recent) AS recent\n      FROM search_words WHERE word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!' OR word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!' OR word COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'"
+  },
+  {
+   "page": "admin overview, 90 days",
+   "ms": 80.7,
+   "rowsRead": 196174,
+   "sql": "SELECT status, COUNT(*) AS count\n       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY status\n       ORDER BY status"
+  },
+  {
+   "page": "admin overview, 90 days",
+   "ms": 66.9,
+   "rowsRead": 188159,
+   "sql": "SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales\n       FROM orders\n       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY currency\n       ORDER BY currency"
+  },
+  {
+   "page": "admin users search",
+   "ms": 36.5,
+   "rowsRead": 50205,
+   "sql": "SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)"
+  },
+  {
+   "page": "merchant sales, 90 days",
+   "ms": 36.3,
+   "rowsRead": 34473,
+   "sql": "SELECT o.currency, COUNT(*) AS orders,\n        SUM(o.status='cancelled') AS cancelledOrders,\n        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,\n        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,\n        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency"
+  },
+  {
+   "page": "merchant sales, 90 days",
+   "ms": 30.7,
+   "rowsRead": 34562,
+   "sql": "SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,\n        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency"
+  },
+  {
+   "page": "merchant sales, 90 days",
+   "ms": 25.6,
+   "rowsRead": 34478,
+   "sql": "SELECT o.status, COUNT(*) AS count FROM orders o\n        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status"
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:02:41.009Z",
+  "cpuCheckMs": {
+   "start": 105.9,
+   "end": 66.6
+  }
+ }
+}

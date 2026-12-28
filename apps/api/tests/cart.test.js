@@ -350,6 +350,7 @@ async function setup(t, options = {}) {
     const connection = {
         execute,
 
+        async query(sql) { assert.equal(sql, 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED'); return [{}]; },
         async beginTransaction() {
             calls.push('begin');
 

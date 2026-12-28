@@ -1,0 +1,356 @@
+{
+  "databaseName": "matjari",
+  "layers": {
+    "current": {
+      "from": 1,
+      "to": 11
+    },
+    "proposed": {
+      "from": 16,
+      "to": 19
+    }
+  },
+  "notDeployed": {
+    "004": "in the repository, but missing on the shared server when it was last read (28 December 2026)"
+  },
+  "pending": [
+    {
+      "id": "012-015",
+      "owner": "Shorouq",
+      "note": "Numbers left free. No file exists on any branch."
+    },
+    {
+      "id": "T06",
+      "owner": "Shorouq",
+      "note": "Partitioning of events by month is under discussion. No DDL exists on any branch."
+    }
+  ],
+  "domains": {
+    "tenancy": {
+      "title": "Identity, tenants and stores",
+      "color": "#3D4F9F",
+      "tables": [
+        "tenants",
+        "users",
+        "tenant_memberships",
+        "store_categories",
+        "stores",
+        "store_media"
+      ]
+    },
+    "catalogue": {
+      "title": "Catalogue and inventory",
+      "color": "#0F766E",
+      "tables": [
+        "categories",
+        "products",
+        "product_media",
+        "inventory",
+        "inventory_movements",
+        "inventory_adjustment_requests",
+        "product_search_outbox"
+      ]
+    },
+    "customers": {
+      "title": "Customers and carts",
+      "color": "#9A4B12",
+      "tables": [
+        "customers",
+        "customer_addresses",
+        "carts",
+        "cart_items",
+        "checkout_requests"
+      ]
+    },
+    "orders": {
+      "title": "Orders and payments",
+      "color": "#8A2C5D",
+      "tables": [
+        "orders",
+        "order_items",
+        "payments"
+      ]
+    },
+    "activity": {
+      "title": "Events and audit",
+      "color": "#475569",
+      "tables": [
+        "events",
+        "audit_logs"
+      ]
+    },
+    "derived": {
+      "title": "Derived tables for reports and search",
+      "color": "#B45309",
+      "tables": [
+        "event_daily_counts",
+        "event_rollup_state",
+        "search_words",
+        "search_word_products",
+        "search_word_state"
+      ]
+    }
+  },
+  "descriptions": {
+    "tenants": "Businesses on the platform",
+    "users": "Global sign-in identities; customers and platform administrators",
+    "tenant_memberships": "Which users may manage which tenant (M:N)",
+    "store_categories": "Fixed list of store types",
+    "stores": "Storefronts; each belongs to one tenant",
+    "store_media": "One cover image per store",
+    "categories": "Product categories of one store",
+    "products": "Products of one store",
+    "product_media": "Up to five images per product",
+    "inventory": "Current stock of a product",
+    "inventory_movements": "History of stock changes",
+    "inventory_adjustment_requests": "Idempotency records of manual stock changes",
+    "product_search_outbox": "Product changes waiting to be sent to Elasticsearch",
+    "customers": "Shopper profile of a user; not tied to a tenant",
+    "customer_addresses": "Delivery addresses of a customer",
+    "carts": "One cart per customer",
+    "cart_items": "Products in a cart, from any store",
+    "checkout_requests": "Idempotency records of checkouts",
+    "orders": "One order per store and currency of a checkout",
+    "order_items": "Order lines with name, SKU and price at the time of purchase",
+    "payments": "Payment records of an order; no card data",
+    "events": "Append-only activity log for analytics",
+    "audit_logs": "Who changed what",
+    "event_daily_counts": "Event totals of finished days",
+    "event_rollup_state": "Progress of the daily event totals (one row)",
+    "search_words": "Words found in product names and descriptions",
+    "search_word_products": "Which product contains which word",
+    "search_word_state": "Progress of the word index (one row)"
+  },
+  "logicalReferences": [
+    {
+      "table": "product_search_outbox",
+      "columns": [
+        "tenant_id",
+        "store_id",
+        "product_id"
+      ],
+      "ref": "products",
+      "refColumns": [
+        "tenant_id",
+        "store_id",
+        "id"
+      ],
+      "why": "Written by apps/api/src/search/projection.js. Deleted products still need their tombstone row, so no foreign key is declared."
+    },
+    {
+      "table": "search_word_products",
+      "columns": [
+        "word_id"
+      ],
+      "ref": "search_words",
+      "refColumns": [
+        "id"
+      ],
+      "why": "Joined in apps/api/src/search-words.js; no foreign key declared in 019."
+    },
+    {
+      "table": "search_word_products",
+      "columns": [
+        "product_id"
+      ],
+      "ref": "products",
+      "refColumns": [
+        "id"
+      ],
+      "why": "Joined in apps/api/src/search-words.js; no foreign key declared in 019."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "01-overview",
+      "title": "Overview: all tables and relationships",
+      "subtitle": "Key columns only: {tables} tables and {relations} foreign keys.",
+      "paper": "A3",
+      "mode": "keys",
+      "columns": [
+        [
+          "store_categories",
+          "tenants",
+          "users"
+        ],
+        [
+          "stores",
+          "tenant_memberships",
+          "audit_logs",
+          "customers"
+        ],
+        [
+          "store_media",
+          "orders",
+          "categories",
+          "events",
+          "checkout_requests",
+          "customer_addresses"
+        ],
+        [
+          "products",
+          "payments",
+          "carts"
+        ],
+        [
+          "order_items",
+          "inventory",
+          "product_media",
+          "cart_items"
+        ],
+        [
+          "product_search_outbox",
+          "inventory_adjustment_requests",
+          "inventory_movements"
+        ]
+      ]
+    },
+    {
+      "id": "02-complete",
+      "title": "Complete physical ERD",
+      "subtitle": "Every table, column, data type and foreign key. Indexes and checks are on the detailed pages.",
+      "paper": "A1",
+      "mode": "columns",
+      "columns": [
+        [
+          "store_categories",
+          "tenants",
+          "users"
+        ],
+        [
+          "stores",
+          "tenant_memberships",
+          "audit_logs",
+          "customers"
+        ],
+        [
+          "store_media",
+          "orders",
+          "categories",
+          "events",
+          "checkout_requests",
+          "customer_addresses"
+        ],
+        [
+          "products",
+          "payments",
+          "carts"
+        ],
+        [
+          "order_items",
+          "inventory",
+          "product_media",
+          "cart_items"
+        ],
+        [
+          "product_search_outbox",
+          "inventory_adjustment_requests",
+          "inventory_movements"
+        ]
+      ]
+    },
+    {
+      "id": "03-tenant-isolation",
+      "title": "Tenant isolation",
+      "subtitle": "Tables that belong to a tenant, and the foreign keys that keep their rows inside it.",
+      "paper": "A3",
+      "mode": "keys",
+      "scoped": true
+    },
+    {
+      "id": "04-tenancy",
+      "title": "Identity, tenants and stores",
+      "subtitle": "Who signs in, which businesses exist, and who manages which store.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "tenancy"
+    },
+    {
+      "id": "05-catalogue",
+      "title": "Catalogue and inventory",
+      "subtitle": "Products, images, stock and stock history.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "catalogue",
+      "columns": [
+        [
+          "users",
+          "stores"
+        ],
+        [
+          "inventory_movements",
+          "inventory_adjustment_requests",
+          "categories"
+        ],
+        [
+          "products"
+        ],
+        [
+          "product_search_outbox",
+          "product_media",
+          "inventory"
+        ]
+      ]
+    },
+    {
+      "id": "06-customers",
+      "title": "Customers and carts",
+      "subtitle": "Shopper profile, addresses, cart and checkout idempotency.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "customers"
+    },
+    {
+      "id": "07-orders",
+      "title": "Orders and payments",
+      "subtitle": "One order per store and currency; order lines keep the name and price at purchase.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "orders"
+    },
+    {
+      "id": "08-activity",
+      "title": "Events and audit",
+      "subtitle": "Activity log for analytics, and the record of administrative changes.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "activity"
+    },
+    {
+      "id": "09-proposed-changes",
+      "title": "PROPOSED, not deployed: migrations {proposed}",
+      "subtitle": "Dashed orange: new tables. + new index, − removed index. Nothing on this page is part of the current schema.",
+      "paper": "A3",
+      "mode": "detail",
+      "layer": "proposed",
+      "keepOrder": true,
+      "columns": [
+        [
+          "users",
+          "events",
+          "event_daily_counts"
+        ],
+        [
+          "orders",
+          "event_rollup_state"
+        ],
+        [
+          "products",
+          "search_words",
+          "search_word_state"
+        ],
+        [
+          "search_word_products"
+        ]
+      ]
+    },
+    {
+      "id": "10-derived",
+      "title": "Derived tables for reports and search",
+      "subtitle": "Filled from events and products; they can be rebuilt at any time.",
+      "paper": "A3",
+      "mode": "detail",
+      "domain": "derived"
+    }
+  ]
+}

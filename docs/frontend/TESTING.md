@@ -12,7 +12,9 @@ npm run lint --prefix apps/web
 npm test --prefix apps/web
 ```
 
-Build runs Vite and writes `apps/web/dist`. Lint runs `eslint .` inside the frontend. Test runs `node --test tests/*.test.js`. There is no root test script, backend test script, coverage script or dedicated type-check script.
+Build runs Vite and writes `apps/web/dist`. Lint runs `eslint .` inside the frontend. Test runs `node --test tests/*.test.js`. There is no root test script, coverage script or type-check script.
+
+The API has its own tests, which use no database: `npm test --prefix apps/api`. The [project README](../../README.md#testing) lists every suite, including the integration tests with a private MySQL and Redis.
 
 ## Existing automated checks
 
@@ -24,10 +26,27 @@ Build runs Vite and writes `apps/web/dist`. Lint runs `eslint .` inside the fron
 | `customer.test.js` | Contact validation, ownership, atomic checkout, duplicate references, stock and order snapshots |
 | `rbac.test.js` | Access matrix, sessions, safe redirects, protected cart and tenant/customer isolation |
 | `theme.test.js` | Default preference, persistence, blocked storage and independence from demo reset |
+| `api.test.js` | Bearer credentials, errors, filters, registration, tenant scope and cover upload |
+| `live-products.test.js` | Exact IDs and decimals, cursors, aborted requests, stock adjustments and retries |
+| `customer-account.test.js` | Profile, addresses, defaults, authorization errors and superseded sessions |
+| `analytics.test.js` | Date ranges, isolated failures, late results and rendering |
+| `audit-details.test.js` | Only allowlisted audit details are shown |
+| `cover-file.test.js`, `store-cover.test.js`, `store-brand.test.js` | Cover limits, default gallery and store initials |
+| `ui-labels.test.js` | Reporting periods, missing days and status texts |
 
-These files use Node assertions. The runner reports each file as one subtest; six passing files do not mean there are only six individual assertions. No coverage percentage is measured.
+The first six files test the browser demo; most of the others test the connected site with a simulated API. No coverage percentage is measured.
 
-## Optional browser suites
+## Browser suite for the connected site
+
+`test:stack` starts a private MySQL, Redis, API and website, fills them with invented data, runs `live.browser.mjs` and stops everything again. It needs the MySQL and Redis programs, Chrome and Playwright, and it never uses an existing database:
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:stack --prefix apps/web
+```
+
+`test:live` runs the same checks against a stack that is already running. It changes records, so it accepts only loopback addresses and `LIVE_DISPOSABLE=yes`. See the [frontend developer guide](../../apps/web/README.md#build-lint-and-tests).
+
+## Optional browser suites for the demo
 
 The scripts require a running frontend, an installed Playwright module and Google Chrome. Neither Playwright nor Chrome is installed by the frontend package. Supply them through your environment. In one terminal:
 
@@ -46,7 +65,7 @@ Replace the module path with a real installation. If Playwright resolves normall
 
 The RBAC suite checks guest redirects, explicit cart confirmation, right/wrong-role navigation, reload, logout/back, registration, invalid sessions, safe redirects and foreign tenant/customer IDs. The polish suite checks the cross-role shopping workflow, both themes, responsive layouts, dialogs, reset/storage failures and representative token contrast. It blocks external photographs/fonts to exercise deterministic fallbacks.
 
-## Manual end-to-end checklist
+## Manual end-to-end checklist for the demo
 
 1. As a guest, browse/search/filter stores and products. Try Add to Cart: verify login occurs without changing the cart.
 2. Select a customer, return to the product and add explicitly. Change bag quantities and complete shipping, review and demo checkout.
@@ -59,9 +78,13 @@ The RBAC suite checks guest redirects, explicit cart confirmation, right/wrong-r
 
 Use both themes at widths **320, 375, 430, 768, 1024, 1440 and 1920px**, plus portrait/landscape tablet sizes. Check page overflow, table-region scrolling, mobile menus, dialog bounds, visible focus, Escape/focus return and readable status text. See [user flows](USER_FLOWS.md).
 
-## Results from this documentation task
+## Latest results
 
-Verified on October 27, 2026 using Node 22.23.2 and npm 10.9.8:
+On December 28, 2026, with Node 22.23.5: all 88 frontend tests and all 411 API tests passed, and lint and the build were clean. The browser suites were not run again on that day as part of this update.
+
+## Results of October 27, 2026
+
+This is a historical record of the demo at that time, using Node 22.23.2 and npm 10.9.8:
 
 - `npm run build --prefix apps/web`: passed.
 - `npm run lint --prefix apps/web`: passed.
@@ -78,6 +101,6 @@ The sandbox initially blocked local port binding with EPERM; development/preview
 
 ## Historical evidence and limits
 
-[Phase 4](../../apps/web/PHASE4.md), [Phase 5](../../apps/web/PHASE5.md), [RBAC](../../apps/web/DEMO_RBAC.md) and [Phase 6](../../apps/web/PHASE6.md) contain prior execution reports. Phase 6 records 31 RBAC Chrome checks and 336 route/theme/width checks. Those report entries are historical evidence; the separate results above record the fresh executions during this documentation task. Earlier report behavior can be superseded: Phase 4 had unguarded roles, and Phase 5 used a demo password field that Phase 5.1 removed.
+[Phase 4](../../apps/web/PHASE4.md), [Phase 5](../../apps/web/PHASE5.md), [RBAC](../../apps/web/DEMO_RBAC.md) and [Phase 6](../../apps/web/PHASE6.md) contain prior execution reports. Phase 6 records 31 RBAC Chrome checks and 336 route/theme/width checks. Those report entries are historical evidence; the results of October 27 above are separate executions. Earlier report behavior can be superseded: Phase 4 had unguarded roles, and Phase 5 used a demo password field that Phase 5.1 removed.
 
-There is no API/database integration testing, payment/shipping-provider testing, cross-tab concurrency guarantee, physical-device coverage, Firefox/Safari coverage or full screen-reader/accessibility certification. Frontend guards cannot establish production security. Browser dependency paths and live hosting require verification in the target environment.
+API and database integration is covered by the suites named above, not by the demo suites. There is no payment/shipping-provider testing, cross-tab concurrency guarantee, physical-device coverage, Firefox/Safari coverage or full screen-reader/accessibility certification. Frontend guards cannot establish production security. Browser dependency paths and live hosting require verification in the target environment.

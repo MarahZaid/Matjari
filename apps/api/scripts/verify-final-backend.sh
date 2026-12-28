@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Disposable MySQL + Redis lab. No existing MySQL instance, .env, TCP endpoints or shared credentials are used.
+# WITH_PROPOSALS=1 also applies the proposed migrations 016-019 and their read rights, to test the API with them.
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 for cmd in mysqld mysql mysqladmin redis-server redis-cli node; do
@@ -38,5 +39,6 @@ sed 's/matjari_shared/matjari_final_backend_test/g' database/migrations/001_crea
 for migration in database/migrations/0{02,03,04,05,06,07,08,09,10,11}_*.sql; do
   "${CLIENT[@]}" "$SCHEMA" < "$migration" >> "$LAB/schema.log"
 done
+if [[ "${WITH_PROPOSALS:-}" = 1 ]]; then for migration in database/migrations/01[6-9]_proposed_*.sql; do "${CLIENT[@]}" "$SCHEMA" < "$migration" >> "$LAB/schema.log"; done; fi
 # Ignore any existing shared DB/Redis environment variables.
 env -i PATH="$PATH" HOME="$HOME" MATJARI_FINAL_LAB="$LAB" node apps/api/scripts/verify-final-backend.mjs

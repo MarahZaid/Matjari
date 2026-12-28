@@ -278,6 +278,11 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
   registerCart(app, db, auth, redis);
   registerCheckout(app, db, auth, redis);
   registerOrders(app, db, auth);
-  app.use((err, req, res, next) => { logError(err); if (res.headersSent) return next(err); fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error'); });
+  app.use((err, req, res, next) => {
+    logError(err); if (res.headersSent) return next(err);
+    // Lock wait timeout, or a deadlock that outlasted the retries. The transaction was rolled back, so the client may retry.
+    if (err.errno === 1205 || err.errno === 1213) { res.set('Retry-After', '1'); return fail(res, 503, 'The service is busy. Please try again.'); }
+    fail(res, err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500, err.type === 'entity.parse.failed' ? 'Invalid JSON' : err.type === 'entity.too.large' ? 'Request too large' : 'Internal server error');
+  });
   return app;
 }

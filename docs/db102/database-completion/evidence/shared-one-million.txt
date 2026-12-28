@@ -1,0 +1,126 @@
+{"run":"final2026","committedThroughOrder":7000,"targetFactRows":35000,"batchSeconds":3.1976921999999997}
+{"run":"final2026","committedThroughOrder":9000,"targetFactRows":45000,"batchSeconds":2.827673199999999}
+{"run":"final2026","committedThroughOrder":11000,"targetFactRows":55000,"batchSeconds":2.8700517}
+{"run":"final2026","committedThroughOrder":13000,"targetFactRows":65000,"batchSeconds":2.9124861999999996}
+{"run":"final2026","committedThroughOrder":15000,"targetFactRows":75000,"batchSeconds":2.8807440000000026}
+{"run":"final2026","committedThroughOrder":17000,"targetFactRows":85000,"batchSeconds":3.1541805749999985}
+{"run":"final2026","committedThroughOrder":19000,"targetFactRows":95000,"batchSeconds":3.0438715650000012}
+{"run":"final2026","committedThroughOrder":21000,"targetFactRows":105000,"batchSeconds":2.8794520999999986}
+{"run":"final2026","committedThroughOrder":23000,"targetFactRows":115000,"batchSeconds":2.8903729999999994}
+{"run":"final2026","committedThroughOrder":25000,"targetFactRows":125000,"batchSeconds":2.8268064999999987}
+{"run":"final2026","committedThroughOrder":27000,"targetFactRows":135000,"batchSeconds":2.9641052000000054}
+{"run":"final2026","committedThroughOrder":29000,"targetFactRows":145000,"batchSeconds":2.858516199999998}
+{"run":"final2026","committedThroughOrder":31000,"targetFactRows":155000,"batchSeconds":3.0244902000000002}
+{"run":"final2026","committedThroughOrder":33000,"targetFactRows":165000,"batchSeconds":2.9112137000000002}
+{"run":"final2026","committedThroughOrder":35000,"targetFactRows":175000,"batchSeconds":2.8906624999999986}
+{"run":"final2026","committedThroughOrder":37000,"targetFactRows":185000,"batchSeconds":3.5766584000000003}
+{"run":"final2026","committedThroughOrder":39000,"targetFactRows":195000,"batchSeconds":2.792933799999999}
+{"run":"final2026","committedThroughOrder":41000,"targetFactRows":205000,"batchSeconds":3.241410499999998}
+{"run":"final2026","committedThroughOrder":43000,"targetFactRows":215000,"batchSeconds":2.9497465999999988}
+{"run":"final2026","committedThroughOrder":45000,"targetFactRows":225000,"batchSeconds":3.0410769999999903}
+{"run":"final2026","committedThroughOrder":47000,"targetFactRows":235000,"batchSeconds":3.0081094999999913}
+{"run":"final2026","committedThroughOrder":49000,"targetFactRows":245000,"batchSeconds":2.9524195000000035}
+{"run":"final2026","committedThroughOrder":51000,"targetFactRows":255000,"batchSeconds":2.977951799999995}
+{"run":"final2026","committedThroughOrder":53000,"targetFactRows":265000,"batchSeconds":2.9957590000000054}
+{"run":"final2026","committedThroughOrder":55000,"targetFactRows":275000,"batchSeconds":2.9342644}
+{"run":"final2026","committedThroughOrder":57000,"targetFactRows":285000,"batchSeconds":2.9362972000000007}
+{"run":"final2026","committedThroughOrder":59000,"targetFactRows":295000,"batchSeconds":2.9529213000000016}
+{"run":"final2026","committedThroughOrder":61000,"targetFactRows":305000,"batchSeconds":2.9647410999999995}
+{"run":"final2026","committedThroughOrder":63000,"targetFactRows":315000,"batchSeconds":2.8503185000000086}
+{"run":"final2026","committedThroughOrder":65000,"targetFactRows":325000,"batchSeconds":2.934893800000005}
+{"run":"final2026","committedThroughOrder":67000,"targetFactRows":335000,"batchSeconds":2.8262641999999905}
+{"run":"final2026","committedThroughOrder":69000,"targetFactRows":345000,"batchSeconds":2.8698132000000043}
+{"run":"final2026","committedThroughOrder":71000,"targetFactRows":355000,"batchSeconds":2.84096130000001}
+{"run":"final2026","committedThroughOrder":73000,"targetFactRows":365000,"batchSeconds":2.9062825999999915}
+{"run":"final2026","committedThroughOrder":75000,"targetFactRows":375000,"batchSeconds":2.854702000000005}
+{"run":"final2026","committedThroughOrder":77000,"targetFactRows":385000,"batchSeconds":3.145237699999998}
+{"run":"final2026","committedThroughOrder":79000,"targetFactRows":395000,"batchSeconds":2.963607300000003}
+{"run":"final2026","committedThroughOrder":81000,"targetFactRows":405000,"batchSeconds":2.987628199999992}
+{"run":"final2026","committedThroughOrder":83000,"targetFactRows":415000,"batchSeconds":2.927961899999995}
+{"run":"final2026","committedThroughOrder":85000,"targetFactRows":425000,"batchSeconds":2.857271000000008}
+{"run":"final2026","committedThroughOrder":87000,"targetFactRows":435000,"batchSeconds":2.8881847000000125}
+{"run":"final2026","committedThroughOrder":89000,"targetFactRows":445000,"batchSeconds":2.905681799999991}
+{"run":"final2026","committedThroughOrder":91000,"targetFactRows":455000,"batchSeconds":2.8955746999999974}
+{"run":"final2026","committedThroughOrder":93000,"targetFactRows":465000,"batchSeconds":2.854576100000006}
+{"run":"final2026","committedThroughOrder":95000,"targetFactRows":475000,"batchSeconds":2.923448999999993}
+{"run":"final2026","committedThroughOrder":97000,"targetFactRows":485000,"batchSeconds":2.8135751000000164}
+{"run":"final2026","committedThroughOrder":99000,"targetFactRows":495000,"batchSeconds":2.916621700000018}
+{"run":"final2026","committedThroughOrder":101000,"targetFactRows":505000,"batchSeconds":2.918644800000009}
+{"run":"final2026","committedThroughOrder":103000,"targetFactRows":515000,"batchSeconds":2.9547850000000033}
+{"run":"final2026","committedThroughOrder":105000,"targetFactRows":525000,"batchSeconds":2.9210422000000253}
+{"run":"final2026","committedThroughOrder":107000,"targetFactRows":535000,"batchSeconds":2.8872668999999878}
+{"run":"final2026","committedThroughOrder":109000,"targetFactRows":545000,"batchSeconds":2.905261999999988}
+{"run":"final2026","committedThroughOrder":111000,"targetFactRows":555000,"batchSeconds":2.852663700000005}
+{"run":"final2026","committedThroughOrder":113000,"targetFactRows":565000,"batchSeconds":2.919743900000001}
+{"run":"final2026","committedThroughOrder":115000,"targetFactRows":575000,"batchSeconds":3.7967872999999965}
+{"run":"final2026","committedThroughOrder":117000,"targetFactRows":585000,"batchSeconds":3.1690822000000045}
+{"run":"final2026","committedThroughOrder":119000,"targetFactRows":595000,"batchSeconds":2.888939700000017}
+{"run":"final2026","committedThroughOrder":121000,"targetFactRows":605000,"batchSeconds":2.9190581999999994}
+{"run":"final2026","committedThroughOrder":123000,"targetFactRows":615000,"batchSeconds":2.8858854000000282}
+{"run":"final2026","committedThroughOrder":125000,"targetFactRows":625000,"batchSeconds":2.953625800000009}
+{"run":"final2026","committedThroughOrder":127000,"targetFactRows":635000,"batchSeconds":2.926326000000001}
+{"run":"final2026","committedThroughOrder":129000,"targetFactRows":645000,"batchSeconds":2.9182932999999904}
+{"run":"final2026","committedThroughOrder":131000,"targetFactRows":655000,"batchSeconds":2.8948102000000073}
+{"run":"final2026","committedThroughOrder":133000,"targetFactRows":665000,"batchSeconds":2.936421399999992}
+{"run":"final2026","committedThroughOrder":135000,"targetFactRows":675000,"batchSeconds":2.7977102000000014}
+{"run":"final2026","committedThroughOrder":137000,"targetFactRows":685000,"batchSeconds":2.981072000000015}
+{"run":"final2026","committedThroughOrder":139000,"targetFactRows":695000,"batchSeconds":2.8934890000000015}
+{"run":"final2026","committedThroughOrder":141000,"targetFactRows":705000,"batchSeconds":2.9374223000000055}
+{"run":"final2026","committedThroughOrder":143000,"targetFactRows":715000,"batchSeconds":2.9448071000000056}
+{"run":"final2026","committedThroughOrder":145000,"targetFactRows":725000,"batchSeconds":2.996572623999993}
+{"run":"final2026","committedThroughOrder":147000,"targetFactRows":735000,"batchSeconds":3.35224304999999}
+{"run":"final2026","committedThroughOrder":149000,"targetFactRows":745000,"batchSeconds":3.194012575000001}
+{"run":"final2026","committedThroughOrder":151000,"targetFactRows":755000,"batchSeconds":2.8902057659999993}
+{"run":"final2026","committedThroughOrder":153000,"targetFactRows":765000,"batchSeconds":3.191558699999994}
+{"run":"final2026","committedThroughOrder":155000,"targetFactRows":775000,"batchSeconds":2.8865571000000054}
+{"run":"final2026","committedThroughOrder":157000,"targetFactRows":785000,"batchSeconds":3.0176872999999906}
+{"run":"final2026","committedThroughOrder":159000,"targetFactRows":795000,"batchSeconds":2.9052584000000206}
+{"run":"final2026","committedThroughOrder":161000,"targetFactRows":805000,"batchSeconds":2.89098079999999}
+{"run":"final2026","committedThroughOrder":163000,"targetFactRows":815000,"batchSeconds":2.8446676000000153}
+{"run":"final2026","committedThroughOrder":165000,"targetFactRows":825000,"batchSeconds":2.8620951999999815}
+{"run":"final2026","committedThroughOrder":167000,"targetFactRows":835000,"batchSeconds":2.919800500000012}
+{"run":"final2026","committedThroughOrder":169000,"targetFactRows":845000,"batchSeconds":2.9028640000000014}
+{"run":"final2026","committedThroughOrder":171000,"targetFactRows":855000,"batchSeconds":2.9031112999999897}
+{"run":"final2026","committedThroughOrder":173000,"targetFactRows":865000,"batchSeconds":2.919559200000018}
+{"run":"final2026","committedThroughOrder":175000,"targetFactRows":875000,"batchSeconds":2.9422778999999863}
+{"run":"final2026","committedThroughOrder":177000,"targetFactRows":885000,"batchSeconds":2.916929699999979}
+{"run":"final2026","committedThroughOrder":179000,"targetFactRows":895000,"batchSeconds":2.9230595000000323}
+{"run":"final2026","committedThroughOrder":181000,"targetFactRows":905000,"batchSeconds":2.8952767999999924}
+{"run":"final2026","committedThroughOrder":183000,"targetFactRows":915000,"batchSeconds":2.882761600000027}
+{"run":"final2026","committedThroughOrder":185000,"targetFactRows":925000,"batchSeconds":2.8471039000000458}
+{"run":"final2026","committedThroughOrder":187000,"targetFactRows":935000,"batchSeconds":2.8717834000000146}
+{"run":"final2026","committedThroughOrder":189000,"targetFactRows":945000,"batchSeconds":2.9106918000000297}
+{"run":"final2026","committedThroughOrder":191000,"targetFactRows":955000,"batchSeconds":2.9296155000000144}
+{"run":"final2026","committedThroughOrder":193000,"targetFactRows":965000,"batchSeconds":2.896858399999968}
+{"run":"final2026","committedThroughOrder":195000,"targetFactRows":975000,"batchSeconds":2.8681742000000088}
+{"run":"final2026","committedThroughOrder":197000,"targetFactRows":985000,"batchSeconds":2.88195279999997}
+{"run":"final2026","committedThroughOrder":199000,"targetFactRows":995000,"batchSeconds":2.8986551999999794}
+{"run":"final2026","committedThroughOrder":200000,"targetFactRows":1000000,"batchSeconds":1.5071451000000233}
+{
+  "run": "final2026",
+  "orders": {
+    "orders": "200000",
+    "cancelled": "8089",
+    "bad_totals": "0"
+  },
+  "items": {
+    "items": "279772",
+    "bad_items": "0"
+  },
+  "payments": {
+    "payments": "200000",
+    "distinct_orders": "200000",
+    "bad_payments": "0"
+  },
+  "events": {
+    "events": "800000",
+    "purchases": "200000",
+    "cancelled": "8089",
+    "bad_scope": "0"
+  },
+  "lines": {
+    "bad_subtotals": "0"
+  },
+  "targetFacts": 1000000,
+  "recordedDatabaseSeconds": 292.61437665600016
+}

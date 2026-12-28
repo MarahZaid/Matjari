@@ -2,6 +2,7 @@
 # Starts a private MySQL, Redis, API and website, fills them with invented data and runs live.browser.mjs.
 # It never reads an .env file and never uses an existing database or Redis. Everything it starts, it stops.
 # Needs mysqld, mysql, redis-server, node, Chrome and Playwright (PLAYWRIGHT_MODULE). KEEP=1 leaves the site running.
+# WITH_PROPOSALS=1 also applies the proposed migrations 016-019 and their read rights, to test the API with them.
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 ROOT="$PWD"; WEB_PORT="${WEB_PORT:-5180}"; API_PORT="${API_PORT:-5998}"
@@ -25,6 +26,7 @@ for file in database/migrations/0{02,03,04,05,06,07,08,09,10,11}_*.sql; do "${SQ
 "${SQL[@]}" -e "CREATE USER 'matjari_app'@'localhost' IDENTIFIED BY '$APP_PASSWORD'; CREATE USER 'matjari_monitor'@'localhost' IDENTIFIED BY '$MONITOR_PASSWORD';
   GRANT PROCESS ON *.* TO 'matjari_monitor'@'localhost'; GRANT SELECT ON performance_schema.data_lock_waits TO 'matjari_monitor'@'localhost';"
 "${SQL[@]}" matjari_live_test <apps/api/docs/runtime-grants.sql
+if [[ "${WITH_PROPOSALS:-}" = 1 ]]; then for file in database/migrations/01[6-9]_proposed_*.sql apps/api/docs/derived-data-grants.sql; do "${SQL[@]}" matjari_live_test <"$file" >>"$LAB/schema.log"; done; fi
 start_api() { # an empty working folder, so the API finds no .env
   (cd "$LAB/empty" && exec env -i PATH="$PATH" HOME="$HOME" PORT="$API_PORT" CORS_ORIGIN="http://127.0.0.1:$WEB_PORT" JWT_SECRET="$JWT" DB_SOCKET_PATH="$LAB/mysql.sock" \
     DB_NAME=matjari_live_test DB_USER=matjari_app DB_PASSWORD="$APP_PASSWORD" DB_MONITOR_USER=matjari_monitor DB_MONITOR_PASSWORD="$MONITOR_PASSWORD" \

@@ -1,0 +1,33 @@
+{
+  "mode": "offline deterministic generator audit; not SQL validation",
+  "elapsed_s": 6.866114470999946,
+  "facts": {
+    "orders": 200000,
+    "order_items": 279772,
+    "payments": 200000,
+    "events": 800000
+  },
+  "store_tiers": {
+    "large_1_to_20": 140136,
+    "medium_21_to_60": 39962,
+    "small_61_to_200": 19902
+  },
+  "distinct_stores": 200,
+  "order_statuses": {
+    "delivered": 140134,
+    "shipped": 17652,
+    "cancelled": 8089,
+    "processing": 13985,
+    "confirmed": 11959,
+    "pending": 8181
+  },
+  "event_types": {
+    "page_view": 64156,
+    "add_to_cart": 200000,
+    "checkout_started": 200000,
+    "purchase": 200000,
+    "search": 63918,
+    "product_view": 63837,
+    "order_cancelled": 8089
+  }
+}

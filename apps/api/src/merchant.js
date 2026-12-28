@@ -54,12 +54,16 @@ export function registerMerchant(app, db, auth) {
         FROM orders o WHERE ${where} GROUP BY date,o.currency ORDER BY date,o.currency`, params);
       // Rank by units (not by money across unrelated currencies). Current product name avoids
       // splitting one product into several groups when its name changes.
-      const [topProducts] = await conn.execute(`SELECT CAST(i.product_id AS CHAR) AS productId, p.name, i.currency,
-        SUM(i.quantity) AS units, CAST(SUM(i.line_total) AS CHAR) AS grossSales
-        FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
-        JOIN products p ON p.tenant_id=i.tenant_id AND p.store_id=i.store_id AND p.id=i.product_id
-        WHERE ${where} AND o.status <> 'cancelled'
-        GROUP BY i.product_id,p.name,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10`, params);
+      // Names are joined after the ten rows are chosen; joining first made MySQL start from every
+      // product and read the store's whole order history.
+      const [topProducts] = await conn.execute(`SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE ${where} AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency`, [...params, tenantId, storeId]);
       return { from, to, totals: count(totals, ['orders','cancelledOrders']), ordersByStatus: count(ordersByStatus, ['count']),
         daily: count(daily, ['orders']), topProducts: count(topProducts, ['units']) };
     });
@@ -103,7 +107,7 @@ export function registerMerchant(app, db, auth) {
           [req.user.id,tenant.id,type,entityId,action,JSON.stringify(details)]);
         return { tenant: { id:tenant.id,name:businessName.trim(),slug:tenantSlug,status:'active',role:'owner' },
           store: { id:store.id,tenantId:tenant.id,name:storeName.trim(),slug:storeSlug,currency,status:'active' } };
-      });
+      }, { isolation: 'READ COMMITTED' });
       if (result.error) return fail(res,result.status,result.error);
       res.status(201).json(result);
     } catch (error) {

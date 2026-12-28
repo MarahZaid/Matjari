@@ -1,0 +1,136 @@
+{
+ "mysql": "8.4.13",
+ "passed": 11,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Migration 019 missing: every search still works, by scanning",
+   "passed": true,
+   "ms": 1100,
+   "evidence": {
+    "searches": 60,
+    "withMatches": 56,
+    "pagesFromWordIndex": 0,
+    "pagesFromScan": 120
+   }
+  },
+  {
+   "name": "Tables created but not filled: still by scanning",
+   "passed": true,
+   "ms": 863,
+   "evidence": {
+    "searches": 60,
+    "withMatches": 56,
+    "pagesFromWordIndex": 0,
+    "pagesFromScan": 108
+   }
+  },
+  {
+   "name": "All products changed in the last two hours: the live check alone gives the right results",
+   "passed": true,
+   "ms": 5641,
+   "evidence": {
+    "indexedThrough": "2026-12-28 16:06:50.300000",
+    "indexedProducts": 3024,
+    "words": 4611,
+    "searches": 150,
+    "withMatches": 138,
+    "pagesFromWordIndex": 232,
+    "pagesFromScan": 88
+   }
+  },
+  {
+   "name": "Settled products: 1,200 random searches in several scripts give identical pages and totals",
+   "passed": true,
+   "ms": 22425,
+   "evidence": {
+    "indexedThrough": "2026-12-28 16:06:56.011000",
+    "indexedProducts": 3024,
+    "words": 4611,
+    "checkedProducts": 3024,
+    "searches": 1200,
+    "withMatches": 1112,
+    "pagesFromWordIndex": 1696,
+    "pagesFromScan": 592
+   }
+  },
+  {
+   "name": "New, renamed, hidden and deleted products are right at once, before any refresh",
+   "passed": true,
+   "ms": 3419,
+   "evidence": {
+    "searches": 200,
+    "withMatches": 183,
+    "pagesFromWordIndex": 278,
+    "pagesFromScan": 100
+   }
+  },
+  {
+   "name": "A suspended store or tenant disappears from results, although the index still proposes its products",
+   "passed": true,
+   "ms": 2750,
+   "evidence": {
+    "searches": 200,
+    "withMatches": 159,
+    "pagesFromWordIndex": 274,
+    "pagesFromScan": 120,
+    "storesSeen": [
+     "store-2-2",
+     "store-2-1",
+     "store-1-2"
+    ]
+   }
+  },
+  {
+   "name": "One store's search returns only that store's products",
+   "passed": true,
+   "ms": 160,
+   "evidence": {
+    "products": 2150
+   }
+  },
+  {
+   "name": "Build interrupted halfway: searches scan, and the next run continues",
+   "passed": true,
+   "ms": 3467,
+   "evidence": {
+    "continuedAfterProduct": 3186,
+    "indexedThrough": "2026-12-28 16:07:24.798000",
+    "indexedProducts": 36,
+    "words": 4823,
+    "searches": 150,
+    "withMatches": 144,
+    "pagesFromWordIndex": 197,
+    "pagesFromScan": 85
+   }
+  },
+  {
+   "name": "Text written with an old timestamp (a bulk load) is noticed by verify and repaired by rebuild",
+   "passed": true,
+   "ms": 568,
+   "evidence": {
+    "noticed": 1
+   }
+  },
+  {
+   "name": "Searches during two rebuilds and product edits stay correct",
+   "passed": true,
+   "ms": 866,
+   "evidence": {
+    "searches": 198
+   }
+  },
+  {
+   "name": "Without the right to read the word index the API scans",
+   "passed": true,
+   "ms": 139
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:07:29.735Z",
+  "cpuCheckMs": {
+   "start": 73.7,
+   "end": 47.9
+  }
+ }
+}

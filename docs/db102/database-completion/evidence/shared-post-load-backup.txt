@@ -1,0 +1,8 @@
+Backup: matjari-post-load-pre-merge-20261228-195457.sql.gz
+Database: matjari_shared
+Host: alaadere
+Compressed size: approximately 1.7 GiB
+Gzip integrity: PASSED
+SHA256: cec5edf471079fc61f1fdf9d5cc872bd194e9a9daf38d0a8fe78dab7a5ee452d
+Source data option: 2
+Restore verification of this backup: Pending

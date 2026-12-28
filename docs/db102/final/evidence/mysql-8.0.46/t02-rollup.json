@@ -1,0 +1,144 @@
+{
+ "mysql": "8.0.46",
+ "passed": 13,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Tables of migration 018 missing: the reports still answer, from events",
+   "passed": true,
+   "ms": 427,
+   "evidence": {
+    "ranges": 23
+   }
+  },
+  {
+   "name": "Tables created but still empty: the reports still answer, from events",
+   "passed": true,
+   "ms": 443,
+   "evidence": {
+    "ranges": 23
+   }
+  },
+  {
+   "name": "Backfill, then the same answers for every date range",
+   "passed": true,
+   "ms": 1547,
+   "evidence": {
+    "sealedThrough": "2026-12-27",
+    "addedDays": 119,
+    "recountedDays": [],
+    "comparedRows": 698,
+    "ranges": 73
+   }
+  },
+  {
+   "name": "Refreshing again changes nothing",
+   "passed": true,
+   "ms": 9,
+   "evidence": {
+    "sealedThrough": "2026-12-27",
+    "addedDays": 0,
+    "recountedDays": []
+   }
+  },
+  {
+   "name": "Events of today appear at once, without a refresh",
+   "passed": true,
+   "ms": 20
+  },
+  {
+   "name": "Late events in finished days, also a day without any: found by the next refresh and recounted",
+   "passed": true,
+   "ms": 387,
+   "evidence": {
+    "sealedThrough": "2026-12-27",
+    "addedDays": 0,
+    "recountedDays": [
+     "2026-02-11",
+     "2026-10-19",
+     "2026-11-18"
+    ]
+   }
+  },
+  {
+   "name": "An old event whose transaction is still open during one refresh is counted by the next",
+   "passed": true,
+   "ms": 63,
+   "evidence": {
+    "during": [],
+    "next": [
+     "2026-11-08"
+    ]
+   }
+  },
+  {
+   "name": "Only one refresh runs at a time",
+   "passed": true,
+   "ms": 3
+  },
+  {
+   "name": "Backfill interrupted halfway: answers stay right, and the next refresh finishes it",
+   "passed": true,
+   "ms": 2040,
+   "evidence": {
+    "stoppedAfter": "2026-04-16",
+    "connection": true,
+    "sealedThrough": "2026-12-27",
+    "addedDays": 255,
+    "recountedDays": []
+   }
+  },
+  {
+   "name": "Reports during repeated rebuilds and new events never show a wrong finished period",
+   "passed": true,
+   "ms": 17681,
+   "evidence": {
+    "rebuilds": 6,
+    "reads": 8660
+   }
+  },
+  {
+   "name": "Only platform administrators can read the totals, and nothing in them names a tenant",
+   "passed": true,
+   "ms": 13,
+   "evidence": {
+    "refused": 10,
+    "columns": [
+     "checked_event_id",
+     "event_count",
+     "event_date",
+     "event_type",
+     "id",
+     "refreshed_at",
+     "sealed_through",
+     "seen_event_id"
+    ]
+   }
+  },
+  {
+   "name": "Without the right to read the totals the API falls back to events",
+   "passed": true,
+   "ms": 48
+  },
+  {
+   "name": "events partitioned by month, with key (id, event_time) and no foreign keys, as planned for T06",
+   "passed": true,
+   "ms": 2325,
+   "evidence": {
+    "partitions": 14,
+    "sealedThrough": "2026-12-27",
+    "addedDays": 0,
+    "recountedDays": [
+     "2026-10-29"
+    ]
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T15:16:04.302Z",
+  "cpuCheckMs": {
+   "start": 105.7,
+   "end": 66.3
+  }
+ }
+}

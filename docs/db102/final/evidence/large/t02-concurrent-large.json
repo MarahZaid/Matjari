@@ -1,0 +1,635 @@
+{
+ "options": {
+  "commit": "5e379d2",
+  "name": "t02-concurrent-large",
+  "inplace": "yes"
+ },
+ "rows": {
+  "audit_logs": 100000,
+  "cart_items": 0,
+  "carts": 0,
+  "categories": 6000,
+  "checkout_requests": 0,
+  "customer_addresses": 50000,
+  "customers": 50000,
+  "events": 10000000,
+  "inventory": 999512,
+  "inventory_adjustment_requests": 0,
+  "inventory_movements": 1835775,
+  "order_items": 800000,
+  "orders": 400000,
+  "payments": 400000,
+  "product_media": 333170,
+  "product_search_outbox": 0,
+  "products": 999512,
+  "store_categories": 9,
+  "store_media": 0,
+  "stores": 1000,
+  "tenant_memberships": 200,
+  "tenants": 200,
+  "users": 50202
+ },
+ "secondsPerMeasurement": 6,
+ "identicalAnswersInEveryArm": true,
+ "targetMs": 2000,
+ "setup": {
+  "before (earlier code, migrations 001-011)": {},
+  "indexes (current code, 016 and 017 only)": {
+   "016_proposed_t02_workload_indexes.sql": {
+    "seconds": 21.6
+   },
+   "017_proposed_users_role_lock_index.sql": {
+    "seconds": 0.1
+   }
+  },
+  "now (current code, all migrations)": {
+   "018_proposed_event_daily_counts.sql": {
+    "seconds": 0
+   },
+   "019_proposed_product_search_words.sql": {
+    "seconds": 1.6
+   },
+   "daily event totals": {
+    "firstFill": {
+     "seconds": 9,
+     "sealedThrough": "2026-12-27",
+     "addedDays": 365,
+     "recountedDays": []
+    },
+    "nextRefresh": {
+     "seconds": 0,
+     "sealedThrough": "2026-12-27",
+     "addedDays": 0,
+     "recountedDays": []
+    },
+    "verify": {
+     "seconds": 7.1,
+     "sealedThrough": "2026-12-27",
+     "comparedRows": 2555,
+     "differences": []
+    }
+   },
+   "product word index": {
+    "firstFill": {
+     "seconds": 85.2,
+     "indexedThrough": "2026-12-28 14:47:16.173000",
+     "indexedProducts": 999512,
+     "words": 999547
+    },
+    "nextRefresh": {
+     "seconds": 0.4,
+     "indexedThrough": "2026-12-28 14:48:41.319000",
+     "indexedProducts": 0,
+     "words": 999547
+    },
+    "verify": {
+     "seconds": 46.9,
+     "indexedThrough": "2026-12-28 14:48:41.319000",
+     "checkedProducts": 999512,
+     "differences": []
+    }
+   },
+   "tableMB": {
+    "event_daily_counts": {
+     "data": 0.2,
+     "indexes": 0
+    },
+    "events": {
+     "data": 1141.9,
+     "indexes": 1993.8
+    },
+    "products": {
+     "data": 332.9,
+     "indexes": 311.6
+    },
+    "search_word_products": {
+     "data": 268,
+     "indexes": 0
+    },
+    "search_words": {
+     "data": 34.6,
+     "indexes": 28.6
+    }
+   }
+  }
+ },
+ "results": {
+  "before (earlier code, migrations 001-011)": {
+   "admin events by type, 90 days": {
+    "one client": {
+     "n": 2,
+     "min": 4519.433,
+     "median": 4519.433,
+     "p95": 4591.496,
+     "max": 4591.496,
+     "cpu": {
+      "medianMHz": 2800,
+      "rejected": 2
+     }
+    },
+    "eight clients": {
+     "n": 8,
+     "min": 8241.197,
+     "median": 8242.258,
+     "p95": 8248.673,
+     "max": 8248.673,
+     "cpu": {
+      "medianMHz": 2400,
+      "rejected": 0
+     }
+    }
+   },
+   "admin events by day, 90 days": {
+    "one client": {
+     "n": 4,
+     "min": 1755.871,
+     "median": 1771.35,
+     "p95": 1809.036,
+     "max": 1809.036,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 11,
+     "min": 4360.832,
+     "median": 5828.645,
+     "p95": 9987.353,
+     "max": 9987.353,
+     "cpu": {
+      "medianMHz": 2363,
+      "rejected": 0
+     }
+    }
+   },
+   "admin overview, 90 days": {
+    "one client": {
+     "n": 20,
+     "min": 285.551,
+     "median": 299.033,
+     "p95": 331.57,
+     "max": 350.822,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 54,
+     "min": 629.773,
+     "median": 930.355,
+     "p95": 1301.038,
+     "max": 1419.461,
+     "cpu": {
+      "medianMHz": 2326,
+      "rejected": 0
+     }
+    }
+   },
+   "search: common words": {
+    "one client": {
+     "n": 3,
+     "min": 1976.841,
+     "median": 2011.054,
+     "p95": 2028.348,
+     "max": 2028.348,
+     "cpu": {
+      "medianMHz": 3083,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4676.447,
+     "median": 4908.525,
+     "p95": 5222.341,
+     "max": 5222.341,
+     "cpu": {
+      "medianMHz": 2400,
+      "rejected": 0
+     }
+    }
+   },
+   "search: two words, some matches": {
+    "one client": {
+     "n": 3,
+     "min": 2144.764,
+     "median": 2221.641,
+     "p95": 2237.651,
+     "max": 2237.651,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4857.619,
+     "median": 5269.692,
+     "p95": 5598.938,
+     "max": 5598.938,
+     "cpu": {
+      "medianMHz": 2400,
+      "rejected": 0
+     }
+    }
+   },
+   "search: few matches": {
+    "one client": {
+     "n": 3,
+     "min": 1808.616,
+     "median": 2029.861,
+     "p95": 2180.739,
+     "max": 2180.739,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4524.068,
+     "median": 4828.67,
+     "p95": 5194.421,
+     "max": 5194.421,
+     "cpu": {
+      "medianMHz": 2437,
+      "rejected": 0
+     }
+    }
+   },
+   "search: no match": {
+    "one client": {
+     "n": 4,
+     "min": 1712.984,
+     "median": 1879.329,
+     "p95": 2162.708,
+     "max": 2162.708,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4191.001,
+     "median": 4833.19,
+     "p95": 5527.179,
+     "max": 5527.179,
+     "cpu": {
+      "medianMHz": 2416,
+      "rejected": 0
+     }
+    }
+   }
+  },
+  "indexes (current code, 016 and 017 only)": {
+   "admin events by type, 90 days": {
+    "one client": {
+     "n": 4,
+     "min": 1523.55,
+     "median": 1525.332,
+     "p95": 1528.821,
+     "max": 1528.821,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 3749.529,
+     "median": 3798.836,
+     "p95": 3918.875,
+     "max": 3918.875,
+     "cpu": {
+      "medianMHz": 2415,
+      "rejected": 0
+     }
+    }
+   },
+   "admin events by day, 90 days": {
+    "one client": {
+     "n": 7,
+     "min": 930.295,
+     "median": 931.706,
+     "p95": 934.384,
+     "max": 934.384,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 24,
+     "min": 2812.403,
+     "median": 2865.021,
+     "p95": 2905.816,
+     "max": 2907.196,
+     "cpu": {
+      "medianMHz": 2482,
+      "rejected": 0
+     }
+    }
+   },
+   "admin overview, 90 days": {
+    "one client": {
+     "n": 46,
+     "min": 132.264,
+     "median": 133.07,
+     "p95": 133.952,
+     "max": 138.187,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 129,
+     "min": 159.609,
+     "median": 376.288,
+     "p95": 394.043,
+     "max": 403.36,
+     "cpu": {
+      "medianMHz": 2435,
+      "rejected": 0
+     }
+    }
+   },
+   "search: common words": {
+    "one client": {
+     "n": 112,
+     "min": 33.033,
+     "median": 58.286,
+     "p95": 63.472,
+     "max": 76.006,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 357,
+     "min": 78.063,
+     "median": 148.261,
+     "p95": 165.471,
+     "max": 181.556,
+     "cpu": {
+      "medianMHz": 2479,
+      "rejected": 0
+     }
+    }
+   },
+   "search: two words, some matches": {
+    "one client": {
+     "n": 19,
+     "min": 315.491,
+     "median": 319.977,
+     "p95": 330.673,
+     "max": 330.673,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 143,
+     "min": 324.701,
+     "median": 343.876,
+     "p95": 357.895,
+     "max": 372.174,
+     "cpu": {
+      "medianMHz": 2484,
+      "rejected": 0
+     }
+    }
+   },
+   "search: few matches": {
+    "one client": {
+     "n": 4,
+     "min": 1837.615,
+     "median": 1912.811,
+     "p95": 2002.253,
+     "max": 2002.253,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4476.975,
+     "median": 4679.107,
+     "p95": 5023.723,
+     "max": 5023.723,
+     "cpu": {
+      "medianMHz": 2402,
+      "rejected": 0
+     }
+    }
+   },
+   "search: no match": {
+    "one client": {
+     "n": 4,
+     "min": 1822.332,
+     "median": 1987.204,
+     "p95": 2269.367,
+     "max": 2269.367,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 16,
+     "min": 4334.982,
+     "median": 4897.818,
+     "p95": 5621.661,
+     "max": 5621.661,
+     "cpu": {
+      "medianMHz": 2414,
+      "rejected": 0
+     }
+    }
+   }
+  },
+  "now (current code, all migrations)": {
+   "admin events by type, 90 days": {
+    "one client": {
+     "n": 410,
+     "min": 12.651,
+     "median": 13.284,
+     "p95": 24.056,
+     "max": 31.552,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 1519,
+     "min": 16.267,
+     "median": 31.491,
+     "p95": 40.45,
+     "max": 54.852,
+     "cpu": {
+      "medianMHz": 2453,
+      "rejected": 0
+     }
+    }
+   },
+   "admin events by day, 90 days": {
+    "one client": {
+     "n": 439,
+     "min": 12.757,
+     "median": 13.319,
+     "p95": 14.795,
+     "max": 27.392,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 1457,
+     "min": 15.766,
+     "median": 33.267,
+     "p95": 41.416,
+     "max": 58.386,
+     "cpu": {
+      "medianMHz": 2477,
+      "rejected": 0
+     }
+    }
+   },
+   "admin overview, 90 days": {
+    "one client": {
+     "n": 46,
+     "min": 132.043,
+     "median": 132.786,
+     "p95": 133.595,
+     "max": 133.892,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 133,
+     "min": 193.826,
+     "median": 374.212,
+     "p95": 385.684,
+     "max": 409.973,
+     "cpu": {
+      "medianMHz": 2430,
+      "rejected": 0
+     }
+    }
+   },
+   "search: common words": {
+    "one client": {
+     "n": 101,
+     "min": 35.909,
+     "median": 66.931,
+     "p95": 69.323,
+     "max": 87.593,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 337,
+     "min": 78.469,
+     "median": 158.891,
+     "p95": 174.928,
+     "max": 217.493,
+     "cpu": {
+      "medianMHz": 2458,
+      "rejected": 0
+     }
+    }
+   },
+   "search: two words, some matches": {
+    "one client": {
+     "n": 19,
+     "min": 315.183,
+     "median": 319.495,
+     "p95": 331.003,
+     "max": 331.003,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 143,
+     "min": 328.432,
+     "median": 342.978,
+     "p95": 356.199,
+     "max": 381.093,
+     "cpu": {
+      "medianMHz": 2455,
+      "rejected": 0
+     }
+    }
+   },
+   "search: few matches": {
+    "one client": {
+     "n": 9,
+     "min": 616.181,
+     "median": 842.786,
+     "p95": 849.277,
+     "max": 849.277,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 31,
+     "min": 1196.416,
+     "median": 1652.584,
+     "p95": 2178.539,
+     "max": 2216.888,
+     "cpu": {
+      "medianMHz": 2408,
+      "rejected": 0
+     }
+    }
+   },
+   "search: no match": {
+    "one client": {
+     "n": 17,
+     "min": 319.282,
+     "median": 320.952,
+     "p95": 421.094,
+     "max": 421.094,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "eight clients": {
+     "n": 62,
+     "min": 377.321,
+     "median": 725.986,
+     "p95": 977.341,
+     "max": 1010.065,
+     "cpu": {
+      "medianMHz": 2480,
+      "rejected": 0
+     }
+    }
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-28T14:51:05.919Z",
+  "cpuCheckMs": {
+   "start": 105.5,
+   "end": 66.3
+  }
+ }
+}

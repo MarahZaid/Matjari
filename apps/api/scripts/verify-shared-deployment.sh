@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the shared entry point (shared-api.mjs) against a private MySQL 8.0.46, the shared server's version, and
 # the Redis from infrastructure/redis. Reads no .env and connects to nothing shared. Needs podman. About a minute.
+# WITH_PROPOSALS=1 also applies the proposed migrations 016-019 and their read rights, to test the API with them.
 set -Eeuo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 LAB="$(mktemp -d /tmp/matjari-shared-lab.XXXXXX)"; chmod 700 "$LAB"; mkdir "$LAB/data" "$LAB/run" "$LAB/redis" "$LAB/dist-shared"
@@ -30,6 +31,7 @@ APP_PASSWORD="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
   CREATE USER matjari_basic@localhost IDENTIFIED WITH mysql_native_password BY '$APP_PASSWORD';"
 "${SQL[@]}" <apps/api/docs/monitoring-grants.sql >/dev/null # Alaa's file, then a password this lab knows
 "${SQL[@]}" -e "ALTER USER matjari_monitor@localhost IDENTIFIED WITH mysql_native_password BY '$APP_PASSWORD'"
+if [[ "${WITH_PROPOSALS:-}" = 1 ]]; then for file in database/migrations/01[6-9]_proposed_*.sql apps/api/docs/derived-data-grants.sql; do "${SQL[@]}" matjari_shared <"$file" >>"$LAB/schema.log"; done; fi
 { cat apps/api/docs/runtime-grants.sql; echo "GRANT SELECT, INSERT ON product_search_outbox TO matjari_app@localhost;"; } | "${SQL[@]}" matjari_shared
 env -i PATH="$PATH" HOME="$HOME" XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" LAB="$LAB" LAB_MYSQL="$MYSQL" LAB_REDIS="$MATJARI_REDIS_NAME" \
   LAB_PASSWORD="$APP_PASSWORD" LAB_REDIS_URL="$(infrastructure/redis/start.sh url)" node apps/api/scripts/verify-shared-deployment.mjs

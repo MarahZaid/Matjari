@@ -1,0 +1,94 @@
+{
+ "mysql": "8.0.46",
+ "options": {
+  "orders": 400000,
+  "events": 2500000,
+  "products": 100000,
+  "customers": 50000,
+  "tenants": 200,
+  "stores": 1000,
+  "anchor": "2026-12-28 12:00:00"
+ },
+ "migrations": [
+  "001_create_matjari.sql",
+  "002_proposed_store_media.sql",
+  "003_proposed_store_categories.sql",
+  "004_proposed_db102_query_indexes.sql",
+  "005_proposed_product_media.sql",
+  "006_proposed_inventory_movement_delta.sql",
+  "007_proposed_product_constraints.sql",
+  "008_proposed_inventory_adjustment_requests.sql",
+  "009_proposed_product_search_outbox.sql",
+  "010_proposed_products_store_newest_index.sql",
+  "011_proposed_checkout_requests.sql"
+ ],
+ "loadSeconds": 105.5,
+ "totalRows": 5553350,
+ "rows": {
+  "audit_logs": 100000,
+  "cart_items": 0,
+  "carts": 0,
+  "categories": 6000,
+  "checkout_requests": 0,
+  "customer_addresses": 50000,
+  "customers": 50000,
+  "events": 2500000,
+  "inventory": 99503,
+  "inventory_adjustment_requests": 0,
+  "inventory_movements": 963566,
+  "order_items": 800000,
+  "orders": 400000,
+  "payments": 400000,
+  "product_media": 33167,
+  "product_search_outbox": 0,
+  "products": 99503,
+  "store_categories": 9,
+  "store_media": 0,
+  "stores": 1000,
+  "tenant_memberships": 200,
+  "tenants": 200,
+  "users": 50202
+ },
+ "bytes": {
+  "data": "717045760",
+  "indexes": "1009876992"
+ },
+ "largestStores": [
+  {
+   "storeId": "1",
+   "orders": "70961"
+  },
+  {
+   "storeId": "2",
+   "orders": "13377"
+  },
+  {
+   "storeId": "3",
+   "orders": "9063"
+  },
+  {
+   "storeId": "4",
+   "orders": "7076"
+  },
+  {
+   "storeId": "5",
+   "orders": "5650"
+  }
+ ],
+ "integrity": {
+  "orphanItems": 0,
+  "itemsOutsideStore": 0,
+  "ordersOutsideStore": 0,
+  "eventsOutsideStore": 0,
+  "totalsMismatch": 0,
+  "paymentMismatch": 0,
+  "stockMismatch": 0
+ },
+ "recorded": {
+  "at": "2026-12-28T15:22:11.475Z",
+  "cpuCheckMs": {
+   "start": 105.7,
+   "end": 66.4
+  }
+ }
+}

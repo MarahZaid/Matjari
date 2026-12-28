@@ -40,8 +40,9 @@ async function withApi(work) {
         return [[{ total }]];
       }
       calls.push([sql.replace(/\s+/g, ' '), params]);
-      if (result instanceof Error) throw result;
-      return [result];
+      const reply = typeof result === 'function' ? result(sql) : result;
+      if (reply instanceof Error) throw reply;
+      return [reply];
     },
     getConnection() { acquired++; throw new Error('Catalogue reads must never open an explicit transaction'); },
   };
@@ -296,4 +297,69 @@ test('C-12 image addresses change with the image, and the version is not needed 
     assert.equal(response.headers.get('cache-control'), 'public, max-age=300');
   }
   assert.deepEqual(calls.at(-1)[1], [id, mediaId]);
+}));
+
+test('marketplace search tries index order briefly, then scans once with the same filters', () => withApi(async ({ calls, request }) => {
+  const timeout = Object.assign(new Error('query interrupted'), { code: 'ER_QUERY_TIMEOUT', errno: 3024 });
+  const missing = code => sql => /MAX_EXECUTION_TIME/.test(sql) ? timeout : /search_word_state/.test(sql) ? (code ? Object.assign(new Error(code), { code }) : []) : [row];
+  // The word index is not deployed, not readable, or not filled yet.
+  for (const code of ['ER_NO_SUCH_TABLE', 'ER_TABLEACCESS_DENIED_ERROR', null]) {
+    calls.length = 0;
+    const page = await request(`${list}?q=rare`, missing(code));
+    assert.equal(page.products[0].id, id);
+    assert.equal(calls.length, 3);
+    assert.match(calls[0][0], /JOIN_PREFIX\(p\).*MAX_EXECUTION_TIME\(100\)/);
+    assert.match(calls[2][0], /FROM products p FORCE INDEX \(PRIMARY\)/);
+    assert.deepEqual(calls[2][1], [...calls[0][1].slice(0, -1), 1001]);
+    eligible(calls[0][0]); eligible(calls[2][0]);
+  }
+  await request(`${list}?q=rare`, missing('ER_UNKNOWN'), 500);
+  // Browsing and store pages are not time limited, and other errors are not repeated.
+  calls.length = 0;
+  await request(list, [row]); await request(`${scoped}?q=rare`, [row]);
+  calls.forEach(([sql]) => assert.doesNotMatch(sql, /MAX_EXECUTION_TIME/));
+  await request(`${list}?q=rare`, new Error('failure'), 500);
+  assert.equal(calls.length, 3);
+}));
+
+test('a slow search checks only the products the word index proposes, with every original condition', () => withApi(async ({ calls, counts, count, request }) => {
+  const timeout = Object.assign(new Error('query interrupted'), { code: 'ER_QUERY_TIMEOUT', errno: 3024 }), since = '2026-12-28 10:00:00.000000';
+  const reply = counted => sql => /MAX_EXECUTION_TIME/.test(sql) ? timeout : /search_word_state/.test(sql) ? [{ since, products: 1000 }] : /AS n0/.test(sql) ? [counted] : [row, { ...row, id: previous }];
+  count(new Error('the total comes with the page'));
+  const page = await request(`${list}?q=blue%20100%25&currency=USD&limit=1`, reply({ n0: '300', w0: '4', ids0: '1,2,3,4', n1: '5', w1: '2', ids1: '8,9', recent: 3 }));
+  assert.equal(page.products.length, 1); assert.equal(page.total, 2); assert.equal(counts.length, 0);
+  const words = ['%blue%', '%100!%%'];
+  assert.deepEqual(calls[2][1], [...words, ...words, ...words, since, ...words]);
+  const [sql, params] = calls[3];
+  assert.match(sql, /JOIN_PREFIX\(found, p\)/);
+  assert.match(sql, /UNION SELECT id FROM products FORCE INDEX \(ix_products_updated\) WHERE updated_at >= \?\) found JOIN products p ON p.id = found.id JOIN stores s/);
+  assert.match(sql, /p.name LIKE \? ESCAPE '!' OR p.description LIKE \?/);
+  eligible(sql);
+  // The rarest word proposes; the whole text still decides.
+  assert.match(sql, /JSON_TABLE\(\?, '\$\[\*\]' COLUMNS \(id INT UNSIGNED PATH '\$'\)\) w JOIN search_word_products/);
+  assert.deepEqual(params, ['[8,9]', since, '%blue 100!%%', '%blue 100!%%', 'USD', 1001]);
+  // No stored word matches: only recently changed products are checked.
+  calls.length = 0;
+  await request(`${list}?q=blue`, reply({ n0: '0', w0: '0', ids0: null, recent: 3 }));
+  assert.match(calls[3][0], /FROM \(SELECT id FROM products FORCE INDEX \(ix_products_updated\) WHERE updated_at >= \?\) found/);
+  // Counts of 0 during a rebuild do not mean that the word is missing. Very many words are matched by their text.
+  for (const [counted, source, param] of [[{ n0: '0', w0: '1', ids0: '7', recent: 0 }, /JSON_TABLE/, '[7]'], [{ n0: '9', w0: '2001', ids0: '1,2', recent: 0 }, /FROM search_words w JOIN/, '%blue%']]) {
+    calls.length = 0; await request(`${list}?q=blue`, reply(counted));
+    assert.match(calls[3][0], source); assert.equal(calls[3][1][0], param);
+  }
+  // More matches than are counted: no total.
+  const many = sql => /search_word_state/.test(sql) ? [] : /MAX_EXECUTION_TIME/.test(sql) ? timeout : Array(1001).fill(row);
+  assert.equal('total' in await request(`${list}?q=blue`, many), false);
+  // Only common words, or a recent bulk load: reading the table once is cheaper.
+  for (const counted of [{ n0: '301', recent: 0 }, { n0: '1', recent: 20001 }]) {
+    calls.length = 0;
+    await request(`${list}?q=blue`, reply(counted));
+    assert.match(calls[3][0], /FORCE INDEX \(PRIMARY\)/);
+  }
+}));
+
+test('lock timeouts and exhausted deadlock retries return a retryable 503 without database details', () => withApi(async ({ request }) => {
+  for (const errno of [1205, 1213]) {
+    assert.deepEqual(await request(list, Object.assign(new Error('internal lock detail'), { errno }), 503), { error: 'The service is busy. Please try again.' });
+  }
 }));

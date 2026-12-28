@@ -1,0 +1,17 @@
+Shared database: matjari_shared
+Host: alaadere
+MySQL version: 8.0.46
+
+Target generated fact records: 50000000
+Generated orders: 10000000
+Generated events: 40000000
+
+Recorded batch loading seconds: 16320.082
+Integrity verification: PASSED
+
+Database directory size: 20 GiB
+Windows free space before full load: 151.5707 GiB
+Windows free space after full load: 121.6936 GiB
+
+Pre-load backup: gzip integrity check passed
+Post-load backup: Pending coordination
