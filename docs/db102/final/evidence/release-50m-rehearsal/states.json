@@ -1,0 +1,42 @@
+{
+ "mysql": "8.0.46",
+ "checks": [
+  {
+   "name": "Starting indexes are identical to the recorded shared server",
+   "detail": {
+    "indexes": 69
+   }
+  },
+  {
+   "name": "Tables of 018 present but empty: the reports still count from events, same answers"
+  },
+  {
+   "name": "Outdated totals: the captured SQL adds the later days from events, same answers",
+   "detail": {
+    "sql": "SELECT event_type AS eventType, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ? UNION ALL SELECT DATE(event_time) AS day, event_type, COUNT(*) AS n FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY day, event_type) daily GROUP BY event_type ORDER BY event_type",
+    "params": [
+     "2026-09-29",
+     "2026-12-20",
+     "2026-12-21",
+     "2026-12-27"
+    ],
+    "rowsRead": 97792,
+    "access": [
+     "<derived2>: ALL, null",
+     "event_daily_counts: range, PRIMARY",
+     "events: range, ix_events_time"
+    ]
+   }
+  },
+  {
+   "name": "After the rollback the same answers again"
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T19:50:00.680Z",
+  "cpuCheckMs": {
+   "start": 79.8,
+   "end": 384.1
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "mysql": "8.0.46",
+ "checks": [
+  {
+   "name": "Starting indexes are identical to the recorded shared server",
+   "detail": {
+    "indexes": 69
+   }
+  },
+  {
+   "name": "A transaction that already read orders: the ALTER gives up after 10 s and changes nothing, but new readers wait behind it",
+   "detail": {
+    "newReaderWaitedMs": 9994
+   }
+  },
+  {
+   "name": "A transaction opened during the build and left open: the finished build is thrown away after 10 s, nothing changed"
+  },
+  {
+   "name": "Client killed during the build",
+   "detail": "the server finished the build"
+  },
+  {
+   "name": "Writes continue during the build; CHECK TABLE is OK",
+   "detail": {
+    "writes": 1439,
+    "longestWriteMs": 2008
+   }
+  },
+  {
+   "name": "Too many writes for the online log (64 KiB here, 128 MiB on the server): error 1799, nothing changed"
+  },
+  {
+   "name": "017: the administrators' FOR UPDATE locks only their rows, without ANALYZE TABLE",
+   "detail": {
+    "without": {
+     "admins": 2,
+     "lockedUserRows": 50203,
+     "customer": "ER_LOCK_WAIT_TIMEOUT"
+    },
+    "with": {
+     "admins": 2,
+     "lockedUserRows": 2,
+     "customer": "not blocked"
+    }
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T19:58:00.496Z",
+  "cpuCheckMs": {
+   "start": 74.4,
+   "end": 47.5
+  }
+ }
+}

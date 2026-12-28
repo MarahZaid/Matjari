@@ -1,0 +1,38 @@
+{
+ "mysql": "8.0.46",
+ "note": "Local laptop. localSeconds is not an estimate for the shared server.",
+ "orders": 10000000,
+ "innodbDdlBufferSize": 1048576,
+ "sizesBeforeGB": {
+  "PRIMARY": 2.24,
+  "ix_orders_checkout_ref": 0.59,
+  "ix_orders_customer_time": 0.33,
+  "ix_orders_store_time": 0.42,
+  "uq_orders_scope_id": 0.34
+ },
+ "sizesAfterGB": {
+  "PRIMARY": 2.24,
+  "ix_orders_checkout_ref": 0.59,
+  "ix_orders_customer_time": 0.33,
+  "ix_orders_placed_report": 0.38,
+  "ix_orders_store_report": 0.57,
+  "uq_orders_scope_id": 0.34
+ },
+ "apply": {
+  "localSeconds": 68,
+  "peakTemporaryGB": 1.75,
+  "tablespaceGrowthGB": 0.96
+ },
+ "rollback": {
+  "localSeconds": 31,
+  "peakTemporaryGB": 1.07,
+  "tablespaceGrowthGB": 0
+ },
+ "recorded": {
+  "at": "2026-12-28T20:03:47.420Z",
+  "cpuCheckMs": {
+   "start": 74.7,
+   "end": 48.7
+  }
+ }
+}

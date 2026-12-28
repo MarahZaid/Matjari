@@ -1,0 +1,236 @@
+{
+ "mysql": "8.0.46",
+ "note": "Small local dataset (400,000 orders, 2.5 million events). Rows and plans only; it says nothing about times on the shared server.",
+ "fill": {
+  "part": "events",
+  "command": "refresh",
+  "seconds": 6.486,
+  "sealedThrough": "2026-12-27",
+  "addedDays": 365,
+  "recountedDays": []
+ },
+ "verified": {
+  "part": "events",
+  "command": "verify",
+  "seconds": 8.482,
+  "sealedThrough": "2026-12-27",
+  "comparedRows": 2555,
+  "differences": []
+ },
+ "checks": [
+  {
+   "name": "Starting indexes are identical to the recorded shared server",
+   "detail": {
+    "indexes": 69
+   }
+  },
+  {
+   "name": "Every page answers the same before and after, with the current and the original code",
+   "detail": {
+    "pagesCompared": 32
+   }
+  },
+  {
+   "name": "measure-readonly.mjs times the SQL on the daily totals and the plans use both new indexes, without ANALYZE TABLE"
+  }
+ ],
+ "captured": {
+  "Admin events by type, 90 days / events": {
+   "before": {
+    "access": [
+     "events: ALL, null"
+    ],
+    "rowsRead": 3116450
+   },
+   "after": {
+    "sql": "SELECT event_type AS eventType, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily GROUP BY event_type ORDER BY event_type",
+    "params": [
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 1269,
+    "access": [
+     "event_daily_counts: range, PRIMARY"
+    ]
+   }
+  },
+  "Admin events by day, 90 days / events": {
+   "before": {
+    "access": [
+     "<derived2>: ALL, null",
+     "events: range, ix_events_time"
+    ],
+    "rowsRead": 1233061
+   },
+   "after": {
+    "sql": "SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily GROUP BY day ORDER BY day ASC",
+    "params": [
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 631,
+    "access": [
+     "event_daily_counts: range, PRIMARY"
+    ]
+   }
+  },
+  "Admin events by day, 30 days / events": {
+   "before": {
+    "access": [
+     "<derived2>: ALL, null",
+     "events: range, ix_events_time"
+    ],
+    "rowsRead": 411023
+   },
+   "after": {
+    "sql": "SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily GROUP BY day ORDER BY day ASC",
+    "params": [
+     "2026-11-28",
+     "2026-12-27"
+    ],
+    "rowsRead": 211,
+    "access": [
+     "event_daily_counts: range, PRIMARY"
+    ]
+   }
+  },
+  "Admin overview, 90 days / orders by status": {
+   "before": {
+    "access": [
+     "orders: ALL, null"
+    ],
+    "rowsRead": 498641
+   },
+   "after": {
+    "sql": "SELECT status, COUNT(*) AS count FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY status ORDER BY status",
+    "params": [
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 197270,
+    "access": [
+     "orders: range, ix_orders_placed_report"
+    ]
+   }
+  },
+  "Admin overview, 90 days / sales by currency": {
+   "before": {
+    "access": [
+     "orders: ALL, null"
+    ],
+    "rowsRead": 490645
+   },
+   "after": {
+    "sql": "SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales FROM orders WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY currency ORDER BY currency",
+    "params": [
+     "cancelled",
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 189274,
+    "access": [
+     "orders: range, ix_orders_placed_report"
+    ]
+   }
+  },
+  "Merchant sales, largest store / totals": {
+   "before": {
+    "access": [
+     "o: range, ix_orders_store_time"
+    ],
+    "rowsRead": 34705
+   },
+   "after": {
+    "sql": "SELECT o.currency, COUNT(*) AS orders, SUM(o.status='cancelled') AS cancelledOrders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales, CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales, CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED) AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency",
+    "params": [
+     "1",
+     "1",
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 34705,
+    "access": [
+     "o: range, ix_orders_store_report"
+    ]
+   }
+  },
+  "Merchant sales, largest store / by status": {
+   "before": {
+    "access": [
+     "o: range, ix_orders_store_time"
+    ],
+    "rowsRead": 34710
+   },
+   "after": {
+    "sql": "SELECT o.status, COUNT(*) AS count FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED) AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status",
+    "params": [
+     "1",
+     "1",
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 34710,
+    "access": [
+     "o: range, ix_orders_store_report"
+    ]
+   }
+  },
+  "Merchant sales, largest store / daily": {
+   "before": {
+    "access": [
+     "o: range, ix_orders_store_time"
+    ],
+    "rowsRead": 34794
+   },
+   "after": {
+    "sql": "SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency, COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED) AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency",
+    "params": [
+     "1",
+     "1",
+     "2026-09-29",
+     "2026-12-27"
+    ],
+    "rowsRead": 34794,
+    "access": [
+     "o: range, ix_orders_store_report"
+    ]
+   }
+  },
+  "Merchant sales, largest store / top products": {
+   "before": {
+    "access": [
+     "<derived2>: ALL, null",
+     "p: eq_ref, PRIMARY",
+     "o: range, ix_orders_store_time",
+     "i: ref, ix_order_items_order"
+    ],
+    "rowsRead": 97232
+   },
+   "after": {
+    "sql": "SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency, top.units, CAST(top.gross AS CHAR) AS grossSales FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED) AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled' GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id ORDER BY top.units DESC,top.product_id,top.currency",
+    "params": [
+     "1",
+     "1",
+     "2026-09-29",
+     "2026-12-27",
+     "1",
+     "1"
+    ],
+    "rowsRead": 97232,
+    "access": [
+     "<derived2>: ALL, null",
+     "p: eq_ref, PRIMARY",
+     "o: range, ix_orders_store_report",
+     "i: ref, ix_order_items_order"
+    ]
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-28T19:49:53.199Z",
+  "cpuCheckMs": {
+   "start": 79.8,
+   "end": 494.1
+  }
+ }
+}

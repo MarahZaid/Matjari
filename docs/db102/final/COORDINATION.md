@@ -28,6 +28,8 @@ If you already use one of these numbers elsewhere, tell Marah; the files can be 
 
 ## Order
 
+> **Superseded for the deployment, 28 December 2026.** The baseline selected a smaller release: a reduced 016, 017 and 018. Follow [RELEASE-50M.md](RELEASE-50M.md). **Do not apply the original 016 or 019 to the shared database.**
+
 1. Done: the data is loaded. Still needed: the backup after the load, and `ANALYZE TABLE` on the large tables.
 2. Marah takes the T01 and T02 "before" measurement, read only.
 3. Marah releases the new API code. It works with the old schema.
