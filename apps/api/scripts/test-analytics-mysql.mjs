@@ -163,6 +163,8 @@ async function seed(conn, start, ids) {
 // Only exact application SELECT shapes used by this test are accepted.
 const bounds = ' >= ? AND ';
 const range = column => column + bounds + column + ' < DATE_ADD(?, INTERVAL 1 DAY)';
+// Migration 018 is not part of this schema: the API asks for the daily totals and then counts events.
+const dailyTotals = "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id = 1";
 const reads = new Set([
   'SELECT id, full_name AS fullName, email, password_hash AS passwordHash, platform_role AS platformRole, status FROM users WHERE email = ?',
   'SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users WHERE id = ?',
@@ -171,7 +173,8 @@ const reads = new Set([
   'SELECT status, COUNT(*) AS count FROM orders WHERE ' + range('placed_at') + ' GROUP BY status ORDER BY status',
   'SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales FROM orders WHERE status <> ? AND ' + range('placed_at') + ' GROUP BY currency ORDER BY currency',
   'SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY event_type ORDER BY event_type',
-  "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count FROM events WHERE " + range('event_time') + ' GROUP BY eventDate ORDER BY eventDate ASC'
+  'SELECT CAST(day AS CHAR) AS eventDate, count FROM ( SELECT DATE(event_time) AS day, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY day) daily ORDER BY day ASC',
+  dailyTotals
 ]);
 
 function restrictedDb(conn, accounts) {
@@ -186,6 +189,7 @@ function restrictedDb(conn, accounts) {
       try {
         return await conn.execute(query, params);
       } catch (error) {
+        if (query === dailyTotals && ['ER_NO_SUCH_TABLE', 'ER_TABLEACCESS_DENIED_ERROR'].includes(error.code)) throw Object.assign(new Error('No daily totals'), { code: error.code });
         // Express logs thrown errors. Never pass through a driver error containing SQL or data.
         failure(error);
         throw new Error('Restricted analytics query failed');

@@ -1,0 +1,192 @@
+{
+ "mysql": "8.0.46",
+ "options": {},
+ "cpu": {
+  "medianMHz": 2000
+ },
+ "passed": 10,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Last 100 units, 12 buyers x 10 units: read-then-write oversells; the real checkout never does",
+   "passed": true,
+   "ms": 1419,
+   "evidence": {
+    "naiveReadThenWrite": {
+     "accepted": 12,
+     "unitsPromised": 120,
+     "stockLeft": 90
+    },
+    "realCheckoutRounds": [
+     {
+      "201": 10,
+      "409": 2,
+      "stockLeft": 0,
+      "oversold": 0
+     },
+     {
+      "201": 10,
+      "409": 2,
+      "stockLeft": 0,
+      "oversold": 0
+     },
+     {
+      "201": 10,
+      "409": 2,
+      "stockLeft": 0,
+      "oversold": 0
+     },
+     {
+      "201": 10,
+      "409": 2,
+      "stockLeft": 0,
+      "oversold": 0
+     },
+     {
+      "201": 10,
+      "409": 2,
+      "stockLeft": 0,
+      "oversold": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Row locks: a second buyer of the same product waits; a buyer of another product does not",
+   "passed": true,
+   "ms": 316,
+   "evidence": {
+    "sameProductWaitedMs": 249,
+    "otherProductMs": 20,
+    "waits": [
+     {
+      "waitSecs": "0",
+      "lockedTable": "`matjari_db102_lab`.`inventory`",
+      "lockedIndex": "PRIMARY",
+      "waitingMode": "X,REC_NOT_GAP",
+      "waitingQuery": "SELECT quantity_on_hand, reser ... uct_id = '1'        FOR UPDATE",
+      "blockingMode": "X,REC_NOT_GAP"
+     }
+    ],
+    "inventoryLocks": [
+     {
+      "trx": "2472",
+      "tableName": "inventory",
+      "indexName": "PRIMARY",
+      "mode": "X,REC_NOT_GAP",
+      "status": "GRANTED",
+      "data": "1"
+     },
+     {
+      "trx": "2473",
+      "tableName": "inventory",
+      "indexName": "PRIMARY",
+      "mode": "X,REC_NOT_GAP",
+      "status": "WAITING",
+      "data": "1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Same idempotency key sent 8 times at once: one order, seven replays",
+   "passed": true,
+   "ms": 66,
+   "evidence": {
+    "200": 7,
+    "201": 1
+   }
+  },
+  {
+   "name": "Same cart, 8 different keys at once: the cart is sold once",
+   "passed": true,
+   "ms": 63,
+   "evidence": {
+    "201": 1,
+    "409": 7
+   }
+  },
+  {
+   "name": "Cancel races with \"processing\", 20 times: exactly one wins, stock returns at most once",
+   "passed": true,
+   "ms": 894,
+   "evidence": {
+    "processing": 8,
+    "cancel": 12
+   }
+  },
+  {
+   "name": "Store suspended while a checkout is running: the checkout sees the suspension and sells nothing",
+   "passed": true,
+   "ms": 15,
+   "evidence": {
+    "suspension": 200,
+    "checkout": "409 Store unavailable"
+   }
+  },
+  {
+   "name": "Membership revoked after the merchant request was authenticated: the write is refused",
+   "passed": true,
+   "ms": 22,
+   "evidence": {
+    "revoke": 200,
+    "write": "403 Active tenant membership required",
+    "orderStatus": "pending"
+   }
+  },
+  {
+   "name": "Two admins remove the last two owners at once, 10 times: one owner always remains",
+   "passed": true,
+   "ms": 119,
+   "evidence": {
+    "409/200": 1,
+    "200/409": 9
+   }
+  },
+  {
+   "name": "Tenant isolation under load: owner B attacks tenant A while A is selling; nothing leaks or changes",
+   "passed": true,
+   "ms": 1281,
+   "evidence": {
+    "attempts": 150,
+    "legitimateCheckoutsMeanwhile": 69,
+    "replies": {
+     "read inventory": "403",
+     "read products": "403",
+     "delete product": "403",
+     "read orders": "403",
+     "read order": "403",
+     "read sales": "403",
+     "own tenant ID with the victim store: orders": "404",
+     "merchant opens admin users": "403",
+     "change price": "403",
+     "change stock": "403",
+     "change order": "403",
+     "another customer reads the order": "404",
+     "another customer cancels the order": "404",
+     "own tenant ID with the victim store: order": "404",
+     "own tenant ID with the victim store: price": "404"
+    }
+   }
+  },
+  {
+   "name": "Lock wait timeout (1205): full rollback, a clear retryable reply, then success",
+   "passed": true,
+   "ms": 1040,
+   "evidence": {
+    "timeoutReply": 503,
+    "retryAfter": "1",
+    "error": "The service is busy. Please try again.",
+    "tablesUnchanged": true,
+    "retryReply": 201
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T15:16:29.040Z",
+  "cpuCheckMs": {
+   "start": 105.8,
+   "end": 69.2
+  }
+ }
+}

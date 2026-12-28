@@ -1,0 +1,92 @@
+2026-12-28 18:05:06 140556898367168
+*** (1) TRANSACTION:
+TRANSACTION 16792, ACTIVE 0 sec starting index read
+mysql tables in use 1, locked 1
+LOCK WAIT 21 lock struct(s), heap size 1128, 14 row lock(s), undo log entries 2
+MySQL thread id 11, OS thread handle 140556837504704, query id 158738 localhost root updating
+UPDATE inventory
+       SET quantity_on_hand = quantity_on_hand + 2
+       WHERE tenant_id = '2'
+         AND store_id = '3'
+         AND product_id = CAST('21' AS UNSIGNED)
+         AND quantity_on_hand <= 4294967293
+
+*** (1) HOLDS THE LOCK(S):
+RECORD LOCKS space id 16 page no 27 n bits 144 index ix_payments_order of table `matjari_db102_lab`.`payments` trx id 16792 lock_mode X
+Record lock, heap no 1 PHYSICAL RECORD: n_fields 1; compact format; info bits 0
+ 0: len 8; hex 73757072656d756d; asc supremum;;
+
+Record lock, heap no 76 PHYSICAL RECORD: n_fields 2; compact format; info bits 0
+ 0: len 8; hex 0000000000000a9d; asc         ;;
+ 1: len 8; hex 0000000000000a9d; asc         ;;
+
+
+*** (1) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 8 page no 4 n bits 104 index PRIMARY of table `matjari_db102_lab`.`inventory` trx id 16792 lock_mode X locks rec but not gap waiting
+Record lock, heap no 22 PHYSICAL RECORD: n_fields 8; compact format; info bits 0
+ 0: len 8; hex 0000000000000015; asc         ;;
+ 1: len 6; hex 000000004183; asc     A ;;
+ 2: len 7; hex 020000017e2bf1; asc     ~+ ;;
+ 3: len 8; hex 0000000000000002; asc         ;;
+ 4: len 8; hex 0000000000000003; asc         ;;
+ 5: len 4; hex 0001866c; asc    l;;
+ 6: len 4; hex 00000000; asc     ;;
+ 7: len 7; hex 99bbb9214612c0; asc    !F  ;;
+
+
+*** (2) TRANSACTION:
+TRANSACTION 16783, ACTIVE 0 sec inserting
+mysql tables in use 1, locked 1
+LOCK WAIT 32 lock struct(s), heap size 3488, 28 row lock(s), undo log entries 6
+MySQL thread id 13, OS thread handle 140556835391168, query id 158760 localhost root update
+INSERT INTO payments (
+               order_id,
+               method,
+               status,
+               amount,
+               currency,
+               reference_code
+             ) VALUES (
+               '2719', 'cash_on_delivery',
+               'pending', '15.00', 'USD', 'f6841e19-bf5e-4daa-a217-a1358fda9969'
+             )
+
+*** (2) HOLDS THE LOCK(S):
+RECORD LOCKS space id 8 page no 4 n bits 104 index PRIMARY of table `matjari_db102_lab`.`inventory` trx id 16783 lock_mode X locks rec but not gap
+Record lock, heap no 8 PHYSICAL RECORD: n_fields 8; compact format; info bits 0
+ 0: len 8; hex 0000000000000007; asc         ;;
+ 1: len 6; hex 00000000418f; asc     A ;;
+ 2: len 7; hex 01000001422961; asc     B)a;;
+ 3: len 8; hex 0000000000000001; asc         ;;
+ 4: len 8; hex 0000000000000001; asc         ;;
+ 5: len 4; hex 00018682; asc     ;;
+ 6: len 4; hex 00000000; asc     ;;
+ 7: len 7; hex 99bbb921461374; asc    !F t;;
+
+Record lock, heap no 22 PHYSICAL RECORD: n_fields 8; compact format; info bits 0
+ 0: len 8; hex 0000000000000015; asc         ;;
+ 1: len 6; hex 000000004183; asc     A ;;
+ 2: len 7; hex 020000017e2bf1; asc     ~+ ;;
+ 3: len 8; hex 0000000000000002; asc         ;;
+ 4: len 8; hex 0000000000000003; asc         ;;
+ 5: len 4; hex 0001866c; asc    l;;
+ 6: len 4; hex 00000000; asc     ;;
+ 7: len 7; hex 99bbb9214612c0; asc    !F  ;;
+
+Record lock, heap no 26 PHYSICAL RECORD: n_fields 8; compact format; info bits 0
+ 0: len 8; hex 0000000000000019; asc         ;;
+ 1: len 6; hex 000000004186; asc     A ;;
+ 2: len 7; hex 010000013c303b; asc     <0;;;
+ 3: len 8; hex 0000000000000002; asc         ;;
+ 4: len 8; hex 0000000000000004; asc         ;;
+ 5: len 4; hex 00018665; asc    e;;
+ 6: len 4; hex 00000000; asc     ;;
+ 7: len 7; hex 99bbb921461252; asc    !F R;;
+
+
+*** (2) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 16 page no 27 n bits 144 index ix_payments_order of table `matjari_db102_lab`.`payments` trx id 16783 lock_mode X insert intention waiting
+Record lock, heap no 1 PHYSICAL RECORD: n_fields 1; compact format; info bits 0
+ 0: len 8; hex 73757072656d756d; asc supremum;;
+
+*** WE ROLL BACK TRANSACTION (1)

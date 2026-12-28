@@ -1,0 +1,82 @@
+{
+ "commit": "5e379d2",
+ "customers": 120,
+ "itemsPerCart": "up to 3",
+ "cpu": {
+  "medianMHz": 3802,
+  "checkMs": 47.1
+ },
+ "before": {
+  "addToCartMs": {
+   "n": 324,
+   "min": 2.948,
+   "median": 4.264,
+   "p95": 8.065,
+   "max": 28.945
+  },
+  "checkoutMs": {
+   "n": 120,
+   "min": 4.139,
+   "median": 9.723,
+   "p95": 22.469,
+   "max": 39.535
+  },
+  "confirmOrderMs": {
+   "n": 120,
+   "min": 3.479,
+   "median": 5.908,
+   "p95": 12.442,
+   "max": 34.597
+  },
+  "changePriceMs": {
+   "n": 120,
+   "min": 2.787,
+   "median": 4.144,
+   "p95": 5.903,
+   "max": 14.073
+  }
+ },
+ "after": {
+  "addToCartMs": {
+   "n": 324,
+   "min": 2.918,
+   "median": 4.146,
+   "p95": 8.233,
+   "max": 50.418
+  },
+  "checkoutMs": {
+   "n": 120,
+   "min": 4.365,
+   "median": 9.8,
+   "p95": 24.562,
+   "max": 42.258
+  },
+  "confirmOrderMs": {
+   "n": 120,
+   "min": 3.546,
+   "median": 6.728,
+   "p95": 12.633,
+   "max": 29.368
+  },
+  "changePriceMs": {
+   "n": 120,
+   "min": 2.995,
+   "median": 4.103,
+   "p95": 5.996,
+   "max": 20.618
+  }
+ },
+ "medianChangePct": {
+  "addToCartMs": -2.8,
+  "checkoutMs": 0.8,
+  "confirmOrderMs": 13.9,
+  "changePriceMs": -1
+ },
+ "recorded": {
+  "at": "2026-12-28T16:15:37.073Z",
+  "cpuCheckMs": {
+   "start": 73.5,
+   "end": 47.3
+  }
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "mysql": "8.4.13",
+ "options": {},
+ "cpu": {
+  "medianMHz": 4100
+ },
+ "passed": 1,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Everything at once for 20 s, 16 clients: no lost invariant; deadlocks and errors counted by statement",
+   "passed": true,
+   "ms": 20439,
+   "evidence": {
+    "seconds": 20.3,
+    "requests": 8585,
+    "transactions": 8590,
+    "commits": 8295,
+    "deadlocks1213": 5,
+    "timeouts1205": 0,
+    "serverDeadlocks": 5,
+    "failedRequests5xx": 0,
+    "deadlockedStatements": {
+     "1213 INSERT INTO inventory_adjustment_requests (tenant_id, store_id, actor_user_id, idempotency_key, product_id, re": 1,
+     "1213 UPDATE inventory SET quantity_on_hand = quantity_on_hand + ? WHERE tenant_id = ? AND store_id = ? AND product_": 4
+    },
+    "replies": {
+     "onboarding": {
+      "201": 18
+     },
+     "adjust stock": {
+      "201": 366
+     },
+     "suspend/activate store": {
+      "200": 110
+     },
+     "add to cart": {
+      "201": 3977,
+      "409": 76
+     },
+     "edit product": {
+      "200": 366
+     },
+     "sales dashboard": {
+      "200": 366
+     },
+     "checkout": {
+      "201": 1285,
+      "409": 66
+     },
+     "empty cart": {
+      "204": 150
+     },
+     "cancel": {
+      "200": 373
+     },
+     "order status": {
+      "200": 1284,
+      "409": 148
+     }
+    },
+    "latencyMs": {
+     "onboarding": {
+      "n": 18,
+      "min": 19.485,
+      "median": 32.427,
+      "p95": 102.079,
+      "max": 102.079
+     },
+     "adjust stock": {
+      "n": 366,
+      "min": 7.438,
+      "median": 29.976,
+      "p95": 64.046,
+      "max": 188.711
+     },
+     "suspend/activate store": {
+      "n": 110,
+      "min": 10.196,
+      "median": 26.936,
+      "p95": 68.465,
+      "max": 110.288
+     },
+     "add to cart": {
+      "n": 4053,
+      "min": 4.842,
+      "median": 24.255,
+      "p95": 54.055,
+      "max": 175.171
+     },
+     "edit product": {
+      "n": 366,
+      "min": 3.889,
+      "median": 27.547,
+      "p95": 62.884,
+      "max": 97.055
+     },
+     "sales dashboard": {
+      "n": 366,
+      "min": 3.34,
+      "median": 9.323,
+      "p95": 15.39,
+      "max": 31.285
+     },
+     "checkout": {
+      "n": 1351,
+      "min": 7.69,
+      "median": 39.363,
+      "p95": 79.809,
+      "max": 177.756
+     },
+     "empty cart": {
+      "n": 150,
+      "min": 1.084,
+      "median": 2.881,
+      "p95": 8.4,
+      "max": 11.637
+     },
+     "cancel": {
+      "n": 373,
+      "min": 7.369,
+      "median": 21.625,
+      "p95": 52.947,
+      "max": 81.791
+     },
+     "order status": {
+      "n": 1432,
+      "min": 3.733,
+      "median": 28.011,
+      "p95": 61.609,
+      "max": 138.995
+     }
+    },
+    "invariants": {
+     "stock never below reserved": 0,
+     "stock equals the sum of its movements": 0,
+     "order total equals its lines": 0,
+     "exactly one matching payment per order": 0,
+     "order and payment states agree": 0,
+     "sold units equal sale movements": 0,
+     "cancelled orders returned stock exactly once": 0,
+     "exactly one purchase event per order": 0,
+     "every order belongs to a saved receipt": 0,
+     "every item stays inside its own tenant and store": 0
+    }
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:05:12.652Z",
+  "cpuCheckMs": {
+   "start": 81.6,
+   "end": 47.3
+  }
+ }
+}

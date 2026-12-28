@@ -1,0 +1,71 @@
+{
+ "settings": {
+  "version": "8.4.13",
+  "isolation": "REPEATABLE-READ",
+  "flushAtCommit": "1",
+  "syncBinlog": "1",
+  "binlog": "1",
+  "doublewrite": "ON",
+  "deadlockDetect": "1",
+  "lockWaitTimeout": "50",
+  "rollbackOnTimeout": "0",
+  "autocommit": "1"
+ },
+ "passed": 1,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Durability: mysqld killed with SIGKILL during live checkouts; no confirmed order is lost",
+   "passed": true,
+   "ms": 7571,
+   "evidence": [
+    {
+     "round": 1,
+     "confirmedBeforeKill": 61,
+     "confirmedLost": 0,
+     "interrupted": 4,
+     "retries": {
+      "rolled back by the crash, now completed": 4
+     }
+    },
+    {
+     "round": 2,
+     "confirmedBeforeKill": 121,
+     "confirmedLost": 0,
+     "interrupted": 4,
+     "retries": {
+      "rolled back by the crash, now completed": 4
+     }
+    },
+    {
+     "round": 3,
+     "confirmedBeforeKill": 181,
+     "confirmedLost": 0,
+     "interrupted": 4,
+     "retries": {
+      "rolled back by the crash, now completed": 4
+     }
+    }
+   ]
+  }
+ ],
+ "recoveryLog": [
+  "2026-12-28T16:05:43.768121Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '<lab>/mysql.sock'  port: 0  MySQL Community Server - GPL.",
+  "2026-12-28T16:05:49.339327Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...",
+  "2026-12-28T16:05:49.344677Z 0 [System] [MY-010232] [Server] XA crash recovery finished.",
+  "2026-12-28T16:05:49.424887Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '<lab>/mysql.sock'  port: 0  MySQL Community Server - GPL.",
+  "2026-12-28T16:05:51.752084Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...",
+  "2026-12-28T16:05:51.754953Z 0 [System] [MY-010232] [Server] XA crash recovery finished.",
+  "2026-12-28T16:05:51.853874Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '<lab>/mysql.sock'  port: 0  MySQL Community Server - GPL.",
+  "2026-12-28T16:05:54.288062Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...",
+  "2026-12-28T16:05:54.291501Z 0 [System] [MY-010232] [Server] XA crash recovery finished.",
+  "2026-12-28T16:05:54.391683Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '<lab>/mysql.sock'  port: 0  MySQL Community Server - GPL."
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:05:55.907Z",
+  "cpuCheckMs": {
+   "start": 80,
+   "end": 47.3
+  }
+ }
+}

@@ -1,0 +1,1027 @@
+{
+ "mysql": "8.0.46",
+ "options": {
+  "commit": "5e379d2"
+ },
+ "buildSeconds": 27.6,
+ "summary": {
+  "home: newest products": {
+   "beforeMs": 75.528,
+   "afterMs": 0.669,
+   "speedup": 112.9,
+   "rowsReadBefore": 99639,
+   "rowsReadAfter": 155
+  },
+  "search, common word": {
+   "beforeMs": 203.235,
+   "afterMs": 3.472,
+   "speedup": 58.5,
+   "rowsReadBefore": 99643,
+   "rowsReadAfter": 478
+  },
+  "search, rare word": {
+   "beforeMs": 210.736,
+   "afterMs": 312.049,
+   "speedup": 0.7,
+   "rowsReadBefore": 99507,
+   "rowsReadAfter": 99507
+  },
+  "price filter": {
+   "beforeMs": 145.893,
+   "afterMs": 0.574,
+   "speedup": 254.2,
+   "rowsReadBefore": 104324,
+   "rowsReadAfter": 152
+  },
+  "merchant orders by status (store 300)": {
+   "beforeMs": 0.638,
+   "afterMs": 0.17,
+   "speedup": 3.8,
+   "rowsReadBefore": 264,
+   "rowsReadAfter": 2
+  },
+  "admin orders by status, 90 days": {
+   "beforeMs": 141.604,
+   "afterMs": 76.719,
+   "speedup": 1.8,
+   "rowsReadBefore": 498093,
+   "rowsReadAfter": 196174
+  },
+  "admin sales by currency, 90 days": {
+   "beforeMs": 154.099,
+   "afterMs": 63.458,
+   "speedup": 2.4,
+   "rowsReadBefore": 490078,
+   "rowsReadAfter": 188159
+  },
+  "admin events by type, 90 days": {
+   "beforeMs": 798.522,
+   "afterMs": 414.032,
+   "speedup": 1.9,
+   "rowsReadBefore": 3113025,
+   "rowsReadAfter": 1226037
+  },
+  "admin events by day, 90 days": {
+   "beforeMs": 1333.175,
+   "afterMs": 263.966,
+   "speedup": 5.1,
+   "rowsReadBefore": 1226158,
+   "rowsReadAfter": 1226211
+  },
+  "merchant sales totals (store 1), 90 days": {
+   "beforeMs": 39.575,
+   "afterMs": 23.872,
+   "speedup": 1.7,
+   "rowsReadBefore": 34473,
+   "rowsReadAfter": 34473
+  },
+  "merchant top products (store 1), 90 days": {
+   "beforeMs": 509.647,
+   "afterMs": 101.985,
+   "speedup": 5,
+   "rowsReadBefore": 324096,
+   "rowsReadAfter": 99319
+  },
+  "control: store page": {
+   "beforeMs": 4.481,
+   "afterMs": 1.584,
+   "speedup": 2.8,
+   "rowsReadBefore": 2818,
+   "rowsReadAfter": 714
+  },
+  "control: merchant orders": {
+   "beforeMs": 0.295,
+   "afterMs": 0.32,
+   "speedup": 0.9,
+   "rowsReadBefore": 22,
+   "rowsReadAfter": 22
+  },
+  "control: order history": {
+   "beforeMs": 0.244,
+   "afterMs": 0.202,
+   "speedup": 1.2,
+   "rowsReadBefore": 12,
+   "rowsReadAfter": 12
+  }
+ },
+ "identicalResultsInEveryArm": true,
+ "addedBytes": 151420928,
+ "droppedBytes": 103022592,
+ "added": [
+  "events.ix_events_time_type",
+  "orders.ix_orders_placed_report",
+  "orders.ix_orders_store_report",
+  "orders.ix_orders_store_status",
+  "products.ix_products_active_newest",
+  "products.ix_products_active_price"
+ ],
+ "dropped": [
+  "events.ix_events_time",
+  "orders.ix_orders_store_time"
+ ],
+ "sizeTable": {
+  "events.PRIMARY": {
+   "before": 308232192,
+   "after": 308232192
+  },
+  "events.ix_events_customer_time": {
+   "before": 108789760,
+   "after": 108789760
+  },
+  "events.ix_events_store_time": {
+   "before": 179306496,
+   "after": 178257920
+  },
+  "events.ix_events_tenant_time": {
+   "before": 145637376,
+   "after": 144556032
+  },
+  "events.ix_events_time": {
+   "before": 80396288,
+   "after": 0
+  },
+  "orders.PRIMARY": {
+   "before": 80330752,
+   "after": 79282176
+  },
+  "orders.ix_orders_checkout_ref": {
+   "before": 21594112,
+   "after": 20545536
+  },
+  "orders.ix_orders_customer_time": {
+   "before": 19480576,
+   "after": 19480576
+  },
+  "orders.ix_orders_store_time": {
+   "before": 22626304,
+   "after": 0
+  },
+  "orders.uq_orders_scope_id": {
+   "before": 19464192,
+   "after": 19464192
+  },
+  "products.PRIMARY": {
+   "before": 36241408,
+   "after": 35192832
+  },
+  "products.ix_products_category": {
+   "before": 6832128,
+   "after": 6815744
+  },
+  "products.ix_products_store_active": {
+   "before": 7880704,
+   "after": 6782976
+  },
+  "products.ix_products_store_active_newest": {
+   "before": 6832128,
+   "after": 6635520
+  },
+  "products.uq_products_scope_id": {
+   "before": 7880704,
+   "after": 7880704
+  },
+  "products.uq_products_store_sku": {
+   "before": 4734976,
+   "after": 3653632
+  },
+  "events.ix_events_time_type": {
+   "before": 0,
+   "after": 91947008
+  },
+  "orders.ix_orders_placed_report": {
+   "before": 0,
+   "after": 15253504
+  },
+  "orders.ix_orders_store_report": {
+   "before": 0,
+   "after": 23691264
+  },
+  "orders.ix_orders_store_status": {
+   "before": 0,
+   "after": 14204928
+  },
+  "products.ix_products_active_newest": {
+   "before": 0,
+   "after": 2637824
+  },
+  "products.ix_products_active_price": {
+   "before": 0,
+   "after": 3686400
+  }
+ },
+ "writes": {
+  "insert 5000 orders": {
+   "without 016": {
+    "n": 6,
+    "min": 217.385,
+    "median": 229.727,
+    "p95": 266.544,
+    "max": 266.544,
+    "cpu": {
+     "medianMHz": 3001,
+     "rejected": 0
+    }
+   },
+   "with 016": {
+    "n": 6,
+    "min": 201.574,
+    "median": 206.069,
+    "p95": 288.242,
+    "max": 288.242,
+    "cpu": {
+     "medianMHz": 3057,
+     "rejected": 0
+    }
+   }
+  },
+  "change status of 5000 orders": {
+   "without 016": {
+    "n": 6,
+    "min": 51.519,
+    "median": 54.505,
+    "p95": 59.683,
+    "max": 59.683,
+    "cpu": {
+     "medianMHz": 3096,
+     "rejected": 0
+    }
+   },
+   "with 016": {
+    "n": 6,
+    "min": 171.478,
+    "median": 180.026,
+    "p95": 197.999,
+    "max": 197.999,
+    "cpu": {
+     "medianMHz": 3100,
+     "rejected": 0
+    }
+   }
+  },
+  "insert 5000 events": {
+   "without 016": {
+    "n": 6,
+    "min": 109.036,
+    "median": 155.873,
+    "p95": 473.2,
+    "max": 473.2,
+    "cpu": {
+     "medianMHz": 3000,
+     "rejected": 0
+    }
+   },
+   "with 016": {
+    "n": 6,
+    "min": 97.505,
+    "median": 106.161,
+    "p95": 156.616,
+    "max": 156.616,
+    "cpu": {
+     "medianMHz": 3099,
+     "rejected": 0
+    }
+   }
+  },
+  "insert 5000 products": {
+   "without 016": {
+    "n": 6,
+    "min": 173.319,
+    "median": 184.928,
+    "p95": 222.999,
+    "max": 222.999,
+    "cpu": {
+     "medianMHz": 3000,
+     "rejected": 0
+    }
+   },
+   "with 016": {
+    "n": 6,
+    "min": 210.331,
+    "median": 228.807,
+    "p95": 237.857,
+    "max": 237.857,
+    "cpu": {
+     "medianMHz": 3098,
+     "rejected": 0
+    }
+   }
+  }
+ },
+ "results": {
+  "home: newest products": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 74.458,
+     "median": 75.528,
+     "p95": 78.228,
+     "max": 78.228,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99639,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "69dcdf3e0f4a1101fa1fbe3995a6450084c2ed2513ab4432ea40dc508b4bae3a"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 73.797,
+     "median": 74.593,
+     "p95": 75.462,
+     "max": 75.462,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99639,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "69dcdf3e0f4a1101fa1fbe3995a6450084c2ed2513ab4432ea40dc508b4bae3a"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 12,
+     "min": 415.153,
+     "median": 420.123,
+     "p95": 423,
+     "max": 423,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 286883,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "69dcdf3e0f4a1101fa1fbe3995a6450084c2ed2513ab4432ea40dc508b4bae3a"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.5,
+     "median": 0.669,
+     "p95": 0.996,
+     "max": 0.996,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 155,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "69dcdf3e0f4a1101fa1fbe3995a6450084c2ed2513ab4432ea40dc508b4bae3a"
+   }
+  },
+  "search, common word": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 200.645,
+     "median": 203.235,
+     "p95": 217.69,
+     "max": 217.69,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99643,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "8dd1c9015dcd69d8e2950b9326a9ad79406f01a98ad0c7c7cb4399332a0c0d73"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 313.014,
+     "median": 314.61,
+     "p95": 317.194,
+     "max": 317.194,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 105933,
+    "statements": 2,
+    "rows": 21,
+    "resultSha256": "8dd1c9015dcd69d8e2950b9326a9ad79406f01a98ad0c7c7cb4399332a0c0d73"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 1.461,
+     "median": 1.594,
+     "p95": 2.022,
+     "max": 2.022,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 478,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "8dd1c9015dcd69d8e2950b9326a9ad79406f01a98ad0c7c7cb4399332a0c0d73"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 3.294,
+     "median": 3.472,
+     "p95": 3.709,
+     "max": 3.709,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 478,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "8dd1c9015dcd69d8e2950b9326a9ad79406f01a98ad0c7c7cb4399332a0c0d73"
+   }
+  },
+  "search, rare word": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 210.156,
+     "median": 210.736,
+     "p95": 212.596,
+     "max": 212.596,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99507,
+    "statements": 1,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 310.769,
+     "median": 311.749,
+     "p95": 317.191,
+     "max": 317.191,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99507,
+    "statements": 2,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 316.133,
+     "median": 317.19,
+     "p95": 332.721,
+     "max": 332.721,
+     "cpu": {
+      "medianMHz": 2900,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 94616,
+    "statements": 1,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 311.278,
+     "median": 312.049,
+     "p95": 313.939,
+     "max": 313.939,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99507,
+    "statements": 2,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   }
+  },
+  "price filter": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 144.71,
+     "median": 145.893,
+     "p95": 148.756,
+     "max": 148.756,
+     "cpu": {
+      "medianMHz": 2900,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 104324,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "93323702b5b9e928ee06af33b45afa6ca783d4052b3c3e465984d17f81042045"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 48.717,
+     "median": 49.14,
+     "p95": 49.731,
+     "max": 49.731,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99637,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "93323702b5b9e928ee06af33b45afa6ca783d4052b3c3e465984d17f81042045"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.572,
+     "median": 0.681,
+     "p95": 0.914,
+     "max": 0.914,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 152,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "93323702b5b9e928ee06af33b45afa6ca783d4052b3c3e465984d17f81042045"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.522,
+     "median": 0.574,
+     "p95": 0.992,
+     "max": 0.992,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 152,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "93323702b5b9e928ee06af33b45afa6ca783d4052b3c3e465984d17f81042045"
+   }
+  },
+  "merchant orders by status (store 300)": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.561,
+     "median": 0.638,
+     "p95": 0.84,
+     "max": 0.84,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 264,
+    "statements": 1,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.159,
+     "median": 0.17,
+     "p95": 0.238,
+     "max": 0.238,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 2,
+    "statements": 1,
+    "rows": 0,
+    "resultSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   }
+  },
+  "admin orders by status, 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 137.637,
+     "median": 141.604,
+     "p95": 144.042,
+     "max": 144.042,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 498093,
+    "statements": 1,
+    "rows": 6,
+    "resultSha256": "d54aa590c1ed00e0949c82cef075a3f42a96cf31858607214268a9abf02796fc"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 74.712,
+     "median": 76.719,
+     "p95": 82.115,
+     "max": 82.115,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 196174,
+    "statements": 1,
+    "rows": 6,
+    "resultSha256": "d54aa590c1ed00e0949c82cef075a3f42a96cf31858607214268a9abf02796fc"
+   }
+  },
+  "admin sales by currency, 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 151.634,
+     "median": 154.099,
+     "p95": 156.435,
+     "max": 156.435,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 490078,
+    "statements": 1,
+    "rows": 2,
+    "resultSha256": "d4b201dd81e5498a215dee1cf86b90e74d2480909b1a002e8a871b2fa11088f5"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 62.964,
+     "median": 63.458,
+     "p95": 65.75,
+     "max": 65.75,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 188159,
+    "statements": 1,
+    "rows": 2,
+    "resultSha256": "d4b201dd81e5498a215dee1cf86b90e74d2480909b1a002e8a871b2fa11088f5"
+   }
+  },
+  "admin events by type, 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 7,
+     "min": 797.518,
+     "median": 798.522,
+     "p95": 801.432,
+     "max": 801.432,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 3113025,
+    "statements": 1,
+    "rows": 7,
+    "resultSha256": "96a7615cc47548c3f0eec17c380b304488b2fe3a504992f281474c5a42c649cc"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 13,
+     "min": 413.338,
+     "median": 414.032,
+     "p95": 464.505,
+     "max": 464.505,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 1226037,
+    "statements": 1,
+    "rows": 7,
+    "resultSha256": "96a7615cc47548c3f0eec17c380b304488b2fe3a504992f281474c5a42c649cc"
+   }
+  },
+  "admin events by day, 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 4,
+     "min": 1332.246,
+     "median": 1333.175,
+     "p95": 1340.305,
+     "max": 1340.305,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 1226158,
+    "statements": 1,
+    "rows": 90,
+    "resultSha256": "1ec6b1830f90c59b2a408b3f66d891d367cf9a309502a8b20f69d7882a931f0d"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 256.552,
+     "median": 259.009,
+     "p95": 263.29,
+     "max": 263.29,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 1226211,
+    "statements": 1,
+    "rows": 90,
+    "resultSha256": "1ec6b1830f90c59b2a408b3f66d891d367cf9a309502a8b20f69d7882a931f0d"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 4,
+     "min": 1337.075,
+     "median": 1340.867,
+     "p95": 1348.485,
+     "max": 1348.485,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 1226158,
+    "statements": 1,
+    "rows": 90,
+    "resultSha256": "1ec6b1830f90c59b2a408b3f66d891d367cf9a309502a8b20f69d7882a931f0d"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 259.285,
+     "median": 263.966,
+     "p95": 269.628,
+     "max": 269.628,
+     "cpu": {
+      "medianMHz": 3100,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 1226211,
+    "statements": 1,
+    "rows": 90,
+    "resultSha256": "1ec6b1830f90c59b2a408b3f66d891d367cf9a309502a8b20f69d7882a931f0d"
+   }
+  },
+  "merchant sales totals (store 1), 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 39.218,
+     "median": 39.575,
+     "p95": 40.019,
+     "max": 40.019,
+     "cpu": {
+      "medianMHz": 3000,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 34473,
+    "statements": 1,
+    "rows": 1,
+    "resultSha256": "fc1b88832bed6e087408cfc2632de88d1ad65d49eaebf33f07f7ccfbec012858"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 23.297,
+     "median": 23.872,
+     "p95": 40.52,
+     "max": 40.52,
+     "cpu": {
+      "medianMHz": 3101,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 34473,
+    "statements": 1,
+    "rows": 1,
+    "resultSha256": "fc1b88832bed6e087408cfc2632de88d1ad65d49eaebf33f07f7ccfbec012858"
+   }
+  },
+  "merchant top products (store 1), 90 days": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 10,
+     "min": 505.777,
+     "median": 509.647,
+     "p95": 511.047,
+     "max": 511.047,
+     "cpu": {
+      "medianMHz": 2800,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 324096,
+    "statements": 1,
+    "rows": 10,
+    "resultSha256": "4cbc918a30679c7788823d3c94177d618d9001896aea40c0654a05f2e1614f7d"
+   },
+   "new code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 115.549,
+     "median": 116.277,
+     "p95": 117.853,
+     "max": 117.853,
+     "cpu": {
+      "medianMHz": 2900,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99319,
+    "statements": 1,
+    "rows": 10,
+    "resultSha256": "4cbc918a30679c7788823d3c94177d618d9001896aea40c0654a05f2e1614f7d"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 10,
+     "min": 501.477,
+     "median": 504.634,
+     "p95": 518.7,
+     "max": 518.7,
+     "cpu": {
+      "medianMHz": 2800,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 324096,
+    "statements": 1,
+    "rows": 10,
+    "resultSha256": "4cbc918a30679c7788823d3c94177d618d9001896aea40c0654a05f2e1614f7d"
+   },
+   "new code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 101.217,
+     "median": 101.985,
+     "p95": 108.423,
+     "max": 108.423,
+     "cpu": {
+      "medianMHz": 2900,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 99319,
+    "statements": 1,
+    "rows": 10,
+    "resultSha256": "4cbc918a30679c7788823d3c94177d618d9001896aea40c0654a05f2e1614f7d"
+   }
+  },
+  "control: store page": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 4.35,
+     "median": 4.481,
+     "p95": 5.084,
+     "max": 5.084,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 2818,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "6a54371b619c8636d294881a1518696d34bbd8792be5267308a4af60b5901c0a"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 1.47,
+     "median": 1.584,
+     "p95": 1.933,
+     "max": 1.933,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 714,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "6a54371b619c8636d294881a1518696d34bbd8792be5267308a4af60b5901c0a"
+   }
+  },
+  "control: merchant orders": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.285,
+     "median": 0.295,
+     "p95": 0.578,
+     "max": 0.578,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 22,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "56ba71cda4db5ea62dc9776c547a0126084c7f2e877fd458ca35ed9ff5c6f187"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.285,
+     "median": 0.32,
+     "p95": 0.403,
+     "max": 0.403,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 22,
+    "statements": 1,
+    "rows": 21,
+    "resultSha256": "56ba71cda4db5ea62dc9776c547a0126084c7f2e877fd458ca35ed9ff5c6f187"
+   }
+  },
+  "control: order history": {
+   "old code, old indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.226,
+     "median": 0.244,
+     "p95": 0.436,
+     "max": 0.436,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 12,
+    "statements": 1,
+    "rows": 6,
+    "resultSha256": "9e47215a9ca57b9a39bc3d4145a23fe5996fc5c949656f244ce41cfbf091b841"
+   },
+   "old code, new indexes": {
+    "ms": {
+     "n": 15,
+     "min": 0.189,
+     "median": 0.202,
+     "p95": 0.264,
+     "max": 0.264,
+     "cpu": {
+      "medianMHz": null,
+      "rejected": 0
+     }
+    },
+    "rowsRead": 12,
+    "statements": 1,
+    "rows": 6,
+    "resultSha256": "9e47215a9ca57b9a39bc3d4145a23fe5996fc5c949656f244ce41cfbf091b841"
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-28T15:25:08.617Z",
+  "cpuCheckMs": {
+   "start": 106,
+   "end": 66.5
+  }
+ }
+}

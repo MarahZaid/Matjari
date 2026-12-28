@@ -1,0 +1,245 @@
+{
+ "mysql": "8.4.13",
+ "options": {},
+ "cpu": {
+  "medianMHz": 3892
+ },
+ "passed": 4,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Two checkouts of the same two products in opposite order deadlock (1213)",
+   "passed": true,
+   "ms": 18,
+   "evidence": {
+    "steps": [
+     "Checkout A: sold product 1 (waited 0 ms)",
+     "Checkout B: sold product 2 (waited 1 ms)",
+     "Checkout A: sold product 2 (waited 9 ms)",
+     "Checkout B: product 1 -> ERROR 1213 (40001) Deadlock found when trying to get lock; try restarting transaction"
+    ],
+    "waits": [
+     {
+      "waitSecs": "0",
+      "lockedTable": "`matjari_db102_lab`.`inventory`",
+      "lockedIndex": "PRIMARY",
+      "waitingMode": "X,REC_NOT_GAP",
+      "waitingQuery": "UPDATE inventory SET quantity_ ... tity_on_hand>reserved_quantity",
+      "blockingMode": "X,REC_NOT_GAP"
+     }
+    ]
+   }
+  },
+  {
+   "name": "8 workers x 40 sales: before the fix, with retry only, and with fixed order plus retry",
+   "passed": true,
+   "ms": 16159,
+   "evidence": {
+    "opposite order, no retry (run 1)": {
+     "requested": 320,
+     "commits": 160,
+     "deadlocks1213": 160,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 160,
+     "successPct": 50,
+     "commitsPerSecond": 132.7,
+     "latencyMs": {
+      "n": 320,
+      "min": 5.066,
+      "median": 30.224,
+      "p95": 34.629,
+      "max": 37.102
+     },
+     "stockMatchesCommits": true
+    },
+    "opposite order, 3 attempts (run 1)": {
+     "requested": 320,
+     "commits": 288,
+     "deadlocks1213": 273,
+     "timeouts1205": 0,
+     "retries": 241,
+     "gaveUp": 32,
+     "successPct": 90,
+     "commitsPerSecond": 135,
+     "latencyMs": {
+      "n": 320,
+      "min": 6.781,
+      "median": 44.004,
+      "p95": 96.45,
+      "max": 128.361
+     },
+     "stockMatchesCommits": true
+    },
+    "fixed order, 3 attempts (run 1)": {
+     "requested": 320,
+     "commits": 320,
+     "deadlocks1213": 0,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 0,
+     "successPct": 100,
+     "commitsPerSecond": 147.3,
+     "latencyMs": {
+      "n": 320,
+      "min": 8.38,
+      "median": 54.02,
+      "p95": 56.851,
+      "max": 58.025
+     },
+     "stockMatchesCommits": true
+    },
+    "opposite order, no retry (run 2)": {
+     "requested": 320,
+     "commits": 160,
+     "deadlocks1213": 160,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 160,
+     "successPct": 50,
+     "commitsPerSecond": 141,
+     "latencyMs": {
+      "n": 320,
+      "min": 7.097,
+      "median": 28.092,
+      "p95": 32.691,
+      "max": 35.236
+     },
+     "stockMatchesCommits": true
+    },
+    "opposite order, 3 attempts (run 2)": {
+     "requested": 320,
+     "commits": 280,
+     "deadlocks1213": 274,
+     "timeouts1205": 0,
+     "retries": 234,
+     "gaveUp": 40,
+     "successPct": 87.5,
+     "commitsPerSecond": 140.6,
+     "latencyMs": {
+      "n": 320,
+      "min": 6.794,
+      "median": 30.89,
+      "p95": 92.62,
+      "max": 108.988
+     },
+     "stockMatchesCommits": true
+    },
+    "fixed order, 3 attempts (run 2)": {
+     "requested": 320,
+     "commits": 320,
+     "deadlocks1213": 0,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 0,
+     "successPct": 100,
+     "commitsPerSecond": 148.5,
+     "latencyMs": {
+      "n": 320,
+      "min": 8.334,
+      "median": 53.793,
+      "p95": 55.841,
+      "max": 57.049
+     },
+     "stockMatchesCommits": true
+    },
+    "opposite order, no retry (run 3)": {
+     "requested": 320,
+     "commits": 160,
+     "deadlocks1213": 160,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 160,
+     "successPct": 50,
+     "commitsPerSecond": 138.7,
+     "latencyMs": {
+      "n": 320,
+      "min": 7.897,
+      "median": 28.034,
+      "p95": 32.511,
+      "max": 62.467
+     },
+     "stockMatchesCommits": true
+    },
+    "opposite order, 3 attempts (run 3)": {
+     "requested": 320,
+     "commits": 279,
+     "deadlocks1213": 275,
+     "timeouts1205": 0,
+     "retries": 234,
+     "gaveUp": 41,
+     "successPct": 87.2,
+     "commitsPerSecond": 140.2,
+     "latencyMs": {
+      "n": 320,
+      "min": 6.297,
+      "median": 35.522,
+      "p95": 92.188,
+      "max": 108.052
+     },
+     "stockMatchesCommits": true
+    },
+    "fixed order, 3 attempts (run 3)": {
+     "requested": 320,
+     "commits": 320,
+     "deadlocks1213": 0,
+     "timeouts1205": 0,
+     "retries": 0,
+     "gaveUp": 0,
+     "successPct": 100,
+     "commitsPerSecond": 148.9,
+     "latencyMs": {
+      "n": 320,
+      "min": 7.655,
+      "median": 53.499,
+      "p95": 55.911,
+      "max": 58.022
+     },
+     "stockMatchesCommits": true
+    }
+   }
+  },
+  {
+   "name": "The real checkout, 8 workers with carts filled in opposite order: no deadlock",
+   "passed": true,
+   "ms": 1079,
+   "evidence": {
+    "replies": {
+     "201": 160
+    },
+    "transactions": 160,
+    "commits": 160,
+    "deadlocks1213": 0,
+    "timeouts1205": 0,
+    "latencyMs": {
+     "n": 160,
+     "min": 25.425,
+     "median": 36.204,
+     "p95": 61.91,
+     "max": 152.866
+    },
+    "seconds": 1.1
+   }
+  },
+  {
+   "name": "withTransaction retries the whole checkout after a forced deadlock and sells exactly once",
+   "passed": true,
+   "ms": 21,
+   "evidence": {
+    "reply": 201,
+    "transactions": 2,
+    "commits": 1,
+    "deadlocks1213": 1,
+    "timeouts1205": 0,
+    "unitsSoldPerProduct": 1
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:05:38.996Z",
+  "cpuCheckMs": {
+   "start": 74.1,
+   "end": 46
+  }
+ }
+}

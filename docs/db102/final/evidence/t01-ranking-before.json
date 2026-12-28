@@ -1,0 +1,1035 @@
+{
+ "arm": "before",
+ "options": {
+  "commit": "5e379d2"
+ },
+ "mysql": "8.4.13",
+ "datasetRows": 5553350,
+ "clients": 8,
+ "sessions": 600,
+ "seconds": 7.8,
+ "cpu": {
+  "medianMHz": 3100,
+  "checkMs": 48.4
+ },
+ "mix": [
+  [
+   "home: newest products",
+   "customer",
+   10
+  ],
+  [
+   "store page",
+   "customer",
+   10
+  ],
+  [
+   "product page",
+   "customer",
+   16
+  ],
+  [
+   "search products",
+   "customer",
+   8
+  ],
+  [
+   "filter by price",
+   "customer",
+   3
+  ],
+  [
+   "store directory",
+   "customer",
+   5
+  ],
+  [
+   "store product categories",
+   "customer",
+   5
+  ],
+  [
+   "add to cart",
+   "customer",
+   8
+  ],
+  [
+   "view cart",
+   "customer",
+   6
+  ],
+  [
+   "checkout",
+   "customer",
+   4
+  ],
+  [
+   "order history",
+   "customer",
+   4
+  ],
+  [
+   "order details",
+   "customer",
+   3
+  ],
+  [
+   "merchant orders",
+   "merchant",
+   4
+  ],
+  [
+   "merchant orders by status",
+   "merchant",
+   3
+  ],
+  [
+   "merchant sales dashboard",
+   "merchant",
+   4
+  ],
+  [
+   "merchant products",
+   "merchant",
+   3
+  ],
+  [
+   "merchant low stock",
+   "merchant",
+   2
+  ],
+  [
+   "merchant stock history",
+   "merchant",
+   1
+  ],
+  [
+   "admin overview",
+   "admin",
+   1
+  ],
+  [
+   "admin analytics page",
+   "admin",
+   2
+  ],
+  [
+   "admin users search",
+   "admin",
+   1
+  ],
+  [
+   "admin audit log",
+   "admin",
+   1
+  ],
+  [
+   "admin stores",
+   "admin",
+   1
+  ]
+ ],
+ "rankingSql": "SELECT SQL_TEXT AS sqlText, SUM(COUNT_EXECUTE) AS calls, SUM(SUM_TIMER_EXECUTE)/1e9 AS totalMs,\n    SUM(SUM_TIMER_EXECUTE)/SUM(COUNT_EXECUTE)/1e9 AS avgMs, MAX(MAX_TIMER_EXECUTE)/1e9 AS maxMs, SUM(SUM_ROWS_EXAMINED) AS examined, SUM(SUM_ROWS_SENT) AS sent,\n    SUM(SUM_NO_INDEX_USED) AS noIndex, SUM(SUM_SORT_ROWS) AS sortRows, SUM(SUM_CREATED_TMP_TABLES) AS tmpTables, SUM(SUM_CREATED_TMP_DISK_TABLES) AS tmpDisk, SUM(SUM_ERRORS) AS errors\n    FROM performance_schema.prepared_statements_instances WHERE COUNT_EXECUTE > 0 GROUP BY SQL_TEXT ORDER BY totalMs DESC",
+ "preparedStatementsLost": 0,
+ "digestSelects": {
+  "statements": "2",
+  "calls": "39"
+ },
+ "unusedIndexes": [
+  "audit_logs.ix_audit_actor_time",
+  "audit_logs.ix_audit_tenant_time",
+  "cart_items.ix_cart_items_product_scope",
+  "customer_addresses.ix_addresses_customer",
+  "events.ix_events_customer_time",
+  "events.ix_events_store_time",
+  "events.ix_events_tenant_time",
+  "inventory.ix_inventory_scope",
+  "inventory_movements.fk_movements_actor",
+  "inventory_movements.fk_movements_product",
+  "inventory_movements.ix_movements_scope_time",
+  "order_items.ix_order_items_product",
+  "orders.ix_orders_checkout_ref",
+  "products.ix_products_store_active_newest",
+  "stores.ix_stores_category_status"
+ ],
+ "redundantIndexes": [
+  {
+   "tableName": "products",
+   "redundant": "ix_products_store_active",
+   "columns": "tenant_id,store_id,active",
+   "coveredBy": "ix_products_store_active_newest"
+  }
+ ],
+ "failures": [],
+ "totalStatementMs": 55321.3,
+ "statements": 80,
+ "slowestByAverage": [
+  2,
+  5,
+  1,
+  6,
+  7,
+  8,
+  4,
+  3,
+  12,
+  9
+ ],
+ "actions": {
+  "product page": {
+   "n": 91,
+   "min": 1.461,
+   "median": 3.915,
+   "p95": 9.282,
+   "max": 13.306
+  },
+  "store directory": {
+   "n": 29,
+   "min": 5.939,
+   "median": 7.837,
+   "p95": 17.198,
+   "max": 29.786
+  },
+  "store page": {
+   "n": 57,
+   "min": 7.637,
+   "median": 13.022,
+   "p95": 22.272,
+   "max": 25.016
+  },
+  "add to cart": {
+   "n": 46,
+   "min": 5.152,
+   "median": 10.033,
+   "p95": 22.005,
+   "max": 26.378
+  },
+  "view cart": {
+   "n": 34,
+   "min": 1.966,
+   "median": 2.606,
+   "p95": 5.596,
+   "max": 7.65
+  },
+  "admin stores": {
+   "n": 6,
+   "min": 4.106,
+   "median": 4.164,
+   "p95": 10.702,
+   "max": 10.702
+  },
+  "checkout": {
+   "n": 23,
+   "min": 20.752,
+   "median": 31.049,
+   "p95": 72.827,
+   "max": 77.024
+  },
+  "merchant orders by status": {
+   "n": 17,
+   "min": 3.736,
+   "median": 6.499,
+   "p95": 28.193,
+   "max": 28.193
+  },
+  "store product categories": {
+   "n": 29,
+   "min": 1.79,
+   "median": 2.253,
+   "p95": 6.249,
+   "max": 9.007
+  },
+  "admin users search": {
+   "n": 6,
+   "min": 89.414,
+   "median": 120.232,
+   "p95": 121.771,
+   "max": 121.771
+  },
+  "home: newest products": {
+   "n": 57,
+   "min": 106.492,
+   "median": 132.016,
+   "p95": 141.337,
+   "max": 144.431
+  },
+  "merchant orders": {
+   "n": 23,
+   "min": 3.222,
+   "median": 5.512,
+   "p95": 9.748,
+   "max": 14.103
+  },
+  "merchant low stock": {
+   "n": 11,
+   "min": 3.184,
+   "median": 5.802,
+   "p95": 20.249,
+   "max": 20.249
+  },
+  "filter by price": {
+   "n": 17,
+   "min": 366.963,
+   "median": 406.572,
+   "p95": 452.034,
+   "max": 452.034
+  },
+  "search products": {
+   "n": 46,
+   "min": 308.537,
+   "median": 449.756,
+   "p95": 656.746,
+   "max": 683.86
+  },
+  "merchant stock history": {
+   "n": 6,
+   "min": 12.912,
+   "median": 23.23,
+   "p95": 27.619,
+   "max": 27.619
+  },
+  "merchant products": {
+   "n": 17,
+   "min": 3.238,
+   "median": 6.546,
+   "p95": 44.902,
+   "max": 44.902
+  },
+  "order details": {
+   "n": 17,
+   "min": 6.471,
+   "median": 7.954,
+   "p95": 22.796,
+   "max": 22.796
+  },
+  "order history": {
+   "n": 23,
+   "min": 2.434,
+   "median": 3.183,
+   "p95": 5.547,
+   "max": 8.426
+  },
+  "admin overview": {
+   "n": 6,
+   "min": 14.524,
+   "median": 16.524,
+   "p95": 17.78,
+   "max": 17.78
+  },
+  "merchant sales dashboard": {
+   "n": 23,
+   "min": 5.163,
+   "median": 16.456,
+   "p95": 197.433,
+   "max": 200.976
+  },
+  "admin analytics page": {
+   "n": 11,
+   "min": 598.203,
+   "median": 1428.889,
+   "p95": 2688.065,
+   "max": 2688.065
+  },
+  "admin audit log": {
+   "n": 6,
+   "min": 21.556,
+   "median": 22.955,
+   "p95": 25.995,
+   "max": 25.995
+  }
+ },
+ "ranking": [
+  {
+   "rank": 1,
+   "totalMs": 15803.8,
+   "sharePct": 28.6,
+   "calls": 46,
+   "avgMs": 343.562,
+   "maxMs": 388.079,
+   "rowsExamined": 1972,
+   "rowsSent": 756,
+   "examinedPerCall": 42.9,
+   "sentPerCall": 16.4,
+   "noIndexCalls": 46,
+   "sortRows": 143470,
+   "tmpTables": 46,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "sampleParams": [
+    "%Organic%",
+    "%Organic%",
+    21
+   ],
+   "rowsReadBySample": 99638
+  },
+  {
+   "rank": 2,
+   "totalMs": 7402.4,
+   "sharePct": 13.4,
+   "calls": 11,
+   "avgMs": 672.947,
+   "maxMs": 1355.468,
+   "rowsExamined": 10632022,
+   "rowsSent": 77,
+   "examinedPerCall": 966547.5,
+   "sentPerCall": 7,
+   "noIndexCalls": 4,
+   "sortRows": 77,
+   "tmpTables": 11,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT event_type AS eventType, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY event_type\n       ORDER BY event_type",
+   "sampleParams": [
+    "2026-09-30",
+    "2026-12-28"
+   ],
+   "rowsReadBySample": 3114319
+  },
+  {
+   "rank": 3,
+   "totalMs": 7061.7,
+   "sharePct": 12.8,
+   "calls": 57,
+   "avgMs": 123.89,
+   "maxMs": 136.348,
+   "rowsExamined": 3078,
+   "rowsSent": 1197,
+   "examinedPerCall": 54,
+   "sentPerCall": 21,
+   "noIndexCalls": 57,
+   "sortRows": 5394537,
+   "tmpTables": 57,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "sampleParams": [
+    21
+   ],
+   "rowsReadBySample": 99639
+  },
+  {
+   "rank": 4,
+   "totalMs": 6254.5,
+   "sharePct": 11.3,
+   "calls": 36,
+   "avgMs": 173.737,
+   "maxMs": 303.532,
+   "rowsExamined": 22022,
+   "rowsSent": 22,
+   "examinedPerCall": 611.7,
+   "sentPerCall": 0.6,
+   "noIndexCalls": 36,
+   "sortRows": 0,
+   "tmpTables": 36,
+   "tmpDiskTables": 0,
+   "errors": 14,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "sampleParams": [
+    "%Wallet 77%",
+    "%Wallet 77%"
+   ],
+   "rowsReadBySample": 95381
+  },
+  {
+   "rank": 5,
+   "totalMs": 5850.3,
+   "sharePct": 10.6,
+   "calls": 17,
+   "avgMs": 344.135,
+   "maxMs": 374.431,
+   "rowsExamined": 984,
+   "rowsSent": 357,
+   "examinedPerCall": 57.9,
+   "sentPerCall": 21,
+   "noIndexCalls": 17,
+   "sortRows": 849,
+   "tmpTables": 17,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) ORDER BY p.price ASC, p.id ASC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, CAST(page.price AS CHAR) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.price ASC, page.id ASC",
+   "sampleParams": [
+    "USD",
+    "35.00",
+    "85.00",
+    21
+   ],
+   "rowsReadBySample": 104250
+  },
+  {
+   "rank": 6,
+   "totalMs": 3109.9,
+   "sharePct": 5.6,
+   "calls": 11,
+   "avgMs": 282.721,
+   "maxMs": 788.364,
+   "rowsExamined": 3084920,
+   "rowsSent": 455,
+   "examinedPerCall": 280447.3,
+   "sentPerCall": 41.4,
+   "noIndexCalls": 0,
+   "sortRows": 455,
+   "tmpTables": 11,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY eventDate\n       ORDER BY eventDate ASC",
+   "sampleParams": [
+    "2026-09-30",
+    "2026-12-28"
+   ],
+   "rowsReadBySample": 1227414
+  },
+  {
+   "rank": 7,
+   "totalMs": 2839.4,
+   "sharePct": 5.1,
+   "calls": 11,
+   "avgMs": 258.127,
+   "maxMs": 315.281,
+   "rowsExamined": 4400392,
+   "rowsSent": 22,
+   "examinedPerCall": 400035.6,
+   "sentPerCall": 2,
+   "noIndexCalls": 11,
+   "sortRows": 22,
+   "tmpTables": 11,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales\n       FROM orders\n       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY currency\n       ORDER BY currency",
+   "sampleParams": [
+    "cancelled",
+    "2026-09-30",
+    "2026-12-28"
+   ],
+   "rowsReadBySample": 490182
+  },
+  {
+   "rank": 8,
+   "totalMs": 2244.8,
+   "sharePct": 4.1,
+   "calls": 11,
+   "avgMs": 204.069,
+   "maxMs": 269.233,
+   "rowsExamined": 4400419,
+   "rowsSent": 61,
+   "examinedPerCall": 400038.1,
+   "sentPerCall": 5.5,
+   "noIndexCalls": 11,
+   "sortRows": 61,
+   "tmpTables": 11,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT status, COUNT(*) AS count\n       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY status\n       ORDER BY status",
+   "sampleParams": [
+    "2026-09-30",
+    "2026-12-28"
+   ],
+   "rowsReadBySample": 498197
+  },
+  {
+   "rank": 9,
+   "totalMs": 936.2,
+   "sharePct": 1.7,
+   "calls": 17,
+   "avgMs": 55.072,
+   "maxMs": 66.527,
+   "rowsExamined": 17017,
+   "rowsSent": 17,
+   "examinedPerCall": 1001,
+   "sentPerCall": 1,
+   "noIndexCalls": 17,
+   "sortRows": 0,
+   "tmpTables": 17,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) LIMIT 1001) matches",
+   "sampleParams": [
+    "USD",
+    "35.00",
+    "85.00"
+   ],
+   "rowsReadBySample": 20790
+  },
+  {
+   "rank": 10,
+   "totalMs": 755.4,
+   "sharePct": 1.4,
+   "calls": 482,
+   "avgMs": 1.567,
+   "maxMs": 9.238,
+   "rowsExamined": 0,
+   "rowsSent": 0,
+   "examinedPerCall": 0,
+   "sentPerCall": 0,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "INSERT INTO events (tenant_id,store_id,event_type,metadata) VALUES (?,?,?,?)",
+   "sampleParams": [
+    null,
+    null,
+    "page_view",
+    null
+   ]
+  },
+  {
+   "rank": 11,
+   "totalMs": 411.5,
+   "sharePct": 0.7,
+   "calls": 23,
+   "avgMs": 17.891,
+   "maxMs": 113.774,
+   "rowsExamined": 84206,
+   "rowsSent": 224,
+   "examinedPerCall": 3661.1,
+   "sentPerCall": 9.7,
+   "noIndexCalls": 0,
+   "sortRows": 224,
+   "tmpTables": 23,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT CAST(i.product_id AS CHAR) AS productId, p.name, i.currency,\n        SUM(i.quantity) AS units, CAST(SUM(i.line_total) AS CHAR) AS grossSales\n        FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id\n        JOIN products p ON p.tenant_id=i.tenant_id AND p.store_id=i.store_id AND p.id=i.product_id\n        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'\n        GROUP BY i.product_id,p.name,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10",
+   "sampleParams": [
+    "1",
+    "1",
+    "2026-11-29",
+    "2026-12-28"
+   ],
+   "rowsReadBySample": 44531
+  },
+  {
+   "rank": 12,
+   "totalMs": 403,
+   "sharePct": 0.7,
+   "calls": 6,
+   "avgMs": 67.174,
+   "maxMs": 70.84,
+   "rowsExamined": 301212,
+   "rowsSent": 66,
+   "examinedPerCall": 50202,
+   "sentPerCall": 11,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT u.id, u.full_name AS fullName, u.email, u.platform_role AS platformRole, u.status, u.created_at AS createdAt FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?) ORDER BY u.id DESC LIMIT ? OFFSET ?",
+   "sampleParams": [
+    "%user 4321%",
+    "%user 4321%",
+    20,
+    0
+   ],
+   "rowsReadBySample": 50204
+  },
+  {
+   "rank": 13,
+   "totalMs": 255.6,
+   "sharePct": 0.5,
+   "calls": 6,
+   "avgMs": 42.6,
+   "maxMs": 49.362,
+   "rowsExamined": 301212,
+   "rowsSent": 6,
+   "examinedPerCall": 50202,
+   "sentPerCall": 1,
+   "noIndexCalls": 6,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)",
+   "sampleParams": [
+    "%user 4321%",
+    "%user 4321%"
+   ],
+   "rowsReadBySample": 50205
+  },
+  {
+   "rank": 14,
+   "totalMs": 209.9,
+   "sharePct": 0.4,
+   "calls": 57,
+   "avgMs": 3.683,
+   "maxMs": 12.33,
+   "rowsExamined": 3134,
+   "rowsSent": 1197,
+   "examinedPerCall": 55,
+   "sentPerCall": 21,
+   "noIndexCalls": 57,
+   "sortRows": 33623,
+   "tmpTables": 57,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name\n  FROM stores s JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' WHERE s.slug = ? AND s.status = 'active'), page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM eligible_store s JOIN products p ON p.tenant_id = s.tenant_id AND p.store_id = s.id LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM eligible_store LEFT JOIN page ON TRUE ORDER BY page.created_at DESC, page.id DESC",
+   "sampleParams": [
+    "lab-store-1",
+    21
+   ],
+   "rowsReadBySample": 2818
+  },
+  {
+   "rank": 15,
+   "totalMs": 147.7,
+   "sharePct": 0.3,
+   "calls": 11,
+   "avgMs": 13.428,
+   "maxMs": 20.299,
+   "rowsExamined": 550000,
+   "rowsSent": 11,
+   "examinedPerCall": 50000,
+   "sentPerCall": 1,
+   "noIndexCalls": 11,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+   "sampleParams": [
+    "2026-12-22",
+    "2026-12-28"
+   ]
+  },
+  {
+   "rank": 16,
+   "totalMs": 138.4,
+   "sharePct": 0.3,
+   "calls": 17,
+   "avgMs": 8.141,
+   "maxMs": 38.06,
+   "rowsExamined": 25589,
+   "rowsSent": 357,
+   "examinedPerCall": 1505.2,
+   "sentPerCall": 21,
+   "noIndexCalls": 0,
+   "sortRows": 3513,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, CAST(p.category_id AS CHAR) AS categoryId,\n  p.sku, p.name, p.description, CAST(p.price AS CHAR) AS price, p.currency, p.active, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity, s.status AS storeStatus, (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = p.tenant_id AND m.store_id = p.store_id AND m.product_id = p.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n       FROM tenant_memberships m\n       JOIN tenants t ON t.id = m.tenant_id AND t.status = 'active'\n       JOIN users u ON u.id = m.user_id AND u.status = 'active'\n       LEFT JOIN stores s ON s.tenant_id = m.tenant_id AND s.id = ?\n       LEFT JOIN products p ON p.tenant_id = s.tenant_id AND p.store_id = s.id\n         \n       LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n       WHERE m.tenant_id = ? AND m.user_id = ?\n       ORDER BY p.id LIMIT ?",
+   "sampleParams": [
+    "1",
+    "1",
+    "50001",
+    21
+   ]
+  },
+  {
+   "rank": 17,
+   "totalMs": 112.8,
+   "sharePct": 0.2,
+   "calls": 6,
+   "avgMs": 18.807,
+   "maxMs": 21.08,
+   "rowsExamined": 0,
+   "rowsSent": 6,
+   "examinedPerCall": 0,
+   "sentPerCall": 1,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT COUNT(*) AS total FROM audit_logs a WHERE 1=1",
+   "sampleParams": []
+  },
+  {
+   "rank": 18,
+   "totalMs": 112.7,
+   "sharePct": 0.2,
+   "calls": 23,
+   "avgMs": 4.902,
+   "maxMs": 28.31,
+   "rowsExamined": 18159,
+   "rowsSent": 23,
+   "examinedPerCall": 789.5,
+   "sentPerCall": 1,
+   "noIndexCalls": 0,
+   "sortRows": 23,
+   "tmpTables": 23,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT o.currency, COUNT(*) AS orders,\n        SUM(o.status='cancelled') AS cancelledOrders,\n        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,\n        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,\n        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency",
+   "sampleParams": [
+    "1",
+    "1",
+    "2026-11-29",
+    "2026-12-28"
+   ]
+  },
+  {
+   "rank": 19,
+   "totalMs": 95,
+   "sharePct": 0.2,
+   "calls": 23,
+   "avgMs": 4.131,
+   "maxMs": 27.366,
+   "rowsExamined": 18924,
+   "rowsSent": 788,
+   "examinedPerCall": 822.8,
+   "sentPerCall": 34.3,
+   "noIndexCalls": 0,
+   "sortRows": 788,
+   "tmpTables": 23,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,\n        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency",
+   "sampleParams": [
+    "1",
+    "1",
+    "2026-11-29",
+    "2026-12-28"
+   ]
+  },
+  {
+   "rank": 20,
+   "totalMs": 89.3,
+   "sharePct": 0.2,
+   "calls": 17,
+   "avgMs": 5.251,
+   "maxMs": 23.969,
+   "rowsExamined": 23189,
+   "rowsSent": 171,
+   "examinedPerCall": 1364.1,
+   "sentPerCall": 10.1,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT \n  CAST(o.id AS CHAR) AS id,\n  CAST(o.tenant_id AS CHAR) AS tenantId,\n  CAST(o.store_id AS CHAR) AS storeId,\n  o.checkout_reference AS checkoutReference,\n  o.status,\n  o.payment_status AS paymentStatus,\n  o.currency,\n  CAST(o.subtotal AS CHAR) AS subtotal,\n  CAST(o.shipping_amount AS CHAR) AS shippingAmount,\n  CAST(o.total_amount AS CHAR) AS total,\n  o.shipping_name AS shippingName,\n  o.shipping_address AS shippingAddress,\n  o.placed_at AS placedAt,\n  o.updated_at AS updatedAt,\n  s.name AS storeName\n\n     FROM orders o\n     JOIN stores s\n       ON s.tenant_id = o.tenant_id\n       AND s.id = o.store_id\n     WHERE o.tenant_id = CAST(? AS UNSIGNED)\n             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?\n     ORDER BY o.id DESC\n     LIMIT ?",
+   "sampleParams": [
+    "5",
+    "5",
+    "processing",
+    21
+   ]
+  },
+  {
+   "rank": 21,
+   "totalMs": 87.3,
+   "sharePct": 0.2,
+   "calls": 29,
+   "avgMs": 3.01,
+   "maxMs": 4.968,
+   "rowsExamined": 57420,
+   "rowsSent": 29,
+   "examinedPerCall": 1980,
+   "sentPerCall": 1,
+   "noIndexCalls": 29,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status = 'active' AND t.status = 'active' AND (s.name LIKE ? OR s.description LIKE ?)",
+   "sampleParams": [
+    "%%",
+    "%%"
+   ]
+  },
+  {
+   "rank": 22,
+   "totalMs": 84.8,
+   "sharePct": 0.2,
+   "calls": 92,
+   "avgMs": 0.922,
+   "maxMs": 9.612,
+   "rowsExamined": 0,
+   "rowsSent": 0,
+   "examinedPerCall": 0,
+   "sentPerCall": 0,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "INSERT INTO customers (user_id)\n       VALUES (CAST(? AS UNSIGNED))\n       ON DUPLICATE KEY UPDATE user_id = user_id",
+   "sampleParams": [
+    "274"
+   ]
+  },
+  {
+   "rank": 23,
+   "totalMs": 78.7,
+   "sharePct": 0.1,
+   "calls": 57,
+   "avgMs": 1.381,
+   "maxMs": 3.752,
+   "rowsExamined": 57057,
+   "rowsSent": 57,
+   "examinedPerCall": 1001,
+   "sentPerCall": 1,
+   "noIndexCalls": 57,
+   "sortRows": 0,
+   "tmpTables": 57,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 LIMIT 1001) matches",
+   "sampleParams": []
+  },
+  {
+   "rank": 24,
+   "totalMs": 78.1,
+   "sharePct": 0.1,
+   "calls": 23,
+   "avgMs": 3.397,
+   "maxMs": 23.056,
+   "rowsExamined": 18250,
+   "rowsSent": 114,
+   "examinedPerCall": 793.5,
+   "sentPerCall": 5,
+   "noIndexCalls": 0,
+   "sortRows": 114,
+   "tmpTables": 23,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT o.status, COUNT(*) AS count FROM orders o\n        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status",
+   "sampleParams": [
+    "1",
+    "1",
+    "2026-11-29",
+    "2026-12-28"
+   ]
+  },
+  {
+   "rank": 25,
+   "totalMs": 67.1,
+   "sharePct": 0.1,
+   "calls": 29,
+   "avgMs": 2.313,
+   "maxMs": 4.125,
+   "rowsExamined": 32204,
+   "rowsSent": 348,
+   "examinedPerCall": 1110.5,
+   "sentPerCall": 12,
+   "noIndexCalls": 29,
+   "sortRows": 28420,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt , s.store_category_id AS categoryId, sc.name AS category, sc.slug AS categorySlug FROM stores s JOIN tenants t ON t.id=s.tenant_id LEFT JOIN store_categories sc ON sc.id=s.store_category_id WHERE s.status = 'active' AND t.status = 'active' AND (s.name LIKE ? OR s.description LIKE ?) ORDER BY s.name ASC, s.id ASC LIMIT ? OFFSET ?",
+   "sampleParams": [
+    "%%",
+    "%%",
+    12,
+    36
+   ]
+  },
+  {
+   "rank": 26,
+   "totalMs": 64.2,
+   "sharePct": 0.1,
+   "calls": 6,
+   "avgMs": 10.695,
+   "maxMs": 12.01,
+   "rowsExamined": 10806,
+   "rowsSent": 6,
+   "examinedPerCall": 1801,
+   "sentPerCall": 1,
+   "noIndexCalls": 6,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT (SELECT COUNT(*) FROM tenants) AS tenants, (SELECT COUNT(*) FROM tenants WHERE status='active') AS activeTenants, (SELECT COUNT(*) FROM tenants WHERE status='suspended') AS suspendedTenants, (SELECT COUNT(*) FROM stores) AS stores, (SELECT COUNT(*) FROM stores WHERE status='active') AS activeStores, (SELECT COUNT(*) FROM stores WHERE status='suspended') AS suspendedStores, (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM tenant_memberships) AS memberships, (SELECT COUNT(*) FROM tenant_memberships WHERE role='owner') AS owners, (SELECT COUNT(*) FROM tenant_memberships WHERE role='seller') AS sellers",
+   "sampleParams": []
+  },
+  {
+   "rank": 27,
+   "totalMs": 49.2,
+   "sharePct": 0.1,
+   "calls": 57,
+   "avgMs": 0.864,
+   "maxMs": 3.359,
+   "rowsExamined": 21364,
+   "rowsSent": 57,
+   "examinedPerCall": 374.8,
+   "sentPerCall": 1,
+   "noIndexCalls": 57,
+   "sortRows": 0,
+   "tmpTables": 57,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND s.slug = ? LIMIT 1001) matches",
+   "sampleParams": [
+    "lab-store-805"
+   ]
+  },
+  {
+   "rank": 28,
+   "totalMs": 43.7,
+   "sharePct": 0.1,
+   "calls": 372,
+   "avgMs": 0.117,
+   "maxMs": 1.066,
+   "rowsExamined": 372,
+   "rowsSent": 372,
+   "examinedPerCall": 1,
+   "sentPerCall": 1,
+   "noIndexCalls": 0,
+   "sortRows": 0,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT id, full_name AS fullName, email,\n              platform_role AS platformRole, status\n       FROM users WHERE id = ?",
+   "sampleParams": [
+    "694"
+   ]
+  },
+  {
+   "rank": 29,
+   "totalMs": 41.9,
+   "sharePct": 0.1,
+   "calls": 11,
+   "avgMs": 3.809,
+   "maxMs": 14.067,
+   "rowsExamined": 14943,
+   "rowsSent": 75,
+   "examinedPerCall": 1358.5,
+   "sentPerCall": 6.8,
+   "noIndexCalls": 0,
+   "sortRows": 130,
+   "tmpTables": 0,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantity_on_hand AS quantityOnHand, i.reserved_quantity AS reservedQuantity, s.status AS storeStatus, (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = p.tenant_id AND m.store_id = p.store_id AND m.product_id = p.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n       \n  FROM tenant_memberships m\n  JOIN tenants t ON t.id = m.tenant_id AND t.status = 'active'\n  JOIN users u ON u.id = m.user_id AND u.status = 'active'\n  LEFT JOIN stores s ON s.tenant_id = m.tenant_id AND s.id = ?\n       LEFT JOIN (products p LEFT JOIN inventory i\n         ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id)\n         ON p.tenant_id = s.tenant_id AND p.store_id = s.id\n         AND (i.quantity_on_hand - i.reserved_quantity) BETWEEN 1 AND 10\n       WHERE m.tenant_id = ? AND m.user_id = ?\n       ORDER BY p.id ASC LIMIT ?",
+   "sampleParams": [
+    "1",
+    "1",
+    "50001",
+    21
+   ]
+  },
+  {
+   "rank": 30,
+   "totalMs": 41.8,
+   "sharePct": 0.1,
+   "calls": 29,
+   "avgMs": 1.442,
+   "maxMs": 9.009,
+   "rowsExamined": 348,
+   "rowsSent": 174,
+   "examinedPerCall": 12,
+   "sentPerCall": 6,
+   "noIndexCalls": 29,
+   "sortRows": 348,
+   "tmpTables": 29,
+   "tmpDiskTables": 0,
+   "errors": 0,
+   "sql": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name\n  FROM stores s JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' WHERE s.slug = ? AND s.status = 'active'), page AS (\n    SELECT c.id, c.name, c.slug FROM eligible_store s JOIN categories c\n      ON c.tenant_id = s.tenant_id AND c.store_id = s.id\n    WHERE EXISTS (SELECT 1 FROM products p WHERE p.tenant_id = s.tenant_id AND p.store_id = s.id\n    AND p.category_id = c.id AND p.active = 1) ORDER BY c.name ASC, c.id ASC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, page.slug, page.name AS sortValue\n  FROM eligible_store LEFT JOIN page ON TRUE ORDER BY page.name ASC, page.id ASC",
+   "sampleParams": [
+    "lab-store-153",
+    21
+   ]
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:10:00.256Z",
+  "cpuCheckMs": {
+   "start": 72,
+   "end": 46.3
+  }
+ }
+}

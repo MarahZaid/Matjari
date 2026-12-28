@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { imageKey, primaryImageColumn, productImage } from './product-image.js';
+import { searchCandidates } from './search-words.js';
 import { readRelevanceCursor, relevancePage, SearchUnavailable } from './search/relevance.js';
 
 const productSorts = new Map([
@@ -8,7 +9,7 @@ const productSorts = new Map([
   ['price-asc', ['price', 'ASC', 'DECIMAL(13,2)']],
   ['price-desc', ['price', 'DESC', 'DECIMAL(13,2)']],
 ]);
-const countLimit = 1000, countTime = 300;
+const countLimit = 1000, countTime = 300, searchTime = 100;
 const productKeys = new Set(['q', 'categoryId', 'storeCategoryId', 'availability', 'currency', 'minPrice', 'maxPrice', 'sort']);
 const availability = `CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'
   WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END`;
@@ -206,30 +207,50 @@ async function countProducts(db, slug, options) {
   }
 }
 
-function productsPage(slug, options) {
+// The second attempt of a search reads the products proposed by the word index, or all of them once in storage order.
+const retryFrom = found => productFrom.replace('FROM products p', () => found ? `FROM ${found.sql} JOIN products p ON p.id = found.id` : 'FROM products p FORCE INDEX (PRIMARY)');
+
+// A second attempt visits every match anyway, so its first page also reads enough rows to know the total.
+function productsPage(slug, options, { retry = false, found = null } = {}) {
   const { q, order, limit } = options;
   const scoped = slug !== null;
   const filters = ['p.active = 1'];
-  const params = scoped ? [slug] : [];
+  const params = scoped ? [slug] : found ? [...found.params] : [];
   textFilter(q, filters, params);
   productFilters(options, filters, params);
   keyset('p', options, filters, params);
-  params.push(limit + 1);
+  params.push(retry && !options.after ? countLimit + 1 : limit + 1);
 
-  const source = scoped ? `FROM eligible_store s JOIN products p ON ${productScope}` : productFrom;
+  const source = scoped ? `FROM eligible_store s JOIN products p ON ${productScope}`
+    : retry ? retryFrom(found) : productFrom;
   const sortValue = order[0] === 'created_at'
     ? "LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23)"
     : order[0] === 'price' ? 'CAST(page.price AS CHAR)' : 'page.name';
+  // Across all stores, read products in index order and join the few rows that are kept. Without the
+  // hint MySQL joins every active product to its store, category and stock before sorting them.
   return [`WITH ${scoped ? `eligible_store AS (${storeAnchor}), ` : ''}page AS (
-    SELECT ${productFields}, p.created_at
+    SELECT ${scoped ? '' : `/*+ JOIN_PREFIX(${found ? 'found, ' : ''}p) */ `}${productFields}, p.created_at
     ${source} ${categoryJoin} ${inventoryJoin}
     WHERE ${filters.join(' AND ')} ORDER BY ${orderBy('p', order)} LIMIT ?
   )
-  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
+  SELECT ${q && !scoped && !retry ? `/*+ MAX_EXECUTION_TIME(${searchTime}) */ ` : ''}CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
     page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
     page.availability, ${sortValue} AS sortValue,
     ${primaryImageColumn('page')}
   FROM ${scoped ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'} ORDER BY ${orderBy('page', order)}`, params];
+}
+
+// A word found in many products fills the page from the newest few. A rare word would make index order visit
+// every product, so after a short limit the word index proposes the products to check, or the table is read once.
+async function readProducts(db, slug, options) {
+  try {
+    return { rows: (await db.execute(...productsPage(slug, options)))[0] };
+  } catch (error) {
+    if (error.code !== 'ER_QUERY_TIMEOUT' || !options.q || slug !== null) throw error;
+    const found = await searchCandidates(db, options.q);
+    const [rows] = await db.execute(...productsPage(slug, options, { retry: true, found }));
+    return { rows, counted: true };
+  }
 }
 
 function categoriesPage(slug, options) {
@@ -287,8 +308,7 @@ function pageResponse(db, categories = false, engine = null, event = null) {
         throw error;
       }
     }
-    const [sql, params] = categories ? categoriesPage(slug, options) : productsPage(slug, options);
-    const [rows] = await db.execute(sql, params);
+    const { rows, counted } = categories ? { rows: (await db.execute(...categoriesPage(slug, options)))[0] } : await readProducts(db, slug, options);
     if (slug !== null && !rows.length) return res.status(404).json({ error: 'Store not found' });
     const page = rows[0]?.id === null ? [] : rows.slice(0, options.limit);
     const last = page.at(-1);
@@ -297,7 +317,8 @@ function pageResponse(db, categories = false, engine = null, event = null) {
     if (categories) return res.json({ categories: page.map(({ id, name, slug }) => ({ id, name, slug })), nextCursor });
     await logPage();
     // Later pages keep the total of the first one.
-    const total = options.after ? undefined : nextCursor ? await countProducts(db, slug, options) : page.length;
+    const total = options.after ? undefined : !nextCursor ? page.length
+      : !counted ? await countProducts(db, slug, options) : rows.length <= countLimit ? rows.length : undefined;
     res.json({ products: page.map(row => card(row)), nextCursor, ...(total !== undefined && { total }) });
   };
 }

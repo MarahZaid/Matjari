@@ -1,0 +1,199 @@
+{
+ "settings": {
+  "version": "8.4.13",
+  "isolation": "REPEATABLE-READ",
+  "flushAtCommit": "1",
+  "syncBinlog": "1",
+  "binlog": "1",
+  "doublewrite": "ON",
+  "deadlockDetect": "1",
+  "lockWaitTimeout": "50",
+  "rollbackOnTimeout": "0",
+  "autocommit": "1"
+ },
+ "passed": 15,
+ "failed": 0,
+ "results": [
+  {
+   "name": "Atomicity: \"checkout across two stores\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 635,
+   "evidence": {
+    "failurePointsTested": 39,
+    "writes": 20,
+    "thenSucceeded": 201
+   }
+  },
+  {
+   "name": "Atomicity: \"customer cancels an order\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 196,
+   "evidence": {
+    "failurePointsTested": 19,
+    "writes": 8,
+    "thenSucceeded": 200
+   }
+  },
+  {
+   "name": "Atomicity: \"merchant delivers an order (cash collected)\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 105,
+   "evidence": {
+    "failurePointsTested": 10,
+    "writes": 3,
+    "thenSucceeded": 200
+   }
+  },
+  {
+   "name": "Atomicity: \"merchant adjusts stock\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 94,
+   "evidence": {
+    "failurePointsTested": 13,
+    "writes": 4,
+    "thenSucceeded": 201
+   }
+  },
+  {
+   "name": "Atomicity: \"merchant creates a product with stock\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 79,
+   "evidence": {
+    "failurePointsTested": 10,
+    "writes": 4,
+    "thenSucceeded": 201
+   }
+  },
+  {
+   "name": "Atomicity: \"customer adds to cart\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 131,
+   "evidence": {
+    "failurePointsTested": 16,
+    "writes": 5,
+    "thenSucceeded": 201
+   }
+  },
+  {
+   "name": "Atomicity: \"new merchant onboarding\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 86,
+   "evidence": {
+    "failurePointsTested": 12,
+    "writes": 6,
+    "thenSucceeded": 201
+   }
+  },
+  {
+   "name": "Atomicity: \"admin suspends a store\" leaves no trace when it fails at any statement or at COMMIT",
+   "passed": true,
+   "ms": 39,
+   "evidence": {
+    "failurePointsTested": 7,
+    "writes": 2,
+    "thenSucceeded": 200
+   }
+  },
+  {
+   "name": "Lost reply: COMMIT succeeds but the client gets an error; the same key returns the same order",
+   "passed": true,
+   "ms": 22,
+   "evidence": {
+    "firstReply": 500,
+    "retryReply": 200,
+    "ordersCreated": 2,
+    "unitsDeducted": 2
+   }
+  },
+  {
+   "name": "Connection killed in the middle of checkout: rolled back, and the retry succeeds",
+   "passed": true,
+   "ms": 259,
+   "evidence": {
+    "killedReply": 500,
+    "tablesUnchanged": true,
+    "retryReply": 201
+   }
+  },
+  {
+   "name": "Consistency: MySQL itself rejects overselling, foreign rows and wrong values",
+   "passed": true,
+   "ms": 5,
+   "evidence": {
+    "stock below reserved": "3819 ER_CHECK_CONSTRAINT_VIOLATED",
+    "negative stock": "1690 ER_DATA_OUT_OF_RANGE",
+    "product of another store in an order": "1452 ER_NO_REFERENCED_ROW_2",
+    "store of another tenant": "1452 ER_NO_REFERENCED_ROW_2",
+    "zero movement": "3819 ER_CHECK_CONSTRAINT_VIOLATED"
+   }
+  },
+  {
+   "name": "Anomaly 1, lost update: REPEATABLE READ loses a sale; a guarded UPDATE does not",
+   "passed": true,
+   "ms": 25,
+   "evidence": {
+    "start": 100,
+    "sold": "3 + 2",
+    "unsafeFinal": 98,
+    "guardedFinal": 95,
+    "correct": 95
+   }
+  },
+  {
+   "name": "Anomaly 2, non-repeatable read: READ COMMITTED changes its answer; REPEATABLE READ does not",
+   "passed": true,
+   "ms": 20,
+   "evidence": {
+    "READ COMMITTED": [
+     100,
+     90
+    ],
+    "REPEATABLE READ": [
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "name": "Real sales dashboard: an order placed between its queries splits the report under READ COMMITTED, not under REPEATABLE READ",
+   "passed": true,
+   "ms": 45,
+   "evidence": {
+    "READ COMMITTED": {
+     "totals": 0,
+     "byStatus": 1,
+     "daily": 1
+    },
+    "REPEATABLE READ": {
+     "totals": 1,
+     "byStatus": 1,
+     "daily": 1
+    }
+   }
+  },
+  {
+   "name": "All business invariants hold after every scenario above",
+   "passed": true,
+   "ms": 3,
+   "evidence": {
+    "stock never below reserved": 0,
+    "stock equals the sum of its movements": 0,
+    "order total equals its lines": 0,
+    "exactly one matching payment per order": 0,
+    "order and payment states agree": 0,
+    "sold units equal sale movements": 0,
+    "cancelled orders returned stock exactly once": 0,
+    "exactly one purchase event per order": 0,
+    "every order belongs to a saved receipt": 0,
+    "every item stays inside its own tenant and store": 0
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T16:05:50.216Z",
+  "cpuCheckMs": {
+   "start": 79.9,
+   "end": 48.5
+  }
+ }
+}

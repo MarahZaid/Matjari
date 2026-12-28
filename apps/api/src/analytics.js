@@ -1,3 +1,6 @@
+import { dailyEventTotals, sealedThrough } from './event-rollup.js';
+import { withTransaction } from './transaction.js';
+
 function validDate(value) {
   if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
@@ -32,6 +35,17 @@ function validateDateRange(req, res, next) {
 const dayMs = 86_400_000;
 const calendarDate = ms => new Date(ms).toISOString().slice(0, 10);
 
+// Finished days come from the daily totals, if there are any. Reading them again in one transaction gives a single
+// snapshot, so that a refresh or rebuild cannot change them in between. Otherwise every event is counted.
+async function readEvents(db, from, summed, counted) {
+  const usable = sealed => sealed && (from === undefined || from <= sealed);
+  if (!usable(await sealedThrough(db))) return (await db.execute(...counted))[0];
+  return withTransaction(db, async conn => {
+    const sealed = await sealedThrough(conn);
+    return (await conn.execute(...(usable(sealed) ? summed(sealed) : counted)))[0];
+  });
+}
+
 export function registerAnalytics(app, db, auth, admin) {
   app.get('/api/admin/analytics/trends', auth, admin, validateDateRange, async (req, res) => {
     // Use UTC for calendar arithmetic only. The MySQL DATETIME timezone convention
@@ -46,13 +60,19 @@ export function registerAnalytics(app, db, auth, admin) {
     }
 
     const events = dateFilter('event_time', from, to);
-    const [rows] = await db.execute(
-      `SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count
-       FROM events WHERE ${events.sql}
-       GROUP BY eventDate
-       ORDER BY eventDate ASC`,
+    const rows = await readEvents(db, from, sealed => {
+      const totals = dailyEventTotals(sealed, from, to);
+      return [`SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (${totals.sql}) daily
+        GROUP BY day ORDER BY day ASC`, totals.params];
+    }, [
+      // Group by the DATE value and format the few results; formatting every event first was slower.
+      `SELECT CAST(day AS CHAR) AS eventDate, count FROM (
+         SELECT DATE(event_time) AS day, COUNT(*) AS count
+         FROM events WHERE ${events.sql}
+         GROUP BY day) daily
+       ORDER BY day ASC`,
       events.params
-    );
+    ]);
     const counts = new Map(rows.map(row => [row.eventDate, Number(row.count)]));
     const dailyEvents = Array.from({ length: days }, (_, index) => {
       const date = calendarDate(start + index * dayMs);
@@ -65,14 +85,17 @@ export function registerAnalytics(app, db, auth, admin) {
   app.get('/api/admin/analytics/events', auth, admin, validateDateRange, async (req, res) => {
     const { from, to } = req.query;
     const events = dateFilter('event_time', from, to);
-    // Large-dataset performance is unverified. Benchmark filtered and full ranges with EXPLAIN ANALYZE.
-    const [rows] = await db.execute(
+    const rows = await readEvents(db, from, sealed => {
+      const totals = dailyEventTotals(sealed, from, to);
+      return [`SELECT event_type AS eventType, SUM(n) AS count FROM (${totals.sql}) daily
+        GROUP BY event_type ORDER BY event_type`, totals.params];
+    }, [
       `SELECT event_type AS eventType, COUNT(*) AS count
        FROM events${events.sql ? ' WHERE ' + events.sql : ''}
        GROUP BY event_type
        ORDER BY event_type`,
       events.params
-    );
+    ]);
     const eventsByType = rows.map(row => ({ eventType: row.eventType, count: Number(row.count) }));
     res.json({
       totalEvents: eventsByType.reduce((total, row) => total + row.count, 0),

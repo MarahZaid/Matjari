@@ -484,7 +484,8 @@ export function registerCart(app, db, auth, redis = null) {
                         quantity: nextQuantity
                     }
                 };
-            }
+            },
+            { isolation: 'READ COMMITTED' }
         );
 
         if (outcome.error) {
@@ -544,7 +545,8 @@ export function registerCart(app, db, auth, redis = null) {
                 }
 
                 return { deleted: true };
-            }
+            },
+            { isolation: 'READ COMMITTED' }
         );
 
         if (outcome.error) {

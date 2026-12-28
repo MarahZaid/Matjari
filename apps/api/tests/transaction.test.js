@@ -25,3 +25,12 @@ test('deadlock retries are bounded and exhausted errors propagate', async () => 
   await assert.rejects(withTransaction(db, async () => { attempts++; throw Object.assign(new Error('deadlock'), { errno: 1213 }); }), /deadlock/);
   assert.equal(attempts, 3); assert.equal(rollbacks, 3);
 });
+test('READ COMMITTED is set before every attempt begins, and other levels are refused', async () => {
+  const events = []; let attempts = 0;
+  const db = { async getConnection() { return { async query(sql) { events.push(sql); }, async beginTransaction() { events.push('begin'); },
+    async rollback() { events.push('rollback'); }, async commit() { events.push('commit'); }, release() {} }; } };
+  await withTransaction(db, async () => { if (++attempts === 1) throw Object.assign(new Error('deadlock'), { errno: 1213 }); }, { isolation: 'READ COMMITTED' });
+  const set = 'SET TRANSACTION ISOLATION LEVEL READ COMMITTED';
+  assert.deepEqual(events, [set, 'begin', 'rollback', set, 'begin', 'commit']);
+  await assert.rejects(withTransaction(db, async () => {}, { isolation: 'READ UNCOMMITTED' }), /Unsupported isolation/);
+});

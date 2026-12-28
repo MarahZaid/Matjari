@@ -519,7 +519,8 @@ export function registerCheckout(app, db, auth, redis = null) {
                     replayed: false,
                     response
                 };
-            }
+            },
+            { isolation: 'READ COMMITTED' }
         );
 
         if (outcome.error) {

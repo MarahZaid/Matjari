@@ -30,7 +30,8 @@ async function setup(t, { execute = async()=>{throw new Error('Unexpected SQL');
 }
 function transaction(execute,query=async()=>{throw new Error('Unexpected query');}) {
   const calls=[];
-  return {calls,async execute(sql,params){return execute(sql,params);},query,
+  return {calls,async execute(sql,params){return execute(sql,params);},
+    query:sql=>sql==='SET TRANSACTION ISOLATION LEVEL READ COMMITTED'?[{}]:query(sql),
     async beginTransaction(){calls.push('begin');},async commit(){calls.push('commit');},
     async rollback(){calls.push('rollback');},release(){calls.push('release');}};
 }
@@ -55,9 +56,10 @@ test('C-01 aggregates with tenant/store/date bounds, exact decimals and authoriz
     if(sql.startsWith('SELECT id FROM stores')) {assert.deepEqual(params,['10','11']);return [store?[{id:'11'}]:[]];}
     assert.match(sql,/o.tenant_id=CAST\(\? AS UNSIGNED\) AND o.store_id=CAST\(\? AS UNSIGNED\)/);
     assert.match(sql,/o.placed_at >= \?.*o.placed_at < DATE_ADD\(\?, INTERVAL 1 DAY\)/s);
-    assert.deepEqual(params,['10','11','2026-12-01','2026-12-31']);
+    // The top products query also scopes its product names to the same tenant and store.
+    assert.deepEqual(params,['10','11','2026-12-01','2026-12-31',...(aggregate===3 ? ['10','11'] : [])]);
     if(aggregate===0) {assert.match(sql,/status <> 'cancelled'/); assert.match(sql,/payment_status='paid'/);}
-    if(aggregate===3) {assert.match(sql,/i.tenant_id=o.tenant_id AND i.store_id=o.store_id/);assert.match(sql,/LIMIT 10/);}
+    if(aggregate===3) {assert.match(sql,/i.tenant_id=o.tenant_id AND i.store_id=o.store_id/);assert.match(sql,/p.tenant_id=CAST\(\? AS UNSIGNED\) AND p.store_id=CAST\(\? AS UNSIGNED\)/);assert.match(sql,/LIMIT 10/);}
     return [data[aggregate++]];
   });
   const request=await setup(t,{conn});

@@ -1,0 +1,821 @@
+{
+ "mysql": "8.4.13",
+ "commit": "5e379d2",
+ "rowsPerWrite": 5000,
+ "onlineBuild": {
+  "no migration running": {
+   "n": 1252,
+   "min": 0.268,
+   "median": 1.785,
+   "p95": 3.802,
+   "max": 33.647
+  },
+  "018": {
+   "buildSeconds": 0,
+   "n": 6,
+   "min": 0.222,
+   "median": 1.664,
+   "p95": 6.838,
+   "max": 6.838
+  },
+  "019": {
+   "buildSeconds": 0.3,
+   "n": 81,
+   "min": 0.156,
+   "median": 1.853,
+   "p95": 3.116,
+   "max": 34.365
+  },
+  "017": {
+   "buildSeconds": 0.2,
+   "n": 42,
+   "min": 0.231,
+   "median": 1.566,
+   "p95": 6.285,
+   "max": 27.721
+  },
+  "016": {
+   "buildSeconds": 7.6,
+   "n": 1998,
+   "min": 0.123,
+   "median": 1.638,
+   "p95": 3.162,
+   "max": 69.549
+  }
+ },
+ "earlierCode": {
+  "migrations 001-011": {
+   "home": {
+    "n": 15,
+    "min": 72.419,
+    "median": 74.557,
+    "p95": 232.11,
+    "max": 232.11,
+    "cpu": {
+     "medianMHz": 3000,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   },
+   "search, common word": {
+    "n": 12,
+    "min": 242.678,
+    "median": 247.172,
+    "p95": 283.881,
+    "max": 283.881,
+    "cpu": {
+     "medianMHz": 3089,
+     "checkMs": 66.4,
+     "rejected": 0
+    }
+   },
+   "price filter": {
+    "n": 14,
+    "min": 203.666,
+    "median": 205.607,
+    "p95": 314.418,
+    "max": 314.418,
+    "cpu": {
+     "medianMHz": 3000,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   },
+   "admin events, 90 days": {
+    "n": 5,
+    "min": 726.676,
+    "median": 734.176,
+    "p95": 774.693,
+    "max": 774.693,
+    "cpu": {
+     "medianMHz": 3100,
+     "checkMs": 66.4,
+     "rejected": 1
+    }
+   }
+  },
+  "018, 019 and no 016": {
+   "home": {
+    "n": 15,
+    "min": 71.807,
+    "median": 73.086,
+    "p95": 105.819,
+    "max": 105.819,
+    "cpu": {
+     "medianMHz": 3000,
+     "checkMs": 66.4,
+     "rejected": 0
+    }
+   },
+   "search, common word": {
+    "n": 13,
+    "min": 237.331,
+    "median": 237.99,
+    "p95": 255.718,
+    "max": 255.718,
+    "cpu": {
+     "medianMHz": 3100,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   },
+   "price filter": {
+    "n": 15,
+    "min": 203.37,
+    "median": 204.49,
+    "p95": 223.16,
+    "max": 223.16,
+    "cpu": {
+     "medianMHz": 3000,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   },
+   "admin events, 90 days": {
+    "n": 5,
+    "min": 727.118,
+    "median": 736.756,
+    "p95": 758.349,
+    "max": 758.349,
+    "cpu": {
+     "medianMHz": 3100,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   }
+  },
+  "all of 016-019": {
+   "home": {
+    "n": 6,
+    "min": 483.148,
+    "median": 490.642,
+    "p95": 587.976,
+    "max": 587.976,
+    "cpu": {
+     "medianMHz": 3072,
+     "checkMs": 66.3,
+     "rejected": 0
+    }
+   },
+   "search, common word": {
+    "n": 15,
+    "min": 63.15,
+    "median": 63.939,
+    "p95": 101.774,
+    "max": 101.774,
+    "cpu": {
+     "medianMHz": 3000,
+     "checkMs": 66.4,
+     "rejected": 0
+    }
+   },
+   "price filter": {
+    "n": 15,
+    "min": 8,
+    "median": 13.462,
+    "p95": 16.538,
+    "max": 16.538,
+    "cpu": {
+     "medianMHz": null,
+     "checkMs": 66.4,
+     "rejected": 0
+    }
+   },
+   "admin events, 90 days": {
+    "n": 8,
+    "min": 383.103,
+    "median": 387.591,
+    "p95": 454.244,
+    "max": 454.244,
+    "cpu": {
+     "medianMHz": 3100,
+     "checkMs": 66.2,
+     "rejected": 0
+    }
+   }
+  }
+ },
+ "leaveOneOut": {
+  "ix_products_active_newest": {
+   "table": "products",
+   "replaced": null,
+   "sizeMB": 2.5,
+   "replacedMB": 0,
+   "effects": {
+    "home": {
+     "withoutMs": {
+      "n": 14,
+      "min": 218.66,
+      "median": 219.664,
+      "p95": 254.62,
+      "max": 254.62,
+      "cpu": {
+       "medianMHz": 2900,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 2.331,
+      "median": 2.656,
+      "p95": 8.654,
+      "max": 8.654,
+      "cpu": {
+       "medianMHz": null,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     }
+    },
+    "search, common word": {
+     "withoutMs": {
+      "n": 11,
+      "min": 290.875,
+      "median": 291.551,
+      "p95": 342.257,
+      "max": 342.257,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 61.29,
+      "median": 61.702,
+      "p95": 65.235,
+      "max": 65.235,
+      "cpu": {
+       "medianMHz": 3002,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     }
+    },
+    "insert products ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 174.158,
+      "median": 186.391,
+      "p95": 211.442,
+      "max": 211.442,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 192.46,
+      "median": 215.764,
+      "p95": 225.179,
+      "max": 225.179,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 67.1,
+       "rejected": 0
+      }
+     }
+    },
+    "change product price ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 104.948,
+      "median": 120.965,
+      "p95": 127.911,
+      "max": 127.911,
+      "cpu": {
+       "medianMHz": 3066,
+       "checkMs": 66.4,
+       "rejected": 1
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 103.35,
+      "median": 116.912,
+      "p95": 126.403,
+      "max": 126.403,
+      "cpu": {
+       "medianMHz": 3066,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_products_active_price": {
+   "table": "products",
+   "replaced": null,
+   "sizeMB": 6,
+   "replacedMB": 0,
+   "effects": {
+    "price filter": {
+     "withoutMs": {
+      "n": 13,
+      "min": 243.269,
+      "median": 245.786,
+      "p95": 283.576,
+      "max": 283.576,
+      "cpu": {
+       "medianMHz": 2900,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 29.812,
+      "median": 30.217,
+      "p95": 63.444,
+      "max": 63.444,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.2,
+       "rejected": 0
+      }
+     }
+    },
+    "insert products ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 168.049,
+      "median": 179.184,
+      "p95": 183.577,
+      "max": 183.577,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 197.083,
+      "median": 211.757,
+      "p95": 224.845,
+      "max": 224.845,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.8,
+       "rejected": 0
+      }
+     }
+    },
+    "change product price ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 82.877,
+      "median": 85.767,
+      "p95": 92.144,
+      "max": 92.144,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 107.105,
+      "median": 116.032,
+      "p95": 127.005,
+      "max": 127.005,
+      "cpu": {
+       "medianMHz": 3074,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_products_updated": {
+   "table": "products",
+   "replaced": null,
+   "sizeMB": 3.5,
+   "replacedMB": 0,
+   "effects": {
+    "insert products ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 167.788,
+      "median": 175.852,
+      "p95": 195.134,
+      "max": 195.134,
+      "cpu": {
+       "medianMHz": 3037,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 190.796,
+      "median": 220.404,
+      "p95": 253.201,
+      "max": 253.201,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.6,
+       "rejected": 0
+      }
+     }
+    },
+    "change product price ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 87.513,
+      "median": 104.37,
+      "p95": 108.659,
+      "max": 108.659,
+      "cpu": {
+       "medianMHz": 3002,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 102.502,
+      "median": 118.332,
+      "p95": 132.386,
+      "max": 132.386,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_orders_store_status": {
+   "table": "orders",
+   "replaced": null,
+   "sizeMB": 13.5,
+   "replacedMB": 0,
+   "effects": {
+    "merchant orders by status": {
+     "withoutMs": {
+      "n": 15,
+      "min": 5.004,
+      "median": 5.793,
+      "p95": 8.346,
+      "max": 8.346,
+      "cpu": {
+       "medianMHz": null,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 1.935,
+      "median": 3.292,
+      "p95": 17.232,
+      "max": 17.232,
+      "cpu": {
+       "medianMHz": null,
+       "checkMs": 66.2,
+       "rejected": 0
+      }
+     }
+    },
+    "insert orders ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 150.729,
+      "median": 157.657,
+      "p95": 457.397,
+      "max": 457.397,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 152.366,
+      "median": 153.107,
+      "p95": 156.272,
+      "max": 156.272,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     }
+    },
+    "change order status ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 112.063,
+      "median": 163.878,
+      "p95": 460.85,
+      "max": 460.85,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 128.902,
+      "median": 143.378,
+      "p95": 173.716,
+      "max": 173.716,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.6,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_orders_placed_report": {
+   "table": "orders",
+   "replaced": null,
+   "sizeMB": 14.4,
+   "replacedMB": 0,
+   "effects": {
+    "admin overview, 90 days": {
+     "withoutMs": {
+      "n": 12,
+      "min": 253.147,
+      "median": 254.446,
+      "p95": 336.495,
+      "max": 336.495,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 132.694,
+      "median": 133.807,
+      "p95": 190.588,
+      "max": 190.588,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     }
+    },
+    "insert orders ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 132.204,
+      "median": 145.764,
+      "p95": 167.703,
+      "max": 167.703,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.8,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 157.552,
+      "median": 168.684,
+      "p95": 190.385,
+      "max": 190.385,
+      "cpu": {
+       "medianMHz": 3025,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     }
+    },
+    "change order status ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 210.832,
+      "median": 220.537,
+      "p95": 631.028,
+      "max": 631.028,
+      "cpu": {
+       "medianMHz": 2988,
+       "checkMs": 66.5,
+       "rejected": 1
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 125.956,
+      "median": 143.725,
+      "p95": 149.309,
+      "max": 149.309,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.8,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_orders_store_report": {
+   "table": "orders",
+   "replaced": "ix_orders_store_time",
+   "sizeMB": 33.6,
+   "replacedMB": 24.6,
+   "effects": {
+    "merchant sales, store 1, 90 days": {
+     "withoutMs": {
+      "n": 12,
+      "min": 261.013,
+      "median": 264.105,
+      "p95": 290.815,
+      "max": 290.815,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.2,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 15,
+      "min": 167.107,
+      "median": 168.973,
+      "p95": 282.251,
+      "max": 282.251,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.2,
+       "rejected": 0
+      }
+     }
+    },
+    "insert orders ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 152.989,
+      "median": 155.015,
+      "p95": 165.474,
+      "max": 165.474,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.7,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 157.955,
+      "median": 162.622,
+      "p95": 178.76,
+      "max": 178.76,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     }
+    },
+    "change order status ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 93.498,
+      "median": 104.045,
+      "p95": 108.832,
+      "max": 108.832,
+      "cpu": {
+       "medianMHz": 3031,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 117.582,
+      "median": 137.06,
+      "p95": 148.285,
+      "max": 148.285,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.6,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_events_time_type": {
+   "table": "events",
+   "replaced": "ix_events_time",
+   "sizeMB": 87.7,
+   "replacedMB": 56.6,
+   "effects": {
+    "admin events, 90 days": {
+     "withoutMs": {
+      "n": 5,
+      "min": 719.279,
+      "median": 730.264,
+      "p95": 749.692,
+      "max": 749.692,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 8,
+      "min": 383.976,
+      "median": 384.824,
+      "p95": 414.388,
+      "max": 414.388,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.4,
+       "rejected": 0
+      }
+     }
+    },
+    "insert events ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 82.715,
+      "median": 113.023,
+      "p95": 234.125,
+      "max": 234.125,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 66.5,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 86.26,
+      "median": 107.023,
+      "p95": 142.263,
+      "max": 142.263,
+      "cpu": {
+       "medianMHz": 3000,
+       "checkMs": 67.1,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  },
+  "ix_users_platform_role": {
+   "table": "users",
+   "replaced": null,
+   "sizeMB": 1.5,
+   "replacedMB": 0,
+   "effects": {
+    "insert users ×5000": {
+     "withoutMs": {
+      "n": 7,
+      "min": 88.956,
+      "median": 91.811,
+      "p95": 103.159,
+      "max": 103.159,
+      "cpu": {
+       "medianMHz": 3100,
+       "checkMs": 66.2,
+       "rejected": 0
+      }
+     },
+     "withMs": {
+      "n": 7,
+      "min": 97.383,
+      "median": 103.408,
+      "p95": 106.358,
+      "max": 106.358,
+      "cpu": {
+       "medianMHz": 2977,
+       "checkMs": 66.3,
+       "rejected": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "adminLockRows": {
+  "with017": 2,
+  "without017": 50203
+ },
+ "recorded": {
+  "at": "2026-12-28T15:56:11.784Z",
+  "cpuCheckMs": {
+   "start": 105.5,
+   "end": 66.4
+  }
+ }
+}

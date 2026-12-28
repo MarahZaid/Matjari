@@ -6,16 +6,27 @@ import { createApp } from '../src/app.js';
 const jwtSecret = 'a'.repeat(40);
 const token = jwt.sign({}, jwtSecret, { subject: '1', expiresIn: '1h' });
 
-async function analytics(t, endpoint, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '' }) {
+async function analytics(t, endpoint, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '', sealed = null }) {
   const queries = [];
+  const steps = [];
   const db = {
     async execute(sql, params) {
       if (sql.includes('FROM users WHERE id = ?')) {
         assert.deepEqual(params, ['1']);
         return [[{ id: '1', platformRole, status }]];
       }
+      if (sql.includes('FROM event_rollup_state')) {
+        steps.push('state');
+        if (sealed instanceof Error) throw sealed;
+        return [sealed ? [{ sealed }] : []];
+      }
       queries.push({ sql: sql.replace(/\s+/g, ' '), params });
       return [results[queries.length - 1]];
+    },
+    // Used only when daily totals exist: they and today's events are read in one transaction.
+    async getConnection() {
+      return { execute: db.execute, async beginTransaction() { steps.push('begin'); }, async commit() { steps.push('commit'); },
+        async rollback() { steps.push('rollback'); }, release() { steps.push('release'); } };
     }
   };
   const server = createApp({ db, jwtSecret }).listen(0, '127.0.0.1');
@@ -27,7 +38,7 @@ async function analytics(t, endpoint, { authorization, platformRole = 'platform_
   const response = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/analytics/${endpoint}?${query}`, {
     headers: authorization ? { authorization } : {}
   });
-  return { status: response.status, body: await response.json(), queries };
+  return { status: response.status, body: await response.json(), queries, steps };
 }
 
 async function trends(t, query, rows = []) {
@@ -43,9 +54,10 @@ test('trends groups stored dates in one bounded query and fills missing leap day
   ]);
   assert.equal(status, 200);
   assert.deepEqual(queries, [{
-    sql: "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count " +
+    sql: 'SELECT CAST(day AS CHAR) AS eventDate, count FROM ( ' +
+      'SELECT DATE(event_time) AS day, COUNT(*) AS count ' +
       'FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) ' +
-      'GROUP BY eventDate ORDER BY eventDate ASC',
+      'GROUP BY day) daily ORDER BY day ASC',
     params: ['2024-02-28', '2024-03-01']
   }]);
   assert.deepEqual(body, {
@@ -236,3 +248,34 @@ for (const [scenario, options, expected] of [
     });
   }
 }
+
+const failure = code => Object.assign(new Error('database detail'), { code });
+const direct = 'SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY event_type ORDER BY event_type';
+
+test('event reports read finished days from the daily totals and later days from events', async t => {
+  const results = [[{ eventType: 'purchase', count: '12' }]];
+  const run = query => analytics(t, 'events', { authorization: `Bearer ${token}`, query, results, sealed: '2026-03-31' });
+  const { status, body, queries, steps } = await run('from=2026-01-01&to=2026-04-02');
+  assert.equal(status, 200);
+  assert.deepEqual(body, { totalEvents: 12, eventsByType: [{ eventType: 'purchase', count: 12 }] });
+  assert.equal(queries.length, 1);
+  assert.match(queries[0].sql, /FROM event_daily_counts WHERE event_date >= \? AND event_date <= \? UNION ALL .* FROM events WHERE event_time >= \? AND event_time < DATE_ADD\(\?, INTERVAL 1 DAY\)/);
+  assert.deepEqual(queries[0].params, ['2026-01-01', '2026-03-31', '2026-04-01', '2026-04-02']);
+  assert.deepEqual(steps, ['state', 'begin', 'state', 'commit', 'release']);
+  // Entirely finished: events is not read. Entirely later: the daily totals are not read.
+  const past = await run('from=2026-01-01&to=2026-03-31');
+  assert.doesNotMatch(past.queries[0].sql, /FROM events/); assert.deepEqual(past.queries[0].params, ['2026-01-01', '2026-03-31']);
+  const later = await run('from=2026-04-01&to=2026-04-02');
+  assert.equal(later.queries[0].sql, direct);
+  assert.deepEqual((await run('')).queries[0].params, ['2026-03-31', '2026-04-01']);
+  assert.deepEqual((await run('to=9999-12-31')).queries[0].params, ['2026-03-31', '2026-04-01']);
+});
+
+test('event reports count from events while the daily totals are missing or not readable', async t => {
+  for (const code of ['ER_NO_SUCH_TABLE', 'ER_TABLEACCESS_DENIED_ERROR']) {
+    const { status, queries } = await analytics(t, 'events', { authorization: `Bearer ${token}`, query: 'from=2026-01-01&to=2026-01-31', results: [[]], sealed: failure(code) });
+    assert.equal(status, 200); assert.equal(queries[0].sql, direct);
+  }
+  const other = await analytics(t, 'events', { authorization: `Bearer ${token}`, results: [[]], sealed: failure('ER_UNKNOWN') });
+  assert.equal(other.status, 500); assert.deepEqual(other.steps, ['state']); assert.deepEqual(other.queries, []);
+});
