@@ -1,0 +1,494 @@
+{
+ "group": "catalogue",
+ "clients": 8,
+ "limitMs": 60000,
+ "startedAt": "2026-12-28T21:14:32.754Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Marketplace newest products",
+     "part": "page",
+     "firstMs": 101.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 1000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    21
+   ],
+   "rowsRead": 12074,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 30.8,
+    "median": 30.8,
+    "p95": null,
+    "max": 30.8,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 694,
+    "min": 24.4,
+    "median": 50.5,
+    "p95": 180.2,
+    "max": 1127.4,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Marketplace newest products",
+     "part": "total",
+     "firstMs": 223,
+     "firstError": null
+    }
+   ],
+   "targetMs": 1000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 LIMIT 1001) matches",
+   "params": [],
+   "rowsRead": 2030,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 16.6,
+    "median": 16.6,
+    "p95": null,
+    "max": 16.6,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 2506,
+    "min": 8.3,
+    "median": 15.7,
+    "p95": 30.4,
+    "max": 280.2,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, common word",
+     "part": "page",
+     "firstMs": 136.6,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk%",
+    "%Desk%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 33.5,
+    "median": 33.5,
+    "p95": null,
+    "max": 33.5,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 385,
+    "min": 28.4,
+    "median": 70.9,
+    "p95": 298.8,
+    "max": 3299.1,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, common word",
+     "part": "total",
+     "firstMs": 63.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Desk%",
+    "%Desk%"
+   ],
+   "rowsRead": 12770,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 32.7,
+    "median": 32.7,
+    "p95": null,
+    "max": 32.7,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 722,
+    "min": 32,
+    "median": 58.2,
+    "p95": 112.8,
+    "max": 405,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, two words",
+     "part": "page",
+     "firstMs": 39.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Cotton towel%",
+    "%Cotton towel%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 95.5,
+    "median": 95.5,
+    "p95": null,
+    "max": 95.5,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 531,
+    "min": 35,
+    "median": 70,
+    "p95": 168.8,
+    "max": 1125.5,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, two words",
+     "part": "total",
+     "firstMs": 34.2,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Cotton towel%",
+    "%Cotton towel%"
+   ],
+   "rowsRead": 12397,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 25.9,
+    "median": 25.9,
+    "p95": null,
+    "max": 25.9,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 629,
+    "min": 34.9,
+    "median": 60.8,
+    "p95": 170.7,
+    "max": 361.1,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, few matches",
+     "part": "page",
+     "firstMs": 67.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk lamp / Model 57%",
+    "%Desk lamp / Model 57%",
+    21
+   ],
+   "rowsRead": 12132,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 36.2,
+    "median": 36.2,
+    "p95": null,
+    "max": 36.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 594,
+    "min": 36.1,
+    "median": 70.2,
+    "p95": 179.3,
+    "max": 411.6,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, few matches",
+     "part": "total",
+     "firstMs": 26.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Desk lamp / Model 57%",
+    "%Desk lamp / Model 57%"
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 26.2,
+    "median": 26.2,
+    "p95": null,
+    "max": 26.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 598,
+    "min": 34.7,
+    "median": 62,
+    "p95": 187.7,
+    "max": 305,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, no match",
+     "part": "page",
+     "firstMs": 39.7,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%zzqxj%",
+    "%zzqxj%",
+    21
+   ],
+   "rowsRead": 12006,
+   "rowsReturned": 0,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 35.7,
+    "median": 35.7,
+    "p95": null,
+    "max": 35.7,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 694,
+    "min": 28.6,
+    "median": 61.8,
+    "p95": 118.4,
+    "max": 352.2,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Price filter",
+     "part": "page",
+     "firstMs": 48.1,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) ORDER BY p.price ASC, p.id ASC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, CAST(page.price AS CHAR) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.price ASC, page.id ASC",
+   "params": [
+    "USD",
+    "100.00",
+    "150.00",
+    21
+   ],
+   "rowsRead": 12131,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 59.8,
+    "median": 59.8,
+    "p95": null,
+    "max": 59.8,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1072,
+    "min": 16.5,
+    "median": 38.2,
+    "p95": 109.9,
+    "max": 255.2,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Price filter",
+     "part": "total",
+     "firstMs": 42.1,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) LIMIT 1001) matches",
+   "params": [
+    "USD",
+    "100.00",
+    "150.00"
+   ],
+   "rowsRead": 12711,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 17,
+    "median": 17,
+    "p95": null,
+    "max": 17,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1268,
+    "min": 15.8,
+    "median": 28.5,
+    "p95": 58.4,
+    "max": 629.2,
+    "timeouts": 0
+   }
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 8.2,
+  "median": 11.4,
+  "p95": 28.1,
+  "max": 37.1
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_placed_report",
+   "ix_orders_store_report",
+   "ix_users_platform_role"
+  ],
+  "tables": [
+   "event_daily_counts",
+   "event_rollup_state"
+  ]
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Marketplace newest products",
+   "status": 200,
+   "targetMs": 1000,
+   "firstCallMs": 383.4,
+   "statements": 2,
+   "answerSha256": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a"
+  },
+  {
+   "version": "current",
+   "query": "Search, common word",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 207.3,
+   "statements": 2,
+   "answerSha256": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471"
+  },
+  {
+   "version": "current",
+   "query": "Search, two words",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 82.2,
+   "statements": 2,
+   "answerSha256": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2"
+  },
+  {
+   "version": "current",
+   "query": "Search, few matches",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 99.5,
+   "statements": 2,
+   "answerSha256": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291"
+  },
+  {
+   "version": "current",
+   "query": "Search, no match",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 47,
+   "statements": 1,
+   "answerSha256": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d"
+  },
+  {
+   "version": "current",
+   "query": "Price filter",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 97.8,
+   "statements": 2,
+   "answerSha256": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 155,
+  "Innodb_data_read": 3555328,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 10039
+ },
+ "finishedAt": "2026-12-28T21:15:44.379Z",
+ "worstStatusQueryMs": 276.4,
+ "mostThreadsRunning": 10,
+ "stopReason": null
+}

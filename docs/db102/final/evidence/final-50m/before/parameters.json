@@ -1,0 +1,9 @@
+{
+ "purpose": "Identical parameters for the before and after measurements. Chosen from the loaded dataset by read-only queries.",
+ "from": "2026-09-29", "to": "2026-12-27", "from30": "2026-11-28",
+ "largeStore": { "tenant": "1010", "store": "1033", "orders": 350706 },
+ "smallStore": { "tenant": "1187", "store": "1957", "orders": 6941 },
+ "search": { "common": "Desk", "twoWords": "Cotton towel", "few": "Desk lamp / Model 57", "none": "zzqxj" },
+ "searchMatches": { "common": 675, "twoWords": 345, "few": 23, "none": 0 },
+ "price": { "currency": "USD", "min": "100", "max": "150", "matches": 592 }
+}

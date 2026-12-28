@@ -1,0 +1,69 @@
+{
+ "mysql": "8.0.46",
+ "checks": [
+  {
+   "name": "Starting indexes are identical to the recorded shared server",
+   "detail": {
+    "indexes": 69
+   }
+  },
+  {
+   "name": "preflight passes with the recorded rights of marah and names the missing T01 right"
+  },
+  {
+   "name": "017, reduced 016 and 018 applied through release.sh with the rights of marah"
+  },
+  {
+   "name": "No new redundant index",
+   "detail": {
+    "alreadyRedundantBefore": [
+     "products.ix_products_store_active < ix_products_store_active_newest"
+    ]
+   }
+  },
+  {
+   "name": "Only orders and users changed; two tables are new"
+  },
+  {
+   "name": "fk_orders_store is enforced after the change, and also without ix_orders_store_report (uq_orders_scope_id serves it)"
+  },
+  {
+   "name": "Repeating a step is refused; the bare file fails and changes nothing"
+  },
+  {
+   "name": "Original 016 after the reduced one: adds its two products indexes, then fails; preflight reports it; dropping the two restores the release"
+  },
+  {
+   "name": "Totals filled and verified with the rights of marah",
+   "detail": {
+    "addedDays": 87,
+    "comparedRows": 260
+   }
+  },
+  {
+   "name": "The partition proposal applies beside the release, and its rows give the same daily totals"
+  },
+  {
+   "name": "A late event is recounted by the next refresh"
+  },
+  {
+   "name": "Totals switched off by marah and on again by refresh"
+  },
+  {
+   "name": "Dropping the tables of 018 is refused to marah and works for the administrator"
+  },
+  {
+   "name": "Rollback of 016 and 017 with the rights of marah gives the starting schema; the checkpoint table never changed"
+  },
+  {
+   "name": "Reduced 016 after the original: refused, and the bare file changes nothing"
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T19:50:42.732Z",
+  "cpuCheckMs": {
+   "start": 90.7,
+   "end": 100.3
+  }
+ }
+}

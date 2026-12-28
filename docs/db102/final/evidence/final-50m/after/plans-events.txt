@@ -1,0 +1,102 @@
+current: Admin events by day, 90 days / events
+parameters ["2026-09-29","2026-12-27"]
+SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily
+        GROUP BY day ORDER BY day ASC
+
+EXPLAIN
+{"table":"event_daily_counts","type":"range","key":"PRIMARY","rows":630,"filtered":100,"extra":"Using where"}
+
+EXPLAIN ANALYZE
+-> Group aggregate: sum(event_daily_counts.event_count)  (cost=190 rows=25.1) (actual time=0.0372..0.266 rows=90 loops=1)
+    -> Filter: ((event_daily_counts.event_date >= DATE'2026-09-29') and (event_daily_counts.event_date <= DATE'2026-12-27'))  (cost=127 rows=630) (actual time=0.0292..0.21 rows=630 loops=1)
+        -> Index range scan on event_daily_counts using PRIMARY over ('2026-09-29' <= event_date <= '2026-12-27')  (cost=127 rows=630) (actual time=0.0268..0.153 rows=630 loops=1)
+
+
+====================================================================================================
+current: Admin events by type, 90 days / events
+parameters ["2026-09-29","2026-12-27"]
+SELECT event_type AS eventType, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily
+        GROUP BY event_type ORDER BY event_type
+
+EXPLAIN
+{"table":"event_daily_counts","type":"range","key":"PRIMARY","rows":630,"filtered":100,"extra":"Using where; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: daily.eventType  (actual time=0.701..0.701 rows=7 loops=1)
+    -> Table scan on <temporary>  (actual time=0.683..0.684 rows=7 loops=1)
+        -> Aggregate using temporary table  (actual time=0.681..0.681 rows=7 loops=1)
+            -> Filter: ((event_daily_counts.event_date >= DATE'2026-09-29') and (event_daily_counts.event_date <= DATE'2026-12-27'))  (cost=127 rows=630) (actual time=0.132..0.375 rows=630 loops=1)
+                -> Index range scan on event_daily_counts using PRIMARY over ('2026-09-29' <= event_date <= '2026-12-27')  (cost=127 rows=630) (actual time=0.129..0.313 rows=630 loops=1)
+
+
+====================================================================================================
+current: Admin events by day, 30 days / events
+parameters ["2026-11-28","2026-12-27"]
+SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily
+        GROUP BY day ORDER BY day ASC
+
+EXPLAIN
+{"table":"event_daily_counts","type":"range","key":"PRIMARY","rows":210,"filtered":100,"extra":"Using where"}
+
+EXPLAIN ANALYZE
+-> Group aggregate: sum(event_daily_counts.event_count)  (cost=63.7 rows=14.5) (actual time=0.107..0.242 rows=30 loops=1)
+    -> Filter: ((event_daily_counts.event_date >= DATE'2026-11-28') and (event_daily_counts.event_date <= DATE'2026-12-27'))  (cost=42.7 rows=210) (actual time=0.0834..0.198 rows=210 loops=1)
+        -> Index range scan on event_daily_counts using PRIMARY over ('2026-11-28' <= event_date <= '2026-12-27')  (cost=42.7 rows=210) (actual time=0.0773..0.161 rows=210 loops=1)
+
+
+====================================================================================================
+original: Admin events by day, 90 days / events
+parameters ["2026-09-29","2026-12-27"]
+SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count
+       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY eventDate
+       ORDER BY eventDate ASC
+
+EXPLAIN
+{"table":"events","type":"range","key":"ix_events_time","rows":17425408,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: eventDate  (actual time=9210..9210 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=9210..9210 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=9210..9210 rows=90 loops=1)
+            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-09-29 00:00:00') and (`events`.event_time < <cache>(('2026-12-27' + interval 1 day))))  (cost=3.51e+6 rows=17.4e+6) (actual time=0.212..3947 rows=9.97e+6 loops=1)
+                -> Covering index range scan on events using ix_events_time over ('2026-09-29 00:00:00.000' <= event_time < '2026-12-28 00:00:00.000')  (cost=3.51e+6 rows=17.4e+6) (actual time=0.208..2509 rows=9.97e+6 loops=1)
+
+
+====================================================================================================
+original: Admin events by type, 90 days / events
+parameters ["2026-09-29","2026-12-27"]
+SELECT event_type AS eventType, COUNT(*) AS count
+       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY event_type
+       ORDER BY event_type
+
+EXPLAIN
+{"table":"events","type":"ALL","key":null,"rows":38379650,"filtered":45.4,"extra":"Using where; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: `events`.event_type  (actual time=43322..43322 rows=7 loops=1)
+    -> Table scan on <temporary>  (actual time=43322..43322 rows=7 loops=1)
+        -> Aggregate using temporary table  (actual time=43322..43322 rows=7 loops=1)
+            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-09-29 00:00:00') and (`events`.event_time < <cache>(('2026-12-27' + interval 1 day))))  (cost=4.22e+6 rows=17.4e+6) (actual time=28096..37686 rows=9.97e+6 loops=1)
+                -> Table scan on events  (cost=4.22e+6 rows=38.4e+6) (actual time=0.206..33571 rows=40e+6 loops=1)
+
+
+====================================================================================================
+original: Admin events by day, 30 days / events
+parameters ["2026-11-28","2026-12-27"]
+SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count
+       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY eventDate
+       ORDER BY eventDate ASC
+
+EXPLAIN
+{"table":"events","type":"range","key":"ix_events_time","rows":6248374,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: eventDate  (actual time=3004..3004 rows=30 loops=1)
+    -> Table scan on <temporary>  (actual time=3004..3004 rows=30 loops=1)
+        -> Aggregate using temporary table  (actual time=3004..3004 rows=30 loops=1)
+            -> Filter: ((`events`.event_time >= TIMESTAMP'2026-11-28 00:00:00') and (`events`.event_time < <cache>(('2026-12-27' + interval 1 day))))  (cost=1.26e+6 rows=6.25e+6) (actual time=0.0672..1288 rows=3.32e+6 loops=1)
+                -> Covering index range scan on events using ix_events_time over ('2026-11-28 00:00:00.000' <= event_time < '2026-12-28 00:00:00.000')  (cost=1.26e+6 rows=6.25e+6) (actual time=0.0643..817 rows=3.32e+6 loops=1)
+

@@ -1,0 +1,1580 @@
+{
+ "group": "catalogue",
+ "clients": 1,
+ "limitMs": 90000,
+ "startedAt": "2026-12-28T18:18:36.932Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Marketplace newest products",
+     "part": "page",
+     "firstMs": 40.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 1000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    21
+   ],
+   "rowsRead": 12074,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 15.5,
+    "median": 20.4,
+    "p95": 31.3,
+    "max": 36,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 21,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 10,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 164.2,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Marketplace newest products",
+     "part": "total",
+     "firstMs": 26.9,
+     "firstError": null
+    },
+    {
+     "version": "original",
+     "query": "Marketplace newest products",
+     "part": "total",
+     "firstMs": 18.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 1000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 LIMIT 1001) matches",
+   "params": [],
+   "rowsRead": 2030,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 9,
+    "median": 11.5,
+    "p95": 33.8,
+    "max": 187.9,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived2>",
+     "type": "ALL",
+     "key": null,
+     "rows": 33,
+     "filtered": 100,
+     "extra": null
+    },
+    {
+     "table": "t",
+     "type": "ALL",
+     "key": null,
+     "rows": 200,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "p",
+     "type": "ref",
+     "key": "ix_products_store_active",
+     "rows": 66,
+     "filtered": 10,
+     "extra": "Using where; Using index"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 22.8,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, common word",
+     "part": "page",
+     "firstMs": 115,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk%",
+    "%Desk%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.7,
+    "median": 24,
+    "p95": 66.9,
+    "max": 67.4,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 72.5,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, common word",
+     "part": "total",
+     "firstMs": 36.5,
+     "firstError": null
+    },
+    {
+     "version": "original",
+     "query": "Search, common word",
+     "part": "total",
+     "firstMs": 24.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Desk%",
+    "%Desk%"
+   ],
+   "rowsRead": 12770,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 15.2,
+    "median": 18.7,
+    "p95": 35.5,
+    "max": 40.4,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived2>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": null
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 22.8,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, two words",
+     "part": "page",
+     "firstMs": 31.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Cotton towel%",
+    "%Cotton towel%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.8,
+    "median": 22.9,
+    "p95": 32.6,
+    "max": 41.5,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 68.1,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, two words",
+     "part": "total",
+     "firstMs": 25.4,
+     "firstError": null
+    },
+    {
+     "version": "original",
+     "query": "Search, two words",
+     "part": "total",
+     "firstMs": 18.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Cotton towel%",
+    "%Cotton towel%"
+   ],
+   "rowsRead": 12397,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.1,
+    "median": 21.9,
+    "p95": 35.8,
+    "max": 46.7,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived2>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": null
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 35.3,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, few matches",
+     "part": "page",
+     "firstMs": 27.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk lamp / Model 57%",
+    "%Desk lamp / Model 57%",
+    21
+   ],
+   "rowsRead": 12132,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 18.1,
+    "median": 22.5,
+    "p95": 41.2,
+    "max": 64.1,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 70.2,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, few matches",
+     "part": "total",
+     "firstMs": 23.7,
+     "firstError": null
+    },
+    {
+     "version": "original",
+     "query": "Search, few matches",
+     "part": "total",
+     "firstMs": 47.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') LIMIT 1001) matches",
+   "params": [
+    "%Desk lamp / Model 57%",
+    "%Desk lamp / Model 57%"
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 16.7,
+    "median": 30.4,
+    "p95": 272.1,
+    "max": 300.8,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived2>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": null
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 46.4,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Search, no match",
+     "part": "page",
+     "firstMs": 22.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT /*+ MAX_EXECUTION_TIME(100) */ CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%zzqxj%",
+    "%zzqxj%",
+    21
+   ],
+   "rowsRead": 12006,
+   "rowsReturned": 0,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.1,
+    "median": 21.8,
+    "p95": 74.7,
+    "max": 74.9,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 91.5,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Price filter",
+     "part": "page",
+     "firstMs": 38.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) ORDER BY p.price ASC, p.id ASC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, CAST(page.price AS CHAR) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.price ASC, page.id ASC",
+   "params": [
+    "USD",
+    "100.00",
+    "150.00",
+    21
+   ],
+   "rowsRead": 12131,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 12.7,
+    "median": 19.6,
+    "p95": 52.5,
+    "max": 1661,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 2,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 0.11,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 69.7,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Price filter",
+     "part": "total",
+     "firstMs": 23.6,
+     "firstError": null
+    },
+    {
+     "version": "original",
+     "query": "Price filter",
+     "part": "total",
+     "firstMs": 23.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM (\n      SELECT 1 FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active'  \n      WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) LIMIT 1001) matches",
+   "params": [
+    "USD",
+    "100.00",
+    "150.00"
+   ],
+   "rowsRead": 12711,
+   "rowsReturned": 1,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 13,
+    "median": 15.7,
+    "p95": 34.1,
+    "max": 36,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived2>",
+     "type": "ALL",
+     "key": null,
+     "rows": 2,
+     "filtered": 100,
+     "extra": null
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 0.11,
+     "extra": "Using where"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 19.4,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": true
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Marketplace newest products",
+     "part": "page",
+     "firstMs": 33.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 1000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    21
+   ],
+   "rowsRead": 12074,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 15.1,
+    "median": 29.4,
+    "p95": 66.5,
+    "max": 102.3,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 21,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 10,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 66.9,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Search, common word",
+     "part": "page",
+     "firstMs": 75.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk%",
+    "%Desk%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.7,
+    "median": 32.3,
+    "p95": 266.6,
+    "max": 277.2,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 275.5,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Search, two words",
+     "part": "page",
+     "firstMs": 20.6,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Cotton towel%",
+    "%Cotton towel%",
+    21
+   ],
+   "rowsRead": 12075,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.9,
+    "median": 40.5,
+    "p95": 139.7,
+    "max": 166.9,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 27.4,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Search, few matches",
+     "part": "page",
+     "firstMs": 39,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%Desk lamp / Model 57%",
+    "%Desk lamp / Model 57%",
+    21
+   ],
+   "rowsRead": 12132,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 18,
+    "median": 27.9,
+    "p95": 70.4,
+    "max": 89.3,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 26.8,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Search, no match",
+     "part": "page",
+     "firstMs": 25.2,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND (p.name LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!') ORDER BY p.created_at DESC, p.id DESC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, LEFT(DATE_FORMAT(page.created_at, '%Y-%m-%d %H:%i:%s.%f'), 23) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.created_at DESC, page.id DESC",
+   "params": [
+    "%zzqxj%",
+    "%zzqxj%",
+    21
+   ],
+   "rowsRead": 12006,
+   "rowsReturned": 0,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 17.3,
+    "median": 21.6,
+    "p95": 59.1,
+    "max": 62.7,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 6,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 2.1,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 125.4,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Price filter",
+     "part": "page",
+     "firstMs": 68.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "WITH page AS (\n    SELECT p.id, p.tenant_id, p.store_id, p.name, p.price, p.currency,\n  s.slug AS storeSlug, s.name AS storeName,\n  CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,\n  CASE WHEN i.product_id IS NULL THEN 'UNKNOWN'\n  WHEN i.quantity_on_hand - i.reserved_quantity > 0 THEN 'IN_STOCK' ELSE 'OUT_OF_STOCK' END AS availability, p.created_at\n    FROM products p JOIN stores s ON p.tenant_id = s.tenant_id AND p.store_id = s.id AND s.status = 'active' JOIN tenants t ON t.id = s.tenant_id AND t.status = 'active' LEFT JOIN categories c ON c.tenant_id = p.tenant_id AND c.store_id = p.store_id AND c.id = p.category_id LEFT JOIN inventory i ON i.tenant_id = p.tenant_id AND i.store_id = p.store_id AND i.product_id = p.id\n    WHERE p.active = 1 AND p.currency = ? AND p.price >= CAST(? AS DECIMAL(13,2)) AND p.price <= CAST(? AS DECIMAL(13,2)) ORDER BY p.price ASC, p.id ASC LIMIT ?\n  )\n  SELECT CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,\n    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,\n    page.availability, CAST(page.price AS CHAR) AS sortValue,\n    (SELECT CONCAT(m.id, ':', LEFT(DATE_FORMAT(m.updated_at, '%Y%m%d%H%i%s%f'), 17)) FROM product_media m\n    WHERE m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id\n    ORDER BY m.position LIMIT 1) AS primaryImageKey\n  FROM page ORDER BY page.price ASC, page.id ASC",
+   "params": [
+    "USD",
+    "100.00",
+    "150.00",
+    21
+   ],
+   "rowsRead": 12131,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 13.8,
+    "median": 23.8,
+    "p95": 86.7,
+    "max": 164.7,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "<derived3>",
+     "type": "ALL",
+     "key": null,
+     "rows": 2,
+     "filtered": 100,
+     "extra": "Using filesort"
+    },
+    {
+     "table": "p",
+     "type": "ALL",
+     "key": null,
+     "rows": 11979,
+     "filtered": 0.11,
+     "extra": "Using where; Using filesort"
+    },
+    {
+     "table": "t",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 50,
+     "extra": "Using where"
+    },
+    {
+     "table": "s",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 5,
+     "extra": "Using where"
+    },
+    {
+     "table": "c",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "i",
+     "type": "eq_ref",
+     "key": "PRIMARY",
+     "rows": 1,
+     "filtered": 100,
+     "extra": "Using where"
+    },
+    {
+     "table": "m",
+     "type": "ref",
+     "key": "uq_product_media_scope_position",
+     "rows": 3,
+     "filtered": 100,
+     "extra": "Using filesort"
+    }
+   ],
+   "analyzeMs": 139.9,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 10.1,
+  "median": 32.9,
+  "p95": 150.2,
+  "max": 262
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_store_time"
+  ],
+  "tables": []
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Marketplace newest products",
+   "status": 200,
+   "targetMs": 1000,
+   "firstCallMs": 158.2,
+   "statements": 2,
+   "answerSha256": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a"
+  },
+  {
+   "version": "current",
+   "query": "Search, common word",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 165.5,
+   "statements": 2,
+   "answerSha256": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471"
+  },
+  {
+   "version": "current",
+   "query": "Search, two words",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 68.5,
+   "statements": 2,
+   "answerSha256": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2"
+  },
+  {
+   "version": "current",
+   "query": "Search, few matches",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 58,
+   "statements": 2,
+   "answerSha256": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291"
+  },
+  {
+   "version": "current",
+   "query": "Search, no match",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 26.7,
+   "statements": 1,
+   "answerSha256": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d"
+  },
+  {
+   "version": "current",
+   "query": "Price filter",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 67.8,
+   "statements": 2,
+   "answerSha256": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6"
+  },
+  {
+   "version": "original",
+   "query": "Marketplace newest products",
+   "status": 200,
+   "targetMs": 1000,
+   "firstCallMs": 62.6,
+   "statements": 2,
+   "answerSha256": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a"
+  },
+  {
+   "version": "original",
+   "query": "Search, common word",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 108,
+   "statements": 2,
+   "answerSha256": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471"
+  },
+  {
+   "version": "original",
+   "query": "Search, two words",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 50.8,
+   "statements": 2,
+   "answerSha256": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2"
+  },
+  {
+   "version": "original",
+   "query": "Search, few matches",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 93.9,
+   "statements": 2,
+   "answerSha256": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291"
+  },
+  {
+   "version": "original",
+   "query": "Search, no match",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 29.7,
+   "statements": 1,
+   "answerSha256": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d"
+  },
+  {
+   "version": "original",
+   "query": "Price filter",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 98,
+   "statements": 2,
+   "answerSha256": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 38,
+  "Innodb_data_read": 622592,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 738
+ },
+ "finishedAt": "2026-12-28T18:19:04.362Z",
+ "worstStatusQueryMs": 560.6,
+ "mostThreadsRunning": 3,
+ "stopReason": null
+}

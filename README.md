@@ -619,7 +619,7 @@ No migration runs automatically. For the final database the order is:
 1. Done: load and validate the data. Still needed: a backup, then `ANALYZE TABLE`.
 2. Take the "before" measurement.
 3. Release the current API code. **Never apply 016 before this step:** with the old code it made the home page seven times slower.
-4. Apply 016 and 017, then 018 and 019, and the [derived-data grants](apps/api/docs/derived-data-grants.sql).
+4. Apply the selected release: 017, a reduced 016 and 018, as described in [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md). The original 016 and 019 are not part of it.
 5. Fill and verify the derived tables, and schedule the refresh.
 6. Take the "after" measurement.
 

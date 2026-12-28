@@ -1,0 +1,413 @@
+current: Merchant sales, largest store, 90 days / totals
+original: Merchant sales, largest store, 90 days / totals
+parameters ["1010","1033","2026-09-29","2026-12-27"]
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":161834,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: o.currency  (actual time=139..139 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=139..139 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=139..139 rows=1 loops=1)
+            -> Filter: ((o.store_id = 1033) and (o.tenant_id = 1010) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=33392 rows=161834) (actual time=0.433..55.6 rows=87340 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1010 AND store_id = 1033 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=33392 rows=161834) (actual time=0.417..40.3 rows=87340 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, largest store, 90 days / by status
+original: Merchant sales, largest store, 90 days / by status
+parameters ["1010","1033","2026-09-29","2026-12-27"]
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":161834,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: o.`status`  (actual time=104..104 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=103..103 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=103..103 rows=6 loops=1)
+            -> Filter: ((o.store_id = 1033) and (o.tenant_id = 1010) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=33392 rows=161834) (actual time=0.0476..51 rows=87340 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1010 AND store_id = 1033 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=33392 rows=161834) (actual time=0.0454..33.9 rows=87340 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, largest store, 90 days / daily
+original: Merchant sales, largest store, 90 days / daily
+parameters ["1010","1033","2026-09-29","2026-12-27"]
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":161834,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: `date`, o.currency  (actual time=173..173 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=173..173 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=173..173 rows=90 loops=1)
+            -> Filter: ((o.store_id = 1033) and (o.tenant_id = 1010) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=33392 rows=161834) (actual time=0.111..65.1 rows=87340 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1010 AND store_id = 1033 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=33392 rows=161834) (actual time=0.108..44.8 rows=87340 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, largest store, 90 days / top products
+parameters ["1010","1033","2026-09-29","2026-12-27","1010","1033"]
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+
+EXPLAIN
+{"table":"<derived2>","type":"ALL","key":null,"rows":10,"filtered":100,"extra":"Using filesort"}
+{"table":"p","type":"eq_ref","key":"PRIMARY","rows":1,"filtered":5,"extra":"Using where"}
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":161834,"filtered":83.33,"extra":"Using where; Using index; Using temporary; Using filesort"}
+{"table":"i","type":"ref","key":"ix_order_items_order","rows":1,"filtered":100,"extra":"Using index condition"}
+
+EXPLAIN ANALYZE
+-> Nested loop inner join  (cost=5.1 rows=0) (actual time=997..997 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=997..997 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=997..997 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=997..997 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=997..997 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=997..997 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=997..997 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=997..997 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=198014 rows=195467) (actual time=0.099..890 rows=117417 loops=1)
+                                    -> Filter: ((o.store_id = 1033) and (o.tenant_id = 1010) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=33392 rows=134862) (actual time=0.0596..79.4 rows=83773 loops=1)
+                                        -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1010 AND store_id = 1033 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=33392 rows=161834) (actual time=0.052..45.1 rows=87340 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=1010, store_id=1033, order_id=o.id), with index condition: ((i.store_id = 1033) and (i.tenant_id = 1010))  (cost=1.08 rows=1.45) (actual time=0.00879..0.00939 rows=1.4 loops=83773)
+    -> Filter: ((p.store_id = 1033) and (p.tenant_id = 1010))  (cost=0.251 rows=0.05) (actual time=0.0043..0.00439 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.251 rows=1) (actual time=0.00388..0.00391 rows=1 loops=10)
+
+
+====================================================================================================
+current: Merchant sales, smallest store, 90 days / totals
+original: Merchant sales, smallest store, 90 days / totals
+parameters ["1187","1957","2026-09-29","2026-12-27"]
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":1726,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: o.currency  (actual time=2.31..2.31 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=2.29..2.29 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=2.29..2.29 rows=1 loops=1)
+            -> Filter: ((o.store_id = 1957) and (o.tenant_id = 1187) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=357 rows=1726) (actual time=0.0797..0.925 rows=1726 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1187 AND store_id = 1957 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=357 rows=1726) (actual time=0.0767..0.676 rows=1726 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, smallest store, 90 days / by status
+original: Merchant sales, smallest store, 90 days / by status
+parameters ["1187","1957","2026-09-29","2026-12-27"]
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":1726,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: o.`status`  (actual time=2.4..2.4 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=2.34..2.34 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=2.33..2.33 rows=6 loops=1)
+            -> Filter: ((o.store_id = 1957) and (o.tenant_id = 1187) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=357 rows=1726) (actual time=0.168..1.24 rows=1726 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1187 AND store_id = 1957 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=357 rows=1726) (actual time=0.161..0.826 rows=1726 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, smallest store, 90 days / daily
+original: Merchant sales, smallest store, 90 days / daily
+parameters ["1187","1957","2026-09-29","2026-12-27"]
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":1726,"filtered":100,"extra":"Using where; Using index; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: `date`, o.currency  (actual time=2.67..2.68 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=2.6..2.61 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=2.6..2.6 rows=90 loops=1)
+            -> Filter: ((o.store_id = 1957) and (o.tenant_id = 1187) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=357 rows=1726) (actual time=0.0719..0.991 rows=1726 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1187 AND store_id = 1957 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=357 rows=1726) (actual time=0.0691..0.632 rows=1726 loops=1)
+
+
+====================================================================================================
+current: Merchant sales, smallest store, 90 days / top products
+parameters ["1187","1957","2026-09-29","2026-12-27","1187","1957"]
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+
+EXPLAIN
+{"table":"<derived2>","type":"ALL","key":null,"rows":10,"filtered":100,"extra":"Using filesort"}
+{"table":"p","type":"eq_ref","key":"PRIMARY","rows":1,"filtered":5,"extra":"Using where"}
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":1726,"filtered":83.33,"extra":"Using where; Using index; Using temporary; Using filesort"}
+{"table":"i","type":"ref","key":"ix_order_items_order","rows":1,"filtered":100,"extra":"Using index condition"}
+
+EXPLAIN ANALYZE
+-> Nested loop inner join  (cost=5.1 rows=0) (actual time=17.3..17.3 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=17.3..17.3 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=17.3..17.3 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=17.3..17.3 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=17.2..17.2 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=17.2..17.2 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=17.2..17.2 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=17.2..17.2 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=2113 rows=2085) (actual time=0.17..15.5 rows=2279 loops=1)
+                                    -> Filter: ((o.store_id = 1957) and (o.tenant_id = 1187) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=357 rows=1438) (actual time=0.138..1.41 rows=1649 loops=1)
+                                        -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1187 AND store_id = 1957 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=357 rows=1726) (actual time=0.129..0.916 rows=1726 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=1187, store_id=1957, order_id=o.id), with index condition: ((i.store_id = 1957) and (i.tenant_id = 1187))  (cost=1.08 rows=1.45) (actual time=0.00781..0.00833 rows=1.38 loops=1649)
+    -> Filter: ((p.store_id = 1957) and (p.tenant_id = 1187))  (cost=0.251 rows=0.05) (actual time=0.00307..0.00315 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.251 rows=1) (actual time=0.00287..0.0029 rows=1 loops=10)
+
+
+====================================================================================================
+current: Merchant orders, confirmed, largest store / orders
+original: Merchant orders, confirmed, largest store / orders
+parameters ["1010","1033","confirmed",21]
+SELECT 
+  CAST(o.id AS CHAR) AS id,
+  CAST(o.tenant_id AS CHAR) AS tenantId,
+  CAST(o.store_id AS CHAR) AS storeId,
+  o.checkout_reference AS checkoutReference,
+  o.status,
+  o.payment_status AS paymentStatus,
+  o.currency,
+  CAST(o.subtotal AS CHAR) AS subtotal,
+  CAST(o.shipping_amount AS CHAR) AS shippingAmount,
+  CAST(o.total_amount AS CHAR) AS total,
+  o.shipping_name AS shippingName,
+  o.shipping_address AS shippingAddress,
+  o.placed_at AS placedAt,
+  o.updated_at AS updatedAt,
+  s.name AS storeName
+
+     FROM orders o
+     JOIN stores s
+       ON s.tenant_id = o.tenant_id
+       AND s.id = o.store_id
+     WHERE o.tenant_id = CAST(? AS UNSIGNED)
+             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?
+     ORDER BY o.id DESC
+     LIMIT ?
+
+EXPLAIN
+{"table":"s","type":"const","key":"PRIMARY","rows":1,"filtered":100,"extra":null}
+{"table":"o","type":"ref","key":"uq_orders_scope_id","rows":617912,"filtered":16.67,"extra":"Using where; Backward index scan"}
+
+EXPLAIN ANALYZE
+-> Limit: 21 row(s)  (cost=343530 rows=21) (actual time=0.19..1.41 rows=21 loops=1)
+    -> Filter: ((o.`status` = 'confirmed') and (o.store_id = 1033) and (o.tenant_id = 1010))  (cost=343530 rows=102985) (actual time=0.189..1.41 rows=21 loops=1)
+        -> Index lookup on o using uq_orders_scope_id (tenant_id=1010, store_id=1033) (reverse)  (cost=343530 rows=617912) (actual time=0.0269..1.35 rows=387 loops=1)
+
+
+====================================================================================================
+current: Merchant orders, confirmed, smallest store / orders
+original: Merchant orders, confirmed, smallest store / orders
+parameters ["1187","1957","confirmed",21]
+SELECT 
+  CAST(o.id AS CHAR) AS id,
+  CAST(o.tenant_id AS CHAR) AS tenantId,
+  CAST(o.store_id AS CHAR) AS storeId,
+  o.checkout_reference AS checkoutReference,
+  o.status,
+  o.payment_status AS paymentStatus,
+  o.currency,
+  CAST(o.subtotal AS CHAR) AS subtotal,
+  CAST(o.shipping_amount AS CHAR) AS shippingAmount,
+  CAST(o.total_amount AS CHAR) AS total,
+  o.shipping_name AS shippingName,
+  o.shipping_address AS shippingAddress,
+  o.placed_at AS placedAt,
+  o.updated_at AS updatedAt,
+  s.name AS storeName
+
+     FROM orders o
+     JOIN stores s
+       ON s.tenant_id = o.tenant_id
+       AND s.id = o.store_id
+     WHERE o.tenant_id = CAST(? AS UNSIGNED)
+             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?
+     ORDER BY o.id DESC
+     LIMIT ?
+
+EXPLAIN
+{"table":"s","type":"const","key":"PRIMARY","rows":1,"filtered":100,"extra":null}
+{"table":"o","type":"ref","key":"uq_orders_scope_id","rows":12334,"filtered":16.67,"extra":"Using where; Backward index scan"}
+
+EXPLAIN ANALYZE
+-> Limit: 21 row(s)  (cost=11633 rows=21) (actual time=0.104..1.32 rows=21 loops=1)
+    -> Filter: ((o.`status` = 'confirmed') and (o.store_id = 1957) and (o.tenant_id = 1187))  (cost=11633 rows=2056) (actual time=0.104..1.32 rows=21 loops=1)
+        -> Index lookup on o using uq_orders_scope_id (tenant_id=1187, store_id=1957) (reverse)  (cost=11633 rows=12334) (actual time=0.0136..1.27 rows=441 loops=1)
+
+
+====================================================================================================
+current: Merchant orders, cancelled, largest store / orders
+original: Merchant orders, cancelled, largest store / orders
+parameters ["1010","1033","cancelled",21]
+SELECT 
+  CAST(o.id AS CHAR) AS id,
+  CAST(o.tenant_id AS CHAR) AS tenantId,
+  CAST(o.store_id AS CHAR) AS storeId,
+  o.checkout_reference AS checkoutReference,
+  o.status,
+  o.payment_status AS paymentStatus,
+  o.currency,
+  CAST(o.subtotal AS CHAR) AS subtotal,
+  CAST(o.shipping_amount AS CHAR) AS shippingAmount,
+  CAST(o.total_amount AS CHAR) AS total,
+  o.shipping_name AS shippingName,
+  o.shipping_address AS shippingAddress,
+  o.placed_at AS placedAt,
+  o.updated_at AS updatedAt,
+  s.name AS storeName
+
+     FROM orders o
+     JOIN stores s
+       ON s.tenant_id = o.tenant_id
+       AND s.id = o.store_id
+     WHERE o.tenant_id = CAST(? AS UNSIGNED)
+             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?
+     ORDER BY o.id DESC
+     LIMIT ?
+
+EXPLAIN
+{"table":"s","type":"const","key":"PRIMARY","rows":1,"filtered":100,"extra":null}
+{"table":"o","type":"ref","key":"uq_orders_scope_id","rows":617912,"filtered":16.67,"extra":"Using where; Backward index scan"}
+
+EXPLAIN ANALYZE
+-> Limit: 21 row(s)  (cost=343305 rows=21) (actual time=0.0493..1.21 rows=21 loops=1)
+    -> Filter: ((o.`status` = 'cancelled') and (o.store_id = 1033) and (o.tenant_id = 1010))  (cost=343305 rows=102985) (actual time=0.0487..1.21 rows=21 loops=1)
+        -> Index lookup on o using uq_orders_scope_id (tenant_id=1010, store_id=1033) (reverse)  (cost=343305 rows=617912) (actual time=0.019..1.17 rows=486 loops=1)
+
+
+====================================================================================================
+current: Merchant orders, cancelled, smallest store / orders
+original: Merchant orders, cancelled, smallest store / orders
+parameters ["1187","1957","cancelled",21]
+SELECT 
+  CAST(o.id AS CHAR) AS id,
+  CAST(o.tenant_id AS CHAR) AS tenantId,
+  CAST(o.store_id AS CHAR) AS storeId,
+  o.checkout_reference AS checkoutReference,
+  o.status,
+  o.payment_status AS paymentStatus,
+  o.currency,
+  CAST(o.subtotal AS CHAR) AS subtotal,
+  CAST(o.shipping_amount AS CHAR) AS shippingAmount,
+  CAST(o.total_amount AS CHAR) AS total,
+  o.shipping_name AS shippingName,
+  o.shipping_address AS shippingAddress,
+  o.placed_at AS placedAt,
+  o.updated_at AS updatedAt,
+  s.name AS storeName
+
+     FROM orders o
+     JOIN stores s
+       ON s.tenant_id = o.tenant_id
+       AND s.id = o.store_id
+     WHERE o.tenant_id = CAST(? AS UNSIGNED)
+             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?
+     ORDER BY o.id DESC
+     LIMIT ?
+
+EXPLAIN
+{"table":"s","type":"const","key":"PRIMARY","rows":1,"filtered":100,"extra":null}
+{"table":"o","type":"ref","key":"uq_orders_scope_id","rows":12334,"filtered":16.67,"extra":"Using where; Backward index scan"}
+
+EXPLAIN ANALYZE
+-> Limit: 21 row(s)  (cost=11632 rows=21) (actual time=0.056..3.16 rows=21 loops=1)
+    -> Filter: ((o.`status` = 'cancelled') and (o.store_id = 1957) and (o.tenant_id = 1187))  (cost=11632 rows=2056) (actual time=0.0551..3.16 rows=21 loops=1)
+        -> Index lookup on o using uq_orders_scope_id (tenant_id=1187, store_id=1957) (reverse)  (cost=11632 rows=12334) (actual time=0.0138..3.06 rows=495 loops=1)
+
+
+====================================================================================================
+original: Merchant sales, largest store, 90 days / top products
+parameters ["1010","1033","2026-09-29","2026-12-27"]
+SELECT CAST(i.product_id AS CHAR) AS productId, p.name, i.currency,
+        SUM(i.quantity) AS units, CAST(SUM(i.line_total) AS CHAR) AS grossSales
+        FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+        JOIN products p ON p.tenant_id=i.tenant_id AND p.store_id=i.store_id AND p.id=i.product_id
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+        GROUP BY i.product_id,p.name,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10
+
+EXPLAIN
+{"table":"p","type":"ref","key":"uq_products_scope_id","rows":60,"filtered":100,"extra":"Using index condition; Using temporary; Using filesort"}
+{"table":"i","type":"ref","key":"ix_order_items_product","rows":323,"filtered":100,"extra":"Using index condition"}
+{"table":"o","type":"eq_ref","key":"PRIMARY","rows":1,"filtered":5,"extra":"Using where"}
+
+EXPLAIN ANALYZE
+-> Limit: 10 row(s)  (actual time=13018..13018 rows=10 loops=1)
+    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=13018..13018 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=13018..13018 rows=60 loops=1)
+            -> Aggregate using temporary table  (actual time=13018..13018 rows=60 loops=1)
+                -> Nested loop inner join  (cost=34959 rows=971) (actual time=180..12611 rows=117417 loops=1)
+                    -> Nested loop inner join  (cost=17027 rows=19411) (actual time=2.54..6392 rows=491222 loops=1)
+                        -> Index lookup on p using uq_products_scope_id (tenant_id=1010, store_id=1033), with index condition: ((p.store_id = 1033) and (p.tenant_id = 1010))  (cost=65.3 rows=60) (actual time=0.125..0.624 rows=60 loops=1)
+                        -> Index lookup on i using ix_order_items_product (tenant_id=1010, store_id=1033, product_id=p.id), with index condition: ((i.store_id = 1033) and (i.tenant_id = 1010))  (cost=251 rows=324) (actual time=0.491..106 rows=8187 loops=60)
+                    -> Filter: ((o.store_id = 1033) and (o.tenant_id = 1010) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=0.824 rows=0.05) (actual time=0.0125..0.0125 rows=0.239 loops=491222)
+                        -> Single-row index lookup on o using PRIMARY (id=i.order_id)  (cost=0.824 rows=1) (actual time=0.0119..0.012 rows=1 loops=491222)
+
+
+====================================================================================================
+original: Merchant sales, smallest store, 90 days / top products
+parameters ["1187","1957","2026-09-29","2026-12-27"]
+SELECT CAST(i.product_id AS CHAR) AS productId, p.name, i.currency,
+        SUM(i.quantity) AS units, CAST(SUM(i.line_total) AS CHAR) AS grossSales
+        FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+        JOIN products p ON p.tenant_id=i.tenant_id AND p.store_id=i.store_id AND p.id=i.product_id
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+        GROUP BY i.product_id,p.name,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10
+
+EXPLAIN
+{"table":"o","type":"range","key":"ix_orders_store_report","rows":1726,"filtered":83.33,"extra":"Using where; Using index; Using temporary; Using filesort"}
+{"table":"i","type":"ref","key":"ix_order_items_order","rows":1,"filtered":100,"extra":"Using index condition"}
+{"table":"p","type":"eq_ref","key":"PRIMARY","rows":1,"filtered":5,"extra":"Using where"}
+
+EXPLAIN ANALYZE
+-> Limit: 10 row(s)  (actual time=28.8..28.8 rows=10 loops=1)
+    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=28.8..28.8 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=28.7..28.7 rows=60 loops=1)
+            -> Aggregate using temporary table  (actual time=28.7..28.7 rows=60 loops=1)
+                -> Nested loop inner join  (cost=4494 rows=104) (actual time=0.0839..25.2 rows=2279 loops=1)
+                    -> Nested loop inner join  (cost=2236 rows=2085) (actual time=0.0749..20.9 rows=2279 loops=1)
+                        -> Filter: ((o.store_id = 1957) and (o.tenant_id = 1187) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=357 rows=1438) (actual time=0.0536..1.97 rows=1649 loops=1)
+                            -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 1187 AND store_id = 1957 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=357 rows=1726) (actual time=0.0485..1.23 rows=1726 loops=1)
+                        -> Index lookup on i using ix_order_items_order (tenant_id=1187, store_id=1957, order_id=o.id), with index condition: ((i.store_id = 1957) and (i.tenant_id = 1187))  (cost=1.16 rows=1.45) (actual time=0.0105..0.0113 rows=1.38 loops=1649)
+                    -> Filter: ((p.store_id = 1957) and (p.tenant_id = 1187))  (cost=0.983 rows=0.05) (actual time=0.00158..0.00168 rows=1 loops=2279)
+                        -> Single-row index lookup on p using PRIMARY (id=i.product_id)  (cost=0.983 rows=1) (actual time=0.00133..0.00137 rows=1 loops=2279)
+

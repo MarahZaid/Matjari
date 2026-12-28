@@ -1,0 +1,3 @@
+{"part":"events","command":"refresh","seconds":378.908,"sealedThrough":"2026-12-27","addedDays":362,"recountedDays":[]}
+# 2026-12-28 22:59:33 verify again: the first verify lost its connection while the computer slept, without a result
+{"part":"events","command":"verify","seconds":254.681,"sealedThrough":"2026-12-27","comparedRows":2530,"differences":[]}

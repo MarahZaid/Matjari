@@ -1,0 +1,27 @@
+2026-12-28 22:10:26 start 017_proposed_users_role_lock_index.sql
+DATABASE()	VERSION()
+matjari_shared	8.0.46-0ubuntu0.24.04.6
+2026-12-28 22:10:27 done 017_proposed_users_role_lock_index.sql, 1 s on this computer
+reduced 016: absent
+017: applied
+018: absent
+019 (deferred): absent
+indexes that only the ORIGINAL 016 creates: none
+2026-12-28 22:10:38 start 016_reduced_orders_report_indexes.sql
+DATABASE()	VERSION()
+matjari_shared	8.0.46-0ubuntu0.24.04.6
+2026-12-28 22:11:56 done 016_reduced_orders_report_indexes.sql, 78 s on this computer
+reduced 016: applied
+017: applied
+018: absent
+019 (deferred): absent
+indexes that only the ORIGINAL 016 creates: none
+2026-12-28 22:12:08 start 018_proposed_event_daily_counts.sql
+DATABASE()	VERSION()
+matjari_shared	8.0.46-0ubuntu0.24.04.6
+2026-12-28 22:12:09 done 018_proposed_event_daily_counts.sql, 1 s on this computer
+reduced 016: applied
+017: applied
+018: applied
+019 (deferred): absent
+indexes that only the ORIGINAL 016 creates: none

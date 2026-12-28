@@ -11,4 +11,15 @@
 | [009](migrations/009_proposed_product_search_outbox.sql) | Applied individually | Product revision and outbox definitions verified. |
 | [010](migrations/010_proposed_products_store_newest_index.sql) | Separately approved and applied individually | Five-column newest-first index verified with descending `created_at` and `id`. Previous product indexes retained. |
 
+**Proposals, 28 December 2026. None is applied.**
+
+| File | Decision |
+|---|---|
+| [Reduced 016](releases/final-50m/016_reduced_orders_report_indexes.sql) | Selected. Kept outside `migrations/`. Apply either this file or the original 016, never both |
+| [017](migrations/017_proposed_users_role_lock_index.sql), [018](migrations/018_proposed_event_daily_counts.sql) | Selected, unchanged |
+| [Original 016](migrations/016_proposed_t02_workload_indexes.sql) | Kept as the tested proposal. **Do not apply to the shared database** |
+| [019](migrations/019_proposed_product_search_words.sql) | Deferred |
+
+Commands: [RELEASE-50M.md](../docs/db102/final/RELEASE-50M.md).
+
 The [manual deployment record](../docs/db102/product-schema-deployment.md) contains the shared metadata totals and table counts. The [P13.2 JSON](../docs/db102/evidence/p132-20261212-rehearsal.json) records migration hashes, data digests, FK orphan counts, and smoke outcomes from the isolated restore only.

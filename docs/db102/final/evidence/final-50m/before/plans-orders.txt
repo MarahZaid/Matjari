@@ -1,0 +1,54 @@
+current: Admin overview, 90 days / customers
+original: Admin overview, 90 days / customers
+parameters ["2026-09-29","2026-12-27"]
+SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+
+EXPLAIN
+{"table":"customers","type":"ALL","key":null,"rows":50337,"filtered":11.11,"extra":"Using where"}
+
+EXPLAIN ANALYZE
+-> Aggregate: count(0)  (cost=5633 rows=1) (actual time=8.38..8.39 rows=1 loops=1)
+    -> Filter: ((customers.created_at >= TIMESTAMP'2026-09-29 00:00:00') and (customers.created_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=5074 rows=5592) (actual time=0.12..8.38 rows=1 loops=1)
+        -> Table scan on customers  (cost=5074 rows=50337) (actual time=0.118..5.9 rows=50001 loops=1)
+
+
+====================================================================================================
+current: Admin overview, 90 days / orders by status
+original: Admin overview, 90 days / orders by status
+parameters ["2026-09-29","2026-12-27"]
+SELECT status, COUNT(*) AS count
+       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY status
+       ORDER BY status
+
+EXPLAIN
+{"table":"orders","type":"ALL","key":null,"rows":9589554,"filtered":11.11,"extra":"Using where; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: orders.`status`  (actual time=3768..3768 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=3768..3768 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=3768..3768 rows=6 loops=1)
+            -> Filter: ((orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=1.04e+6 rows=1.07e+6) (actual time=0.11..2936 rows=2.49e+6 loops=1)
+                -> Table scan on orders  (cost=1.04e+6 rows=9.59e+6) (actual time=0.107..2465 rows=10e+6 loops=1)
+
+
+====================================================================================================
+current: Admin overview, 90 days / sales by currency
+original: Admin overview, 90 days / sales by currency
+parameters ["cancelled","2026-09-29","2026-12-27"]
+SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales
+       FROM orders
+       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY currency
+       ORDER BY currency
+
+EXPLAIN
+{"table":"orders","type":"ALL","key":null,"rows":9589554,"filtered":9.26,"extra":"Using where; Using temporary; Using filesort"}
+
+EXPLAIN ANALYZE
+-> Sort: orders.currency  (actual time=4501..4501 rows=3 loops=1)
+    -> Table scan on <temporary>  (actual time=4501..4501 rows=3 loops=1)
+        -> Aggregate using temporary table  (actual time=4501..4501 rows=3 loops=1)
+            -> Filter: ((orders.`status` <> 'cancelled') and (orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=1.04e+6 rows=887744) (actual time=2818..3843 rows=2.39e+6 loops=1)
+                -> Table scan on orders  (cost=1.04e+6 rows=9.59e+6) (actual time=0.115..3049 rows=10e+6 loops=1)
+

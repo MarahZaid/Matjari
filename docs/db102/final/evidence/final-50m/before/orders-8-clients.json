@@ -1,0 +1,154 @@
+{
+ "group": "orders",
+ "clients": 8,
+ "limitMs": 60000,
+ "startedAt": "2026-12-28T18:29:24.716Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin overview, 90 days",
+     "part": "customers",
+     "firstMs": 47.2,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 50004,
+   "rowsReturned": 1,
+   "diskReadMiB": 2.2,
+   "single": {
+    "n": 1,
+    "min": 21,
+    "median": 21,
+    "p95": null,
+    "max": 21,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1574,
+    "min": 11.7,
+    "median": 23.6,
+    "p95": 56.5,
+    "max": 248.5,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin overview, 90 days",
+     "part": "orders by status",
+     "firstMs": 5125.3,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT status, COUNT(*) AS count\n       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY status\n       ORDER BY status",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 12493087,
+   "rowsReturned": 6,
+   "diskReadMiB": 1519.3,
+   "single": {
+    "n": 1,
+    "min": 3672.8,
+    "median": 3672.8,
+    "p95": null,
+    "max": 3672.8,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 8,
+    "min": 7764.2,
+    "median": 7799.2,
+    "p95": null,
+    "max": 7842.6,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin overview, 90 days",
+     "part": "sales by currency",
+     "firstMs": 3959.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales\n       FROM orders\n       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY currency\n       ORDER BY currency",
+   "params": [
+    "cancelled",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 12393193,
+   "rowsReturned": 3,
+   "diskReadMiB": 1519.3,
+   "single": {
+    "n": 1,
+    "min": 5080.1,
+    "median": 5080.1,
+    "p95": null,
+    "max": 5080.1,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 8,
+    "min": 11042.6,
+    "median": 11119.9,
+    "p95": null,
+    "max": 11143.9,
+    "timeouts": 0
+   }
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 8.8,
+  "median": 13.6,
+  "p95": 30.8,
+  "max": 129.2
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_store_time"
+  ],
+  "tables": []
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 9254.6,
+   "statements": 4,
+   "answerSha256": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 118232,
+  "Innodb_data_read": 9598091264,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 1779
+ },
+ "finishedAt": "2026-12-28T18:30:11.836Z",
+ "worstStatusQueryMs": 317.9,
+ "mostThreadsRunning": 10,
+ "stopReason": null
+}

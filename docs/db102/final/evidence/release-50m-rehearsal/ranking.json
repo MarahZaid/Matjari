@@ -1,0 +1,45 @@
+{
+ "mysql": "8.0.46",
+ "checks": [
+  {
+   "name": "Starting indexes are identical to the recorded shared server",
+   "detail": {
+    "indexes": 69
+   }
+  },
+  {
+   "name": "T01: both scripts record every call; the one for AFTER ranks the SQL on the daily totals",
+   "detail": {
+    "callsBefore": {
+     "callsSent": 1566,
+     "callsInPerformanceSchema": 1566,
+     "statementsNotSentByUs": 0
+    },
+    "callsAfter": {
+     "callsSent": 1617,
+     "callsInPerformanceSchema": 1617,
+     "statementsNotSentByUs": 0
+    },
+    "dailyTotals": [
+     {
+      "rank": 37,
+      "calls": 13,
+      "sql": "SELECT event_type AS eventType, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily GROUP BY event_type ORDER BY event_type"
+     },
+     {
+      "rank": 39,
+      "calls": 13,
+      "sql": "SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily GROUP BY day ORDER BY day ASC"
+     }
+    ]
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-28T19:51:09.171Z",
+  "cpuCheckMs": {
+   "start": 97.4,
+   "end": 416.3
+  }
+ }
+}

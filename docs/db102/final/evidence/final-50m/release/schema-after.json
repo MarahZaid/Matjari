@@ -1,0 +1,300 @@
+{
+ "recordedAt": "2026-12-28T21:03:52.337Z",
+ "addedIndexes": [
+  "event_daily_counts.PRIMARY(event_date,event_type)",
+  "event_rollup_state.PRIMARY(id)",
+  "orders.ix_orders_placed_report(placed_at,status,currency,total_amount)",
+  "orders.ix_orders_store_report(tenant_id,store_id,placed_at,status,payment_status,currency,total_amount)",
+  "users.ix_users_platform_role(platform_role,id)"
+ ],
+ "removedIndexes": [
+  "orders.ix_orders_store_time(tenant_id,store_id,placed_at)"
+ ],
+ "addedTables": [
+  "event_daily_counts",
+  "event_rollup_state"
+ ],
+ "removedTables": [],
+ "changedSettings": [],
+ "coverage": {
+  "sealedThrough": "2026-12-27",
+  "days": 362,
+  "first": "2025-12-31",
+  "last": "2026-12-27",
+  "calendarDays": 362,
+  "events": "40000000"
+ },
+ "maxIds": {
+  "orders": 10002001,
+  "events": 40000005
+ },
+ "counters": [
+  {
+   "Variable_name": "Com_alter_table",
+   "Value": "2"
+  },
+  {
+   "Variable_name": "Com_analyze",
+   "Value": "0"
+  },
+  {
+   "Variable_name": "Com_create_table",
+   "Value": "41"
+  },
+  {
+   "Variable_name": "Com_delete",
+   "Value": "362"
+  },
+  {
+   "Variable_name": "Com_insert",
+   "Value": "152914"
+  },
+  {
+   "Variable_name": "Com_update",
+   "Value": "5367"
+  },
+  {
+   "Variable_name": "Uptime",
+   "Value": "101940"
+  }
+ ],
+ "tables": [
+  {
+   "name": "audit_logs",
+   "estimatedRows": 21,
+   "dataBytes": 16384,
+   "indexBytes": 32768
+  },
+  {
+   "name": "cart_items",
+   "estimatedRows": 0,
+   "dataBytes": 16384,
+   "indexBytes": 32768
+  },
+  {
+   "name": "carts",
+   "estimatedRows": 0,
+   "dataBytes": 16384,
+   "indexBytes": 16384
+  },
+  {
+   "name": "categories",
+   "estimatedRows": 201,
+   "dataBytes": 16384,
+   "indexBytes": 32768
+  },
+  {
+   "name": "checkout_requests",
+   "estimatedRows": 0,
+   "dataBytes": 16384,
+   "indexBytes": 0
+  },
+  {
+   "name": "customer_addresses",
+   "estimatedRows": 48425,
+   "dataBytes": 5783552,
+   "indexBytes": 1589248
+  },
+  {
+   "name": "customers",
+   "estimatedRows": 50337,
+   "dataBytes": 2637824,
+   "indexBytes": 1589248
+  },
+  {
+   "name": "db102_shared_seed_runs",
+   "estimatedRows": 0,
+   "dataBytes": 16384,
+   "indexBytes": 0
+  },
+  {
+   "name": "event_daily_counts",
+   "estimatedRows": 2530,
+   "dataBytes": 163840,
+   "indexBytes": 0
+  },
+  {
+   "name": "event_rollup_state",
+   "estimatedRows": 1,
+   "dataBytes": 16384,
+   "indexBytes": 0
+  },
+  {
+   "name": "events",
+   "estimatedRows": 38379650,
+   "dataBytes": 6610223104,
+   "indexBytes": 5819596800
+  },
+  {
+   "name": "inventory",
+   "estimatedRows": 12098,
+   "dataBytes": 1589248,
+   "indexBytes": 1589248
+  },
+  {
+   "name": "inventory_adjustment_requests",
+   "estimatedRows": 4,
+   "dataBytes": 16384,
+   "indexBytes": 32768
+  },
+  {
+   "name": "inventory_movements",
+   "estimatedRows": 8,
+   "dataBytes": 16384,
+   "indexBytes": 65536
+  },
+  {
+   "name": "order_items",
+   "estimatedRows": 12911870,
+   "dataBytes": 1751121920,
+   "indexBytes": 1254096896
+  },
+  {
+   "name": "orders",
+   "estimatedRows": 9589554,
+   "dataBytes": 1962934272,
+   "indexBytes": 1829699584
+  },
+  {
+   "name": "payments",
+   "estimatedRows": 9537696,
+   "dataBytes": 822083584,
+   "indexBytes": 208502784
+  },
+  {
+   "name": "product_media",
+   "estimatedRows": 3,
+   "dataBytes": 65536,
+   "indexBytes": 16384
+  },
+  {
+   "name": "product_search_outbox",
+   "estimatedRows": 11682,
+   "dataBytes": 6832128,
+   "indexBytes": 2359296
+  },
+  {
+   "name": "products",
+   "estimatedRows": 11979,
+   "dataBytes": 2637824,
+   "indexBytes": 7946240
+  },
+  {
+   "name": "store_categories",
+   "estimatedRows": 9,
+   "dataBytes": 16384,
+   "indexBytes": 16384
+  },
+  {
+   "name": "store_media",
+   "estimatedRows": 0,
+   "dataBytes": 16384,
+   "indexBytes": 0
+  },
+  {
+   "name": "stores",
+   "estimatedRows": 1000,
+   "dataBytes": 196608,
+   "indexBytes": 262144
+  },
+  {
+   "name": "tenant_memberships",
+   "estimatedRows": 20349,
+   "dataBytes": 1589248,
+   "indexBytes": 1589248
+  },
+  {
+   "name": "tenants",
+   "estimatedRows": 200,
+   "dataBytes": 49152,
+   "indexBytes": 16384
+  },
+  {
+   "name": "users",
+   "estimatedRows": 152639,
+   "dataBytes": 40435712,
+   "indexBytes": 12697600
+  }
+ ],
+ "indexes": [
+  "audit_logs.PRIMARY(id)",
+  "audit_logs.ix_audit_actor_time(actor_user_id,created_at)",
+  "audit_logs.ix_audit_tenant_time(tenant_id,created_at)",
+  "cart_items.PRIMARY(id)",
+  "cart_items.ix_cart_items_product_scope(tenant_id,store_id,product_id)",
+  "cart_items.uq_cart_product(cart_id,product_id)",
+  "carts.PRIMARY(id)",
+  "carts.uq_carts_customer(customer_id)",
+  "categories.PRIMARY(id)",
+  "categories.uq_categories_scope_id(tenant_id,store_id,id)",
+  "categories.uq_categories_store_slug(store_id,slug)",
+  "checkout_requests.PRIMARY(customer_id,idempotency_key)",
+  "customer_addresses.PRIMARY(id)",
+  "customer_addresses.ix_addresses_customer(customer_id)",
+  "customers.PRIMARY(id)",
+  "customers.uq_customers_user(user_id)",
+  "db102_shared_seed_runs.PRIMARY(run_id)",
+  "event_daily_counts.PRIMARY(event_date,event_type)",
+  "event_rollup_state.PRIMARY(id)",
+  "events.PRIMARY(id)",
+  "events.ix_events_customer_time(customer_id,event_time)",
+  "events.ix_events_store_time(tenant_id,store_id,event_time)",
+  "events.ix_events_tenant_time(tenant_id,event_time)",
+  "events.ix_events_time(event_time)",
+  "inventory.PRIMARY(product_id)",
+  "inventory.ix_inventory_scope(tenant_id,store_id,product_id)",
+  "inventory_adjustment_requests.PRIMARY(tenant_id,store_id,actor_user_id,idempotency_key)",
+  "inventory_adjustment_requests.ix_adjustment_requests_actor(actor_user_id)",
+  "inventory_adjustment_requests.ix_adjustment_requests_product(tenant_id,store_id,product_id)",
+  "inventory_movements.PRIMARY(id)",
+  "inventory_movements.fk_movements_actor(actor_user_id)",
+  "inventory_movements.fk_movements_product(tenant_id,store_id,product_id)",
+  "inventory_movements.ix_movements_product_time(product_id,created_at)",
+  "inventory_movements.ix_movements_scope_time(tenant_id,store_id,created_at)",
+  "order_items.PRIMARY(id)",
+  "order_items.ix_order_items_order(tenant_id,store_id,order_id)",
+  "order_items.ix_order_items_product(tenant_id,store_id,product_id)",
+  "orders.PRIMARY(id)",
+  "orders.ix_orders_checkout_ref(checkout_reference)",
+  "orders.ix_orders_customer_time(customer_id,placed_at)",
+  "orders.ix_orders_placed_report(placed_at,status,currency,total_amount)",
+  "orders.ix_orders_store_report(tenant_id,store_id,placed_at,status,payment_status,currency,total_amount)",
+  "orders.uq_orders_scope_id(tenant_id,store_id,id)",
+  "payments.PRIMARY(id)",
+  "payments.ix_payments_order(order_id)",
+  "product_media.PRIMARY(id)",
+  "product_media.uq_product_media_scope_position(tenant_id,store_id,product_id,position)",
+  "product_search_outbox.PRIMARY(id)",
+  "product_search_outbox.ix_product_search_leases(state,lease_expires_at,id)",
+  "product_search_outbox.ix_product_search_ready(state,available_at,id)",
+  "product_search_outbox.ix_product_search_retention(state,delivered_at,id)",
+  "product_search_outbox.uq_product_search_revision(tenant_id,store_id,product_id,revision)",
+  "products.PRIMARY(id)",
+  "products.ix_products_category(tenant_id,store_id,category_id)",
+  "products.ix_products_store_active(tenant_id,store_id,active)",
+  "products.ix_products_store_active_newest(tenant_id,store_id,active,created_at,id)",
+  "products.uq_products_scope_id(tenant_id,store_id,id)",
+  "products.uq_products_store_sku(store_id,sku)",
+  "store_categories.PRIMARY(id)",
+  "store_categories.uq_store_categories_slug(slug)",
+  "store_media.PRIMARY(tenant_id,store_id)",
+  "stores.PRIMARY(id)",
+  "stores.ix_stores_category_status(store_category_id,status,id)",
+  "stores.ix_stores_tenant_status(tenant_id,status)",
+  "stores.uq_stores_slug(slug)",
+  "stores.uq_stores_tenant_id(tenant_id,id)",
+  "tenant_memberships.PRIMARY(tenant_id,user_id)",
+  "tenant_memberships.ix_memberships_user(user_id)",
+  "tenants.PRIMARY(id)",
+  "tenants.uq_tenants_slug(slug)",
+  "users.PRIMARY(id)",
+  "users.ix_users_platform_role(platform_role,id)",
+  "users.uq_users_email(email)"
+ ],
+ "create": {
+  "orders": "CREATE TABLE `orders` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `checkout_reference` char(36) NOT NULL,\n  `tenant_id` bigint unsigned NOT NULL,\n  `store_id` bigint unsigned NOT NULL,\n  `customer_id` bigint unsigned NOT NULL,\n  `status` enum('pending','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',\n  `payment_status` enum('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',\n  `currency` char(3) NOT NULL,\n  `subtotal` decimal(15,2) NOT NULL,\n  `shipping_amount` decimal(15,2) NOT NULL DEFAULT '0.00',\n  `total_amount` decimal(15,2) NOT NULL,\n  `shipping_name` varchar(160) DEFAULT NULL,\n  `shipping_address` text,\n  `placed_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_orders_scope_id` (`tenant_id`,`store_id`,`id`),\n  KEY `ix_orders_customer_time` (`customer_id`,`placed_at`),\n  KEY `ix_orders_checkout_ref` (`checkout_reference`),\n  KEY `ix_orders_placed_report` (`placed_at`,`status`,`currency`,`total_amount`),\n  KEY `ix_orders_store_report` (`tenant_id`,`store_id`,`placed_at`,`status`,`payment_status`,`currency`,`total_amount`),\n  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE RESTRICT,\n  CONSTRAINT `fk_orders_store` FOREIGN KEY (`tenant_id`, `store_id`) REFERENCES `stores` (`tenant_id`, `id`) ON DELETE RESTRICT,\n  CONSTRAINT `chk_orders_totals` CHECK (((`subtotal` >= 0) and (`shipping_amount` >= 0) and (`total_amount` >= 0)))\n) ENGINE=InnoDB AUTO_INCREMENT=10002002 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+  "users": "CREATE TABLE `users` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `full_name` varchar(160) NOT NULL,\n  `email` varchar(254) NOT NULL,\n  `password_hash` varchar(255) NOT NULL,\n  `platform_role` enum('customer','platform_admin') NOT NULL DEFAULT 'customer',\n  `status` enum('active','disabled') NOT NULL DEFAULT 'active',\n  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uq_users_email` (`email`),\n  KEY `ix_users_platform_role` (`platform_role`,`id`)\n) ENGINE=InnoDB AUTO_INCREMENT=160004 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+  "event_daily_counts": "CREATE TABLE `event_daily_counts` (\n  `event_date` date NOT NULL,\n  `event_type` varchar(70) NOT NULL,\n  `event_count` bigint unsigned NOT NULL,\n  PRIMARY KEY (`event_date`,`event_type`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+  "event_rollup_state": "CREATE TABLE `event_rollup_state` (\n  `id` tinyint unsigned NOT NULL,\n  `sealed_through` date DEFAULT NULL,\n  `checked_event_id` bigint unsigned NOT NULL DEFAULT '0',\n  `seen_event_id` bigint unsigned NOT NULL DEFAULT '0',\n  `refreshed_at` datetime(3) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  CONSTRAINT `chk_event_rollup_state_one_row` CHECK ((`id` = 1))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+ }
+}

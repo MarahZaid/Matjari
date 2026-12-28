@@ -1,0 +1,166 @@
+{
+ "group": "events",
+ "clients": 8,
+ "limitMs": 60000,
+ "startedAt": "2026-12-28T18:30:13.219Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by day, 90 days",
+     "part": "events",
+     "firstMs": 3509.2,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(day AS CHAR) AS eventDate, count FROM (\n         SELECT DATE(event_time) AS day, COUNT(*) AS count\n         FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n         GROUP BY day) daily\n       ORDER BY day ASC",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 19944783,
+   "rowsReturned": 90,
+   "diskReadMiB": 131.3,
+   "single": {
+    "n": 1,
+    "min": 2952,
+    "median": 2952,
+    "p95": null,
+    "max": 2952,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 8,
+    "min": 7478.7,
+    "median": 7560.3,
+    "p95": null,
+    "max": 7624.2,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by type, 90 days",
+     "part": "events",
+     "firstMs": 19765.6,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT event_type AS eventType, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY event_type\n       ORDER BY event_type",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 49972316,
+   "rowsReturned": 7,
+   "diskReadMiB": 6497.6,
+   "single": {
+    "n": 1,
+    "min": 19329.2,
+    "median": 19329.2,
+    "p95": null,
+    "max": 19329.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "skipped": "one client already needs more than 10 s"
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by day, 30 days",
+     "part": "events",
+     "firstMs": 1263.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(day AS CHAR) AS eventDate, count FROM (\n         SELECT DATE(event_time) AS day, COUNT(*) AS count\n         FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n         GROUP BY day) daily\n       ORDER BY day ASC",
+   "params": [
+    "2026-11-28",
+    "2026-12-27"
+   ],
+   "rowsRead": 6648263,
+   "rowsReturned": 30,
+   "diskReadMiB": 0.1,
+   "single": {
+    "n": 1,
+    "min": 916.9,
+    "median": 916.9,
+    "p95": null,
+    "max": 916.9,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 24,
+    "min": 2319.7,
+    "median": 2547.5,
+    "p95": 2793.1,
+    "max": 2847.3,
+    "timeouts": 0
+   }
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 8.9,
+  "median": 13,
+  "p95": 29.4,
+  "max": 35.9
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_store_time"
+  ],
+  "tables": []
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Admin events by day, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 3646.4,
+   "statements": 3,
+   "answerSha256": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by type, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 19817.4,
+   "statements": 3,
+   "answerSha256": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by day, 30 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 1313.8,
+   "statements": 3,
+   "answerSha256": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 3586,
+  "Innodb_data_read": 14041251840,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 308
+ },
+ "finishedAt": "2026-12-28T18:31:20.682Z",
+ "worstStatusQueryMs": 324.5,
+ "mostThreadsRunning": 10,
+ "stopReason": null
+}

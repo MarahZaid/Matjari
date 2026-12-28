@@ -1,5 +1,7 @@
 # Measuring the final 50-million-row dataset
 
+> **Superseded for the deployment, 28 December 2026.** The baseline selected a smaller release: a reduced 016, 017 and 018. Follow [RELEASE-50M.md](RELEASE-50M.md). **Do not apply the original 016 or 019 to the shared database.** Steps 2 to 6 below are kept as the earlier plan.
+
 **Status, 28 December 2026: the dataset is loaded, nothing has been measured on it.** The loader recorded 10,000,000 orders and 40,000,000 events, and its checks passed ([verification](../database-completion/evidence/shared-full-verification.json)). T04 and T05 test correctness on small data and do not need repeating. [COORDINATION.md](COORDINATION.md) explains the order.
 
 | # | Step | Who | Go on only if |
@@ -82,6 +84,8 @@ bash apps/api/scripts/run-shared.sh read      # stop it again with Ctrl+C before
 
 ## 4. Apply 016 and 017
 
+> **Do not run this step.** It applies the original 016. Use [RELEASE-50M.md](RELEASE-50M.md#deployment).
+
 Run this from the repository root after Alaa agrees, with no other long query running. If the connection could break during a long build, Alaa runs the same files on the server instead. The timeout stops the build from queueing behind an open transaction and blocking everyone else.
 
 ```sh
@@ -101,6 +105,8 @@ node $M --approved --label=indexes --clients=8
 The printed list must contain the seven new indexes of 016 and 017: `ix_products_active_newest`, `ix_products_active_price`, `ix_orders_store_status`, `ix_orders_placed_report`, `ix_orders_store_report`, `ix_events_time_type` and `ix_users_platform_role`.
 
 ## 5. Apply 018, and decide on 019
+
+> **Replaced** by [RELEASE-50M.md](RELEASE-50M.md#deployment). 019 is deferred.
 
 ```sh
 time apply 018_proposed_event_daily_counts.sql

@@ -1,0 +1,550 @@
+{
+ "group": "merchant",
+ "clients": 8,
+ "limitMs": 60000,
+ "startedAt": "2026-12-28T18:27:47.537Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, largest store, 90 days",
+     "part": "totals",
+     "firstMs": 563.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT o.currency, COUNT(*) AS orders,\n        SUM(o.status='cancelled') AS cancelledOrders,\n        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,\n        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,\n        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency",
+   "params": [
+    "1010",
+    "1033",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 349363,
+   "rowsReturned": 1,
+   "diskReadMiB": 176.2,
+   "single": {
+    "n": 1,
+    "min": 439.9,
+    "median": 439.9,
+    "p95": null,
+    "max": 439.9,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 56,
+    "min": 565.2,
+    "median": 719.8,
+    "p95": 1741.8,
+    "max": 1743.3,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, largest store, 90 days",
+     "part": "by status",
+     "firstMs": 701.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT o.status, COUNT(*) AS count FROM orders o\n        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status",
+   "params": [
+    "1010",
+    "1033",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 349368,
+   "rowsReturned": 6,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 265.2,
+    "median": 265.2,
+    "p95": null,
+    "max": 265.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 80,
+    "min": 456.7,
+    "median": 617.1,
+    "p95": 829.7,
+    "max": 887.8,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, largest store, 90 days",
+     "part": "daily",
+     "firstMs": 602.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,\n        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency",
+   "params": [
+    "1010",
+    "1033",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 349452,
+   "rowsReturned": 90,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 922,
+    "median": 922,
+    "p95": null,
+    "max": 922,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 64,
+    "min": 751.9,
+    "median": 833.8,
+    "p95": 907.7,
+    "max": 930.4,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, largest store, 90 days",
+     "part": "top products",
+     "firstMs": 1597.6,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,\n        top.units, CAST(top.gross AS CHAR) AS grossSales\n        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross\n          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id\n          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'\n          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top\n        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id\n        ORDER BY top.units DESC,top.product_id,top.currency",
+   "params": [
+    "1010",
+    "1033",
+    "2026-09-29",
+    "2026-12-27",
+    "1010",
+    "1033"
+   ],
+   "rowsRead": 580710,
+   "rowsReturned": 10,
+   "diskReadMiB": 398,
+   "single": {
+    "n": 1,
+    "min": 1230.7,
+    "median": 1230.7,
+    "p95": null,
+    "max": 1230.7,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 16,
+    "min": 3435.4,
+    "median": 3585.4,
+    "p95": null,
+    "max": 3735.9,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, smallest store, 90 days",
+     "part": "totals",
+     "firstMs": 20.6,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT o.currency, COUNT(*) AS orders,\n        SUM(o.status='cancelled') AS cancelledOrders,\n        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,\n        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,\n        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency",
+   "params": [
+    "1187",
+    "1957",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 3455,
+   "rowsReturned": 1,
+   "diskReadMiB": 2.8,
+   "single": {
+    "n": 1,
+    "min": 27.8,
+    "median": 27.8,
+    "p95": null,
+    "max": 27.8,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1473,
+    "min": 14.5,
+    "median": 26.2,
+    "p95": 61.5,
+    "max": 246,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, smallest store, 90 days",
+     "part": "by status",
+     "firstMs": 16.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT o.status, COUNT(*) AS count FROM orders o\n        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status",
+   "params": [
+    "1187",
+    "1957",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 3460,
+   "rowsReturned": 6,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 20.3,
+    "median": 20.3,
+    "p95": null,
+    "max": 20.3,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1665,
+    "min": 12.5,
+    "median": 24.8,
+    "p95": 47.1,
+    "max": 221.7,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, smallest store, 90 days",
+     "part": "daily",
+     "firstMs": 26.2,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,\n        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales\n        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency",
+   "params": [
+    "1187",
+    "1957",
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 3544,
+   "rowsReturned": 90,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 77.1,
+    "median": 77.1,
+    "p95": null,
+    "max": 77.1,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1135,
+    "min": 15,
+    "median": 35.5,
+    "p95": 94.9,
+    "max": 224.3,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant sales, smallest store, 90 days",
+     "part": "top products",
+     "firstMs": 35.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,\n        top.units, CAST(top.gross AS CHAR) AS grossSales\n        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross\n          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id\n          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)\n        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'\n          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top\n        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id\n        ORDER BY top.units DESC,top.product_id,top.currency",
+   "params": [
+    "1187",
+    "1957",
+    "2026-09-29",
+    "2026-12-27",
+    "1187",
+    "1957"
+   ],
+   "rowsRead": 8016,
+   "rowsReturned": 10,
+   "diskReadMiB": 4.7,
+   "single": {
+    "n": 1,
+    "min": 45.2,
+    "median": 45.2,
+    "p95": null,
+    "max": 45.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 869,
+    "min": 25.9,
+    "median": 49.9,
+    "p95": 93.6,
+    "max": 123.1,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant orders, confirmed, largest store",
+     "part": "orders",
+     "firstMs": 35.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT \n  CAST(o.id AS CHAR) AS id,\n  CAST(o.tenant_id AS CHAR) AS tenantId,\n  CAST(o.store_id AS CHAR) AS storeId,\n  o.checkout_reference AS checkoutReference,\n  o.status,\n  o.payment_status AS paymentStatus,\n  o.currency,\n  CAST(o.subtotal AS CHAR) AS subtotal,\n  CAST(o.shipping_amount AS CHAR) AS shippingAmount,\n  CAST(o.total_amount AS CHAR) AS total,\n  o.shipping_name AS shippingName,\n  o.shipping_address AS shippingAddress,\n  o.placed_at AS placedAt,\n  o.updated_at AS updatedAt,\n  s.name AS storeName\n\n     FROM orders o\n     JOIN stores s\n       ON s.tenant_id = o.tenant_id\n       AND s.id = o.store_id\n     WHERE o.tenant_id = CAST(? AS UNSIGNED)\n             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?\n     ORDER BY o.id DESC\n     LIMIT ?",
+   "params": [
+    "1010",
+    "1033",
+    "confirmed",
+    21
+   ],
+   "rowsRead": 388,
+   "rowsReturned": 21,
+   "diskReadMiB": 0.7,
+   "single": {
+    "n": 1,
+    "min": 15,
+    "median": 15,
+    "p95": null,
+    "max": 15,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1352,
+    "min": 14,
+    "median": 33.3,
+    "p95": 62,
+    "max": 304.1,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant orders, confirmed, smallest store",
+     "part": "orders",
+     "firstMs": 90.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT \n  CAST(o.id AS CHAR) AS id,\n  CAST(o.tenant_id AS CHAR) AS tenantId,\n  CAST(o.store_id AS CHAR) AS storeId,\n  o.checkout_reference AS checkoutReference,\n  o.status,\n  o.payment_status AS paymentStatus,\n  o.currency,\n  CAST(o.subtotal AS CHAR) AS subtotal,\n  CAST(o.shipping_amount AS CHAR) AS shippingAmount,\n  CAST(o.total_amount AS CHAR) AS total,\n  o.shipping_name AS shippingName,\n  o.shipping_address AS shippingAddress,\n  o.placed_at AS placedAt,\n  o.updated_at AS updatedAt,\n  s.name AS storeName\n\n     FROM orders o\n     JOIN stores s\n       ON s.tenant_id = o.tenant_id\n       AND s.id = o.store_id\n     WHERE o.tenant_id = CAST(? AS UNSIGNED)\n             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?\n     ORDER BY o.id DESC\n     LIMIT ?",
+   "params": [
+    "1187",
+    "1957",
+    "confirmed",
+    21
+   ],
+   "rowsRead": 6943,
+   "rowsReturned": 21,
+   "diskReadMiB": 81.3,
+   "single": {
+    "n": 1,
+    "min": 61.8,
+    "median": 61.8,
+    "p95": null,
+    "max": 61.8,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 546,
+    "min": 42.8,
+    "median": 74.4,
+    "p95": 188.7,
+    "max": 645.8,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant orders, cancelled, largest store",
+     "part": "orders",
+     "firstMs": 16.1,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT \n  CAST(o.id AS CHAR) AS id,\n  CAST(o.tenant_id AS CHAR) AS tenantId,\n  CAST(o.store_id AS CHAR) AS storeId,\n  o.checkout_reference AS checkoutReference,\n  o.status,\n  o.payment_status AS paymentStatus,\n  o.currency,\n  CAST(o.subtotal AS CHAR) AS subtotal,\n  CAST(o.shipping_amount AS CHAR) AS shippingAmount,\n  CAST(o.total_amount AS CHAR) AS total,\n  o.shipping_name AS shippingName,\n  o.shipping_address AS shippingAddress,\n  o.placed_at AS placedAt,\n  o.updated_at AS updatedAt,\n  s.name AS storeName\n\n     FROM orders o\n     JOIN stores s\n       ON s.tenant_id = o.tenant_id\n       AND s.id = o.store_id\n     WHERE o.tenant_id = CAST(? AS UNSIGNED)\n             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?\n     ORDER BY o.id DESC\n     LIMIT ?",
+   "params": [
+    "1010",
+    "1033",
+    "cancelled",
+    21
+   ],
+   "rowsRead": 487,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 30.2,
+    "median": 30.2,
+    "p95": null,
+    "max": 30.2,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 1118,
+    "min": 12.7,
+    "median": 32.8,
+    "p95": 91.5,
+    "max": 734.6,
+    "timeouts": 0
+   }
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Merchant orders, cancelled, smallest store",
+     "part": "orders",
+     "firstMs": 51.9,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT \n  CAST(o.id AS CHAR) AS id,\n  CAST(o.tenant_id AS CHAR) AS tenantId,\n  CAST(o.store_id AS CHAR) AS storeId,\n  o.checkout_reference AS checkoutReference,\n  o.status,\n  o.payment_status AS paymentStatus,\n  o.currency,\n  CAST(o.subtotal AS CHAR) AS subtotal,\n  CAST(o.shipping_amount AS CHAR) AS shippingAmount,\n  CAST(o.total_amount AS CHAR) AS total,\n  o.shipping_name AS shippingName,\n  o.shipping_address AS shippingAddress,\n  o.placed_at AS placedAt,\n  o.updated_at AS updatedAt,\n  s.name AS storeName\n\n     FROM orders o\n     JOIN stores s\n       ON s.tenant_id = o.tenant_id\n       AND s.id = o.store_id\n     WHERE o.tenant_id = CAST(? AS UNSIGNED)\n             AND o.store_id = CAST(? AS UNSIGNED) AND o.status = ?\n     ORDER BY o.id DESC\n     LIMIT ?",
+   "params": [
+    "1187",
+    "1957",
+    "cancelled",
+    21
+   ],
+   "rowsRead": 6943,
+   "rowsReturned": 21,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 1,
+    "min": 33.7,
+    "median": 33.7,
+    "p95": null,
+    "max": 33.7,
+    "timeouts": 0
+   },
+   "concurrent": {
+    "n": 624,
+    "min": 40.1,
+    "median": 68,
+    "p95": 136.1,
+    "max": 530.5,
+    "timeouts": 0
+   }
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 8.3,
+  "median": 11.7,
+  "p95": 29.9,
+  "max": 41.4
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_store_time"
+  ],
+  "tables": []
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 3694.5,
+   "statements": 7,
+   "answerSha256": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 350.9,
+   "statements": 7,
+   "answerSha256": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, confirmed, largest store",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 120.3,
+   "statements": 3,
+   "answerSha256": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, confirmed, smallest store",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 156.1,
+   "statements": 3,
+   "answerSha256": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, cancelled, largest store",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 94.4,
+   "statements": 3,
+   "answerSha256": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, cancelled, smallest store",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 113.4,
+   "statements": 3,
+   "answerSha256": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 111023,
+  "Innodb_data_read": 2640314368,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 9430
+ },
+ "finishedAt": "2026-12-28T18:29:15.300Z",
+ "worstStatusQueryMs": 409.6,
+ "mostThreadsRunning": 11,
+ "stopReason": null
+}

@@ -1,0 +1,341 @@
+{
+ "group": "events",
+ "clients": 1,
+ "limitMs": 90000,
+ "startedAt": "2026-12-28T21:09:24.722Z",
+ "statements": [
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by day, 90 days",
+     "part": "events",
+     "firstMs": 30.7,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily\n        GROUP BY day ORDER BY day ASC",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 631,
+   "rowsReturned": 90,
+   "diskReadMiB": 0.1,
+   "single": {
+    "n": 30,
+    "min": 11,
+    "median": 17.8,
+    "p95": 38.6,
+    "max": 83.6,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "event_daily_counts",
+     "type": "range",
+     "key": "PRIMARY",
+     "rows": 630,
+     "filtered": 100,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 13,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by type, 90 days",
+     "part": "events",
+     "firstMs": 21.5,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT event_type AS eventType, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily\n        GROUP BY event_type ORDER BY event_type",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 1269,
+   "rowsReturned": 7,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 9.8,
+    "median": 13.6,
+    "p95": 33.3,
+    "max": 36,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "event_daily_counts",
+     "type": "range",
+     "key": "PRIMARY",
+     "rows": 630,
+     "filtered": 100,
+     "extra": "Using where; Using temporary; Using filesort"
+    }
+   ],
+   "analyzeMs": 31.3,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "current",
+     "query": "Admin events by day, 30 days",
+     "part": "events",
+     "firstMs": 14.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT CAST(day AS CHAR) AS eventDate, SUM(n) AS count FROM (SELECT event_date AS day, event_type, event_count AS n FROM event_daily_counts WHERE event_date >= ? AND event_date <= ?) daily\n        GROUP BY day ORDER BY day ASC",
+   "params": [
+    "2026-11-28",
+    "2026-12-27"
+   ],
+   "rowsRead": 211,
+   "rowsReturned": 30,
+   "diskReadMiB": 0,
+   "single": {
+    "n": 30,
+    "min": 10.3,
+    "median": 17.8,
+    "p95": 178.8,
+    "max": 192.9,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "event_daily_counts",
+     "type": "range",
+     "key": "PRIMARY",
+     "rows": 210,
+     "filtered": 100,
+     "extra": "Using where"
+    }
+   ],
+   "analyzeMs": 13.8,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Admin events by day, 90 days",
+     "part": "events",
+     "firstMs": 8922.8,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY eventDate\n       ORDER BY eventDate ASC",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 19944692,
+   "rowsReturned": 90,
+   "diskReadMiB": 62.8,
+   "single": {
+    "n": 5,
+    "min": 8537.9,
+    "median": 8694.1,
+    "p95": null,
+    "max": 8915,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "events",
+     "type": "range",
+     "key": "ix_events_time",
+     "rows": 17425408,
+     "filtered": 100,
+     "extra": "Using where; Using index; Using temporary; Using filesort"
+    }
+   ],
+   "analyzeMs": 10234.9,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Admin events by type, 90 days",
+     "part": "events",
+     "firstMs": 46665,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT event_type AS eventType, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY event_type\n       ORDER BY event_type",
+   "params": [
+    "2026-09-29",
+    "2026-12-27"
+   ],
+   "rowsRead": 49972316,
+   "rowsReturned": 7,
+   "diskReadMiB": 6484.4,
+   "single": {
+    "n": 3,
+    "min": 41061.3,
+    "median": 41104.4,
+    "p95": null,
+    "max": 42880.7,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "events",
+     "type": "ALL",
+     "key": null,
+     "rows": 38379650,
+     "filtered": 45.4,
+     "extra": "Using where; Using temporary; Using filesort"
+    }
+   ],
+   "analyzeMs": 47539.4,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  },
+  {
+   "uses": [
+    {
+     "version": "original",
+     "query": "Admin events by day, 30 days",
+     "part": "events",
+     "firstMs": 2886.4,
+     "firstError": null
+    }
+   ],
+   "targetMs": 2000,
+   "sql": "SELECT DATE_FORMAT(event_time, '%Y-%m-%d') AS eventDate, COUNT(*) AS count\n       FROM events WHERE event_time >= ? AND event_time < DATE_ADD(?, INTERVAL 1 DAY)\n       GROUP BY eventDate\n       ORDER BY eventDate ASC",
+   "params": [
+    "2026-11-28",
+    "2026-12-27"
+   ],
+   "rowsRead": 6648232,
+   "rowsReturned": 30,
+   "diskReadMiB": 0.1,
+   "single": {
+    "n": 5,
+    "min": 2780.6,
+    "median": 2947.3,
+    "p95": null,
+    "max": 3128.8,
+    "timeouts": 0
+   },
+   "explain": [
+    {
+     "table": "events",
+     "type": "range",
+     "key": "ix_events_time",
+     "rows": 6248374,
+     "filtered": 100,
+     "extra": "Using where; Using index; Using temporary; Using filesort"
+    }
+   ],
+   "analyzeMs": 3351.6,
+   "analyzeComplete": true,
+   "appTimeCapRemovedForAnalyze": false
+  }
+ ],
+ "roundTripMs": {
+  "n": 40,
+  "min": 9,
+  "median": 13.9,
+  "p95": 27.4,
+  "max": 34.3
+ },
+ "present": {
+  "indexes": [
+   "ix_events_time",
+   "ix_orders_placed_report",
+   "ix_orders_store_report",
+   "ix_users_platform_role"
+  ],
+  "tables": [
+   "event_daily_counts",
+   "event_rollup_state"
+  ]
+ },
+ "pages": [
+  {
+   "version": "current",
+   "query": "Admin events by day, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 209.2,
+   "statements": 4,
+   "answerSha256": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by type, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 105.6,
+   "statements": 4,
+   "answerSha256": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by day, 30 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 99.2,
+   "statements": 4,
+   "answerSha256": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by day, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 8943.1,
+   "statements": 2,
+   "answerSha256": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by type, 90 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 46692.8,
+   "statements": 2,
+   "answerSha256": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by day, 30 days",
+   "status": 200,
+   "targetMs": 2000,
+   "firstCallMs": 2919,
+   "statements": 2,
+   "answerSha256": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560"
+  }
+ ],
+ "serverDuringRun": {
+  "Innodb_buffer_pool_reads": 27697,
+  "Innodb_data_read": 34322464768,
+  "Innodb_rows_deleted": 0,
+  "Innodb_rows_inserted": 0,
+  "Innodb_rows_updated": 0,
+  "Questions": 1234
+ },
+ "finishedAt": "2026-12-28T21:14:32.321Z",
+ "worstStatusQueryMs": 536.9,
+ "mostThreadsRunning": 4,
+ "stopReason": null
+}
