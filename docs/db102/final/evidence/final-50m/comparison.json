@@ -1,0 +1,6144 @@
+{
+ "statements": [
+  {
+   "version": "current",
+   "query": "Marketplace newest products",
+   "part": "page",
+   "targetMs": 1000,
+   "before1": {
+    "n": 30,
+    "min": 15.5,
+    "median": 20.4,
+    "p95": 31.3,
+    "max": 36,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 31.8,
+    "median": 97,
+    "p95": 334,
+    "max": 365.7,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 479,
+    "min": 18.7,
+    "median": 66.4,
+    "p95": 308,
+    "max": 714,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 694,
+    "min": 24.4,
+    "median": 50.5,
+    "p95": 180.2,
+    "max": 1127.4,
+    "timeouts": 0
+   },
+   "ratio": 0.21030927835051544,
+   "rowsBefore": 12074,
+   "rowsAfter": 12074,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Marketplace newest products",
+   "part": "total",
+   "targetMs": 1000,
+   "before1": {
+    "n": 30,
+    "min": 9,
+    "median": 11.5,
+    "p95": 33.8,
+    "max": 187.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 10.2,
+    "median": 34.2,
+    "p95": 294.7,
+    "max": 527.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1212,
+    "min": 8.5,
+    "median": 21.8,
+    "p95": 206.5,
+    "max": 508.1,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 2506,
+    "min": 8.3,
+    "median": 15.7,
+    "p95": 30.4,
+    "max": 280.2,
+    "timeouts": 0
+   },
+   "ratio": 0.3362573099415204,
+   "rowsBefore": 2030,
+   "rowsAfter": 2030,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, t:FULL SCAN, p:ix_products_store_active, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, t:FULL SCAN, p:ix_products_store_active, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, common word",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.7,
+    "median": 24,
+    "p95": 66.9,
+    "max": 67.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 30.1,
+    "median": 49.8,
+    "p95": 383.2,
+    "max": 641.3,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 812,
+    "min": 21.1,
+    "median": 51.7,
+    "p95": 120.2,
+    "max": 502.8,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 385,
+    "min": 28.4,
+    "median": 70.9,
+    "p95": 298.8,
+    "max": 3299.1,
+    "timeouts": 0
+   },
+   "ratio": 0.48192771084337355,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, common word",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 15.2,
+    "median": 18.7,
+    "p95": 35.5,
+    "max": 40.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 29.9,
+    "median": 40.1,
+    "p95": 115,
+    "max": 329.6,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1134,
+    "min": 16.3,
+    "median": 36.6,
+    "p95": 82.5,
+    "max": 280.1,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 722,
+    "min": 32,
+    "median": 58.2,
+    "p95": 112.8,
+    "max": 405,
+    "timeouts": 0
+   },
+   "ratio": 0.46633416458852867,
+   "rowsBefore": 12770,
+   "rowsAfter": 12770,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, two words",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.8,
+    "median": 22.9,
+    "p95": 32.6,
+    "max": 41.5,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 42.6,
+    "median": 70.5,
+    "p95": 185.5,
+    "max": 313.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 883,
+    "min": 26.2,
+    "median": 49.5,
+    "p95": 91.1,
+    "max": 202.6,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 531,
+    "min": 35,
+    "median": 70,
+    "p95": 168.8,
+    "max": 1125.5,
+    "timeouts": 0
+   },
+   "ratio": 0.32482269503546096,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, two words",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.1,
+    "median": 21.9,
+    "p95": 35.8,
+    "max": 46.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 30.4,
+    "median": 44.7,
+    "p95": 121,
+    "max": 131.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 947,
+    "min": 21.1,
+    "median": 43.3,
+    "p95": 103.6,
+    "max": 260.8,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 629,
+    "min": 34.9,
+    "median": 60.8,
+    "p95": 170.7,
+    "max": 361.1,
+    "timeouts": 0
+   },
+   "ratio": 0.4899328859060402,
+   "rowsBefore": 12397,
+   "rowsAfter": 12397,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, few matches",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 18.1,
+    "median": 22.5,
+    "p95": 41.2,
+    "max": 64.1,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 26.2,
+    "median": 34.7,
+    "p95": 143.1,
+    "max": 253.6,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 867,
+    "min": 23.1,
+    "median": 48.8,
+    "p95": 103.3,
+    "max": 304,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 594,
+    "min": 36.1,
+    "median": 70.2,
+    "p95": 179.3,
+    "max": 411.6,
+    "timeouts": 0
+   },
+   "ratio": 0.648414985590778,
+   "rowsBefore": 12132,
+   "rowsAfter": 12132,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, few matches",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 16.7,
+    "median": 30.4,
+    "p95": 272.1,
+    "max": 300.8,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 24,
+    "median": 29.7,
+    "p95": 41,
+    "max": 44.4,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 854,
+    "min": 21,
+    "median": 47.1,
+    "p95": 117.7,
+    "max": 308.7,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 598,
+    "min": 34.7,
+    "median": 62,
+    "p95": 187.7,
+    "max": 305,
+    "timeouts": 0
+   },
+   "ratio": 1.0235690235690236,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Search, no match",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.1,
+    "median": 21.8,
+    "p95": 74.7,
+    "max": 74.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 22.7,
+    "median": 55.6,
+    "p95": 991.1,
+    "max": 1412.2,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 932,
+    "min": 23.2,
+    "median": 48.1,
+    "p95": 80.3,
+    "max": 169.6,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 694,
+    "min": 28.6,
+    "median": 61.8,
+    "p95": 118.4,
+    "max": 352.2,
+    "timeouts": 0
+   },
+   "ratio": 0.3920863309352518,
+   "rowsBefore": 12006,
+   "rowsAfter": 12006,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Price filter",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 12.7,
+    "median": 19.6,
+    "p95": 52.5,
+    "max": 1661,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 17,
+    "median": 22.1,
+    "p95": 52,
+    "max": 53.8,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1067,
+    "min": 14.8,
+    "median": 34.8,
+    "p95": 122,
+    "max": 572.9,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1072,
+    "min": 16.5,
+    "median": 38.2,
+    "p95": 109.9,
+    "max": 255.2,
+    "timeouts": 0
+   },
+   "ratio": 0.8868778280542986,
+   "rowsBefore": 12131,
+   "rowsAfter": 12131,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Price filter",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 13,
+    "median": 15.7,
+    "p95": 34.1,
+    "max": 36,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 13.8,
+    "median": 21.4,
+    "p95": 39.5,
+    "max": 371.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1888,
+    "min": 10,
+    "median": 21,
+    "p95": 52.9,
+    "max": 282.5,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1268,
+    "min": 15.8,
+    "median": 28.5,
+    "p95": 58.4,
+    "max": 629.2,
+    "timeouts": 0
+   },
+   "ratio": 0.7336448598130841,
+   "rowsBefore": 12711,
+   "rowsAfter": 12711,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "totals",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 221.5,
+    "median": 249.3,
+    "p95": 405.8,
+    "max": 678,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 29,
+    "min": 153.2,
+    "median": 204.9,
+    "p95": 640.4,
+    "max": 824.5,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 56,
+    "min": 565.2,
+    "median": 719.8,
+    "p95": 1741.8,
+    "max": 1743.3,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 96,
+    "min": 368.1,
+    "median": 517.9,
+    "p95": 607.5,
+    "max": 780.8,
+    "timeouts": 0
+   },
+   "ratio": 1.2166910688140558,
+   "rowsBefore": 349363,
+   "rowsAfter": 174683,
+   "diskMiBBefore": 216.7,
+   "diskMiBAfter": 0.5,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 204.4,
+    "median": 249.4,
+    "p95": 341.8,
+    "max": 533,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 105.6,
+    "median": 181.5,
+    "p95": 406.7,
+    "max": 556.1,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 80,
+    "min": 456.7,
+    "median": 617.1,
+    "p95": 829.7,
+    "max": 887.8,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 151,
+    "min": 258.1,
+    "median": 316.2,
+    "p95": 427.4,
+    "max": 605.8,
+    "timeouts": 0
+   },
+   "ratio": 1.3741046831955923,
+   "rowsBefore": 174688,
+   "rowsAfter": 174688,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "daily",
+   "targetMs": 2000,
+   "before1": {
+    "n": 28,
+    "min": 226.8,
+    "median": 282.7,
+    "p95": 379.8,
+    "max": 511.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 147.1,
+    "median": 228,
+    "p95": 366.4,
+    "max": 409.8,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 64,
+    "min": 751.9,
+    "median": 833.8,
+    "p95": 907.7,
+    "max": 930.4,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 80,
+    "min": 430.1,
+    "median": 599.4,
+    "p95": 831.8,
+    "max": 971.3,
+    "timeouts": 0
+   },
+   "ratio": 1.2399122807017544,
+   "rowsBefore": 174772,
+   "rowsAfter": 174772,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "top products",
+   "targetMs": 2000,
+   "before1": {
+    "n": 8,
+    "min": 936.9,
+    "median": 1267.1,
+    "p95": null,
+    "max": 1693.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 6,
+    "min": 1006.1,
+    "median": 1725.1,
+    "p95": null,
+    "max": 2260.5,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 16,
+    "min": 3435.4,
+    "median": 3585.4,
+    "p95": null,
+    "max": 3735.9,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 16,
+    "min": 3161.9,
+    "median": 3531.9,
+    "p95": null,
+    "max": 3740.2,
+    "timeouts": 0
+   },
+   "ratio": 0.7345081444553939,
+   "rowsBefore": 406030,
+   "rowsAfter": 406030,
+   "diskMiBBefore": 354.1,
+   "diskMiBAfter": 298.6,
+   "planBefore": "<derived2>:FULL SCAN, p:PRIMARY, o:ix_orders_store_time, i:ix_order_items_order",
+   "planAfter": "<derived2>:FULL SCAN, p:PRIMARY, o:ix_orders_store_report, i:ix_order_items_order",
+   "verdict": "miss"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "totals",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 14.9,
+    "median": 19,
+    "p95": 37.2,
+    "max": 51.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.3,
+    "median": 17.2,
+    "p95": 179,
+    "max": 202,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1473,
+    "min": 14.5,
+    "median": 26.2,
+    "p95": 61.5,
+    "max": 246,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 2012,
+    "min": 10.3,
+    "median": 21.8,
+    "p95": 35.6,
+    "max": 241,
+    "timeouts": 0
+   },
+   "ratio": 1.1046511627906976,
+   "rowsBefore": 3455,
+   "rowsAfter": 3455,
+   "diskMiBBefore": 3,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 13.1,
+    "median": 17.4,
+    "p95": 36.3,
+    "max": 37.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 10.3,
+    "median": 14.6,
+    "p95": 24.3,
+    "max": 31,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1665,
+    "min": 12.5,
+    "median": 24.8,
+    "p95": 47.1,
+    "max": 221.7,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1225,
+    "min": 9.6,
+    "median": 20,
+    "p95": 200.4,
+    "max": 331.5,
+    "timeouts": 0
+   },
+   "ratio": 1.191780821917808,
+   "rowsBefore": 3460,
+   "rowsAfter": 3460,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "daily",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 16,
+    "median": 22.1,
+    "p95": 160.3,
+    "max": 183.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.5,
+    "median": 19.7,
+    "p95": 33.7,
+    "max": 34.7,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1135,
+    "min": 15,
+    "median": 35.5,
+    "p95": 94.9,
+    "max": 224.3,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1334,
+    "min": 12.9,
+    "median": 29.3,
+    "p95": 70.7,
+    "max": 354.4,
+    "timeouts": 0
+   },
+   "ratio": 1.1218274111675128,
+   "rowsBefore": 3544,
+   "rowsAfter": 3544,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "top products",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 21.6,
+    "median": 29.6,
+    "p95": 124.8,
+    "max": 160.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 24.8,
+    "median": 34.1,
+    "p95": 57.3,
+    "max": 60.5,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 869,
+    "min": 25.9,
+    "median": 49.9,
+    "p95": 93.6,
+    "max": 123.1,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 737,
+    "min": 31.1,
+    "median": 59.7,
+    "p95": 94.2,
+    "max": 279,
+    "timeouts": 0
+   },
+   "ratio": 0.8680351906158358,
+   "rowsBefore": 8016,
+   "rowsAfter": 8016,
+   "diskMiBBefore": 2.1,
+   "diskMiBAfter": 1.3,
+   "planBefore": "<derived2>:FULL SCAN, p:PRIMARY, o:ix_orders_store_time, i:ix_order_items_order",
+   "planAfter": "<derived2>:FULL SCAN, p:PRIMARY, o:ix_orders_store_report, i:ix_order_items_order",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, confirmed, largest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 11.5,
+    "median": 16.7,
+    "p95": 40.9,
+    "max": 42.5,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11.7,
+    "median": 16.7,
+    "p95": 34.5,
+    "max": 37.7,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1352,
+    "min": 14,
+    "median": 33.3,
+    "p95": 62,
+    "max": 304.1,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1632,
+    "min": 12.6,
+    "median": 25.8,
+    "p95": 41.6,
+    "max": 560.5,
+    "timeouts": 0
+   },
+   "ratio": 1,
+   "rowsBefore": 388,
+   "rowsAfter": 388,
+   "diskMiBBefore": 2.9,
+   "diskMiBAfter": 2,
+   "planBefore": "s:PRIMARY, o:uq_orders_scope_id",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, confirmed, smallest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 28.4,
+    "median": 34.7,
+    "p95": 86.2,
+    "max": 209.6,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11,
+    "median": 16.6,
+    "p95": 25.2,
+    "max": 27.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 546,
+    "min": 42.8,
+    "median": 74.4,
+    "p95": 188.7,
+    "max": 645.8,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1563,
+    "min": 13.1,
+    "median": 28,
+    "p95": 45.8,
+    "max": 626,
+    "timeouts": 0
+   },
+   "ratio": 2.0903614457831323,
+   "rowsBefore": 6943,
+   "rowsAfter": 442,
+   "diskMiBBefore": 81.3,
+   "diskMiBAfter": 3.9,
+   "planBefore": "s:PRIMARY, o:ix_orders_store_time",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, cancelled, largest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 12.2,
+    "median": 17.3,
+    "p95": 44.5,
+    "max": 47.6,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11,
+    "median": 24.1,
+    "p95": 79.9,
+    "max": 200.6,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1118,
+    "min": 12.7,
+    "median": 32.8,
+    "p95": 91.5,
+    "max": 734.6,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1515,
+    "min": 13.6,
+    "median": 28.3,
+    "p95": 45.2,
+    "max": 745,
+    "timeouts": 0
+   },
+   "ratio": 0.7178423236514523,
+   "rowsBefore": 487,
+   "rowsAfter": 487,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0.4,
+   "planBefore": "s:PRIMARY, o:uq_orders_scope_id",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Merchant orders, cancelled, smallest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 27.5,
+    "median": 35,
+    "p95": 64.2,
+    "max": 72.3,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.1,
+    "median": 24.9,
+    "p95": 237.6,
+    "max": 366.3,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 624,
+    "min": 40.1,
+    "median": 68,
+    "p95": 136.1,
+    "max": 530.5,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1506,
+    "min": 12.7,
+    "median": 28.6,
+    "p95": 41.4,
+    "max": 611.2,
+    "timeouts": 0
+   },
+   "ratio": 1.4056224899598395,
+   "rowsBefore": 6943,
+   "rowsAfter": 496,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0.4,
+   "planBefore": "s:PRIMARY, o:ix_orders_store_time",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "part": "customers",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 14.3,
+    "median": 29.4,
+    "p95": 137.6,
+    "max": 199.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 15.7,
+    "median": 21.9,
+    "p95": 41.5,
+    "max": 237.6,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 1574,
+    "min": 11.7,
+    "median": 23.6,
+    "p95": 56.5,
+    "max": 248.5,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 1266,
+    "min": 18.2,
+    "median": 36.6,
+    "p95": 51.7,
+    "max": 243.8,
+    "timeouts": 0
+   },
+   "ratio": 1.3424657534246576,
+   "rowsBefore": 50004,
+   "rowsAfter": 50004,
+   "diskMiBBefore": 0.9,
+   "diskMiBAfter": 0,
+   "planBefore": "customers:FULL SCAN",
+   "planAfter": "customers:FULL SCAN",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "part": "orders by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 3355,
+    "median": 3655.9,
+    "p95": null,
+    "max": 4044.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 2409.8,
+    "median": 2466,
+    "p95": null,
+    "max": 2579.4,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 8,
+    "min": 7764.2,
+    "median": 7799.2,
+    "p95": null,
+    "max": 7842.6,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 8,
+    "min": 7232.7,
+    "median": 7254,
+    "p95": null,
+    "max": 7337.3,
+    "timeouts": 0
+   },
+   "ratio": 1.482522303325223,
+   "rowsBefore": 12493087,
+   "rowsAfter": 4986160,
+   "diskMiBBefore": 1576.1,
+   "diskMiBAfter": 0,
+   "planBefore": "orders:FULL SCAN",
+   "planAfter": "orders:ix_orders_placed_report",
+   "verdict": "miss"
+  },
+  {
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "part": "sales by currency",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 3967.4,
+    "median": 4068.7,
+    "p95": null,
+    "max": 4435.2,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 2176.1,
+    "median": 2256.7,
+    "p95": null,
+    "max": 2393.1,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 8,
+    "min": 11042.6,
+    "median": 11119.9,
+    "p95": null,
+    "max": 11143.9,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 8,
+    "min": 6190.2,
+    "median": 6190.5,
+    "p95": null,
+    "max": 6191.4,
+    "timeouts": 0
+   },
+   "ratio": 1.8029423494483094,
+   "rowsBefore": 12393193,
+   "rowsAfter": 4886266,
+   "diskMiBBefore": 1493.8,
+   "diskMiBAfter": 0,
+   "planBefore": "orders:FULL SCAN",
+   "planAfter": "orders:ix_orders_placed_report",
+   "verdict": "miss"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by day, 90 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 2858.7,
+    "median": 3175.4,
+    "p95": null,
+    "max": 3281.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11,
+    "median": 17.8,
+    "p95": 38.6,
+    "max": 83.6,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 8,
+    "min": 7478.7,
+    "median": 7560.3,
+    "p95": null,
+    "max": 7624.2,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 2008,
+    "min": 10.1,
+    "median": 19.7,
+    "p95": 38.6,
+    "max": 186.1,
+    "timeouts": 0
+   },
+   "ratio": 178.3932584269663,
+   "rowsBefore": 19944783,
+   "rowsAfter": 631,
+   "diskMiBBefore": 131.3,
+   "diskMiBAfter": 0.1,
+   "planBefore": "<derived2>:FULL SCAN, events:ix_events_time",
+   "planAfter": "event_daily_counts:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by type, 90 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 15350.2,
+    "median": 17175.2,
+    "p95": null,
+    "max": 18894.8,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 9.8,
+    "median": 13.6,
+    "p95": 33.3,
+    "max": 36,
+    "timeouts": 0
+   },
+   "before8": {
+    "skipped": "one client already needs more than 10 s"
+   },
+   "after8": {
+    "n": 2546,
+    "min": 8.7,
+    "median": 16,
+    "p95": 26.9,
+    "max": 207.3,
+    "timeouts": 0
+   },
+   "ratio": 1262.8823529411766,
+   "rowsBefore": 49972316,
+   "rowsAfter": 1269,
+   "diskMiBBefore": 6496.9,
+   "diskMiBAfter": 0,
+   "planBefore": "events:FULL SCAN",
+   "planAfter": "event_daily_counts:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "current",
+   "query": "Admin events by day, 30 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 9,
+    "min": 925.1,
+    "median": 1055.4,
+    "p95": null,
+    "max": 1237.3,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 10.3,
+    "median": 17.8,
+    "p95": 178.8,
+    "max": 192.9,
+    "timeouts": 0
+   },
+   "before8": {
+    "n": 24,
+    "min": 2319.7,
+    "median": 2547.5,
+    "p95": 2793.1,
+    "max": 2847.3,
+    "timeouts": 0
+   },
+   "after8": {
+    "n": 2471,
+    "min": 8,
+    "median": 15.6,
+    "p95": 29.9,
+    "max": 249.6,
+    "timeouts": 0
+   },
+   "ratio": 59.29213483146068,
+   "rowsBefore": 6648263,
+   "rowsAfter": 211,
+   "diskMiBBefore": 0.1,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, events:ix_events_time",
+   "planAfter": "event_daily_counts:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Marketplace newest products",
+   "part": "total",
+   "targetMs": 1000,
+   "before1": {
+    "n": 30,
+    "min": 9,
+    "median": 11.5,
+    "p95": 33.8,
+    "max": 187.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 10.2,
+    "median": 34.2,
+    "p95": 294.7,
+    "max": 527.9,
+    "timeouts": 0
+   },
+   "ratio": 0.3362573099415204,
+   "rowsBefore": 2030,
+   "rowsAfter": 2030,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, t:FULL SCAN, p:ix_products_store_active, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, t:FULL SCAN, p:ix_products_store_active, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, common word",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 15.2,
+    "median": 18.7,
+    "p95": 35.5,
+    "max": 40.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 29.9,
+    "median": 40.1,
+    "p95": 115,
+    "max": 329.6,
+    "timeouts": 0
+   },
+   "ratio": 0.46633416458852867,
+   "rowsBefore": 12770,
+   "rowsAfter": 12770,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, two words",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.1,
+    "median": 21.9,
+    "p95": 35.8,
+    "max": 46.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 30.4,
+    "median": 44.7,
+    "p95": 121,
+    "max": 131.9,
+    "timeouts": 0
+   },
+   "ratio": 0.4899328859060402,
+   "rowsBefore": 12397,
+   "rowsAfter": 12397,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, few matches",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 16.7,
+    "median": 30.4,
+    "p95": 272.1,
+    "max": 300.8,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 24,
+    "median": 29.7,
+    "p95": 41,
+    "max": 44.4,
+    "timeouts": 0
+   },
+   "ratio": 1.0235690235690236,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Price filter",
+   "part": "total",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 13,
+    "median": 15.7,
+    "p95": 34.1,
+    "max": 36,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 13.8,
+    "median": 21.4,
+    "p95": 39.5,
+    "max": 371.9,
+    "timeouts": 0
+   },
+   "ratio": 0.7336448598130841,
+   "rowsBefore": 12711,
+   "rowsAfter": 12711,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "planAfter": "<derived2>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Marketplace newest products",
+   "part": "page",
+   "targetMs": 1000,
+   "before1": {
+    "n": 30,
+    "min": 15.1,
+    "median": 29.4,
+    "p95": 66.5,
+    "max": 102.3,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 20,
+    "median": 29,
+    "p95": 121.7,
+    "max": 262.7,
+    "timeouts": 0
+   },
+   "ratio": 1.013793103448276,
+   "rowsBefore": 12074,
+   "rowsAfter": 12074,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, common word",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.7,
+    "median": 32.3,
+    "p95": 266.6,
+    "max": 277.2,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 25.2,
+    "median": 31.7,
+    "p95": 50.6,
+    "max": 55,
+    "timeouts": 0
+   },
+   "ratio": 1.0189274447949526,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, two words",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.9,
+    "median": 40.5,
+    "p95": 139.7,
+    "max": 166.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 26,
+    "median": 33.9,
+    "p95": 210,
+    "max": 246.7,
+    "timeouts": 0
+   },
+   "ratio": 1.1946902654867257,
+   "rowsBefore": 12075,
+   "rowsAfter": 12075,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, few matches",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 18,
+    "median": 27.9,
+    "p95": 70.4,
+    "max": 89.3,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 24.7,
+    "median": 31.8,
+    "p95": 47.2,
+    "max": 212.2,
+    "timeouts": 0
+   },
+   "ratio": 0.8773584905660377,
+   "rowsBefore": 12132,
+   "rowsAfter": 12132,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Search, no match",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 17.3,
+    "median": 21.6,
+    "p95": 59.1,
+    "max": 62.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 23.7,
+    "median": 32.6,
+    "p95": 45.7,
+    "max": 298.7,
+    "timeouts": 0
+   },
+   "ratio": 0.6625766871165645,
+   "rowsBefore": 12006,
+   "rowsAfter": 12006,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Price filter",
+   "part": "page",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 13.8,
+    "median": 23.8,
+    "p95": 86.7,
+    "max": 164.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 17.5,
+    "median": 21.3,
+    "p95": 27.5,
+    "max": 37.9,
+    "timeouts": 0
+   },
+   "ratio": 1.1173708920187793,
+   "rowsBefore": 12131,
+   "rowsAfter": 12131,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "planAfter": "<derived3>:FULL SCAN, p:FULL SCAN, t:PRIMARY, s:PRIMARY, c:PRIMARY, i:PRIMARY, m:uq_product_media_scope_position",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "totals",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 221.5,
+    "median": 249.3,
+    "p95": 405.8,
+    "max": 678,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 29,
+    "min": 153.2,
+    "median": 204.9,
+    "p95": 640.4,
+    "max": 824.5,
+    "timeouts": 0
+   },
+   "ratio": 1.2166910688140558,
+   "rowsBefore": 349363,
+   "rowsAfter": 174683,
+   "diskMiBBefore": 216.7,
+   "diskMiBAfter": 0.5,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 204.4,
+    "median": 249.4,
+    "p95": 341.8,
+    "max": 533,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 105.6,
+    "median": 181.5,
+    "p95": 406.7,
+    "max": 556.1,
+    "timeouts": 0
+   },
+   "ratio": 1.3741046831955923,
+   "rowsBefore": 174688,
+   "rowsAfter": 174688,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "daily",
+   "targetMs": 2000,
+   "before1": {
+    "n": 28,
+    "min": 226.8,
+    "median": 282.7,
+    "p95": 379.8,
+    "max": 511.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 147.1,
+    "median": 228,
+    "p95": 366.4,
+    "max": 409.8,
+    "timeouts": 0
+   },
+   "ratio": 1.2399122807017544,
+   "rowsBefore": 174772,
+   "rowsAfter": 174772,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "totals",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 14.9,
+    "median": 19,
+    "p95": 37.2,
+    "max": 51.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.3,
+    "median": 17.2,
+    "p95": 179,
+    "max": 202,
+    "timeouts": 0
+   },
+   "ratio": 1.1046511627906976,
+   "rowsBefore": 3455,
+   "rowsAfter": 3455,
+   "diskMiBBefore": 3,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 13.1,
+    "median": 17.4,
+    "p95": 36.3,
+    "max": 37.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 10.3,
+    "median": 14.6,
+    "p95": 24.3,
+    "max": 31,
+    "timeouts": 0
+   },
+   "ratio": 1.191780821917808,
+   "rowsBefore": 3460,
+   "rowsAfter": 3460,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "daily",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 16,
+    "median": 22.1,
+    "p95": 160.3,
+    "max": 183.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.5,
+    "median": 19.7,
+    "p95": 33.7,
+    "max": 34.7,
+    "timeouts": 0
+   },
+   "ratio": 1.1218274111675128,
+   "rowsBefore": 3544,
+   "rowsAfter": 3544,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0,
+   "planBefore": "o:ix_orders_store_time",
+   "planAfter": "o:ix_orders_store_report",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant orders, confirmed, largest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 11.5,
+    "median": 16.7,
+    "p95": 40.9,
+    "max": 42.5,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11.7,
+    "median": 16.7,
+    "p95": 34.5,
+    "max": 37.7,
+    "timeouts": 0
+   },
+   "ratio": 1,
+   "rowsBefore": 388,
+   "rowsAfter": 388,
+   "diskMiBBefore": 2.9,
+   "diskMiBAfter": 2,
+   "planBefore": "s:PRIMARY, o:uq_orders_scope_id",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant orders, confirmed, smallest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 28.4,
+    "median": 34.7,
+    "p95": 86.2,
+    "max": 209.6,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11,
+    "median": 16.6,
+    "p95": 25.2,
+    "max": 27.9,
+    "timeouts": 0
+   },
+   "ratio": 2.0903614457831323,
+   "rowsBefore": 6943,
+   "rowsAfter": 442,
+   "diskMiBBefore": 81.3,
+   "diskMiBAfter": 3.9,
+   "planBefore": "s:PRIMARY, o:ix_orders_store_time",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant orders, cancelled, largest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 12.2,
+    "median": 17.3,
+    "p95": 44.5,
+    "max": 47.6,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 11,
+    "median": 24.1,
+    "p95": 79.9,
+    "max": 200.6,
+    "timeouts": 0
+   },
+   "ratio": 0.7178423236514523,
+   "rowsBefore": 487,
+   "rowsAfter": 487,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0.4,
+   "planBefore": "s:PRIMARY, o:uq_orders_scope_id",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant orders, cancelled, smallest store",
+   "part": "orders",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 27.5,
+    "median": 35,
+    "p95": 64.2,
+    "max": 72.3,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 12.1,
+    "median": 24.9,
+    "p95": 237.6,
+    "max": 366.3,
+    "timeouts": 0
+   },
+   "ratio": 1.4056224899598395,
+   "rowsBefore": 6943,
+   "rowsAfter": 496,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0.4,
+   "planBefore": "s:PRIMARY, o:ix_orders_store_time",
+   "planAfter": "s:PRIMARY, o:uq_orders_scope_id",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, largest store, 90 days",
+   "part": "top products",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 6282.9,
+    "median": 7015.5,
+    "p95": null,
+    "max": 7815.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 13803.1,
+    "median": 15783.9,
+    "p95": null,
+    "max": 18517.3,
+    "timeouts": 0
+   },
+   "ratio": 0.4444718985801988,
+   "rowsBefore": 1100087,
+   "rowsAfter": 1100087,
+   "diskMiBBefore": 11664.5,
+   "diskMiBAfter": 11278.1,
+   "planBefore": "p:uq_products_scope_id, i:ix_order_items_product, o:PRIMARY",
+   "planAfter": "p:uq_products_scope_id, i:ix_order_items_product, o:PRIMARY",
+   "verdict": "miss"
+  },
+  {
+   "version": "original",
+   "query": "Merchant sales, smallest store, 90 days",
+   "part": "top products",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 24.6,
+    "median": 34.8,
+    "p95": 94.6,
+    "max": 99.9,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 31.1,
+    "median": 39.1,
+    "p95": 231.3,
+    "max": 322.9,
+    "timeouts": 0
+   },
+   "ratio": 0.8900255754475702,
+   "rowsBefore": 10251,
+   "rowsAfter": 10251,
+   "diskMiBBefore": 33,
+   "diskMiBAfter": 17.9,
+   "planBefore": "o:ix_orders_store_time, i:ix_order_items_order, p:PRIMARY",
+   "planAfter": "o:ix_orders_store_report, i:ix_order_items_order, p:PRIMARY",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Admin overview, 90 days",
+   "part": "customers",
+   "targetMs": 2000,
+   "before1": {
+    "n": 30,
+    "min": 14.3,
+    "median": 29.4,
+    "p95": 137.6,
+    "max": 199.7,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 30,
+    "min": 15.7,
+    "median": 21.9,
+    "p95": 41.5,
+    "max": 237.6,
+    "timeouts": 0
+   },
+   "ratio": 1.3424657534246576,
+   "rowsBefore": 50004,
+   "rowsAfter": 50004,
+   "diskMiBBefore": 0.9,
+   "diskMiBAfter": 0,
+   "planBefore": "customers:FULL SCAN",
+   "planAfter": "customers:FULL SCAN",
+   "verdict": "met"
+  },
+  {
+   "version": "original",
+   "query": "Admin overview, 90 days",
+   "part": "orders by status",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 3355,
+    "median": 3655.9,
+    "p95": null,
+    "max": 4044.4,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 2409.8,
+    "median": 2466,
+    "p95": null,
+    "max": 2579.4,
+    "timeouts": 0
+   },
+   "ratio": 1.482522303325223,
+   "rowsBefore": 12493087,
+   "rowsAfter": 4986160,
+   "diskMiBBefore": 1576.1,
+   "diskMiBAfter": 0,
+   "planBefore": "orders:FULL SCAN",
+   "planAfter": "orders:ix_orders_placed_report",
+   "verdict": "miss"
+  },
+  {
+   "version": "original",
+   "query": "Admin overview, 90 days",
+   "part": "sales by currency",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 3967.4,
+    "median": 4068.7,
+    "p95": null,
+    "max": 4435.2,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 2176.1,
+    "median": 2256.7,
+    "p95": null,
+    "max": 2393.1,
+    "timeouts": 0
+   },
+   "ratio": 1.8029423494483094,
+   "rowsBefore": 12393193,
+   "rowsAfter": 4886266,
+   "diskMiBBefore": 1493.8,
+   "diskMiBAfter": 0,
+   "planBefore": "orders:FULL SCAN",
+   "planAfter": "orders:ix_orders_placed_report",
+   "verdict": "miss"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by type, 90 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 15350.2,
+    "median": 17175.2,
+    "p95": null,
+    "max": 18894.8,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 3,
+    "min": 41061.3,
+    "median": 41104.4,
+    "p95": null,
+    "max": 42880.7,
+    "timeouts": 0
+   },
+   "ratio": 0.4178433452379794,
+   "rowsBefore": 49972316,
+   "rowsAfter": 49972316,
+   "diskMiBBefore": 6496.9,
+   "diskMiBAfter": 6484.4,
+   "planBefore": "events:FULL SCAN",
+   "planAfter": "events:FULL SCAN",
+   "verdict": "miss"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by day, 90 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 5,
+    "min": 4325.6,
+    "median": 4766.6,
+    "p95": null,
+    "max": 4925.5,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 8537.9,
+    "median": 8694.1,
+    "p95": null,
+    "max": 8915,
+    "timeouts": 0
+   },
+   "ratio": 0.5482568638501972,
+   "rowsBefore": 19944692,
+   "rowsAfter": 19944692,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 62.8,
+   "planBefore": "events:ix_events_time",
+   "planAfter": "events:ix_events_time",
+   "verdict": "miss"
+  },
+  {
+   "version": "original",
+   "query": "Admin events by day, 30 days",
+   "part": "events",
+   "targetMs": 2000,
+   "before1": {
+    "n": 6,
+    "min": 1657.8,
+    "median": 1718.9,
+    "p95": null,
+    "max": 1731.1,
+    "timeouts": 0
+   },
+   "after1": {
+    "n": 5,
+    "min": 2780.6,
+    "median": 2947.3,
+    "p95": null,
+    "max": 3128.8,
+    "timeouts": 0
+   },
+   "ratio": 0.5832117531299834,
+   "rowsBefore": 6648232,
+   "rowsAfter": 6648232,
+   "diskMiBBefore": 0,
+   "diskMiBAfter": 0.1,
+   "planBefore": "events:ix_events_time",
+   "planAfter": "events:ix_events_time",
+   "verdict": "miss"
+  }
+ ],
+ "pages": [
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Marketplace newest products",
+   "same": true,
+   "before": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "after": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "firstCallMsBefore": 158.2,
+   "firstCallMsAfter": 355.3
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Search, common word",
+   "same": true,
+   "before": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "after": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "firstCallMsBefore": 165.5,
+   "firstCallMsAfter": 170
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Search, two words",
+   "same": true,
+   "before": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "after": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "firstCallMsBefore": 68.5,
+   "firstCallMsAfter": 79.8
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Search, few matches",
+   "same": true,
+   "before": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "after": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "firstCallMsBefore": 58,
+   "firstCallMsAfter": 130.8
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Search, no match",
+   "same": true,
+   "before": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "after": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "firstCallMsBefore": 26.7,
+   "firstCallMsAfter": 61
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "current",
+   "query": "Price filter",
+   "same": true,
+   "before": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "after": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "firstCallMsBefore": 67.8,
+   "firstCallMsAfter": 598.9
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Marketplace newest products",
+   "same": true,
+   "before": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "after": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "firstCallMsBefore": 62.6,
+   "firstCallMsAfter": 800.1
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Search, common word",
+   "same": true,
+   "before": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "after": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "firstCallMsBefore": 108,
+   "firstCallMsAfter": 167.3
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Search, two words",
+   "same": true,
+   "before": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "after": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "firstCallMsBefore": 50.8,
+   "firstCallMsAfter": 82.7
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Search, few matches",
+   "same": true,
+   "before": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "after": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "firstCallMsBefore": 93.9,
+   "firstCallMsAfter": 370.3
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Search, no match",
+   "same": true,
+   "before": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "after": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "firstCallMsBefore": 29.7,
+   "firstCallMsAfter": 36.1
+  },
+  {
+   "run": "catalogue-1-client",
+   "version": "original",
+   "query": "Price filter",
+   "same": true,
+   "before": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "after": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "firstCallMsBefore": 98,
+   "firstCallMsAfter": 158.9
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Marketplace newest products",
+   "same": true,
+   "before": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "after": "c52dbaf68e135ad76914239aaefdaf8336e4aaa1b6fb58b960207f469bafc71a",
+   "firstCallMsBefore": 263.5,
+   "firstCallMsAfter": 383.4
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Search, common word",
+   "same": true,
+   "before": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "after": "0adbee5767d39d4ff68f12b0f605473887a78e70b4c16bb690ffd59059657471",
+   "firstCallMsBefore": 199.6,
+   "firstCallMsAfter": 207.3
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Search, two words",
+   "same": true,
+   "before": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "after": "7c029ae2e4993dd7242fc449f9dfc3f27a1eb617fd1dee9c9f0ba403e59f42d2",
+   "firstCallMsBefore": 59.6,
+   "firstCallMsAfter": 82.2
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Search, few matches",
+   "same": true,
+   "before": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "after": "71c093f6d596616f289c86b5d847b8312d9c703180b1f8df34a01aff20052291",
+   "firstCallMsBefore": 46,
+   "firstCallMsAfter": 99.5
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Search, no match",
+   "same": true,
+   "before": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "after": "919353e68ccda910ded4756d85bff8cc8ca3aa25e1a78710d7b32e80a0312c7d",
+   "firstCallMsBefore": 27.8,
+   "firstCallMsAfter": 47
+  },
+  {
+   "run": "catalogue-8-clients",
+   "version": "current",
+   "query": "Price filter",
+   "same": true,
+   "before": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "after": "14ce16bc1966dd3e213b5590f05f8cb771ca3255e7919c057756881442c53eb6",
+   "firstCallMsBefore": 80.3,
+   "firstCallMsAfter": 97.8
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "same": true,
+   "before": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "after": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "firstCallMsBefore": 4545.4,
+   "firstCallMsAfter": 4996.9
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "same": true,
+   "before": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "after": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "firstCallMsBefore": 210.7,
+   "firstCallMsAfter": 553.3
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant orders, confirmed, largest store",
+   "same": true,
+   "before": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "after": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "firstCallMsBefore": 112.7,
+   "firstCallMsAfter": 284
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant orders, confirmed, smallest store",
+   "same": true,
+   "before": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "after": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "firstCallMsBefore": 144.1,
+   "firstCallMsAfter": 442.6
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant orders, cancelled, largest store",
+   "same": true,
+   "before": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "after": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "firstCallMsBefore": 125,
+   "firstCallMsAfter": 122.5
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "current",
+   "query": "Merchant orders, cancelled, smallest store",
+   "same": true,
+   "before": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "after": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "firstCallMsBefore": 148,
+   "firstCallMsAfter": 148.1
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant sales, largest store, 90 days",
+   "same": true,
+   "before": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "after": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "firstCallMsBefore": 17508.3,
+   "firstCallMsAfter": 75122.3
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant sales, smallest store, 90 days",
+   "same": true,
+   "before": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "after": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "firstCallMsBefore": 494.2,
+   "firstCallMsAfter": 243.6
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant orders, confirmed, largest store",
+   "same": true,
+   "before": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "after": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "firstCallMsBefore": 146,
+   "firstCallMsAfter": 82.3
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant orders, confirmed, smallest store",
+   "same": true,
+   "before": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "after": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "firstCallMsBefore": 117.2,
+   "firstCallMsAfter": 121.6
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant orders, cancelled, largest store",
+   "same": true,
+   "before": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "after": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "firstCallMsBefore": 90.5,
+   "firstCallMsAfter": 88.1
+  },
+  {
+   "run": "merchant-1-client",
+   "version": "original",
+   "query": "Merchant orders, cancelled, smallest store",
+   "same": true,
+   "before": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "after": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "firstCallMsBefore": 178.6,
+   "firstCallMsAfter": 101.9
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant sales, largest store, 90 days",
+   "same": true,
+   "before": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "after": "65bb62ba38ed358676ddc1ab468bd63ebd25c1973eba8cf2d57ca52518801778",
+   "firstCallMsBefore": 3694.5,
+   "firstCallMsAfter": 2622.7
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant sales, smallest store, 90 days",
+   "same": true,
+   "before": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "after": "90753c8357060f0357e8a1b092cda6978a0af65ee16541fa8238c2b74b15c0de",
+   "firstCallMsBefore": 350.9,
+   "firstCallMsAfter": 145.9
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant orders, confirmed, largest store",
+   "same": true,
+   "before": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "after": "05c0ac18e58cfb453d65a5b2189fab24f3f3135573c032aadc31f39530c1ecf8",
+   "firstCallMsBefore": 120.3,
+   "firstCallMsAfter": 138.3
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant orders, confirmed, smallest store",
+   "same": true,
+   "before": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "after": "2f644396a2b6c2391bc885205da6f779ada8ec58b8a73bb11458d6528bdd57d8",
+   "firstCallMsBefore": 156.1,
+   "firstCallMsAfter": 94.4
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant orders, cancelled, largest store",
+   "same": true,
+   "before": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "after": "b20f971d56a4477255008e92044da5e1a440c79f9e20a74e556c96744f137069",
+   "firstCallMsBefore": 94.4,
+   "firstCallMsAfter": 74.5
+  },
+  {
+   "run": "merchant-8-clients",
+   "version": "current",
+   "query": "Merchant orders, cancelled, smallest store",
+   "same": true,
+   "before": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "after": "5a3bce502c7cdb710c391a9b943424240ba4ed57073c1d639676db1db2b175c8",
+   "firstCallMsBefore": 113.4,
+   "firstCallMsAfter": 66.9
+  },
+  {
+   "run": "orders-1-client",
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "same": true,
+   "before": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "after": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "firstCallMsBefore": 8185.5,
+   "firstCallMsAfter": 5646.9
+  },
+  {
+   "run": "orders-1-client",
+   "version": "original",
+   "query": "Admin overview, 90 days",
+   "same": true,
+   "before": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "after": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "firstCallMsBefore": 7033.6,
+   "firstCallMsAfter": 4739.1
+  },
+  {
+   "run": "orders-8-clients",
+   "version": "current",
+   "query": "Admin overview, 90 days",
+   "same": true,
+   "before": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "after": "1b19b64482309f2ffd716ea305d6cf162d10cfe48a1c176098585f0920756981",
+   "firstCallMsBefore": 9254.6,
+   "firstCallMsAfter": 5086.1
+  },
+  {
+   "run": "events-1-client",
+   "version": "current",
+   "query": "Admin events by day, 90 days",
+   "same": true,
+   "before": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "after": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "firstCallMsBefore": 3604.4,
+   "firstCallMsAfter": 209.2
+  },
+  {
+   "run": "events-1-client",
+   "version": "current",
+   "query": "Admin events by type, 90 days",
+   "same": true,
+   "before": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "after": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "firstCallMsBefore": 22539.8,
+   "firstCallMsAfter": 105.6
+  },
+  {
+   "run": "events-1-client",
+   "version": "current",
+   "query": "Admin events by day, 30 days",
+   "same": true,
+   "before": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "after": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "firstCallMsBefore": 1247.6,
+   "firstCallMsAfter": 99.2
+  },
+  {
+   "run": "events-1-client",
+   "version": "original",
+   "query": "Admin events by day, 90 days",
+   "same": true,
+   "before": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "after": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "firstCallMsBefore": 5003.1,
+   "firstCallMsAfter": 8943.1
+  },
+  {
+   "run": "events-1-client",
+   "version": "original",
+   "query": "Admin events by type, 90 days",
+   "same": true,
+   "before": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "after": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "firstCallMsBefore": 17609.3,
+   "firstCallMsAfter": 46692.8
+  },
+  {
+   "run": "events-1-client",
+   "version": "original",
+   "query": "Admin events by day, 30 days",
+   "same": true,
+   "before": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "after": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "firstCallMsBefore": 1488.4,
+   "firstCallMsAfter": 2919
+  },
+  {
+   "run": "events-8-clients",
+   "version": "current",
+   "query": "Admin events by day, 90 days",
+   "same": true,
+   "before": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "after": "007e950ef102e0de758fefe588e8abb8a97c4482cbed67b9bdf9df5c0568f031",
+   "firstCallMsBefore": 3646.4,
+   "firstCallMsAfter": 264.7
+  },
+  {
+   "run": "events-8-clients",
+   "version": "current",
+   "query": "Admin events by type, 90 days",
+   "same": true,
+   "before": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "after": "1f29a1db57166d35ebfd759ae6db97273965096651314122061d337c265bb31f",
+   "firstCallMsBefore": 19817.4,
+   "firstCallMsAfter": 121.3
+  },
+  {
+   "run": "events-8-clients",
+   "version": "current",
+   "query": "Admin events by day, 30 days",
+   "same": true,
+   "before": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "after": "e796f6d5c2c4599aadf6462c49c2278afe5cff13b5bf7f8cb3c081baa5efd560",
+   "firstCallMsBefore": 1313.8,
+   "firstCallMsAfter": 377.4
+  }
+ ],
+ "reports": [
+  {
+   "query": "Marketplace newest products",
+   "before1": 31.9,
+   "after1": 131.2,
+   "before8": 88.2,
+   "after8": 66.2,
+   "target": 1000
+  },
+  {
+   "query": "Search, common word",
+   "before1": 42.7,
+   "after1": 89.9,
+   "before8": 88.30000000000001,
+   "after8": 129.10000000000002,
+   "target": 2000
+  },
+  {
+   "query": "Search, two words",
+   "before1": 44.8,
+   "after1": 115.2,
+   "before8": 92.8,
+   "after8": 130.8,
+   "target": 2000
+  },
+  {
+   "query": "Search, few matches",
+   "before1": 52.9,
+   "after1": 64.4,
+   "before8": 95.9,
+   "after8": 132.2,
+   "target": 2000
+  },
+  {
+   "query": "Search, no match",
+   "before1": 21.8,
+   "after1": 55.6,
+   "before8": 48.1,
+   "after8": 61.8,
+   "target": 2000
+  },
+  {
+   "query": "Price filter",
+   "before1": 35.3,
+   "after1": 43.5,
+   "before8": 55.8,
+   "after8": 66.7,
+   "target": 2000
+  },
+  {
+   "query": "Merchant sales, largest store, 90 days",
+   "before1": 2048.5,
+   "after1": 2339.5,
+   "before8": 5756.1,
+   "after8": 4965.4,
+   "target": 2000
+  },
+  {
+   "query": "Merchant sales, smallest store, 90 days",
+   "before1": 88.1,
+   "after1": 85.6,
+   "before8": 136.4,
+   "after8": 130.8,
+   "target": 2000
+  },
+  {
+   "query": "Merchant orders, confirmed, largest store",
+   "before1": 16.7,
+   "after1": 16.7,
+   "before8": 33.3,
+   "after8": 25.8,
+   "target": 2000
+  },
+  {
+   "query": "Merchant orders, confirmed, smallest store",
+   "before1": 34.7,
+   "after1": 16.6,
+   "before8": 74.4,
+   "after8": 28,
+   "target": 2000
+  },
+  {
+   "query": "Merchant orders, cancelled, largest store",
+   "before1": 17.3,
+   "after1": 24.1,
+   "before8": 32.8,
+   "after8": 28.3,
+   "target": 2000
+  },
+  {
+   "query": "Merchant orders, cancelled, smallest store",
+   "before1": 35,
+   "after1": 24.9,
+   "before8": 68,
+   "after8": 28.6,
+   "target": 2000
+  },
+  {
+   "query": "Admin overview, 90 days",
+   "before1": 7754,
+   "after1": 4744.6,
+   "before8": 18942.7,
+   "after8": 13481.1,
+   "target": 2000
+  },
+  {
+   "query": "Admin events by day, 90 days",
+   "before1": 3175.4,
+   "after1": 17.8,
+   "before8": 7560.3,
+   "after8": 19.7,
+   "target": 2000
+  },
+  {
+   "query": "Admin events by type, 90 days",
+   "before1": 17175.2,
+   "after1": 13.6,
+   "before8": null,
+   "after8": 16,
+   "target": 2000
+  },
+  {
+   "query": "Admin events by day, 30 days",
+   "before1": 1055.4,
+   "after1": 17.8,
+   "before8": 2547.5,
+   "after8": 15.6,
+   "target": 2000
+  }
+ ],
+ "t01": [
+  {
+   "clients": "1-client",
+   "before": {
+    "statementMs": {
+     "performanceSchema": 368643.9,
+     "client": 433827.9
+    },
+    "seconds": 444,
+    "isolation": {
+     "callsSent": 1607,
+     "callsInPerformanceSchema": 1607,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {
+     "ER_NO_SUCH_TABLE": 26
+    },
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 118970679296,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 28667.2,
+     "p95": null,
+     "max": 35632.8
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 591.7,
+     "p95": 4185.8,
+     "max": 4704.1
+    }
+   },
+   "after": {
+    "statementMs": {
+     "performanceSchema": 39637.8,
+     "client": 70549
+    },
+    "seconds": 76.4,
+    "isolation": {
+     "callsSent": 1659,
+     "callsInPerformanceSchema": 1659,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {},
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 303366144,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 1986.2,
+     "p95": null,
+     "max": 5204.7
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 267,
+     "p95": 2087.4,
+     "max": 2136.9
+    }
+   },
+   "rows": [
+    {
+     "query": "Admin: events by type",
+     "before": {
+      "rank": 1,
+      "totalMs": 214724.2,
+      "sharePct": 58.2,
+      "calls": 13,
+      "avgMs": 16517.24,
+      "maxMs": 21236.1,
+      "clientAvgMs": 15663.6,
+      "clientMaxMs": 20369.8
+     },
+     "after": {
+      "rank": 39,
+      "totalMs": 11.3,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 0.87,
+      "maxMs": 1.4,
+      "clientAvgMs": 14.3,
+      "clientMaxMs": 29.7
+     }
+    },
+    {
+     "query": "Admin: sales by currency",
+     "before": {
+      "rank": 2,
+      "totalMs": 58733.3,
+      "sharePct": 15.9,
+      "calls": 13,
+      "avgMs": 4517.95,
+      "maxMs": 6738.2,
+      "clientAvgMs": 4768.3,
+      "clientMaxMs": 5217.7
+     },
+     "after": {
+      "rank": 2,
+      "totalMs": 10721.5,
+      "sharePct": 27,
+      "calls": 13,
+      "avgMs": 824.73,
+      "maxMs": 2102.3,
+      "clientAvgMs": 950.3,
+      "clientMaxMs": 2324
+     }
+    },
+    {
+     "query": "Admin: orders by status",
+     "before": {
+      "rank": 3,
+      "totalMs": 54528,
+      "sharePct": 14.8,
+      "calls": 13,
+      "avgMs": 4194.46,
+      "maxMs": 4906.7,
+      "clientAvgMs": 4629.8,
+      "clientMaxMs": 5484.3
+     },
+     "after": {
+      "rank": 1,
+      "totalMs": 14718.3,
+      "sharePct": 37.1,
+      "calls": 13,
+      "avgMs": 1132.18,
+      "maxMs": 4921.4,
+      "clientAvgMs": 1082.8,
+      "clientMaxMs": 2735.3
+     }
+    },
+    {
+     "query": "Admin: events by day",
+     "before": {
+      "rank": 4,
+      "totalMs": 19981.4,
+      "sharePct": 5.4,
+      "calls": 13,
+      "avgMs": 1537.03,
+      "maxMs": 3935.6,
+      "clientAvgMs": 1755.5,
+      "clientMaxMs": 4453
+     },
+     "after": {
+      "rank": 43,
+      "totalMs": 8,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 0.62,
+      "maxMs": 1.1,
+      "clientAvgMs": 13,
+      "clientMaxMs": 20.7
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "before": {
+      "rank": 5,
+      "totalMs": 7350.5,
+      "sharePct": 2,
+      "calls": 26,
+      "avgMs": 282.71,
+      "maxMs": 2095.5,
+      "clientAvgMs": 339.4,
+      "clientMaxMs": 2277.3
+     },
+     "after": {
+      "rank": 3,
+      "totalMs": 5822.3,
+      "sharePct": 14.7,
+      "calls": 26,
+      "avgMs": 223.94,
+      "maxMs": 1366.1,
+      "clientAvgMs": 287.3,
+      "clientMaxMs": 1517.7
+     }
+    },
+    {
+     "query": "Merchant sales: daily",
+     "before": {
+      "rank": 6,
+      "totalMs": 2514.1,
+      "sharePct": 0.7,
+      "calls": 26,
+      "avgMs": 96.7,
+      "maxMs": 795,
+      "clientAvgMs": 156.1,
+      "clientMaxMs": 922.1
+     },
+     "after": {
+      "rank": 9,
+      "totalMs": 703.7,
+      "sharePct": 1.8,
+      "calls": 26,
+      "avgMs": 27.07,
+      "maxMs": 156.9,
+      "clientAvgMs": 69,
+      "clientMaxMs": 444.8
+     }
+    },
+    {
+     "query": "Merchant sales: totals",
+     "before": {
+      "rank": 7,
+      "totalMs": 2497.3,
+      "sharePct": 0.7,
+      "calls": 26,
+      "avgMs": 96.05,
+      "maxMs": 672.3,
+      "clientAvgMs": 146.5,
+      "clientMaxMs": 750.4
+     },
+     "after": {
+      "rank": 7,
+      "totalMs": 774.4,
+      "sharePct": 2,
+      "calls": 26,
+      "avgMs": 29.78,
+      "maxMs": 153.3,
+      "clientAvgMs": 53.3,
+      "clientMaxMs": 251.4
+     }
+    },
+    {
+     "query": "Merchant sales: by status",
+     "before": {
+      "rank": 8,
+      "totalMs": 2318,
+      "sharePct": 0.6,
+      "calls": 26,
+      "avgMs": 89.16,
+      "maxMs": 615.6,
+      "clientAvgMs": 160.4,
+      "clientMaxMs": 866.4
+     },
+     "after": {
+      "rank": 12,
+      "totalMs": 456.2,
+      "sharePct": 1.2,
+      "calls": 26,
+      "avgMs": 17.55,
+      "maxMs": 96.7,
+      "clientAvgMs": 36.4,
+      "clientMaxMs": 243.1
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 9,
+      "totalMs": 821.2,
+      "sharePct": 0.2,
+      "calls": 52,
+      "avgMs": 15.79,
+      "maxMs": 21.7,
+      "clientAvgMs": 66,
+      "clientMaxMs": 429.1
+     },
+     "after": {
+      "rank": 5,
+      "totalMs": 864,
+      "sharePct": 2.2,
+      "calls": 52,
+      "avgMs": 16.62,
+      "maxMs": 23.3,
+      "clientAvgMs": 34.1,
+      "clientMaxMs": 70.7
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 10,
+      "totalMs": 770.4,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 11.85,
+      "maxMs": 21.7,
+      "clientAvgMs": 62.4,
+      "clientMaxMs": 954.9
+     },
+     "after": {
+      "rank": 6,
+      "totalMs": 808.2,
+      "sharePct": 2,
+      "calls": 65,
+      "avgMs": 12.43,
+      "maxMs": 18.7,
+      "clientAvgMs": 30.2,
+      "clientMaxMs": 60.5
+     }
+    },
+    {
+     "query": "SELECT u.id, u.full_name AS fullName, u.email, u.platform_role AS platformRole, u.status, ",
+     "before": {
+      "rank": 11,
+      "totalMs": 655.4,
+      "sharePct": 0.2,
+      "calls": 6,
+      "avgMs": 109.24,
+      "maxMs": 120.8,
+      "clientAvgMs": 307.9,
+      "clientMaxMs": 724.5
+     },
+     "after": {
+      "rank": 4,
+      "totalMs": 977.5,
+      "sharePct": 2.5,
+      "calls": 6,
+      "avgMs": 162.92,
+      "maxMs": 183,
+      "clientAvgMs": 303.5,
+      "clientMaxMs": 468.8
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 12,
+      "totalMs": 642.9,
+      "sharePct": 0.2,
+      "calls": 48,
+      "avgMs": 13.39,
+      "maxMs": 20.1,
+      "clientAvgMs": 52,
+      "clientMaxMs": 356.8
+     },
+     "after": {
+      "rank": 8,
+      "totalMs": 710.1,
+      "sharePct": 1.8,
+      "calls": 48,
+      "avgMs": 14.79,
+      "maxMs": 20,
+      "clientAvgMs": 29.7,
+      "clientMaxMs": 51.6
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)",
+     "before": {
+      "rank": 13,
+      "totalMs": 534.7,
+      "sharePct": 0.1,
+      "calls": 6,
+      "avgMs": 89.12,
+      "maxMs": 101.8,
+      "clientAvgMs": 188.8,
+      "clientMaxMs": 416.2
+     },
+     "after": {
+      "rank": 10,
+      "totalMs": 654.5,
+      "sharePct": 1.7,
+      "calls": 6,
+      "avgMs": 109.08,
+      "maxMs": 112.9,
+      "clientAvgMs": 195.5,
+      "clientMaxMs": 278.6
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 14,
+      "totalMs": 383.4,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 20.18,
+      "maxMs": 94.7,
+      "clientAvgMs": 55.4,
+      "clientMaxMs": 151.4
+     },
+     "after": {
+      "rank": 15,
+      "totalMs": 150.7,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 7.93,
+      "maxMs": 18.4,
+      "clientAvgMs": 25.1,
+      "clientMaxMs": 34.9
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 15,
+      "totalMs": 247.7,
+      "sharePct": 0.1,
+      "calls": 26,
+      "avgMs": 9.53,
+      "maxMs": 57.7,
+      "clientAvgMs": 42.3,
+      "clientMaxMs": 140.7
+     },
+     "after": {
+      "rank": 16,
+      "totalMs": 135.4,
+      "sharePct": 0.3,
+      "calls": 26,
+      "avgMs": 5.21,
+      "maxMs": 12.1,
+      "clientAvgMs": 21.4,
+      "clientMaxMs": 48.7
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 16,
+      "totalMs": 180.8,
+      "sharePct": 0,
+      "calls": 45,
+      "avgMs": 4.02,
+      "maxMs": 10.8,
+      "clientAvgMs": 59.5,
+      "clientMaxMs": 870.7
+     },
+     "after": {
+      "rank": 11,
+      "totalMs": 478.2,
+      "sharePct": 1.2,
+      "calls": 45,
+      "avgMs": 10.63,
+      "maxMs": 19.3,
+      "clientAvgMs": 27.9,
+      "clientMaxMs": 81
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 17,
+      "totalMs": 166.9,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 8.78,
+      "maxMs": 15.7,
+      "clientAvgMs": 74.2,
+      "clientMaxMs": 460.6
+     },
+     "after": {
+      "rank": 14,
+      "totalMs": 160.8,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 8.46,
+      "maxMs": 10.4,
+      "clientAvgMs": 27.5,
+      "clientMaxMs": 91.2
+     }
+    },
+    {
+     "query": "SELECT (SELECT COUNT(*) FROM tenants) AS tenants, (SELECT COUNT(*) FROM tenants WHERE stat",
+     "before": {
+      "rank": 18,
+      "totalMs": 165,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 27.5,
+      "maxMs": 29.9,
+      "clientAvgMs": 55.4,
+      "clientMaxMs": 99.3
+     },
+     "after": {
+      "rank": 13,
+      "totalMs": 164.6,
+      "sharePct": 0.4,
+      "calls": 6,
+      "avgMs": 27.44,
+      "maxMs": 30.4,
+      "clientAvgMs": 49.4,
+      "clientMaxMs": 74.4
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "before": {
+      "rank": 19,
+      "totalMs": 147.4,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 7.76,
+      "maxMs": 16.8,
+      "clientAvgMs": 39.1,
+      "clientMaxMs": 242.8
+     },
+     "after": {
+      "rank": 23,
+      "totalMs": 81.5,
+      "sharePct": 0.2,
+      "calls": 19,
+      "avgMs": 4.29,
+      "maxMs": 9.5,
+      "clientAvgMs": 21.5,
+      "clientMaxMs": 56.1
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DA",
+     "before": {
+      "rank": 20,
+      "totalMs": 141.6,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 10.9,
+      "maxMs": 16,
+      "clientAvgMs": 62.1,
+      "clientMaxMs": 333.5
+     },
+     "after": {
+      "rank": 20,
+      "totalMs": 103,
+      "sharePct": 0.3,
+      "calls": 13,
+      "avgMs": 7.92,
+      "maxMs": 10.2,
+      "clientAvgMs": 21.4,
+      "clientMaxMs": 30.6
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 21,
+      "totalMs": 141.5,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 7.45,
+      "maxMs": 10.9,
+      "clientAvgMs": 35.4,
+      "clientMaxMs": 159.2
+     },
+     "after": {
+      "rank": 18,
+      "totalMs": 126.3,
+      "sharePct": 0.3,
+      "calls": 19,
+      "avgMs": 6.65,
+      "maxMs": 8.4,
+      "clientAvgMs": 29.9,
+      "clientMaxMs": 179
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 22,
+      "totalMs": 109.3,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 1.68,
+      "maxMs": 5.4,
+      "clientAvgMs": 43.5,
+      "clientMaxMs": 518
+     },
+     "after": {
+      "rank": 19,
+      "totalMs": 114.7,
+      "sharePct": 0.3,
+      "calls": 65,
+      "avgMs": 1.76,
+      "maxMs": 4.1,
+      "clientAvgMs": 20.7,
+      "clientMaxMs": 126.2
+     }
+    },
+    {
+     "query": "SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users ",
+     "before": {
+      "rank": 23,
+      "totalMs": 104.8,
+      "sharePct": 0,
+      "calls": 281,
+      "avgMs": 0.37,
+      "maxMs": 1.1,
+      "clientAvgMs": 44.2,
+      "clientMaxMs": 785.6
+     },
+     "after": {
+      "rank": 17,
+      "totalMs": 131.4,
+      "sharePct": 0.3,
+      "calls": 281,
+      "avgMs": 0.47,
+      "maxMs": 2.2,
+      "clientAvgMs": 16.4,
+      "clientMaxMs": 228.5
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 24,
+      "totalMs": 98.9,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 1.52,
+      "maxMs": 3.4,
+      "clientAvgMs": 35,
+      "clientMaxMs": 312.6
+     },
+     "after": {
+      "rank": 21,
+      "totalMs": 92.7,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 1.43,
+      "maxMs": 2.9,
+      "clientAvgMs": 16.7,
+      "clientMaxMs": 179.5
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "before": {
+      "rank": 25,
+      "totalMs": 97.7,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 3.05,
+      "maxMs": 5.9,
+      "clientAvgMs": 36.5,
+      "clientMaxMs": 198.6
+     },
+     "after": {
+      "rank": 25,
+      "totalMs": 72.3,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 2.26,
+      "maxMs": 4.3,
+      "clientAvgMs": 21.5,
+      "clientMaxMs": 127.7
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status =",
+     "before": {
+      "rank": 26,
+      "totalMs": 92.8,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 2.9,
+      "maxMs": 6.4,
+      "clientAvgMs": 37.7,
+      "clientMaxMs": 324.6
+     },
+     "after": {
+      "rank": 24,
+      "totalMs": 74.6,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 2.33,
+      "maxMs": 4.5,
+      "clientAvgMs": 18.6,
+      "clientMaxMs": 46.3
+     }
+    },
+    {
+     "query": "SELECT CAST(p.id AS CHAR) AS publicId, CAST(p.tenant_id AS CHAR) AS eventTenantId, CAST(p.",
+     "before": {
+      "rank": 27,
+      "totalMs": 82.8,
+      "sharePct": 0,
+      "calls": 103,
+      "avgMs": 0.8,
+      "maxMs": 1.8,
+      "clientAvgMs": 56.5,
+      "clientMaxMs": 1186.1
+     },
+     "after": {
+      "rank": 22,
+      "totalMs": 87.3,
+      "sharePct": 0.2,
+      "calls": 103,
+      "avgMs": 0.85,
+      "maxMs": 3.2,
+      "clientAvgMs": 17.3,
+      "clientMaxMs": 186.8
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id, method, status, CAST(amount AS CHAR) AS amount, currency, c",
+     "before": {
+      "rank": 28,
+      "totalMs": 72,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 3.79,
+      "maxMs": 10.6,
+      "clientAvgMs": 29.7,
+      "clientMaxMs": 72
+     },
+     "after": {
+      "rank": 28,
+      "totalMs": 43.1,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 2.27,
+      "maxMs": 6,
+      "clientAvgMs": 14.5,
+      "clientMaxMs": 23.4
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 29,
+      "totalMs": 48.7,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 0.75,
+      "maxMs": 1.3,
+      "clientAvgMs": 33.3,
+      "clientMaxMs": 624.3
+     },
+     "after": {
+      "rank": 26,
+      "totalMs": 51.6,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.79,
+      "maxMs": 2.1,
+      "clientAvgMs": 14.5,
+      "clientMaxMs": 58.1
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 30,
+      "totalMs": 38.3,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 1.2,
+      "maxMs": 5.9,
+      "clientAvgMs": 21.8,
+      "clientMaxMs": 126.7
+     },
+     "after": {
+      "rank": 27,
+      "totalMs": 43.4,
+      "sharePct": 0.1,
+      "calls": 32,
+      "avgMs": 1.35,
+      "maxMs": 5.4,
+      "clientAvgMs": 21.5,
+      "clientMaxMs": 186.2
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "after": {
+      "rank": 29,
+      "totalMs": 35.7,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.55,
+      "maxMs": 3.4,
+      "clientAvgMs": 18.5,
+      "clientMaxMs": 189.6
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, CAST(p.category_id AS CHAR) AS cat",
+     "after": {
+      "rank": 30,
+      "totalMs": 32.9,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 1.73,
+      "maxMs": 3.6,
+      "clientAvgMs": 17.3,
+      "clientMaxMs": 27
+     }
+    },
+    {
+     "query": "SELECT CAST(ca.id AS CHAR) AS cartId, CAST(ci.id AS CHAR) AS itemId, CAST(ci.product_id AS",
+     "after": {
+      "rank": 31,
+      "totalMs": 29.2,
+      "sharePct": 0.1,
+      "calls": 39,
+      "avgMs": 0.75,
+      "maxMs": 2.7,
+      "clientAvgMs": 17.3,
+      "clientMaxMs": 125.8
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id FROM customers WHERE user_id = CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 32,
+      "totalMs": 26.9,
+      "sharePct": 0.1,
+      "calls": 64,
+      "avgMs": 0.42,
+      "maxMs": 1.7,
+      "clientAvgMs": 14.5,
+      "clientMaxMs": 52.2
+     }
+    },
+    {
+     "query": "SELECT m.role, t.status FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHE",
+     "after": {
+      "rank": 33,
+      "totalMs": 24.6,
+      "sharePct": 0.1,
+      "calls": 44,
+      "avgMs": 0.56,
+      "maxMs": 2.1,
+      "clientAvgMs": 20.3,
+      "clientMaxMs": 182.6
+     }
+    },
+    {
+     "query": "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id ",
+     "after": {
+      "rank": 34,
+      "totalMs": 22.8,
+      "sharePct": 0.1,
+      "calls": 52,
+      "avgMs": 0.44,
+      "maxMs": 1.7,
+      "clientAvgMs": 14.4,
+      "clientMaxMs": 44.9
+     }
+    },
+    {
+     "query": "SELECT CAST(s.id AS CHAR) AS storeId FROM tenant_memberships m JOIN users u ON u.id = m.us",
+     "after": {
+      "rank": 35,
+      "totalMs": 21.5,
+      "sharePct": 0.1,
+      "calls": 45,
+      "avgMs": 0.48,
+      "maxMs": 1.2,
+      "clientAvgMs": 12.4,
+      "clientMaxMs": 24.9
+     }
+    },
+    {
+     "query": "SELECT m.role FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id AND t.status='a",
+     "after": {
+      "rank": 36,
+      "totalMs": 16.3,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.63,
+      "maxMs": 1.9,
+      "clientAvgMs": 21.5,
+      "clientMaxMs": 218.3
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 37,
+      "totalMs": 15.4,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 1.19,
+      "maxMs": 3.2,
+      "clientAvgMs": 17.9,
+      "clientMaxMs": 49.6
+     }
+    },
+    {
+     "query": "SELECT id FROM stores WHERE tenant_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 38,
+      "totalMs": 12,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.46,
+      "maxMs": 1.7,
+      "clientAvgMs": 14.6,
+      "clientMaxMs": 53.2
+     }
+    },
+    {
+     "query": "SELECT id, tenant_id AS tenantId, name, slug, description, currency, status, created_at AS",
+     "after": {
+      "rank": 40,
+      "totalMs": 11.1,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.85,
+      "maxMs": 3.1,
+      "clientAvgMs": 24.2,
+      "clientMaxMs": 46.8
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "after": {
+      "rank": 41,
+      "totalMs": 9.7,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.51,
+      "maxMs": 0.8,
+      "clientAvgMs": 15.3,
+      "clientMaxMs": 37.3
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 42,
+      "totalMs": 8.4,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.4,
+      "maxMs": 1.9,
+      "clientAvgMs": 19.8,
+      "clientMaxMs": 37.4
+     }
+    },
+    {
+     "query": "SELECT s.id, s.name, s.status, s.created_at AS createdAt, t.name AS tenantName FROM stores",
+     "after": {
+      "rank": 44,
+      "totalMs": 6.6,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.11,
+      "maxMs": 2.3,
+      "clientAvgMs": 18.2,
+      "clientMaxMs": 21.3
+     }
+    },
+    {
+     "query": "SELECT a.id, a.actor_user_id AS actorId, u.full_name AS actorName, a.tenant_id AS tenantId",
+     "after": {
+      "rank": 45,
+      "totalMs": 4.9,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.82,
+      "maxMs": 2.5,
+      "clientAvgMs": 14,
+      "clientMaxMs": 21.4
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, p.id AS scopedProductId, CAST(im.id AS CHAR) AS id, CAST(im.",
+     "after": {
+      "rank": 46,
+      "totalMs": 4.8,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.8,
+      "maxMs": 1.1,
+      "clientAvgMs": 14.5,
+      "clientMaxMs": 22.4
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores WHERE name LIKE ?",
+     "after": {
+      "rank": 47,
+      "totalMs": 4.3,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.71,
+      "maxMs": 1.3,
+      "clientAvgMs": 13.9,
+      "clientMaxMs": 23
+     }
+    },
+    {
+     "query": "SELECT id, name, plan, status, created_at AS createdAt FROM tenants ORDER BY created_at DE",
+     "after": {
+      "rank": 48,
+      "totalMs": 4.1,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.68,
+      "maxMs": 1.2,
+      "clientAvgMs": 13.2,
+      "clientMaxMs": 25
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM audit_logs a WHERE 1=1",
+     "after": {
+      "rank": 49,
+      "totalMs": 2.7,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.45,
+      "maxMs": 0.8,
+      "clientAvgMs": 13.8,
+      "clientMaxMs": 26.7
+     }
+    },
+    {
+     "query": "SELECT plan, COUNT(*) AS total FROM tenants GROUP BY plan",
+     "after": {
+      "rank": 50,
+      "totalMs": 2.4,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.41,
+      "maxMs": 0.4,
+      "clientAvgMs": 12.3,
+      "clientMaxMs": 18.9
+     }
+    }
+   ]
+  },
+  {
+   "clients": "4-clients",
+   "before": {
+    "statementMs": {
+     "performanceSchema": 557668.5,
+     "client": 616802.8
+    },
+    "seconds": 173.6,
+    "isolation": {
+     "callsSent": 1607,
+     "callsInPerformanceSchema": 1607,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {
+     "ER_NO_SUCH_TABLE": 26
+    },
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 95747784704,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 46356.5,
+     "p95": null,
+     "max": 51641.4
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 413.8,
+     "p95": 5089.7,
+     "max": 7921.8
+    }
+   },
+   "after": {
+    "statementMs": {
+     "performanceSchema": 52739,
+     "client": 91010.1
+    },
+    "seconds": 25.4,
+    "isolation": {
+     "callsSent": 1659,
+     "callsInPerformanceSchema": 1659,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {},
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 160284672,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 2782.1,
+     "p95": null,
+     "max": 8039.8
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 282.8,
+     "p95": 2485.8,
+     "max": 3428.8
+    }
+   },
+   "rows": [
+    {
+     "query": "Admin: events by type",
+     "before": {
+      "rank": 1,
+      "totalMs": 307047.9,
+      "sharePct": 55.1,
+      "calls": 13,
+      "avgMs": 23619.07,
+      "maxMs": 32258.7,
+      "clientAvgMs": 24099.6,
+      "clientMaxMs": 32137.6
+     },
+     "after": {
+      "rank": 36,
+      "totalMs": 16.2,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 1.25,
+      "maxMs": 2.3,
+      "clientAvgMs": 31.2,
+      "clientMaxMs": 178.7
+     }
+    },
+    {
+     "query": "Admin: sales by currency",
+     "before": {
+      "rank": 2,
+      "totalMs": 93370.9,
+      "sharePct": 16.7,
+      "calls": 13,
+      "avgMs": 7182.38,
+      "maxMs": 8928,
+      "clientAvgMs": 7221.1,
+      "clientMaxMs": 9578.1
+     },
+     "after": {
+      "rank": 2,
+      "totalMs": 15728.6,
+      "sharePct": 29.8,
+      "calls": 13,
+      "avgMs": 1209.89,
+      "maxMs": 3270,
+      "clientAvgMs": 1350.1,
+      "clientMaxMs": 3554.8
+     }
+    },
+    {
+     "query": "Admin: orders by status",
+     "before": {
+      "rank": 3,
+      "totalMs": 89254.1,
+      "sharePct": 16,
+      "calls": 13,
+      "avgMs": 6865.7,
+      "maxMs": 10184,
+      "clientAvgMs": 7076.2,
+      "clientMaxMs": 8907.8
+     },
+     "after": {
+      "rank": 1,
+      "totalMs": 18463.8,
+      "sharePct": 35,
+      "calls": 13,
+      "avgMs": 1420.29,
+      "maxMs": 4176.6,
+      "clientAvgMs": 1565.4,
+      "clientMaxMs": 4538.2
+     }
+    },
+    {
+     "query": "Admin: events by day",
+     "before": {
+      "rank": 4,
+      "totalMs": 39224.1,
+      "sharePct": 7,
+      "calls": 13,
+      "avgMs": 3017.24,
+      "maxMs": 7786.2,
+      "clientAvgMs": 2540.5,
+      "clientMaxMs": 6294
+     },
+     "after": {
+      "rank": 42,
+      "totalMs": 10.1,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 0.78,
+      "maxMs": 2.3,
+      "clientAvgMs": 17.9,
+      "clientMaxMs": 34.3
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "before": {
+      "rank": 5,
+      "totalMs": 9647.4,
+      "sharePct": 1.7,
+      "calls": 26,
+      "avgMs": 371.05,
+      "maxMs": 2778.5,
+      "clientAvgMs": 447.9,
+      "clientMaxMs": 3278.1
+     },
+     "after": {
+      "rank": 3,
+      "totalMs": 7023.2,
+      "sharePct": 13.3,
+      "calls": 26,
+      "avgMs": 270.12,
+      "maxMs": 1941.3,
+      "clientAvgMs": 316.5,
+      "clientMaxMs": 2217.4
+     }
+    },
+    {
+     "query": "Merchant sales: by status",
+     "before": {
+      "rank": 6,
+      "totalMs": 5554.9,
+      "sharePct": 1,
+      "calls": 26,
+      "avgMs": 213.65,
+      "maxMs": 3703,
+      "clientAvgMs": 154.2,
+      "clientMaxMs": 1338.2
+     },
+     "after": {
+      "rank": 11,
+      "totalMs": 746.5,
+      "sharePct": 1.4,
+      "calls": 26,
+      "avgMs": 28.71,
+      "maxMs": 171.8,
+      "clientAvgMs": 45.6,
+      "clientMaxMs": 213.2
+     }
+    },
+    {
+     "query": "Merchant sales: totals",
+     "before": {
+      "rank": 7,
+      "totalMs": 3688,
+      "sharePct": 0.7,
+      "calls": 26,
+      "avgMs": 141.85,
+      "maxMs": 1508,
+      "clientAvgMs": 194,
+      "clientMaxMs": 1667.9
+     },
+     "after": {
+      "rank": 9,
+      "totalMs": 1074.7,
+      "sharePct": 2,
+      "calls": 26,
+      "avgMs": 41.33,
+      "maxMs": 281.9,
+      "clientAvgMs": 66.9,
+      "clientMaxMs": 477
+     }
+    },
+    {
+     "query": "Merchant sales: daily",
+     "before": {
+      "rank": 8,
+      "totalMs": 3142.3,
+      "sharePct": 0.6,
+      "calls": 26,
+      "avgMs": 120.86,
+      "maxMs": 888.2,
+      "clientAvgMs": 169.7,
+      "clientMaxMs": 1093.5
+     },
+     "after": {
+      "rank": 6,
+      "totalMs": 1280,
+      "sharePct": 2.4,
+      "calls": 26,
+      "avgMs": 49.23,
+      "maxMs": 356.4,
+      "clientAvgMs": 76.5,
+      "clientMaxMs": 448.9
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 9,
+      "totalMs": 993.7,
+      "sharePct": 0.2,
+      "calls": 52,
+      "avgMs": 19.11,
+      "maxMs": 38,
+      "clientAvgMs": 57,
+      "clientMaxMs": 286.2
+     },
+     "after": {
+      "rank": 5,
+      "totalMs": 1393.9,
+      "sharePct": 2.6,
+      "calls": 52,
+      "avgMs": 26.81,
+      "maxMs": 50.1,
+      "clientAvgMs": 55.2,
+      "clientMaxMs": 205.1
+     }
+    },
+    {
+     "query": "SELECT u.id, u.full_name AS fullName, u.email, u.platform_role AS platformRole, u.status, ",
+     "before": {
+      "rank": 10,
+      "totalMs": 916,
+      "sharePct": 0.2,
+      "calls": 6,
+      "avgMs": 152.67,
+      "maxMs": 194.9,
+      "clientAvgMs": 233.1,
+      "clientMaxMs": 448.6
+     },
+     "after": {
+      "rank": 4,
+      "totalMs": 1409.9,
+      "sharePct": 2.7,
+      "calls": 6,
+      "avgMs": 234.98,
+      "maxMs": 281.3,
+      "clientAvgMs": 297.1,
+      "clientMaxMs": 409.6
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 11,
+      "totalMs": 845.7,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 13.01,
+      "maxMs": 29.1,
+      "clientAvgMs": 89.3,
+      "clientMaxMs": 720.6
+     },
+     "after": {
+      "rank": 8,
+      "totalMs": 1191.8,
+      "sharePct": 2.3,
+      "calls": 65,
+      "avgMs": 18.34,
+      "maxMs": 30.9,
+      "clientAvgMs": 53.2,
+      "clientMaxMs": 483.3
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 12,
+      "totalMs": 810.6,
+      "sharePct": 0.1,
+      "calls": 48,
+      "avgMs": 16.89,
+      "maxMs": 30.2,
+      "clientAvgMs": 46.7,
+      "clientMaxMs": 212.7
+     },
+     "after": {
+      "rank": 7,
+      "totalMs": 1193.5,
+      "sharePct": 2.3,
+      "calls": 48,
+      "avgMs": 24.86,
+      "maxMs": 46.1,
+      "clientAvgMs": 54.2,
+      "clientMaxMs": 406.8
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)",
+     "before": {
+      "rank": 13,
+      "totalMs": 749.3,
+      "sharePct": 0.1,
+      "calls": 6,
+      "avgMs": 124.89,
+      "maxMs": 146.6,
+      "clientAvgMs": 225.7,
+      "clientMaxMs": 407.3
+     },
+     "after": {
+      "rank": 10,
+      "totalMs": 900.3,
+      "sharePct": 1.7,
+      "calls": 6,
+      "avgMs": 150.06,
+      "maxMs": 167.3,
+      "clientAvgMs": 196,
+      "clientMaxMs": 284.1
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 14,
+      "totalMs": 436.5,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 22.97,
+      "maxMs": 109.3,
+      "clientAvgMs": 75.2,
+      "clientMaxMs": 372.1
+     },
+     "after": {
+      "rank": 23,
+      "totalMs": 73.8,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 3.88,
+      "maxMs": 8.5,
+      "clientAvgMs": 23.1,
+      "clientMaxMs": 64.5
+     }
+    },
+    {
+     "query": "SELECT (SELECT COUNT(*) FROM tenants) AS tenants, (SELECT COUNT(*) FROM tenants WHERE stat",
+     "before": {
+      "rank": 15,
+      "totalMs": 267.2,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 44.53,
+      "maxMs": 71,
+      "clientAvgMs": 91.1,
+      "clientMaxMs": 127.5
+     },
+     "after": {
+      "rank": 12,
+      "totalMs": 252,
+      "sharePct": 0.5,
+      "calls": 6,
+      "avgMs": 42,
+      "maxMs": 62.7,
+      "clientAvgMs": 94.1,
+      "clientMaxMs": 211.3
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 16,
+      "totalMs": 249,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 9.58,
+      "maxMs": 71.4,
+      "clientAvgMs": 42.9,
+      "clientMaxMs": 165.2
+     },
+     "after": {
+      "rank": 29,
+      "totalMs": 27.1,
+      "sharePct": 0.1,
+      "calls": 26,
+      "avgMs": 1.04,
+      "maxMs": 4.2,
+      "clientAvgMs": 31.8,
+      "clientMaxMs": 246.7
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 17,
+      "totalMs": 167.8,
+      "sharePct": 0,
+      "calls": 45,
+      "avgMs": 3.73,
+      "maxMs": 7.2,
+      "clientAvgMs": 30.6,
+      "clientMaxMs": 103.4
+     },
+     "after": {
+      "rank": 13,
+      "totalMs": 219.9,
+      "sharePct": 0.4,
+      "calls": 45,
+      "avgMs": 4.89,
+      "maxMs": 9.3,
+      "clientAvgMs": 30.9,
+      "clientMaxMs": 257.9
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 18,
+      "totalMs": 153.4,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 8.08,
+      "maxMs": 12.3,
+      "clientAvgMs": 60.7,
+      "clientMaxMs": 208.5
+     },
+     "after": {
+      "rank": 14,
+      "totalMs": 204.7,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 10.77,
+      "maxMs": 14.7,
+      "clientAvgMs": 38.1,
+      "clientMaxMs": 113.1
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DA",
+     "before": {
+      "rank": 19,
+      "totalMs": 148.3,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 11.41,
+      "maxMs": 20.8,
+      "clientAvgMs": 34,
+      "clientMaxMs": 66.1
+     },
+     "after": {
+      "rank": 16,
+      "totalMs": 158.7,
+      "sharePct": 0.3,
+      "calls": 13,
+      "avgMs": 12.21,
+      "maxMs": 20.1,
+      "clientAvgMs": 49.1,
+      "clientMaxMs": 255.2
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 20,
+      "totalMs": 135,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 7.1,
+      "maxMs": 13.1,
+      "clientAvgMs": 55.8,
+      "clientMaxMs": 224.5
+     },
+     "after": {
+      "rank": 15,
+      "totalMs": 195.7,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 10.3,
+      "maxMs": 17.2,
+      "clientAvgMs": 28.6,
+      "clientMaxMs": 82.5
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "before": {
+      "rank": 21,
+      "totalMs": 112.7,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 3.52,
+      "maxMs": 10.8,
+      "clientAvgMs": 38.3,
+      "clientMaxMs": 238.3
+     },
+     "after": {
+      "rank": 20,
+      "totalMs": 118.1,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 3.69,
+      "maxMs": 5.8,
+      "clientAvgMs": 20,
+      "clientMaxMs": 33.2
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 22,
+      "totalMs": 93.9,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 1.45,
+      "maxMs": 2.8,
+      "clientAvgMs": 43.4,
+      "clientMaxMs": 552.8
+     },
+     "after": {
+      "rank": 18,
+      "totalMs": 128.5,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 1.98,
+      "maxMs": 4.5,
+      "clientAvgMs": 18.3,
+      "clientMaxMs": 74.9
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 23,
+      "totalMs": 92.5,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 1.42,
+      "maxMs": 4.3,
+      "clientAvgMs": 61.2,
+      "clientMaxMs": 628.9
+     },
+     "after": {
+      "rank": 19,
+      "totalMs": 126,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 1.94,
+      "maxMs": 3.4,
+      "clientAvgMs": 23.2,
+      "clientMaxMs": 406.2
+     }
+    },
+    {
+     "query": "SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users ",
+     "before": {
+      "rank": 24,
+      "totalMs": 90.4,
+      "sharePct": 0,
+      "calls": 281,
+      "avgMs": 0.32,
+      "maxMs": 0.9,
+      "clientAvgMs": 29.8,
+      "clientMaxMs": 354.9
+     },
+     "after": {
+      "rank": 17,
+      "totalMs": 137.7,
+      "sharePct": 0.3,
+      "calls": 281,
+      "avgMs": 0.49,
+      "maxMs": 1.9,
+      "clientAvgMs": 14.6,
+      "clientMaxMs": 178.5
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status =",
+     "before": {
+      "rank": 25,
+      "totalMs": 89.2,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 2.79,
+      "maxMs": 8.1,
+      "clientAvgMs": 37.1,
+      "clientMaxMs": 287.7
+     },
+     "after": {
+      "rank": 21,
+      "totalMs": 114.4,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 3.57,
+      "maxMs": 6.1,
+      "clientAvgMs": 36.5,
+      "clientMaxMs": 337.7
+     }
+    },
+    {
+     "query": "SELECT CAST(p.id AS CHAR) AS publicId, CAST(p.tenant_id AS CHAR) AS eventTenantId, CAST(p.",
+     "before": {
+      "rank": 26,
+      "totalMs": 67,
+      "sharePct": 0,
+      "calls": 103,
+      "avgMs": 0.65,
+      "maxMs": 1.3,
+      "clientAvgMs": 45.5,
+      "clientMaxMs": 549.7
+     },
+     "after": {
+      "rank": 22,
+      "totalMs": 97.9,
+      "sharePct": 0.2,
+      "calls": 103,
+      "avgMs": 0.95,
+      "maxMs": 2.6,
+      "clientAvgMs": 17.7,
+      "clientMaxMs": 125.9
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, CAST(p.category_id AS CHAR) AS cat",
+     "before": {
+      "rank": 27,
+      "totalMs": 42.9,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 2.26,
+      "maxMs": 5.3,
+      "clientAvgMs": 37.9,
+      "clientMaxMs": 206.5
+     },
+     "after": {
+      "rank": 25,
+      "totalMs": 50,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 2.63,
+      "maxMs": 4.8,
+      "clientAvgMs": 21.2,
+      "clientMaxMs": 65
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 28,
+      "totalMs": 41.3,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 0.64,
+      "maxMs": 1.3,
+      "clientAvgMs": 31.3,
+      "clientMaxMs": 268.6
+     },
+     "after": {
+      "rank": 24,
+      "totalMs": 54.7,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.84,
+      "maxMs": 2,
+      "clientAvgMs": 14.1,
+      "clientMaxMs": 30.9
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 29,
+      "totalMs": 30.6,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 0.96,
+      "maxMs": 2.5,
+      "clientAvgMs": 33.1,
+      "clientMaxMs": 176.3
+     },
+     "after": {
+      "rank": 27,
+      "totalMs": 38.5,
+      "sharePct": 0.1,
+      "calls": 32,
+      "avgMs": 1.2,
+      "maxMs": 2.1,
+      "clientAvgMs": 24.6,
+      "clientMaxMs": 208.4
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "before": {
+      "rank": 30,
+      "totalMs": 27,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 0.42,
+      "maxMs": 1,
+      "clientAvgMs": 35.3,
+      "clientMaxMs": 624.6
+     },
+     "after": {
+      "rank": 26,
+      "totalMs": 38.7,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.6,
+      "maxMs": 1.9,
+      "clientAvgMs": 16.8,
+      "clientMaxMs": 37.3
+     }
+    },
+    {
+     "query": "SELECT CAST(ca.id AS CHAR) AS cartId, CAST(ci.id AS CHAR) AS itemId, CAST(ci.product_id AS",
+     "after": {
+      "rank": 28,
+      "totalMs": 29.7,
+      "sharePct": 0.1,
+      "calls": 39,
+      "avgMs": 0.76,
+      "maxMs": 1.5,
+      "clientAvgMs": 18.3,
+      "clientMaxMs": 78.8
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id FROM customers WHERE user_id = CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 30,
+      "totalMs": 26.2,
+      "sharePct": 0,
+      "calls": 64,
+      "avgMs": 0.41,
+      "maxMs": 1.2,
+      "clientAvgMs": 14,
+      "clientMaxMs": 30.7
+     }
+    },
+    {
+     "query": "SELECT CAST(s.id AS CHAR) AS storeId FROM tenant_memberships m JOIN users u ON u.id = m.us",
+     "after": {
+      "rank": 31,
+      "totalMs": 25.6,
+      "sharePct": 0,
+      "calls": 45,
+      "avgMs": 0.57,
+      "maxMs": 1.3,
+      "clientAvgMs": 16.2,
+      "clientMaxMs": 67.7
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 32,
+      "totalMs": 21.5,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 1.66,
+      "maxMs": 5.4,
+      "clientAvgMs": 18.1,
+      "clientMaxMs": 30.9
+     }
+    },
+    {
+     "query": "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id ",
+     "after": {
+      "rank": 33,
+      "totalMs": 21.4,
+      "sharePct": 0,
+      "calls": 52,
+      "avgMs": 0.41,
+      "maxMs": 1.1,
+      "clientAvgMs": 25.2,
+      "clientMaxMs": 182.9
+     }
+    },
+    {
+     "query": "SELECT id, tenant_id AS tenantId, name, slug, description, currency, status, created_at AS",
+     "after": {
+      "rank": 34,
+      "totalMs": 20.9,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 3.48,
+      "maxMs": 4.1,
+      "clientAvgMs": 29.5,
+      "clientMaxMs": 62.3
+     }
+    },
+    {
+     "query": "SELECT m.role, t.status FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHE",
+     "after": {
+      "rank": 35,
+      "totalMs": 20,
+      "sharePct": 0,
+      "calls": 44,
+      "avgMs": 0.45,
+      "maxMs": 1.1,
+      "clientAvgMs": 13.3,
+      "clientMaxMs": 33.3
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "after": {
+      "rank": 37,
+      "totalMs": 14.3,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.75,
+      "maxMs": 2,
+      "clientAvgMs": 16.5,
+      "clientMaxMs": 30.2
+     }
+    },
+    {
+     "query": "SELECT m.role FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id AND t.status='a",
+     "after": {
+      "rank": 38,
+      "totalMs": 13.6,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.52,
+      "maxMs": 1.2,
+      "clientAvgMs": 18.1,
+      "clientMaxMs": 47.4
+     }
+    },
+    {
+     "query": "SELECT id FROM stores WHERE tenant_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 39,
+      "totalMs": 11.9,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.46,
+      "maxMs": 1.5,
+      "clientAvgMs": 15.6,
+      "clientMaxMs": 34
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 40,
+      "totalMs": 11.3,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.88,
+      "maxMs": 2.9,
+      "clientAvgMs": 22.5,
+      "clientMaxMs": 32.1
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id, method, status, CAST(amount AS CHAR) AS amount, currency, c",
+     "after": {
+      "rank": 41,
+      "totalMs": 10.5,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.55,
+      "maxMs": 0.9,
+      "clientAvgMs": 18.3,
+      "clientMaxMs": 42.5
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "after": {
+      "rank": 43,
+      "totalMs": 9.5,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.5,
+      "maxMs": 1.2,
+      "clientAvgMs": 16.2,
+      "clientMaxMs": 33.9
+     }
+    },
+    {
+     "query": "SELECT s.id, s.name, s.status, s.created_at AS createdAt, t.name AS tenantName FROM stores",
+     "after": {
+      "rank": 44,
+      "totalMs": 9.1,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.52,
+      "maxMs": 2.4,
+      "clientAvgMs": 104.5,
+      "clientMaxMs": 408.9
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores WHERE name LIKE ?",
+     "after": {
+      "rank": 45,
+      "totalMs": 6.3,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.05,
+      "maxMs": 1.6,
+      "clientAvgMs": 19.5,
+      "clientMaxMs": 32.1
+     }
+    },
+    {
+     "query": "SELECT plan, COUNT(*) AS total FROM tenants GROUP BY plan",
+     "after": {
+      "rank": 46,
+      "totalMs": 5,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.83,
+      "maxMs": 1.2,
+      "clientAvgMs": 25.2,
+      "clientMaxMs": 41.3
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, p.id AS scopedProductId, CAST(im.id AS CHAR) AS id, CAST(im.",
+     "after": {
+      "rank": 47,
+      "totalMs": 4.3,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.72,
+      "maxMs": 0.9,
+      "clientAvgMs": 21.4,
+      "clientMaxMs": 31.4
+     }
+    },
+    {
+     "query": "SELECT a.id, a.actor_user_id AS actorId, u.full_name AS actorName, a.tenant_id AS tenantId",
+     "after": {
+      "rank": 48,
+      "totalMs": 4,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.66,
+      "maxMs": 1.2,
+      "clientAvgMs": 39.9,
+      "clientMaxMs": 143.7
+     }
+    },
+    {
+     "query": "SELECT id, name, plan, status, created_at AS createdAt FROM tenants ORDER BY created_at DE",
+     "after": {
+      "rank": 49,
+      "totalMs": 3,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.5,
+      "maxMs": 0.7,
+      "clientAvgMs": 81.7,
+      "clientMaxMs": 219.7
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM audit_logs a WHERE 1=1",
+     "after": {
+      "rank": 50,
+      "totalMs": 2.1,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.35,
+      "maxMs": 0.4,
+      "clientAvgMs": 47.9,
+      "clientMaxMs": 217.5
+     }
+    }
+   ]
+  },
+  {
+   "clients": "8-clients",
+   "before": {
+    "statementMs": {
+     "performanceSchema": 680740.1,
+     "client": 781267
+    },
+    "seconds": 121.7,
+    "isolation": {
+     "callsSent": 1607,
+     "callsInPerformanceSchema": 1607,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {
+     "ER_NO_SUCH_TABLE": 26
+    },
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 109466255360,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 51745.4,
+     "p95": null,
+     "max": 75138.9
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 736.3,
+     "p95": 8756.6,
+     "max": 9104.9
+    }
+   },
+   "after": {
+    "statementMs": {
+     "performanceSchema": 76326.4,
+     "client": 120493.2
+    },
+    "seconds": 17.4,
+    "isolation": {
+     "callsSent": 1659,
+     "callsInPerformanceSchema": 1659,
+     "statementsNotSentByUs": 0
+    },
+    "errors": {},
+    "failures": {},
+    "failed": null,
+    "stop": null,
+    "server": {
+     "Com_alter_table": 0,
+     "Com_commit": 0,
+     "Com_delete": 0,
+     "Com_insert": 0,
+     "Com_update": 0,
+     "Innodb_data_read": 144277504,
+     "Performance_schema_prepared_statements_lost": 0
+    },
+    "analytics": {
+     "n": 13,
+     "median": 4022.4,
+     "p95": null,
+     "max": 11440.5
+    },
+    "merchantSales": {
+     "n": 26,
+     "median": 408.2,
+     "p95": 3432.5,
+     "max": 4089.2
+    }
+   },
+   "rows": [
+    {
+     "query": "Admin: events by type",
+     "before": {
+      "rank": 1,
+      "totalMs": 374197.4,
+      "sharePct": 55,
+      "calls": 13,
+      "avgMs": 28784.42,
+      "maxMs": 46076.9,
+      "clientAvgMs": 28838.5,
+      "clientMaxMs": 46973.8
+     },
+     "after": {
+      "rank": 36,
+      "totalMs": 16.7,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 1.29,
+      "maxMs": 2,
+      "clientAvgMs": 31.5,
+      "clientMaxMs": 106.7
+     }
+    },
+    {
+     "query": "Admin: sales by currency",
+     "before": {
+      "rank": 2,
+      "totalMs": 120072.2,
+      "sharePct": 17.6,
+      "calls": 13,
+      "avgMs": 9236.32,
+      "maxMs": 14145.3,
+      "clientAvgMs": 9502.3,
+      "clientMaxMs": 12410.2
+     },
+     "after": {
+      "rank": 2,
+      "totalMs": 22009.6,
+      "sharePct": 28.8,
+      "calls": 13,
+      "avgMs": 1693.04,
+      "maxMs": 4124.7,
+      "clientAvgMs": 1880.2,
+      "clientMaxMs": 4514.3
+     }
+    },
+    {
+     "query": "Admin: orders by status",
+     "before": {
+      "rank": 3,
+      "totalMs": 110188.2,
+      "sharePct": 16.2,
+      "calls": 13,
+      "avgMs": 8476.02,
+      "maxMs": 12111.5,
+      "clientAvgMs": 8598.6,
+      "clientMaxMs": 10476.6
+     },
+     "after": {
+      "rank": 1,
+      "totalMs": 27828.2,
+      "sharePct": 36.5,
+      "calls": 13,
+      "avgMs": 2140.63,
+      "maxMs": 5819.1,
+      "clientAvgMs": 2360.2,
+      "clientMaxMs": 6356.2
+     }
+    },
+    {
+     "query": "Admin: events by day",
+     "before": {
+      "rank": 4,
+      "totalMs": 34899.5,
+      "sharePct": 5.1,
+      "calls": 13,
+      "avgMs": 2684.58,
+      "maxMs": 7126.5,
+      "clientAvgMs": 3053.3,
+      "clientMaxMs": 8350.6
+     },
+     "after": {
+      "rank": 42,
+      "totalMs": 11.8,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 0.91,
+      "maxMs": 1.7,
+      "clientAvgMs": 27.4,
+      "clientMaxMs": 85.8
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "before": {
+      "rank": 5,
+      "totalMs": 14565.8,
+      "sharePct": 2.1,
+      "calls": 26,
+      "avgMs": 560.22,
+      "maxMs": 3974.8,
+      "clientAvgMs": 696.1,
+      "clientMaxMs": 4124.9
+     },
+     "after": {
+      "rank": 3,
+      "totalMs": 9524.8,
+      "sharePct": 12.5,
+      "calls": 26,
+      "avgMs": 366.34,
+      "maxMs": 2330.4,
+      "clientAvgMs": 441.8,
+      "clientMaxMs": 2537
+     }
+    },
+    {
+     "query": "Merchant sales: daily",
+     "before": {
+      "rank": 6,
+      "totalMs": 7308.9,
+      "sharePct": 1.1,
+      "calls": 26,
+      "avgMs": 281.11,
+      "maxMs": 3997.6,
+      "clientAvgMs": 270.8,
+      "clientMaxMs": 1390.1
+     },
+     "after": {
+      "rank": 7,
+      "totalMs": 1878.8,
+      "sharePct": 2.5,
+      "calls": 26,
+      "avgMs": 72.26,
+      "maxMs": 485.3,
+      "clientAvgMs": 104.7,
+      "clientMaxMs": 538.9
+     }
+    },
+    {
+     "query": "Merchant sales: totals",
+     "before": {
+      "rank": 7,
+      "totalMs": 5167.8,
+      "sharePct": 0.8,
+      "calls": 26,
+      "avgMs": 198.76,
+      "maxMs": 1929.1,
+      "clientAvgMs": 278.7,
+      "clientMaxMs": 2125.2
+     },
+     "after": {
+      "rank": 8,
+      "totalMs": 1669.2,
+      "sharePct": 2.2,
+      "calls": 26,
+      "avgMs": 64.2,
+      "maxMs": 443.1,
+      "clientAvgMs": 93.3,
+      "clientMaxMs": 547.6
+     }
+    },
+    {
+     "query": "Merchant sales: by status",
+     "before": {
+      "rank": 8,
+      "totalMs": 4133.6,
+      "sharePct": 0.6,
+      "calls": 26,
+      "avgMs": 158.99,
+      "maxMs": 1337.1,
+      "clientAvgMs": 248.7,
+      "clientMaxMs": 1633.1
+     },
+     "after": {
+      "rank": 11,
+      "totalMs": 1007.7,
+      "sharePct": 1.3,
+      "calls": 26,
+      "avgMs": 38.76,
+      "maxMs": 251.9,
+      "clientAvgMs": 71.3,
+      "clientMaxMs": 397.7
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM users u WHERE (u.full_name LIKE ? OR u.email LIKE ?)",
+     "before": {
+      "rank": 9,
+      "totalMs": 1749.9,
+      "sharePct": 0.3,
+      "calls": 6,
+      "avgMs": 291.64,
+      "maxMs": 763.4,
+      "clientAvgMs": 418,
+      "clientMaxMs": 1024
+     },
+     "after": {
+      "rank": 10,
+      "totalMs": 1560.5,
+      "sharePct": 2,
+      "calls": 6,
+      "avgMs": 260.08,
+      "maxMs": 296.9,
+      "clientAvgMs": 307.6,
+      "clientMaxMs": 344.7
+     }
+    },
+    {
+     "query": "SELECT u.id, u.full_name AS fullName, u.email, u.platform_role AS platformRole, u.status, ",
+     "before": {
+      "rank": 10,
+      "totalMs": 1380.6,
+      "sharePct": 0.2,
+      "calls": 6,
+      "avgMs": 230.09,
+      "maxMs": 311.3,
+      "clientAvgMs": 337.4,
+      "clientMaxMs": 408.1
+     },
+     "after": {
+      "rank": 4,
+      "totalMs": 2165.1,
+      "sharePct": 2.8,
+      "calls": 6,
+      "avgMs": 360.85,
+      "maxMs": 421.3,
+      "clientAvgMs": 468.9,
+      "clientMaxMs": 593.7
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 11,
+      "totalMs": 1312.3,
+      "sharePct": 0.2,
+      "calls": 52,
+      "avgMs": 25.24,
+      "maxMs": 53.5,
+      "clientAvgMs": 97,
+      "clientMaxMs": 790.3
+     },
+     "after": {
+      "rank": 5,
+      "totalMs": 2158.4,
+      "sharePct": 2.8,
+      "calls": 52,
+      "avgMs": 41.51,
+      "maxMs": 67.8,
+      "clientAvgMs": 72.5,
+      "clientMaxMs": 207.3
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 12,
+      "totalMs": 1236.2,
+      "sharePct": 0.2,
+      "calls": 48,
+      "avgMs": 25.75,
+      "maxMs": 69.7,
+      "clientAvgMs": 75.1,
+      "clientMaxMs": 341.3
+     },
+     "after": {
+      "rank": 6,
+      "totalMs": 1940.4,
+      "sharePct": 2.5,
+      "calls": 48,
+      "avgMs": 40.42,
+      "maxMs": 57.9,
+      "clientAvgMs": 61.8,
+      "clientMaxMs": 93.5
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 13,
+      "totalMs": 1031.5,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 15.87,
+      "maxMs": 30,
+      "clientAvgMs": 101.7,
+      "clientMaxMs": 1686.2
+     },
+     "after": {
+      "rank": 9,
+      "totalMs": 1606.5,
+      "sharePct": 2.1,
+      "calls": 65,
+      "avgMs": 24.71,
+      "maxMs": 40.4,
+      "clientAvgMs": 56,
+      "clientMaxMs": 211.3
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 14,
+      "totalMs": 771.3,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 40.6,
+      "maxMs": 357.2,
+      "clientAvgMs": 117.4,
+      "clientMaxMs": 611.2
+     },
+     "after": {
+      "rank": 23,
+      "totalMs": 82.8,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 4.36,
+      "maxMs": 11.7,
+      "clientAvgMs": 34.9,
+      "clientMaxMs": 215.3
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 15,
+      "totalMs": 437.1,
+      "sharePct": 0.1,
+      "calls": 26,
+      "avgMs": 16.81,
+      "maxMs": 132.7,
+      "clientAvgMs": 59,
+      "clientMaxMs": 159.4
+     },
+     "after": {
+      "rank": 28,
+      "totalMs": 30.6,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 1.18,
+      "maxMs": 3,
+      "clientAvgMs": 22.4,
+      "clientMaxMs": 50.8
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "before": {
+      "rank": 16,
+      "totalMs": 325.6,
+      "sharePct": 0,
+      "calls": 45,
+      "avgMs": 7.24,
+      "maxMs": 34.5,
+      "clientAvgMs": 54.5,
+      "clientMaxMs": 293.7
+     },
+     "after": {
+      "rank": 15,
+      "totalMs": 265.2,
+      "sharePct": 0.3,
+      "calls": 45,
+      "avgMs": 5.89,
+      "maxMs": 11.7,
+      "clientAvgMs": 25.5,
+      "clientMaxMs": 57.6
+     }
+    },
+    {
+     "query": "SELECT (SELECT COUNT(*) FROM tenants) AS tenants, (SELECT COUNT(*) FROM tenants WHERE stat",
+     "before": {
+      "rank": 17,
+      "totalMs": 318.7,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 53.12,
+      "maxMs": 77.6,
+      "clientAvgMs": 201.8,
+      "clientMaxMs": 575.4
+     },
+     "after": {
+      "rank": 12,
+      "totalMs": 369.8,
+      "sharePct": 0.5,
+      "calls": 6,
+      "avgMs": 61.64,
+      "maxMs": 73.9,
+      "clientAvgMs": 107.7,
+      "clientMaxMs": 185.9
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DA",
+     "before": {
+      "rank": 18,
+      "totalMs": 238.2,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 18.32,
+      "maxMs": 34,
+      "clientAvgMs": 155.4,
+      "clientMaxMs": 605.3
+     },
+     "after": {
+      "rank": 16,
+      "totalMs": 255.9,
+      "sharePct": 0.3,
+      "calls": 13,
+      "avgMs": 19.69,
+      "maxMs": 28.3,
+      "clientAvgMs": 55.6,
+      "clientMaxMs": 211.6
+     }
+    },
+    {
+     "query": "WITH page AS ( SELECT /*+ JOIN_PREFIX(p) */ p.id, p.tenant_id, p.store_id, p.name, p.price",
+     "before": {
+      "rank": 19,
+      "totalMs": 219.4,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 11.55,
+      "maxMs": 20.8,
+      "clientAvgMs": 98,
+      "clientMaxMs": 374.9
+     },
+     "after": {
+      "rank": 13,
+      "totalMs": 335.2,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 17.64,
+      "maxMs": 25.8,
+      "clientAvgMs": 60.6,
+      "clientMaxMs": 226.4
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 20,
+      "totalMs": 169.2,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 8.9,
+      "maxMs": 15.8,
+      "clientAvgMs": 67.4,
+      "clientMaxMs": 203.9
+     },
+     "after": {
+      "rank": 14,
+      "totalMs": 278,
+      "sharePct": 0.4,
+      "calls": 19,
+      "avgMs": 14.63,
+      "maxMs": 18.6,
+      "clientAvgMs": 37.1,
+      "clientMaxMs": 78.8
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 21,
+      "totalMs": 130.7,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 2.01,
+      "maxMs": 10,
+      "clientAvgMs": 54.6,
+      "clientMaxMs": 355.4
+     },
+     "after": {
+      "rank": 19,
+      "totalMs": 151.7,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 2.33,
+      "maxMs": 3.9,
+      "clientAvgMs": 27,
+      "clientMaxMs": 194.7
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "before": {
+      "rank": 22,
+      "totalMs": 125.9,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 3.94,
+      "maxMs": 15.4,
+      "clientAvgMs": 80.6,
+      "clientMaxMs": 732
+     },
+     "after": {
+      "rank": 20,
+      "totalMs": 140.1,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 4.38,
+      "maxMs": 6.3,
+      "clientAvgMs": 24.5,
+      "clientMaxMs": 63.8
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 23,
+      "totalMs": 116.5,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 1.79,
+      "maxMs": 16.1,
+      "clientAvgMs": 47.7,
+      "clientMaxMs": 394
+     },
+     "after": {
+      "rank": 18,
+      "totalMs": 153.7,
+      "sharePct": 0.2,
+      "calls": 65,
+      "avgMs": 2.36,
+      "maxMs": 3.9,
+      "clientAvgMs": 26,
+      "clientMaxMs": 216.5
+     }
+    },
+    {
+     "query": "SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users ",
+     "before": {
+      "rank": 24,
+      "totalMs": 105.1,
+      "sharePct": 0,
+      "calls": 281,
+      "avgMs": 0.37,
+      "maxMs": 2.3,
+      "clientAvgMs": 44.9,
+      "clientMaxMs": 676.8
+     },
+     "after": {
+      "rank": 21,
+      "totalMs": 135.2,
+      "sharePct": 0.2,
+      "calls": 281,
+      "avgMs": 0.48,
+      "maxMs": 2,
+      "clientAvgMs": 17.2,
+      "clientMaxMs": 198.9
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores s JOIN tenants t ON t.id=s.tenant_id WHERE s.status =",
+     "before": {
+      "rank": 25,
+      "totalMs": 102.7,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 3.21,
+      "maxMs": 8,
+      "clientAvgMs": 89.2,
+      "clientMaxMs": 345.6
+     },
+     "after": {
+      "rank": 17,
+      "totalMs": 155,
+      "sharePct": 0.2,
+      "calls": 32,
+      "avgMs": 4.84,
+      "maxMs": 7.1,
+      "clientAvgMs": 21.5,
+      "clientMaxMs": 43.7
+     }
+    },
+    {
+     "query": "SELECT CAST(p.id AS CHAR) AS publicId, CAST(p.tenant_id AS CHAR) AS eventTenantId, CAST(p.",
+     "before": {
+      "rank": 26,
+      "totalMs": 73.6,
+      "sharePct": 0,
+      "calls": 103,
+      "avgMs": 0.71,
+      "maxMs": 1.4,
+      "clientAvgMs": 56.6,
+      "clientMaxMs": 736.5
+     },
+     "after": {
+      "rank": 22,
+      "totalMs": 107.5,
+      "sharePct": 0.1,
+      "calls": 103,
+      "avgMs": 1.04,
+      "maxMs": 4,
+      "clientAvgMs": 18.5,
+      "clientMaxMs": 226.8
+     }
+    },
+    {
+     "query": "WITH eligible_store AS (SELECT s.tenant_id, s.id, s.slug, s.name FROM stores s JOIN tenant",
+     "before": {
+      "rank": 27,
+      "totalMs": 46.6,
+      "sharePct": 0,
+      "calls": 32,
+      "avgMs": 1.46,
+      "maxMs": 11.7,
+      "clientAvgMs": 38.6,
+      "clientMaxMs": 144.4
+     },
+     "after": {
+      "rank": 26,
+      "totalMs": 47.9,
+      "sharePct": 0.1,
+      "calls": 32,
+      "avgMs": 1.5,
+      "maxMs": 3.7,
+      "clientAvgMs": 31.5,
+      "clientMaxMs": 231.4
+     }
+    },
+    {
+     "query": "SELECT /*+ MAX_EXECUTION_TIME(300) */ COUNT(*) AS total FROM ( SELECT 1 FROM products p JO",
+     "before": {
+      "rank": 28,
+      "totalMs": 45.7,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 0.7,
+      "maxMs": 1.6,
+      "clientAvgMs": 56,
+      "clientMaxMs": 956.1
+     },
+     "after": {
+      "rank": 24,
+      "totalMs": 60.9,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.94,
+      "maxMs": 2.5,
+      "clientAvgMs": 18.8,
+      "clientMaxMs": 180.4
+     }
+    },
+    {
+     "query": "SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status,",
+     "before": {
+      "rank": 29,
+      "totalMs": 35,
+      "sharePct": 0,
+      "calls": 65,
+      "avgMs": 0.54,
+      "maxMs": 2.1,
+      "clientAvgMs": 42.8,
+      "clientMaxMs": 324.3
+     },
+     "after": {
+      "rank": 27,
+      "totalMs": 38.6,
+      "sharePct": 0.1,
+      "calls": 65,
+      "avgMs": 0.59,
+      "maxMs": 1.5,
+      "clientAvgMs": 17.9,
+      "clientMaxMs": 42.6
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, CAST(p.category_id AS CHAR) AS cat",
+     "before": {
+      "rank": 30,
+      "totalMs": 30.7,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 1.62,
+      "maxMs": 3.2,
+      "clientAvgMs": 43.5,
+      "clientMaxMs": 103.4
+     },
+     "after": {
+      "rank": 25,
+      "totalMs": 51,
+      "sharePct": 0.1,
+      "calls": 19,
+      "avgMs": 2.69,
+      "maxMs": 5.9,
+      "clientAvgMs": 26.4,
+      "clientMaxMs": 44
+     }
+    },
+    {
+     "query": "SELECT CAST(ca.id AS CHAR) AS cartId, CAST(ci.id AS CHAR) AS itemId, CAST(ci.product_id AS",
+     "after": {
+      "rank": 29,
+      "totalMs": 28.7,
+      "sharePct": 0,
+      "calls": 39,
+      "avgMs": 0.74,
+      "maxMs": 1.6,
+      "clientAvgMs": 22.4,
+      "clientMaxMs": 76.8
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id FROM customers WHERE user_id = CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 30,
+      "totalMs": 27.7,
+      "sharePct": 0,
+      "calls": 64,
+      "avgMs": 0.43,
+      "maxMs": 1.2,
+      "clientAvgMs": 22,
+      "clientMaxMs": 181.5
+     }
+    },
+    {
+     "query": "SELECT CAST(s.id AS CHAR) AS storeId FROM tenant_memberships m JOIN users u ON u.id = m.us",
+     "after": {
+      "rank": 31,
+      "totalMs": 27.1,
+      "sharePct": 0,
+      "calls": 45,
+      "avgMs": 0.6,
+      "maxMs": 1.6,
+      "clientAvgMs": 18.9,
+      "clientMaxMs": 46.4
+     }
+    },
+    {
+     "query": "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id ",
+     "after": {
+      "rank": 32,
+      "totalMs": 23.7,
+      "sharePct": 0,
+      "calls": 52,
+      "avgMs": 0.46,
+      "maxMs": 1.1,
+      "clientAvgMs": 24.6,
+      "clientMaxMs": 180.7
+     }
+    },
+    {
+     "query": "SELECT m.role, t.status FROM tenant_memberships m JOIN tenants t ON t.id = m.tenant_id WHE",
+     "after": {
+      "rank": 33,
+      "totalMs": 23.7,
+      "sharePct": 0,
+      "calls": 44,
+      "avgMs": 0.54,
+      "maxMs": 1.9,
+      "clientAvgMs": 16.3,
+      "clientMaxMs": 45.5
+     }
+    },
+    {
+     "query": "SELECT id, tenant_id AS tenantId, name, slug, description, currency, status, created_at AS",
+     "after": {
+      "rank": 34,
+      "totalMs": 22.2,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 3.71,
+      "maxMs": 4.3,
+      "clientAvgMs": 64.8,
+      "clientMaxMs": 223.4
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 35,
+      "totalMs": 18.9,
+      "sharePct": 0,
+      "calls": 13,
+      "avgMs": 1.45,
+      "maxMs": 2.3,
+      "clientAvgMs": 25.2,
+      "clientMaxMs": 54.7
+     }
+    },
+    {
+     "query": "SELECT m.role FROM tenant_memberships m JOIN tenants t ON t.id=m.tenant_id AND t.status='a",
+     "after": {
+      "rank": 37,
+      "totalMs": 16.5,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.63,
+      "maxMs": 1.7,
+      "clientAvgMs": 19.6,
+      "clientMaxMs": 36.2
+     }
+    },
+    {
+     "query": "Merchant sales: top products",
+     "after": {
+      "rank": 38,
+      "totalMs": 16.1,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.85,
+      "maxMs": 2.4,
+      "clientAvgMs": 21,
+      "clientMaxMs": 36.5
+     }
+    },
+    {
+     "query": "SELECT CAST(id AS CHAR) AS id, method, status, CAST(amount AS CHAR) AS amount, currency, c",
+     "after": {
+      "rank": 39,
+      "totalMs": 14.5,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.76,
+      "maxMs": 2,
+      "clientAvgMs": 19.9,
+      "clientMaxMs": 34.2
+     }
+    },
+    {
+     "query": "SELECT CAST(o.id AS CHAR) AS id, CAST(o.tenant_id AS CHAR) AS tenantId, CAST(o.store_id AS",
+     "after": {
+      "rank": 40,
+      "totalMs": 12.3,
+      "sharePct": 0,
+      "calls": 19,
+      "avgMs": 0.65,
+      "maxMs": 2,
+      "clientAvgMs": 23.1,
+      "clientMaxMs": 61.6
+     }
+    },
+    {
+     "query": "SELECT s.id, s.name, s.status, s.created_at AS createdAt, t.name AS tenantName FROM stores",
+     "after": {
+      "rank": 41,
+      "totalMs": 11.8,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.97,
+      "maxMs": 2.8,
+      "clientAvgMs": 49.6,
+      "clientMaxMs": 173.7
+     }
+    },
+    {
+     "query": "SELECT id FROM stores WHERE tenant_id=CAST(? AS UNSIGNED) AND id=CAST(? AS UNSIGNED)",
+     "after": {
+      "rank": 43,
+      "totalMs": 11.2,
+      "sharePct": 0,
+      "calls": 26,
+      "avgMs": 0.43,
+      "maxMs": 1.2,
+      "clientAvgMs": 20.2,
+      "clientMaxMs": 49.2
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, CAST(p.id AS CHAR) AS id, p.sku, p.name, p.active, i.quantit",
+     "after": {
+      "rank": 44,
+      "totalMs": 10.2,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 1.71,
+      "maxMs": 2.3,
+      "clientAvgMs": 38.4,
+      "clientMaxMs": 57.2
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM stores WHERE name LIKE ?",
+     "after": {
+      "rank": 45,
+      "totalMs": 5.2,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.87,
+      "maxMs": 1.1,
+      "clientAvgMs": 92.1,
+      "clientMaxMs": 417.2
+     }
+    },
+    {
+     "query": "SELECT plan, COUNT(*) AS total FROM tenants GROUP BY plan",
+     "after": {
+      "rank": 46,
+      "totalMs": 4.8,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.8,
+      "maxMs": 1.2,
+      "clientAvgMs": 22.1,
+      "clientMaxMs": 29.7
+     }
+    },
+    {
+     "query": "SELECT s.id AS scopedStoreId, p.id AS scopedProductId, CAST(im.id AS CHAR) AS id, CAST(im.",
+     "after": {
+      "rank": 47,
+      "totalMs": 4.6,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.76,
+      "maxMs": 1.1,
+      "clientAvgMs": 26,
+      "clientMaxMs": 35.6
+     }
+    },
+    {
+     "query": "SELECT id, name, plan, status, created_at AS createdAt FROM tenants ORDER BY created_at DE",
+     "after": {
+      "rank": 48,
+      "totalMs": 3.8,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.64,
+      "maxMs": 1,
+      "clientAvgMs": 27.3,
+      "clientMaxMs": 38
+     }
+    },
+    {
+     "query": "SELECT a.id, a.actor_user_id AS actorId, u.full_name AS actorName, a.tenant_id AS tenantId",
+     "after": {
+      "rank": 49,
+      "totalMs": 3.5,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.58,
+      "maxMs": 0.7,
+      "clientAvgMs": 26.2,
+      "clientMaxMs": 36.9
+     }
+    },
+    {
+     "query": "SELECT COUNT(*) AS total FROM audit_logs a WHERE 1=1",
+     "after": {
+      "rank": 50,
+      "totalMs": 2.9,
+      "sharePct": 0,
+      "calls": 6,
+      "avgMs": 0.48,
+      "maxMs": 0.9,
+      "clientAvgMs": 23.8,
+      "clientMaxMs": 31.3
+     }
+    }
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "file": "catalogue-1-client",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 32.9,
+   "roundTripAfter": 99,
+   "worstPingBefore": 560.6,
+   "worstPingAfter": 482.5,
+   "server": {
+    "Innodb_buffer_pool_reads": 157,
+    "Innodb_data_read": 3620864,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 789
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "catalogue-8-clients",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 18.6,
+   "roundTripAfter": 11.4,
+   "worstPingBefore": 379.5,
+   "worstPingAfter": 276.4,
+   "server": {
+    "Innodb_buffer_pool_reads": 155,
+    "Innodb_data_read": 3555328,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 10039
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "merchant-1-client",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 13.6,
+   "roundTripAfter": 13.1,
+   "worstPingBefore": 196.8,
+   "worstPingAfter": 702.9,
+   "server": {
+    "Innodb_buffer_pool_reads": 4914475,
+    "Innodb_data_read": 80972431360,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 420,
+    "Innodb_rows_updated": 0,
+    "Questions": 1312
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "merchant-8-clients",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 11.7,
+   "roundTripAfter": 10.6,
+   "worstPingBefore": 409.6,
+   "worstPingAfter": 220.2,
+   "server": {
+    "Innodb_buffer_pool_reads": 38568,
+    "Innodb_data_read": 654082048,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 12283
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "orders-1-client",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 14.2,
+   "roundTripAfter": 15.5,
+   "worstPingBefore": 84.2,
+   "worstPingAfter": 476.6,
+   "server": {
+    "Innodb_buffer_pool_reads": 5015,
+    "Innodb_data_read": 85311488,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 210
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "orders-8-clients",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 13.6,
+   "roundTripAfter": 11.3,
+   "worstPingBefore": 317.9,
+   "worstPingAfter": 71.6,
+   "server": {
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 1434
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "events-1-client",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 16.9,
+   "roundTripAfter": 13.9,
+   "worstPingBefore": 771.5,
+   "worstPingAfter": 536.9,
+   "server": {
+    "Innodb_buffer_pool_reads": 27697,
+    "Innodb_data_read": 34322464768,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 1234
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  },
+  {
+   "file": "events-8-clients",
+   "failed": null,
+   "stopReason": null,
+   "roundTripBefore": 13,
+   "roundTripAfter": 10.9,
+   "worstPingBefore": 324.5,
+   "worstPingAfter": 30.3,
+   "server": {
+    "Innodb_buffer_pool_reads": 2,
+    "Innodb_data_read": 32768,
+    "Innodb_rows_deleted": 0,
+    "Innodb_rows_inserted": 0,
+    "Innodb_rows_updated": 0,
+    "Questions": 7156
+   },
+   "present": {
+    "indexes": [
+     "ix_events_time",
+     "ix_orders_placed_report",
+     "ix_orders_store_report",
+     "ix_users_platform_role"
+    ],
+    "tables": [
+     "event_daily_counts",
+     "event_rollup_state"
+    ]
+   }
+  }
+ ]
+}

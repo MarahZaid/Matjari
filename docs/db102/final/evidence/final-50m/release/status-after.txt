@@ -1,0 +1,5 @@
+reduced 016: applied
+017: applied
+018: applied
+019 (deferred): absent
+indexes that only the ORIGINAL 016 creates: none
