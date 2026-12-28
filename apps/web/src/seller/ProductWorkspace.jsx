@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Badge, Empty, Field, Modal, PageHeading, Price } from '../ui/kit.jsx';
 import StoreRequired from './StoreRequired.jsx';
 import { ProductThumb } from '../components/ProductThumb.jsx';
+import { defaultProductPhoto } from '../components/productGallery.js';
 import InventoryWorkspace from './InventoryWorkspace.jsx';
 import { useSellerAction } from './useSellerAction.js';
 import { ActionError, SellerPager } from './ProductFeedback.jsx';
@@ -77,7 +78,7 @@ function Products({ scope, token, store, actorId }) {
       {result.data && (!result.data.products.length ? <Empty title={active || categoryId ? 'No matching products' : 'No products yet'} text={active || categoryId ? 'Change the filters to see more.' : 'Add your first product, then its photos.'} /> : <div className="seller-table-wrap"><table>
         <thead><tr>{['Product', 'Category', 'Price', 'Available', 'Status', 'Actions'].map(name => <th key={name} scope="col" className={name === 'Available' ? 'num' : undefined}>{name}</th>)}</tr></thead>
         <tbody>{result.data.products.map(row => <tr key={row.id}>
-          <td><div className="seller-product-cell"><ProductThumb image={row.primaryImage} token={token} /><div><strong dir="auto">{row.name}</strong><small>{row.sku}</small></div></div></td>
+          <td><div className="seller-product-cell"><ProductThumb image={row.primaryImage} token={token} product={row} /><div><strong dir="auto">{row.name}</strong><small>{row.sku}{!row.primaryImage && defaultProductPhoto(row) && ' · Illustrative photo'}</small></div></div></td>
           <td>{row.categoryId === null ? 'Uncategorized' : rows.find(category => category.id === row.categoryId)?.name ?? 'Category unavailable'}</td>
           <td><Price value={row.price} currency={row.currency} /></td><td className="num">{row.inventory ? <span className={row.inventory.availableQuantity ? '' : 'stock unavailable'}>{row.inventory.availableQuantity || 'Out of stock'}</span> : 'Unavailable'}</td>
           <td><Badge>{row.active ? 'active' : 'inactive'}</Badge></td>
@@ -103,7 +104,7 @@ function Products({ scope, token, store, actorId }) {
     {dialog?.kind.startsWith('delete-') && <DeleteRecord key={dialog.kind} scope={scope} token={token}
       category={dialog.kind === 'delete-category'} row={dialog.row} close={() => setDialog(null)} saved={refresh} />}
     {dialog?.kind === 'media' && <Gallery token={token} path={`${sellerProduct(scope, dialog.row.id)}/media`}
-      name={dialog.row.name} close={() => setDialog(null)} />}
+      name={dialog.row.name} illustrated={Boolean(defaultProductPhoto(dialog.row))} close={() => setDialog(null)} />}
   </>;
 }
 
@@ -242,7 +243,7 @@ function DeleteRecord({ scope, token, category, row, close, saved }) {
   </Modal>;
 }
 
-function Gallery({ path, token, name, close }) {
+function Gallery({ path, token, name, illustrated, close }) {
   const [revision, setRevision] = useState(0);
   const [draft, setDraft] = useState(null);
   const result = useProductRequest(path, token, revision);
@@ -280,7 +281,7 @@ function Gallery({ path, token, name, close }) {
     <RequestStatus result={result} onRetry={reload} />
     <ActionError error={action.error} />
     {result.data && <fieldset disabled={action.pending}>
-      <p>{images.length} of 5 images. JPEG, PNG or WebP, up to 5 MiB each. The first one is shown in the shop.</p>
+      <p>{images.length} of 5 images. JPEG, PNG or WebP, up to 5 MiB each. The first one is shown in the shop.{!images.length && illustrated && ' Until you upload one, shoppers see an illustrative photo.'}</p>
       <div className="product-media-grid">
         {order.map((id, index) => {
           const image = images.find(item => item.id === id);

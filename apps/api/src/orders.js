@@ -1,6 +1,7 @@
 import { recordEvent } from './events.js';
 import { withTransaction } from './transaction.js';
 import { lockTenantMembership } from './tenant-lock.js';
+import { merchantImage, primaryImageColumn, productImage } from './product-image.js';
 
 const fail = (res, status, error) =>
     res.status(status).json({ error });
@@ -52,6 +53,94 @@ const orderFields = `
   s.name AS storeName
 `;
 
+// How many products of an order a list shows.
+const PREVIEW_ITEMS = 3;
+
+// The product's present photo, next to the name and price recorded with the order.
+// Every order item has exactly one product, store and tenant, so these joins never repeat an item.
+const itemProductFields = `
+  p.active,
+  s.status AS storeStatus,
+  t.status AS tenantStatus,
+  ${primaryImageColumn('i', 'i.product_id')}
+`;
+const itemProductJoins = `
+  JOIN products p
+    ON p.tenant_id = i.tenant_id
+    AND p.store_id = i.store_id
+    AND p.id = i.product_id
+  JOIN stores s
+    ON s.tenant_id = i.tenant_id
+    AND s.id = i.store_id
+  JOIN tenants t ON t.id = i.tenant_id
+`;
+
+// Shoppers cannot open photos of a withdrawn product, so its buyers and its merchant get an address
+// that needs their sign-in.
+function itemImage(row, order, forMerchant) {
+    const isPublic =
+        Boolean(row.active) &&
+        row.storeStatus === 'active' &&
+        row.tenantStatus === 'active';
+
+    if (forMerchant) {
+        return merchantImage(
+            { ...row, id: row.productId, active: isPublic },
+            order.tenantId,
+            order.storeId
+        );
+    }
+
+    return productImage(
+        row.productId,
+        row.primaryImageKey,
+        isPublic ? '/api' : `/api/customer/orders/${order.id}`
+    );
+}
+
+// The first products of every listed order, in one query for the whole page.
+async function addPreviews(conn, orders, forMerchant) {
+    if (!orders.length) return orders;
+
+    const scope = '(CAST(? AS UNSIGNED), CAST(? AS UNSIGNED), CAST(? AS UNSIGNED))';
+
+    const [rows] = await conn.execute(
+        `SELECT
+       CAST(i.order_id AS CHAR) AS orderId,
+       CAST(i.product_id AS CHAR) AS productId,
+       i.product_name_snapshot AS name,
+       i.itemCount,
+       ${itemProductFields}
+     FROM (
+       SELECT id, tenant_id, store_id, order_id, product_id, product_name_snapshot,
+         ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY id) AS position,
+         COUNT(*) OVER (PARTITION BY order_id) AS itemCount
+       FROM order_items
+       WHERE (tenant_id, store_id, order_id) IN (${orders.map(() => scope).join(', ')})
+     ) i
+     ${itemProductJoins}
+     WHERE i.position <= ${PREVIEW_ITEMS}
+     ORDER BY i.order_id, i.position`,
+        orders.flatMap(order => [order.tenantId, order.storeId, order.id])
+    );
+
+    const byOrder = Map.groupBy(rows, row => row.orderId);
+
+    return orders.map(order => {
+        const items = byOrder.get(order.id) ?? [];
+
+        return {
+            ...order,
+            itemCount: Number(items[0]?.itemCount ?? 0),
+            itemPreview: items.map(row => ({
+                productId: row.productId,
+                name: row.name,
+                primaryImage: itemImage(row, order, forMerchant)
+            }))
+        };
+    });
+}
+
 function pagination(query) {
     const {
         limit = '20',
@@ -78,7 +167,7 @@ function pagination(query) {
     };
 }
 
-async function listOrders(conn, where, params, paging) {
+async function listOrders(conn, where, params, paging, forMerchant = false) {
     const conditions = [where];
     const values = [...params];
 
@@ -111,12 +200,12 @@ async function listOrders(conn, where, params, paging) {
     if (hasMore) orders.pop();
 
     return {
-        orders,
+        orders: await addPreviews(conn, orders, forMerchant),
         nextCursor: hasMore ? orders.at(-1).id : null
     };
 }
 
-async function orderDetails(conn, where, params) {
+async function orderDetails(conn, where, params, forMerchant = false) {
     const [[order]] = await conn.execute(
         `SELECT ${orderFields}
      FROM orders o
@@ -131,18 +220,20 @@ async function orderDetails(conn, where, params) {
 
     const [items] = await conn.execute(
         `SELECT
-       CAST(product_id AS CHAR) AS productId,
-       product_name_snapshot AS name,
-       sku_snapshot AS sku,
-       CAST(unit_price AS CHAR) AS unitPrice,
-       currency,
-       quantity,
-       CAST(line_total AS CHAR) AS lineTotal
-     FROM order_items
-     WHERE tenant_id = ?
-       AND store_id = ?
-       AND order_id = ?
-     ORDER BY id`,
+       CAST(i.product_id AS CHAR) AS productId,
+       i.product_name_snapshot AS name,
+       i.sku_snapshot AS sku,
+       CAST(i.unit_price AS CHAR) AS unitPrice,
+       i.currency,
+       i.quantity,
+       CAST(i.line_total AS CHAR) AS lineTotal,
+       ${itemProductFields}
+     FROM order_items i
+     ${itemProductJoins}
+     WHERE i.tenant_id = ?
+       AND i.store_id = ?
+       AND i.order_id = ?
+     ORDER BY i.id`,
         [order.tenantId, order.storeId, order.id]
     );
 
@@ -162,7 +253,14 @@ async function orderDetails(conn, where, params) {
 
     return {
         ...order,
-        items,
+        items: items.map(({ active, storeStatus, tenantStatus, primaryImageKey, ...item }) => ({
+            ...item,
+            primaryImage: itemImage(
+                { productId: item.productId, active, storeStatus, tenantStatus, primaryImageKey },
+                order,
+                forMerchant
+            )
+        })),
         payments
     };
 }
@@ -558,6 +656,53 @@ export function registerOrders(app, db, auth) {
         }
     );
 
+    // CUSTOMER: Photo of a product they bought, also after the store withdrew it.
+
+    app.get(
+        `${customerPath}/:orderId/products/:productId/media/:mediaId`,
+        auth,
+        customerOnly,
+        async (req, res) => {
+            const { orderId, productId, mediaId } = req.params;
+
+            if (![orderId, productId, mediaId].every(validId)) {
+                return fail(res, 400, 'Invalid image address');
+            }
+
+            const [[image]] = await db.execute(
+                `SELECT m.content_type AS contentType, m.image_data AS imageData
+         FROM customers c
+         JOIN orders o
+           ON o.customer_id = c.id
+           AND o.id = CAST(? AS UNSIGNED)
+         JOIN product_media m
+           ON m.tenant_id = o.tenant_id
+           AND m.store_id = o.store_id
+           AND m.product_id = CAST(? AS UNSIGNED)
+           AND m.id = CAST(? AS UNSIGNED)
+         WHERE c.user_id = CAST(? AS UNSIGNED)
+           AND EXISTS (
+             SELECT 1 FROM order_items i
+             WHERE i.tenant_id = o.tenant_id
+               AND i.store_id = o.store_id
+               AND i.order_id = o.id
+               AND i.product_id = m.product_id
+           )`,
+                [orderId, productId, mediaId, req.user.id]
+            );
+
+            if (!image) {
+                return fail(res, 404, 'Image not found');
+            }
+
+            res.set({
+                'Content-Type': image.contentType,
+                'Cache-Control': 'private, no-store',
+                'X-Content-Type-Options': 'nosniff'
+            }).send(image.imageData);
+        }
+    );
+
     // CUSTOMER: Cancel own order.
 
     app.post(
@@ -697,7 +842,8 @@ export function registerOrders(app, db, auth) {
                         `o.tenant_id = CAST(? AS UNSIGNED)
              AND o.store_id = CAST(? AS UNSIGNED)`,
                         [tenantId, storeId],
-                        paging
+                        paging,
+                        true
                     );
                 }
             );
@@ -740,7 +886,8 @@ export function registerOrders(app, db, auth) {
                         `o.tenant_id = CAST(? AS UNSIGNED)
              AND o.store_id = CAST(? AS UNSIGNED)
              AND o.id = CAST(? AS UNSIGNED)`,
-                        [tenantId, storeId, orderId]
+                        [tenantId, storeId, orderId],
+                        true
                     );
 
                     return order

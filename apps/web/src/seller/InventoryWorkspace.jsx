@@ -8,6 +8,7 @@ import { Badge, Empty, Field, Modal, PageHeading } from '../ui/kit.jsx';
 import { dayTime } from '../ui/labels.js';
 import { ActionError, SellerPager } from './ProductFeedback.jsx';
 import { ProductThumb } from '../components/ProductThumb.jsx';
+import { defaultProductPhoto } from '../components/productGallery.js';
 import { useSellerAction } from './useSellerAction.js';
 import { adjustmentPayload, readAdjustment, submitAdjustment } from './adjustment-intent.js';
 
@@ -30,7 +31,7 @@ export default function InventoryWorkspace({ store, scope, token, identity }) {
       {result.data && (!result.data.items.length ? <Empty text={stockStatus ? 'No products have this stock status.' : 'Add products to start tracking their stock.'} /> : <div className="seller-table-wrap"><table>
         <thead><tr>{['Product', 'On hand', 'Reserved', 'Available', 'Status', 'Actions'].map((label, i) => <th key={label} scope="col" className={i > 0 && i < 4 ? 'num' : undefined}>{label}</th>)}</tr></thead>
         <tbody>{result.data.items.map(({ product, inventory, stockStatus: status }) => <tr key={product.id}>
-          <td><div className="seller-product-cell"><ProductThumb image={product.primaryImage} token={token} /><div><strong dir="auto">{product.name}</strong><small>{product.sku}</small></div></div></td>
+          <td><div className="seller-product-cell"><ProductThumb image={product.primaryImage} token={token} product={product} /><div><strong dir="auto">{product.name}</strong><small>{product.sku}{!product.primaryImage && defaultProductPhoto(product) && ' · Illustrative photo'}</small></div></div></td>
           <td className="num">{inventory?.quantityOnHand ?? '—'}</td><td className="num">{inventory?.reservedQuantity ?? '—'}</td>
           <td className="num">{inventory?.availableQuantity ?? '—'}</td><td><Badge tone={{ IN: 'good', LOW: 'wait', OUT: 'bad' }[status] || ''}>{labels[status]}</Badge></td>
           <td><button aria-label={`Adjust stock of ${product.name}`} onClick={() => setSelected(product.id)}>Adjust stock</button></td>

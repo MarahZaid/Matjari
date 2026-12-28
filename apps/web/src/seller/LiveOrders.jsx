@@ -9,6 +9,8 @@ import { useRemote } from '../customer/useRemote.js';
 import RemoteStatus from '../customer/RemoteStatus.jsx';
 import { Badge, Empty, Modal, OrderTimeline, PageHeading, PaymentStatus, Price } from '../ui/kit.jsx';
 import { day, dayTime, orderStatuses, readable } from '../ui/labels.js';
+import { IllustrativeNote, OrderThumbs, ProductThumb } from '../components/ProductThumb.jsx';
+import { orderedProduct, withoutPhoto } from '../components/productGallery.js';
 import StoreRequired from './StoreRequired.jsx';
 
 const transitions = {
@@ -49,12 +51,13 @@ function StoreOrders({ storeId }) {
         {result.data && (result.data.orders.length ? <div className="seller-table-wrap short-key" tabIndex={0} role="region" aria-label="Orders"><table>
             <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Placed</th><th scope="col">Order status</th><th scope="col">Payment</th><th scope="col" className="num">Total</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{result.data.orders.map(order => <tr key={order.id}>
-                <td><strong>#{order.id}</strong></td><td>{order.shippingName}</td><td className="date">{day(order.placedAt)}</td>
+                <td><span className="order-summary"><strong>#{order.id}</strong><OrderThumbs order={order} token={token} /></span></td><td>{order.shippingName}</td><td className="date">{day(order.placedAt)}</td>
                 <td><Badge>{order.status}</Badge></td><td><PaymentStatus value={order.paymentStatus} /></td>
                 <td className="num"><Price value={order.total} currency={order.currency} /></td>
                 <td className="num"><Link className="text-link" to={`/seller/orders/${order.id}?storeId=${storeId}`} aria-label={`View details of order ${order.id}`}>View details</Link></td>
             </tr>)}</tbody>
         </table></div> : <Empty title={status ? `No ${status} orders` : 'No orders yet'} text={status ? 'Choose another status to see the rest.' : 'New orders for this store will appear here.'} />)}
+        {result.data && <IllustrativeNote products={result.data.orders.flatMap(order => withoutPhoto(order.itemPreview))} />}
         {(cursors.length > 1 || next) && <nav className="seller-pager" aria-label="Result pages"><span>Page {cursors.length}</span><div><button disabled={cursors.length < 2 || result.loading} onClick={() => setCursors(list => list.slice(0, -1))}>Previous</button><button disabled={!next || result.loading} onClick={() => setCursors(list => [...list, next])}>Next</button></div></nav>}
     </section>;
 }
@@ -114,8 +117,9 @@ function StoreOrderDetails() {
                     <div className="seller-card-heading"><h2>Items</h2></div>
                     <div className="seller-table-wrap"><table>
                         <thead><tr><th scope="col">Product</th><th scope="col" className="num">Quantity</th><th scope="col" className="num">Unit price</th><th scope="col" className="num">Amount</th></tr></thead>
-                        <tbody>{(order.items || []).map(item => <tr key={item.productId}><td>{item.name}</td><td className="num">{item.quantity}</td><td className="num">{item.unitPrice ?? '—'}</td><td className="num">{item.lineTotal}</td></tr>)}</tbody>
+                        <tbody>{(order.items || []).map(item => <tr key={item.productId}><td><div className="seller-product-cell"><ProductThumb image={item.primaryImage} token={token} product={orderedProduct(item)} />{item.name}</div></td><td className="num">{item.quantity}</td><td className="num">{item.unitPrice ?? '—'}</td><td className="num">{item.lineTotal}</td></tr>)}</tbody>
                     </table></div>
+                    <IllustrativeNote products={withoutPhoto(order.items)} />
                     <dl className="totals-list seller-totals"><div><dt>Subtotal</dt><dd>{order.subtotal} {order.currency}</dd></div><div><dt>Shipping</dt><dd>{order.shippingAmount} {order.currency}</dd></div><div className="grand"><dt>Total</dt><dd>{order.total} {order.currency}</dd></div></dl>
                 </section>
                 <div className="seller-detail-side">

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import mysql from 'mysql2/promise';
+import { assertDisposableDb } from './disposable-db.mjs';
 import jwt from 'jsonwebtoken';
 
 import { createApp } from '../src/app.js';
@@ -221,6 +222,7 @@ try {
            @@port AS port,
            VERSION() AS version
   `);
+    await assertDisposableDb(db);
 
     assert.equal(target.dbName, 'matjari_orders_test');
     assert.equal(target.hostname, 'DESKTOP-LUEKL7G');

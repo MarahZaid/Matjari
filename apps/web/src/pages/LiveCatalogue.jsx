@@ -27,7 +27,7 @@ function Card({ product, inStore }) {
   const buyable = product.availability === 'IN_STOCK';
   return <article className="product-card">
     <Link className="product-image" to={publicProduct(product.id)} tabIndex={-1} aria-hidden="true">
-      <PublicProductImage path={product.primaryImage?.url} alt={product.name} />
+      <PublicProductImage path={product.primaryImage?.url} product={product} alt={product.name} sizes="(max-width: 600px) 100vw, (max-width: 1023px) 50vw, 25vw" />
       {!buyable && <span className="image-label">{availability[product.availability]}</span>}
     </Link>
     <div className="product-body">
@@ -222,7 +222,7 @@ function Details({ product }) {
     <Breadcrumb items={[['Products', '/products'], [product.store.name, store], ...(product.category ? [[product.category.name, withQuery(store, { categoryId: product.category.id })]] : []), [product.name]]} />
     <div className="product-detail">
       <div>
-        <div className="detail-image"><PublicProductImage path={source} alt={product.name} eager /></div>
+        <div className="detail-image"><PublicProductImage path={source} product={product} alt={product.name} eager sizes="(max-width: 899px) 100vw, 50vw" /></div>
         {product.images.length > 1 && <div className="product-thumbnails" role="group" aria-label="Product images">
           {product.images.map((image, index) => <button key={image.id} aria-label={`Show image ${index + 1}`}
             aria-pressed={image.url === source} onClick={() => setSelected(image.id)}>

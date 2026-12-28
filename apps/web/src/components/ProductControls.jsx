@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 import { apiRequest, base } from '../services/api.js';
 import { CategoryIcon } from '../ui/categoryIcons.js';
+import { defaultProductPhoto } from './productGallery.js';
 
 export function CursorPager({ previous, next, pending, onPrevious, onNext }) {
   if (!previous && !next) return null;
@@ -33,7 +34,21 @@ function Image({ src, alt, eager, compact }) {
     : <ImageFallback alt={alt} compact={compact} />;
 }
 
-export function PublicProductImage({ path, alt, eager, compact }) {
+// A stock photo of the same kind of product, always labelled so it is not taken for the merchant's own.
+export function DefaultProductImage({ photo, alt, eager, compact, label = !compact, sizes = '140px' }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <ImageFallback alt={alt} compact={compact} />;
+  return <>
+    <img className="default-photo" src={photo.src} srcSet={photo.srcSet} sizes={sizes} width={800} height={600} alt={alt && `Illustrative photo of ${photo.type}, not supplied by the store`}
+      title={label ? undefined : 'Illustrative photo'} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />
+    {label && <span className="photo-label" aria-hidden="true">Illustrative photo</span>}
+  </>;
+}
+
+// Pass `product` where a missing photo may be replaced by a default one. An uploaded photo always wins.
+export function PublicProductImage({ path, product, alt, eager, compact, sizes }) {
+  const photo = path ? null : defaultProductPhoto(product);
+  if (photo) return <DefaultProductImage key={photo.src} photo={photo} alt={alt} eager={eager} compact={compact} sizes={sizes} />;
   const src = /^\/api\/products\/\d+\/media\/\d+(?:\?v=\d+)?$/.test(path || '') ? `${base}${path}` : '';
   return <Image key={src} src={src} alt={alt} eager={eager} compact={compact} />;
 }

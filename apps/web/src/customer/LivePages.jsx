@@ -8,7 +8,8 @@ import { shoppingApi } from '../services/shopping.js';
 import { publicProduct, publicStore } from '../services/products.js';
 import { EmptyState, Quantity } from '../components/Marketplace.jsx';
 import { Monogram } from '../components/StoreBrand.jsx';
-import { ProductThumb } from '../components/ProductThumb.jsx';
+import { IllustrativeNote, OrderThumbs, ProductThumb } from '../components/ProductThumb.jsx';
+import { orderedProduct, withoutPhoto } from '../components/productGallery.js';
 import { Badge, Breadcrumb, Modal, OrderTimeline, Price } from '../ui/kit.jsx';
 import { day, dayTime, orderStatuses, readable } from '../ui/labels.js';
 import RemoteStatus from './RemoteStatus.jsx';
@@ -16,6 +17,8 @@ import { useRemote } from './useRemote.js';
 import ApiAccount from './ApiAccount.jsx';
 
 const amount = (value, currency) => `${value} ${currency}`;
+// The cart sends no photo for a withdrawn product, even if the merchant uploaded one, so only lines on sale get a default.
+const pictured = item => item.purchasable ? { id: item.productId, name: item.name } : null;
 
 function AccountFrame({ title, breadcrumb, children }) {
     const { signOut } = useAuth();
@@ -44,7 +47,7 @@ function CartLine({ item }) {
     const { update, busy } = useCart();
     const product = publicProduct(item.productId);
     return <article className="cart-item">
-        <Link className="cart-image" to={product} tabIndex={-1} aria-hidden="true"><ProductThumb image={item.primaryImage} /></Link>
+        <Link className="cart-image" to={product} tabIndex={-1} aria-hidden="true"><ProductThumb image={item.primaryImage} product={pictured(item)} label /></Link>
         <div>
             <h3><Link to={product} dir="auto">{item.name}</Link></h3>
             <p>{amount(item.unitPrice, item.currency)} each</p>
@@ -208,7 +211,8 @@ export function LiveCheckout() {
 
             <aside className="cart-summary">
                 <h2>Order summary</h2>
-                {items.map(item => <div className="summary-line" key={item.productId}><span>{item.name} × {item.quantity}</span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                {items.map(item => <div className="summary-line" key={item.productId}><span className="line-product"><ProductThumb image={item.primaryImage} product={pictured(item)} /><span>{item.name} × {item.quantity}</span></span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                <IllustrativeNote products={items.filter(item => !item.primaryImage).map(pictured)} />
                 {!items.length && <p>{loading ? 'Loading cart…' : 'Your cart is empty.'}</p>}
                 {items.length > 0 && <Totals cart={cart} />}
                 <SplitNote count={byStore(items).length} />
@@ -224,13 +228,15 @@ export function LiveCheckout() {
 // ORDERS
 
 function OrderRows({ orders }) {
-    return <div className="order-list">{orders.map(order => <Link className="order-row" key={order.id} to={`/account/orders/${order.id}`} aria-label={`View order ${order.id} from ${order.storeName}`}>
-        <span><strong>{order.storeName}</strong><small>Order #{order.id}</small></span>
+    const { token } = useAuth();
+    return <><div className="order-list">{orders.map(order => <Link className="order-row" key={order.id} to={`/account/orders/${order.id}`} aria-label={`View order ${order.id} from ${order.storeName}`}>
+        <span className="order-summary"><OrderThumbs order={order} token={token} /><span><strong>{order.storeName}</strong><small>Order #{order.id}{order.itemCount > 1 && ` · ${order.itemCount} products`}</small></span></span>
         <span><small>{day(order.placedAt)}</small></span>
         <Badge>{order.status}</Badge>
         <span className="num"><Price value={order.total} currency={order.currency} /></span>
         <ChevronRight size={18} aria-hidden="true" />
-    </Link>)}</div>;
+    </Link>)}</div>
+    <IllustrativeNote products={orders.flatMap(order => withoutPhoto(order.itemPreview))} /></>;
 }
 
 export function LiveOrders() {
@@ -305,7 +311,8 @@ export function LiveOrderDetails() {
             <OrderTimeline status={order.status} />
             <div className="order-columns">
                 <section><h2>Items from {order.storeName}</h2>
-                    {(order.items || []).map(item => <div className="order-line" key={item.productId}><span>{item.name}<br /><small>Quantity {item.quantity}</small></span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                    {(order.items || []).map(item => <div className="order-line" key={item.productId}><span className="line-product"><ProductThumb image={item.primaryImage} token={token} product={orderedProduct(item)} /><span>{item.name}<br /><small>Quantity {item.quantity}</small></span></span><span>{amount(item.lineTotal, item.currency)}</span></div>)}
+                    <IllustrativeNote products={withoutPhoto(order.items)} />
                     <dl className="totals-list order-totals"><div><dt>Subtotal</dt><dd>{amount(order.subtotal, order.currency)}</dd></div><div><dt>Shipping</dt><dd>{amount(order.shippingAmount, order.currency)}</dd></div><div className="grand"><dt>Total</dt><dd>{amount(order.total, order.currency)}</dd></div></dl>
                 </section>
                 <aside className="order-side">
