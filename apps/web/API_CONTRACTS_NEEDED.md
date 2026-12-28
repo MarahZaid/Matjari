@@ -24,7 +24,7 @@ Checked on 2026-12-28 on branch `feature/final-frontend-redesign`, in a real bro
 
 No contract is missing. The page still explains itself when an older API lacks C-01, C-04 or C-05.
 
-Build flags: `VITE_API_URL` turns on the connected site (unset means the browser demo). `VITE_MERCHANT_SIGNUP=0` hides the merchant form, which is otherwise on. `VITE_PRODUCT_SEARCH_ENABLED=1` offers sorting by relevance and needs the search service.
+Build flags: `VITE_API_URL` turns on the connected site (unset means the browser demo). `VITE_MERCHANT_SIGNUP=0` hides the merchant form, which is otherwise on. `VITE_PRODUCT_SEARCH_ENABLED=1` offers sorting by relevance and expects the search service.
 
 ## What the shared deployment still needs
 
@@ -148,6 +148,12 @@ Each product in `GET /api/tenants/:tenantId/stores/:storeId/products`, and `prod
 
 ### C-14 · Total number of matching products
 The first page of `GET /api/products` and `GET /api/stores/:slug/products` has `total` when it is at most 1,000 and can be counted within 300 ms. Otherwise the field is left out, never estimated.
+
+### Text search
+
+An answer to a request with `q` also has `matching`: `ranked` (Elasticsearch, by words), `similar` (no exact words, similar spelling) or `exact` (MySQL, literal text). `sort=relevance` needs `q`. Without Elasticsearch it is answered by MySQL, newest first. A cursor that can no longer be continued gives 410: start again without a cursor.
+
+`GET /api/admin/monitoring/search` (administrators) returns `active`, `reason`, `reachable`, `since`, `sync`, `counts` and the last 20 decisions, without search texts.
 
 ### C-15 · Safe audit details
 `product_updated` gives `changedFields`; `inventory_adjusted` gives `quantityDelta`, `beforeOnHand` and `afterOnHand`; `product_created` gives `initialQuantity`. Product rows also give `storeId`. Names, prices and free text are never returned.

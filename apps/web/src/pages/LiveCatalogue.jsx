@@ -16,6 +16,8 @@ import { useCart } from '../context/CartContext.js';
 const relevanceEnabled = import.meta.env.VITE_PRODUCT_SEARCH_ENABLED === '1';
 const availability = { IN_STOCK: 'In stock', OUT_OF_STOCK: 'Out of stock', UNKNOWN: 'Availability unknown' };
 const currencies = ['USD', 'EUR', 'ILS', 'JOD', 'GBP', 'AED', 'EGP', 'SAR', 'TRY'];
+// Said only when it explains the results: the usual ranked search needs no note.
+const matchingNotes = { similar: 'No product has these exact words. These have a similar spelling.', exact: 'Showing products that contain exactly the text you typed.' };
 const sorts = [['newest', 'Newest'], ['name-asc', 'Name A–Z'], ['price-asc', 'Price low to high'], ['price-desc', 'Price high to low']];
 
 function Availability({ value }) {
@@ -186,12 +188,11 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
         {!error && !waiting && result.data?.products.length > 0 && <p className="results-count" role="status"><span>{total !== undefined || (!page.previous && !result.data.nextCursor)
           ? <><strong>{(total ?? result.data.products.length).toLocaleString()}</strong> {(total ?? result.data.products.length) === 1 ? 'product' : 'products'}</>
           : <>Showing <strong>{result.data.products.length}</strong> products on this page</>}</span></p>}
-        {relevanceEnabled && filters.q && <p className="filter-note">Relevance uses ranked search. Other sorts match the exact text you typed.</p>}
+        {relevanceEnabled && filters.q && !waiting && matchingNotes[result.data?.matching] && result.data.products.length > 0 && <p className="filter-note">{matchingNotes[result.data.matching]}</p>}
         {error ? <p role="alert" className="alert">{error}</p>
-          : filters.sort === 'relevance' && [410, 503].includes(result.error?.status)
+          : filters.q && [410, 503].includes(result.error?.status)
             ? <div className="alert"><p role="alert">{result.error.message}</p>
-              <button onClick={() => { page.reset(); retry(); }}>Restart relevance search</button>
-              <button onClick={() => update({ sort: 'newest' })}>Search by exact text instead</button>
+              <button onClick={() => { page.reset(); retry(); }}>Restart search</button>
             </div>
             : <ProductResults result={waiting ? { loading: true } : result} retry={retry} canContinue={Boolean(result.data?.nextCursor)} inStore={Boolean(slug)} filtered={chips.length > 0}>{chips.length > 0 && <button onClick={clear}>Clear all filters</button>}</ProductResults>}
         <div className="shop-pager"><CursorPager previous={!error && page.previous} next={result.data?.nextCursor} pending={waiting || result.loading}

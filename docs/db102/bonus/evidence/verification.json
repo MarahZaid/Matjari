@@ -1,0 +1,390 @@
+{
+  "started": "2026-12-28T23:02:03.110Z",
+  "finished": "2026-12-28T23:02:17.932Z",
+  "database": "private lab, MySQL 8.0.46, copy of the catalogue",
+  "elasticsearch": "9.6.0",
+  "passed": 43,
+  "failed": 0,
+  "timingsMs": {
+    "firstBuildMs": 2623,
+    "createdMs": 543,
+    "renamedMs": 372,
+    "activatedMs": 431,
+    "reopenedMs": 18,
+    "directChangeMs": 1286,
+    "firstSearchOfHangMs": 1578,
+    "nextSearchOfHangMs": 41,
+    "hangRecoveredMs": 604,
+    "recoveredMs": 457,
+    "deletedMs": 394
+  },
+  "checks": [
+    {
+      "group": "setup",
+      "name": "the index is built from MySQL and search becomes ready",
+      "ok": true
+    },
+    {
+      "group": "same results",
+      "name": "punctuation (46 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 46,
+        "mysql": 46,
+        "totals": [
+          46,
+          46
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "store category (75 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 75,
+        "mysql": 75,
+        "totals": [
+          75,
+          75
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price range (29 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 29,
+        "mysql": 29,
+        "totals": [
+          29,
+          29
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price ascending (165 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 165,
+        "mysql": 165,
+        "totals": [
+          165,
+          165
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price descending (165 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 165,
+        "mysql": 165,
+        "totals": [
+          165,
+          165
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "nothing (0 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 0,
+        "mysql": 0,
+        "totals": [
+          0,
+          0
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "out of stock (0 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 0,
+        "mysql": 0,
+        "totals": [
+          null,
+          0
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "a common word (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "two words (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "name (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "in stock (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          null,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "part of a word (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "upper case (675 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 675,
+        "mysql": 675,
+        "totals": [
+          675,
+          675
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "a word of the description (1320 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 1320,
+        "mysql": 1320,
+        "totals": [
+          null,
+          null
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "one store and category (15 products)",
+      "ok": true
+    },
+    {
+      "group": "pagination",
+      "name": "relevance gives every product once over 4 pages",
+      "ok": true
+    },
+    {
+      "group": "typing errors",
+      "name": "\"cermic bowl\" finds ceramic bowls with Elasticsearch only",
+      "ok": true
+    },
+    {
+      "group": "synchronisation",
+      "name": "a new product becomes searchable",
+      "ok": true,
+      "detail": {
+        "firstBuildMs": 2623,
+        "createdMs": 543,
+        "renamedMs": 372,
+        "activatedMs": 431,
+        "reopenedMs": 18,
+        "directChangeMs": 1286,
+        "firstSearchOfHangMs": 1578,
+        "nextSearchOfHangMs": 41,
+        "hangRecoveredMs": 604,
+        "recoveredMs": 457,
+        "deletedMs": 394
+      }
+    },
+    {
+      "group": "isolation",
+      "name": "it appears in its own store only",
+      "ok": true
+    },
+    {
+      "group": "isolation",
+      "name": "another merchant cannot change it",
+      "ok": true
+    },
+    {
+      "group": "isolation",
+      "name": "a page cursor of one store is refused by another",
+      "ok": true
+    },
+    {
+      "group": "isolation",
+      "name": "search settings of the engine are for administrators only",
+      "ok": true
+    },
+    {
+      "group": "visibility",
+      "name": "a draft product does not appear",
+      "ok": true
+    },
+    {
+      "group": "photos",
+      "name": "an uploaded photo is in the search result at once and opens",
+      "ok": true
+    },
+    {
+      "group": "synchronisation",
+      "name": "the old name disappears and the new one is found",
+      "ok": true
+    },
+    {
+      "group": "visibility",
+      "name": "a deactivated product is gone in the very next search",
+      "ok": true
+    },
+    {
+      "group": "synchronisation",
+      "name": "it returns after activation",
+      "ok": true
+    },
+    {
+      "group": "visibility",
+      "name": "products of a suspended store are gone in the very next search",
+      "ok": true
+    },
+    {
+      "group": "visibility",
+      "name": "and return when the store opens again",
+      "ok": true
+    },
+    {
+      "group": "synchronisation",
+      "name": "a change made directly in MySQL, without an outbox row, is repaired by the comparison",
+      "ok": true
+    },
+    {
+      "group": "purchase",
+      "name": "a product found by search is bought at the MySQL price, and its stock is right in the next search",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "paid": {
+          "price": "77.70"
+        },
+        "availability": "OUT_OF_STOCK"
+      }
+    },
+    {
+      "group": "outbox",
+      "name": "no outbox row was claimed, acknowledged or removed",
+      "ok": true
+    },
+    {
+      "group": "failure",
+      "name": "a server that hangs delays one search by at most about two seconds",
+      "ok": true,
+      "detail": 1578
+    },
+    {
+      "group": "failure",
+      "name": "the searches after it do not wait",
+      "ok": true,
+      "detail": 41
+    },
+    {
+      "group": "failure",
+      "name": "20 searches at once during an outage all succeed with MySQL",
+      "ok": true
+    },
+    {
+      "group": "failure",
+      "name": "a later page asks the shopper to start again instead of mixing two orders",
+      "ok": true
+    },
+    {
+      "group": "failure",
+      "name": "health stays good, because MySQL still answers",
+      "ok": true
+    },
+    {
+      "group": "failure",
+      "name": "a product created during the outage is found with MySQL at once",
+      "ok": true
+    },
+    {
+      "group": "recovery",
+      "name": "Elasticsearch answers again and knows the product created during the outage",
+      "ok": true
+    },
+    {
+      "group": "recovery",
+      "name": "each product exists once in the index",
+      "ok": true,
+      "detail": "{\"productId\":\"12013\",\"description\":null,\"priceMinor\":1250,\"s"
+    },
+    {
+      "group": "rebuild",
+      "name": "a rebuild moves to a new index without one failed search",
+      "ok": true,
+      "detail": {
+        "failed": 0
+      }
+    },
+    {
+      "group": "synchronisation",
+      "name": "a deleted product is gone at once and marked as deleted in the index",
+      "ok": true
+    }
+  ]
+}

@@ -95,11 +95,14 @@ function pageOptions(query, slug, categories, engine) {
   const fingerprint = createHash('sha256').update(JSON.stringify([
     categories ? 'categories' : 'products', slug, sort, q, categoryId, stock, currency, minPrice, maxPrice, ...(storeCategoryId === null ? [] : [storeCategoryId]),
   ])).digest('base64url');
-  const after = query.cursor === undefined ? null : relevance
-    ? (engine ? readRelevanceCursor(query.cursor, engine.secret, fingerprint) : null)
-    : decodeCursor(query.cursor, fingerprint, sort, categories);
+  // A signed cursor (with a dot) continues a page from Elasticsearch, any other one a page from MySQL.
+  const ranked = Boolean(q && query.cursor?.includes('.'));
+  if (ranked && !engine) throw new SearchUnavailable(true);
+  const after = query.cursor === undefined ? null : ranked ? readRelevanceCursor(query.cursor, engine.secret, fingerprint)
+    : decodeCursor(query.cursor, fingerprint, relevance ? 'newest' : sort, categories);
   if (query.cursor !== undefined && !after) return null;
-  return { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), order, after, fingerprint, relevance };
+  return { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), sort,
+    order: order ?? productSorts.get('newest'), after, fingerprint, ranked };
 }
 
 function keyset(alias, { order: [column, direction, type], after }, filters, params) {
@@ -147,6 +150,22 @@ async function resolveStore(db, slug) {
   const [[store]] = await db.execute(`SELECT CAST(s.tenant_id AS CHAR) AS tenantId, CAST(s.id AS CHAR) AS storeId
     FROM stores s ${storeJoin} WHERE s.slug = ? AND s.status = 'active'`, [slug]);
   return store;
+}
+
+// Stores whose products may be proposed. MySQL checks every product again, so a short memory cannot show a closed store.
+function eligibleStores(db, ttl = 10000) {
+  const known = new Map();
+  return async category => {
+    const key = category ?? '';
+    const entry = known.get(key);
+    if (entry && entry.until > Date.now()) return entry.ids;
+    const [rows] = await db.execute(`SELECT CAST(s.id AS CHAR) AS id FROM stores s ${storeJoin}
+      WHERE s.status = 'active'${category === null ? '' : ` AND s.store_category_id = ${unsigned}`}`, category === null ? [] : [category]);
+    const ids = rows.map(row => row.id);
+    if (known.size >= 100) known.clear();
+    known.set(key, { ids, until: Date.now() + ttl });
+    return ids;
+  };
 }
 
 async function hydrateSearch(db, slug, store, options, hits) {
@@ -278,7 +297,70 @@ function card(row, imageKey = row.primaryImageKey) {
   };
 }
 
-function pageResponse(db, categories = false, engine = null, event = null) {
+// Only what the search charts need. A typed text can be private, so it is kept only on the first page of a search that
+// found products by their exact words, and never if it is long or looks like an address or a number.
+export function searchRecord(options, slug, { engine, reason, outcome, status, durationMs, products = null, fuzzy = false }) {
+  const { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, after, sort } = options;
+  const results = products?.length ?? null, first = !after;
+  const term = q.toLowerCase().replace(/\s+/g, ' ');
+  return { engine, reason, outcome, status, durationMs: Math.round(durationMs * 100) / 100, sort, scope: slug === null ? 'marketplace' : 'store',
+    filters: Object.entries({ category: categoryId ?? storeCategoryId, availability: stock, currency, price: minPrice ?? maxPrice })
+      .filter(([, value]) => value !== null).map(([name]) => name),
+    firstPage: first, results, zeroResults: first && results !== null ? results === 0 : null, similarSpelling: fuzzy,
+    ...(first && results > 0 && !fuzzy && [...term].length <= 40 && !/@|\d{4}/.test(term) && { term }) };
+}
+
+function pageResponse(db, categories = false, engine = null, event = null, onSearch = null) {
+  const stores = eligibleStores(db);
+
+  async function fromElasticsearch(slug, options) {
+    const store = slug === null ? null : await resolveStore(db, slug);
+    if (slug !== null && !store) return null;
+    const { categoryId, currency, minPrice, maxPrice } = options;
+    const storeIds = store ? null : await stores(options.storeCategoryId);
+    return relevancePage(engine, { ...options, countable: options.stock === null && !options.after,
+      filters: { categoryId, currency, minPrice, maxPrice, storeIds } }, store, hits => hydrateSearch(db, slug, store, options, hits));
+  }
+
+  async function fromMysql(slug, options) {
+    const { rows, counted } = categories ? { rows: (await db.execute(...categoriesPage(slug, options)))[0] } : await readProducts(db, slug, options);
+    if (slug !== null && !rows.length) return null;
+    const page = rows[0]?.id === null ? [] : rows.slice(0, options.limit);
+    const last = page.at(-1);
+    const nextCursor = last && rows.length > options.limit
+      ? encodeCursor(options.fingerprint, last.sortValue, last.id) : null;
+    if (categories) return { page, nextCursor };
+    // Later pages keep the total of the first one.
+    const total = options.after ? undefined : !nextCursor ? page.length
+      : !counted ? await countProducts(db, slug, options) : rows.length <= countLimit ? rows.length : undefined;
+    return { products: page, nextCursor, ...(total !== undefined && { total }) };
+  }
+
+  // A text of one or two characters matches almost everything, and the three-character index cannot find it.
+  function route({ q, after, ranked }) {
+    if (ranked) return null;
+    if (after) return 'continued';
+    if (!engine) return 'disabled';
+    return [...q].length < 3 ? 'short_text' : engine.blocked?.() ?? null;
+  }
+
+  async function search(slug, options, seen) {
+    seen.reason = route(options);
+    if (seen.reason === null) {
+      seen.engine = 'elasticsearch';
+      try { return await fromElasticsearch(slug, options); }
+      catch (error) {
+        if (!(error instanceof SearchUnavailable)) throw error;
+        if (error.status === 503) engine.failed?.();
+        // A later page cannot change its order halfway, so the shopper starts the search again.
+        if (options.after) throw new SearchUnavailable(true);
+        seen.reason = 'unavailable';
+      }
+    }
+    seen.engine = 'mysql';
+    return fromMysql(slug, options);
+  }
+
   return async (req, res) => {
     const slug = req.params.slug ?? null;
     let options;
@@ -291,45 +373,39 @@ function pageResponse(db, categories = false, engine = null, event = null) {
     if (!options || (slug !== null && (!slug || !validText(slug, 190)))) {
       return res.status(400).json({ error: 'Invalid catalogue parameters' });
     }
-    const logPage = async () => {
-      if (req.method === 'GET' && !categories && !req.query.cursor) await event?.(options.q ? 'search' : 'page_view');
+    const start = performance.now(), seen = { engine: 'mysql', reason: null };
+    const note = (outcome, status, result) => {
+      if (!options.q || categories || req.method !== 'GET') return;
+      const record = searchRecord(options, slug, { ...seen, reason: seen.reason ?? 'ready', outcome, status, durationMs: performance.now() - start, ...result });
+      engine?.record?.(record); onSearch?.(record);
     };
-    if (options.relevance) {
-      if (!engine) return res.status(503).json({ error: 'Relevance search is temporarily unavailable.' });
-      const store = slug === null ? null : await resolveStore(db, slug);
-      if (slug !== null && !store) return res.status(404).json({ error: 'Store not found' });
-      try {
-        const result = await relevancePage(engine, options, store, hits => hydrateSearch(db, slug, store, options, hits));
-        if (!result) return res.status(404).json({ error: 'Store not found' });
-        await logPage();
-        return res.json({ products: result.products.map(row => card(row)), nextCursor: result.nextCursor });
-      } catch (error) {
-        if (error instanceof SearchUnavailable) return res.status(error.status).json({ error: error.message });
-        throw error;
-      }
+    let result;
+    try {
+      result = options.q && !categories ? await search(slug, options, seen) : await fromMysql(slug, options);
+    } catch (error) {
+      const expired = error instanceof SearchUnavailable;
+      note(expired ? 'expired' : 'error', expired ? error.status : 500);
+      if (expired) return res.status(error.status).json({ error: error.message });
+      throw error;
     }
-    const { rows, counted } = categories ? { rows: (await db.execute(...categoriesPage(slug, options)))[0] } : await readProducts(db, slug, options);
-    if (slug !== null && !rows.length) return res.status(404).json({ error: 'Store not found' });
-    const page = rows[0]?.id === null ? [] : rows.slice(0, options.limit);
-    const last = page.at(-1);
-    const nextCursor = last && rows.length > options.limit
-      ? encodeCursor(options.fingerprint, last.sortValue, last.id) : null;
-    if (categories) return res.json({ categories: page.map(({ id, name, slug }) => ({ id, name, slug })), nextCursor });
-    await logPage();
-    // Later pages keep the total of the first one.
-    const total = options.after ? undefined : !nextCursor ? page.length
-      : !counted ? await countProducts(db, slug, options) : rows.length <= countLimit ? rows.length : undefined;
-    res.json({ products: page.map(row => card(row)), nextCursor, ...(total !== undefined && { total }) });
+    if (!result) return res.status(404).json({ error: 'Store not found' });
+    if (categories) return res.json({ categories: result.page.map(({ id, name, slug }) => ({ id, name, slug })), nextCursor: result.nextCursor });
+    note('ok', 200, result);
+    if (req.method === 'GET' && !req.query.cursor) await event?.(options.q ? 'search' : 'page_view');
+    const { products, nextCursor, total, fuzzy } = result;
+    // How the text was compared, in the shopper's terms: by meaning, by similar spelling, or literally.
+    const matching = options.q && { matching: seen.engine === 'mysql' ? 'exact' : fuzzy ? 'similar' : 'ranked' };
+    res.json({ products: products.map(row => card(row)), nextCursor, ...(total !== undefined && { total }), ...matching });
   };
 }
 
-export function registerPublicCatalogue(app, db, engine, event = null) {
+export function registerPublicCatalogue(app, db, engine, event = null, onSearch = null) {
   const noStore = (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   };
-  app.get('/api/products', noStore, pageResponse(db, false, engine, event));
-  app.get('/api/stores/:slug/products', noStore, pageResponse(db, false, engine, event));
+  app.get('/api/products', noStore, pageResponse(db, false, engine, event, onSearch));
+  app.get('/api/stores/:slug/products', noStore, pageResponse(db, false, engine, event, onSearch));
   app.get('/api/stores/:slug/product-categories', noStore, pageResponse(db, true));
   app.get('/api/products/:productId', noStore, async (req, res) => {
     const { productId } = req.params;

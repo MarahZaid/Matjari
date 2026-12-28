@@ -35,7 +35,8 @@ test('projection preserves maximum ID, exact cents and nonprivate fields', () =>
   assert.deepEqual(searchQuery('قهوة', { tenantId, storeId }).bool.filter, [
     { term: { deleted: false } }, { term: { tenantId } }, { term: { storeId } },
   ]);
-  assert.equal(searchQuery('قهوة').bool.should.length, 2);
+  assert.equal(searchQuery('قهوة').bool.should.length, 3);
+  assert.equal(searchQuery('قه').bool.should.length, 2);
   assert.equal(searchQuery('قهوة Coffee').bool.should.at(-1).multi_match.max_expansions, 20);
 });
 

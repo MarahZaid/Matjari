@@ -144,6 +144,7 @@ test('shared HTTP product creation writes outbox with relevance disabled', async
   const db = { getConnection: async () => conn, async execute(sql) {
     if (sql.includes('FROM users')) return [[{ id:'3', status:'active' }]];
     if (sql.includes('FROM tenant_memberships')) return [[{ role:'owner', status:'active' }]];
+    if (/ page AS \(/.test(sql)) return [[]];
     throw new Error('Unexpected SQL');
   } };
   const server = createSharedApp({ db, jwtSecret, webRoot:'/tmp/dist-shared', catalogueWriteScope:{tenantId:'1',storeId:'2'} }).listen(0,'127.0.0.1');
@@ -159,7 +160,10 @@ test('shared HTTP product creation writes outbox with relevance disabled', async
     assert.equal((await response.json()).product.id,'11');
     assert.equal(calls.filter(sql=>sql.startsWith('INSERT INTO product_search_outbox')).length,1);
     assert.equal(calls.at(-1),'commit');
-    assert.equal((await fetch(base+'/api/products?q=fixture&sort=relevance')).status,503);
+    // Without Elasticsearch a ranked search is answered by MySQL.
+    const search = await fetch(base+'/api/products?q=fixture&sort=relevance');
+    assert.equal(search.status,200);
+    assert.deepEqual(await search.json(),{ products:[], nextCursor:null, total:0, matching:'exact' });
     assert.equal((await fetch(base+'/api/not-a-route')).status,404);
     assert.equal((await fetch(base+'/api/auth/register', { method:'POST' })).status,403);
     for (const path of [

@@ -33,6 +33,8 @@ bash apps/api/scripts/run-shared.sh read
 
 Open <http://127.0.0.1:15000>. In this mode people can sign in, sign out and read. Every other change answers 403.
 
+To answer searches with Elasticsearch and open the Kibana dashboards, put `MATJARI_SEARCH=1` before either command. It only reads the shared database. Details: [bonus](db102/bonus/README.md).
+
 After the team agrees to writes, stop it with Ctrl+C and run:
 
 ```bash

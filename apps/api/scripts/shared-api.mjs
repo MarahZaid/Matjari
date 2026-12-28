@@ -6,9 +6,11 @@ import express from 'express';
 import { createApp } from '../src/app.js';
 import { createMonitoring } from '../src/monitoring.js';
 import { createRedisServices } from '../src/redis.js';
-import { candidateSearch } from '../src/search/index.js';
+import { createProductSearch } from '../src/search/service.js';
+import { createIndexSync } from '../src/search/sync.js';
+import { createMetricsExport } from '../src/metrics-export.js';
 import { uint } from '../src/search/projection.js';
-import { openSharedDb, openSharedMonitorDb, openSharedElastic, assertSharedElastic, assertSharedAliases } from '../src/search/shared-config.js';
+import { openSharedDb, openSharedMonitorDb, openSharedElastic } from '../src/search/shared-config.js';
 
 const approved = scope => !scope || (uint(scope.tenantId) && uint(scope.storeId));
 const inScope = (match, scope) => Boolean(match && scope && match[1] === scope.tenantId && match[2] === scope.storeId);
@@ -32,7 +34,7 @@ const siteWrites = [
 ].map(([methods, path]) => [methods.split('|'), new RegExp(`^${path}/?$`)]);
 
 export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, catalogueWriteScope = null,
-  storeWriteScope = null, siteWritesApproved = false, redis = null, monitoring = createMonitoring({ redis }) }) {
+  storeWriteScope = null, siteWritesApproved = false, redis = null, monitoring = createMonitoring({ redis }), onSearch = null }) {
   if (!approved(catalogueWriteScope)) throw new Error('Expected one approved catalogue tenant and store');
   if (!approved(storeWriteScope)) throw new Error('Expected one approved store management tenant and store');
   if (siteWritesApproved && !redis) throw new Error('Site writes need Redis, so that signing out works');
@@ -51,7 +53,7 @@ export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, 
         (siteWritesApproved && siteWrites.some(([methods, path]) => methods.includes(req.method) && path.test(req.path)))) return next();
     res.status(403).json({ error: 'Shared deployment write is disabled' });
   });
-  app.use(createApp({ db, jwtSecret, productSearch, redis, monitoring, searchOutbox: true, publicEventsEnabled: siteWritesApproved, logError(error) {
+  app.use(createApp({ db, jwtSecret, productSearch, redis, monitoring, onSearch, searchOutbox: true, publicEventsEnabled: siteWritesApproved, logError(error) {
     const code = typeof error.code === 'string' && /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'UNKNOWN';
     console.error('Shared API request failed', code);
   } }));
@@ -83,7 +85,10 @@ async function main(env) {
   let monitorDb;
   let monitoring;
   let redis;
-  let client;
+  let productSearch = null;
+  let syncDb;
+  let metrics;
+  const clients = [];
   let server;
   try {
     if (env.MATJARI_SHARED_APPROVED !== '1') throw new Error('Shared runtime requires explicit approval');
@@ -100,13 +105,15 @@ async function main(env) {
         `matjari:${env.SHARED_DB_IP}:${env.SHARED_DB_PORT ?? 3306}:matjari_shared`);
       if (!await redis.ping()) throw new Error('Shared Redis is unavailable');
     } else if (siteWritesApproved) throw new Error('Site writes need Redis, so that signing out works');
-    let productSearch = null;
+    const port = Number(env.SHARED_API_PORT ?? 15000);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Expected an unprivileged API port');
     if (env.SHARED_PRODUCT_SEARCH_ENABLED === '1') {
       if ((env.SHARED_SEARCH_CURSOR_SECRET?.length ?? 0) < 32) throw new Error('Expected a dedicated shared cursor secret');
-      client = openSharedElastic(env);
-      await assertSharedElastic(client);
-      await assertSharedAliases(client);
-      productSearch = candidateSearch(client, env.SHARED_SEARCH_CURSOR_SECRET);
+      // An unreachable Elasticsearch does not stop the website: MySQL answers until the checks succeed.
+      const open = key => { const client = openSharedElastic(env, key); clients.push(client); return client; };
+      syncDb = await openSharedDb(env, 'api', { connectionLimit: 1 });
+      const sync = createIndexSync({ db: syncDb, client: open(env.SHARED_SEARCH_SYNC_KEY), log: (...text) => console.log(...text) });
+      productSearch = createProductSearch({ client: open(), secret: env.SHARED_SEARCH_CURSOR_SECRET, sync, clusterName: 'matjari-search-shared' });
     }
     db = await openSharedDb(env, 'api', { connectionLimit: siteWritesApproved ? 10 : 3 });
     if (env.SHARED_DB_MONITOR_ACCOUNT) monitorDb = await openSharedMonitorDb(env);
@@ -118,12 +125,16 @@ async function main(env) {
       [scope.tenantId, scope.storeId]);
       if (stores.length !== 1) throw new Error('Approved store is unavailable');
     }
+    if (env.SHARED_SEARCH_METRICS_KEY && syncDb) {
+      const client = openSharedElastic(env, env.SHARED_SEARCH_METRICS_KEY); clients.push(client);
+      metrics = createMetricsExport({ client, db: syncDb, monitoring, redis, search: productSearch, log: (...text) => console.log(...text) });
+    }
     server = createSharedApp({ db, jwtSecret: env.SHARED_JWT_SECRET, productSearch, webRoot, catalogueWriteScope,
-      storeWriteScope, siteWritesApproved, redis, monitoring })
-      .listen(15000, '127.0.0.1');
+      storeWriteScope, siteWritesApproved, redis, monitoring, onSearch: metrics?.search })
+      .listen(port, '127.0.0.1');
     await once(server, 'listening');
-    monitoring.start();
-    console.log('Shared API and website listening on 127.0.0.1:15000');
+    monitoring.start(); productSearch?.start(); metrics?.start();
+    console.log('Shared API and website listening on 127.0.0.1:' + port);
     for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
     await once(server, 'close');
   } catch (error) {
@@ -133,8 +144,9 @@ async function main(env) {
   } finally {
     server?.close();
     monitoring?.stop();
+    await Promise.allSettled([productSearch?.stop(), metrics?.stop()]);
     redis?.close();
-    await Promise.allSettled([client?.close(), db?.end(), monitorDb?.end()]);
+    await Promise.allSettled([...clients.map(client => client.close()), db?.end(), syncDb?.end(), monitorDb?.end()]);
   }
 }
 
