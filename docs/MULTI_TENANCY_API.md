@@ -1,10 +1,12 @@
 # Multi-tenancy and administration API
 
-The API targets the existing `001_create_matjari.sql` schema on MySQL 8.0 and 8.4. It does not run migrations or provision an initial platform administrator; public registration creates customer accounts. IDs are unsigned decimal values; MySQL may return large IDs as strings, so clients should treat them as opaque values and avoid converting them to JavaScript numbers. All request and response bodies are JSON. Errors have `{ "error": "message" }` with an appropriate HTTP status. No authentication endpoint accepts the generator's `TEST_ONLY` hashes.
+> **Scope.** This guide covers identity, stores, administration, products, inventory and the public catalogue. For setup, use the [project README](../README.md#installation-and-setup). Merchant sales, onboarding, events, health and monitoring are in the [backend notes](../apps/api/docs/final-backend-completion.md); cart, checkout and orders are in [orders and transactions](db102/orders-transactions.md). The manual verification steps below were written phase by phase and are kept as a record.
+
+The API needs the schema of migrations 001 to 011 on MySQL 8.0 or 8.4, although 004 and 010 add only indexes. It does not run migrations or provision an initial platform administrator; public registration creates customer accounts. IDs are unsigned decimal values; MySQL may return large IDs as strings, so clients should treat them as opaque values and avoid converting them to JavaScript numbers. All request and response bodies are JSON. Errors have `{ "error": "message" }` with an appropriate HTTP status. No authentication endpoint accepts the generator's `TEST_ONLY` hashes.
 
 ## Local setup
 
-1. Confirm that `matjari_dev` is your **local, disposable development database**, already matches the shared schema, and that any status changes and audit entries are acceptable. Never point this procedure at a shared database. The base endpoints work without the optional media and category migrations; review [shared database integration](SHARED_DATABASE_INTEGRATION.md) before using those features. No migration is run automatically.
+1. Confirm that `matjari_dev` is your **local, disposable development database**, already matches the shared schema, and that any status changes and audit entries are acceptable. Never point this procedure at a shared database. The complete site needs migrations 002 (covers), 003 (store categories), 005 to 008 (product images and inventory) and 011 (checkout). Migration 009 is needed for relevance search and by the shared entry point. Review [shared database integration](SHARED_DATABASE_INTEGRATION.md) before using those features. No migration is run automatically.
 2. In `apps/api`, run `npm ci`, copy `.env.example` to `.env`, and set connection values for a restricted local database user. Generate a unique secret with `openssl rand -hex 32` and put it in `JWT_SECRET`. Set `CORS_ORIGIN` to the exact web origin. Keep `.env` private.
 
    If `caching_sha2_password` authentication fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`, obtain the MySQL server's RSA public key in PEM format through a trusted channel and set `DB_SERVER_PUBLIC_KEY_PATH` to its file path. Use an absolute path, or a path relative to the API process's working directory. The API reads the file at startup and passes its contents to mysql2 as `serverPublicKey`; an unreadable file prevents startup. Leave the variable empty or unset when a pinned key is not needed. Verify the key belongs to the server before using it, and update the file if the server key changes.
@@ -20,14 +22,14 @@ INSERT INTO tenant_memberships (tenant_id, user_id, role)
 SELECT <local-tenant-id>, id, 'owner' FROM users WHERE email = '<unique-seller-email>';
 ```
 
-4. Start the API with `npm run dev`. In `apps/web`, run `npm ci`, copy `.env.example` to `.env`, and run `npm run dev`. Visit `http://localhost:5173`, sign in with the local accounts, and use Tenants, Manage stores, My stores, and the public Stores page. The same App.jsx routes, navigation and layouts serve API mode. Login, public stores, administration and seller stores use the API. Routes for checkout, products, inventory, orders, analytics, monitoring and account features display an integration-pending message in API mode; no demo data grants access or powers those routes. The original features remain available in demo mode. To run the original demo, remove `VITE_API_URL` and restart Vite. API mode does not claim that demo product/order data is real.
+4. Start the API with `npm run dev`. In `apps/web`, run `npm ci`, copy `.env.example` to `.env`, and run `npm run dev`. Visit `http://localhost:5173`, sign in with the local accounts, and use Tenants, Manage stores, My stores, and the public Stores page. The same routes and layouts serve both modes. In API mode, every area uses the API: the catalogue, cart, checkout, orders, products, inventory, sales, administration, analytics and monitoring. To run the browser demo, remove `VITE_API_URL` and restart Vite.
 5. As admin, suspend a disposable tenant and confirm its stores disappear from the public directory; reactivate it and confirm active stores return. Suspend an individual store and verify it stays hidden after a tenant suspend/reactivate cycle. Inspect `audit_logs` for one `status_changed` row per actual transition, with actor, tenant, entity and before/after details. As seller, confirm only memberships appear, create a store in an active tenant, and try another tenant ID via the API to verify 403. Restore any test statuses when finished.
 6. Run `npm test` in both apps, plus `npm run lint` and `npm run build` in `apps/web`. API tests use an in-memory fake database and a local HTTP listener; they never connect to MySQL. Integration verification against both MySQL versions requires separately provisioned disposable databases.
 
 
 ## Frontend integration
 
-`App.jsx` always owns the routes and layouts. `VITE_API_URL` selects API-backed data and real authentication in that application; without it the original local demo remains active. `src/services/api.js` exports `apiRequest`, `ApiError`, and feature methods. Extend this service for new endpoints, passing `token` from `useAuth()` in `src/auth/context.js`. The provider exposes `{ apiMode, token, session, loading, error, signIn, signOut }`; `session` contains the server-provided `user` and `memberships`. The existing `RequireRole` protects routes for navigation only: each backend endpoint must independently authorize the user and tenant. `ApiSellerProvider` exposes the selected active membership and tenant-scoped stores through the existing seller context. `PublicStoresProvider` supplies only API-visible stores to the existing marketplace pages. Tenant and store filters and pagination currently run in the browser over their full API lists; users and audit logs use server-side pagination.
+`App.jsx` always owns the routes and layouts. `VITE_API_URL` selects API-backed data and real authentication in that application; without it the original local demo remains active. `src/services/api.js` exports `apiRequest`, `ApiError`, and feature methods. Extend this service for new endpoints, passing `token` from `useAuth()` in `src/auth/context.js`. The provider exposes `{ apiMode, token, session, loading, error, signIn, signOut }`; `session` contains the server-provided `user` and `memberships`. The existing `RequireRole` protects routes for navigation only: each backend endpoint must independently authorize the user and tenant. `ApiSellerProvider` exposes the selected active membership and tenant-scoped stores through the existing seller context. `PublicStoresProvider` supplies only API-visible stores to the existing marketplace pages. The administration lists of tenants, stores, users and audit logs are filtered and paginated by the server.
 
 ## Exact local verification
 
@@ -42,22 +44,23 @@ These steps intentionally write test users, stores, status changes and audit rec
 
 ## Contract
 
-Send `Authorization: Bearer <token>` on protected routes. Tokens expire after eight hours. User status and role are re-read for every request; tenant membership and tenant status are checked for every seller request. Suspended tenants cannot be accessed via seller routes. Platform admins do not implicitly have tenant membership. Login returns `{token}`; `GET /auth/me` returns `{user, memberships}`. `POST /auth/login` accepts `{email,password}`.
+Send `Authorization: Bearer <token>` on protected routes. Tokens expire after eight hours. With Redis configured, each token also needs a live session, and protected routes return 503 while Redis is unreachable. User status and role are re-read for every request; tenant membership and tenant status are checked for every seller request. Suspended tenants cannot be accessed via seller routes. Platform admins do not implicitly have tenant membership. Login returns `{token}`; `GET /auth/me` returns `{user, memberships}`. `POST /auth/login` accepts `{email,password}`.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
+| `POST /api/auth/logout` | Signed in | Ends the session in Redis and returns 204. Returns 503 without Redis. |
 | `GET /api/stores` | Public | List stores where both store and tenant are active. |
 | `GET /api/stores/:slug` | Public | Return one visible store or 404. |
 | `GET /api/tenants/:tenantId/stores` | Active tenant member | List that tenant's stores, including suspended stores. |
 | `POST /api/tenants/:tenantId/stores` | Active tenant member | Create with `name`, globally unique lowercase hyphenated `slug`, optional `description` and three-letter uppercase `currency` (default USD). |
-| `GET /api/admin/tenants` | Platform admin | List; optional `search`, `status`, `plan` (`starter`, `business`, `enterprise`). |
-| `GET /api/admin/stores` | Platform admin | List; optional `search`, `status`, `tenantId`. |
+| `GET /api/admin/tenants` | Platform admin | List; optional `search`, `status`, `plan` (`starter`, `business`, `enterprise`), `sort`, `direction`, `page`, `pageSize`. |
+| `GET /api/admin/stores` | Platform admin | List; optional `search`, `status`, `tenantId`, `sort`, `direction`, `page`, `pageSize`. |
 | `PATCH /api/admin/tenants/:id/status` | Platform admin | Body `{ "status": "active" }` or `"suspended"`. |
 | `PATCH /api/admin/stores/:id/status` | Platform admin | Same status body; store status is independent of tenant status. |
 
-Lists return `{tenants: [...]}` or `{stores: [...]}`. Administrative transitions lock the record and insert an audit entry in the same transaction; no-op changes do not generate audit entries. Seller creation locks and rechecks the active user, tenant and membership, then inserts the store and a `store_created` audit entry in the same transaction. A duplicate slug returns 409. Search is a literal substring, not a SQL wildcard expression. The tenant and store list endpoints currently return all matching rows.
+Lists return `{tenants: [...]}` or `{stores: [...]}`. Administrative transitions lock the record and insert an audit entry in the same transaction; no-op changes do not generate audit entries. Seller creation locks and rechecks the active user, tenant and membership, then inserts the store and a `store_created` audit entry in the same transaction. A duplicate slug returns 409. Search is a literal substring, not a SQL wildcard expression. With `page`, the administration lists also return `total`, `page` and `pageSize` (default 20, maximum 100). Without `page`, they return all matching rows.
 
-The browser holds its token in session storage and clears it on sign out or a 401 during session restoration. Sign-out is client-side only: an already copied JWT remains usable until its eight-hour expiry unless server-side user status or authorization changes prevent access; there is no server-side revocation list. A network failure during restoration fails closed. Use HTTPS outside localhost, protect against XSS, keep secrets out of source control, and provide a separate production security review of shared rate limiting, token revocation, and operational monitoring before deployment.
+The browser holds its token in session storage and clears it on sign out or a 401 during session restoration. With Redis configured, sign-out also deletes the server-side session, so a copied token stops working. Without Redis, a copied token remains usable until it expires, unless the user is disabled. A network failure during restoration fails closed. Use HTTPS outside localhost, protect against XSS, keep secrets out of source control, and provide a separate production security review of shared rate limiting and operational monitoring before deployment.
 
 ## Administration: overview, users and audit logs
 
@@ -72,7 +75,7 @@ All endpoints below require an active `platform_admin`; authorization is enforce
 | `DELETE /api/admin/users/:userId/memberships/:tenantId` | Removes a membership. Removing or demoting a tenant's last active owner returns 409. |
 | `GET /api/admin/audit-logs` | Paginated `logs`; optional `tenantId`, `actorId`, exact `action`, `from`, `to`. Only allowlisted transition values and, for `store_updated` store events, the allowlisted field names `name`, `slug`, `description`, `currency`, and `storeCategoryId` are exposed; values and other historical details are suppressed. |
 
-Account and membership writers serialize on the platform-admin rows and recheck the actor inside the transaction. Changes and their audit entries commit together; no-op changes produce no audit entry. This locking guarantee assumes all writers of account status and memberships use this same API protocol; direct SQL or another application must coordinate separately. The UI searches existing tenants by name when adding memberships. Existing tenant/store lists still load matching rows into the browser; only the new user and audit lists are paginated. Substring search and exact counts may scan large tables, and deep offset pages take longer. Individual users with very many memberships can produce large responses.
+Account and membership writers serialize on the platform-admin rows and recheck the actor inside the transaction. Changes and their audit entries commit together; no-op changes produce no audit entry. This locking guarantee assumes all writers of account status and memberships use this same API protocol; direct SQL or another application must coordinate separately. The UI searches existing tenants by name when adding memberships. Substring search and exact counts may scan large tables, and deep offset pages take longer. Individual users with very many memberships can produce large responses.
 
 ### Manual verification of the new pages
 
@@ -119,11 +122,11 @@ Seller dashboard and store management use the active tenant selected in the work
 - `GET /api/tenants/:tenantId/stores/:storeId/cover`: authenticated active tenant member, including for a suspended store. No-store caching.
 - `GET /api/stores/:slug/cover`: public only when both tenant and store are active. No-store caching ensures later suspension is respected. Missing cover or unapplied migration returns 404.
 
-The existing list endpoints contain no image bytes. The browser loads covers separately; uploaded covers take precedence over a deterministic category-specific local gallery of minimalist photographic WebPs. Categories without a matching gallery use a neutral placeholder. Store names and monograms are rendered separately over public covers. Store details and cover upload are separate requests and transactions; if the cover upload fails after the details save, the UI reports the partial success. Public directory pagination is currently client-side over the existing public store list.
+The existing list endpoints contain no image bytes. The browser loads covers separately; uploaded covers take precedence over a deterministic category-specific local gallery of minimalist photographic WebPs. Categories without a matching gallery use a neutral placeholder. Store names and monograms are rendered separately over public covers. Store details and cover upload are separate requests and transactions; if the cover upload fails after the details save, the UI reports the partial success. The public directory is paginated by the server.
 
-### Proposed migration, manual review only
+### Cover table (migration 002)
 
-[`002_proposed_store_media.sql`](../database/migrations/002_proposed_store_media.sql) creates one optional compressed image per store, keyed by `(tenant_id, store_id)`, with a composite foreign key to `stores(tenant_id, id)` and `ON DELETE CASCADE`. The `MEDIUMBLOB` stores bytes in the shared database so all API instances can serve the same images; a check limits stored bytes to 256 KiB and another restricts the type to WebP. This increases database storage, replication, and backup traffic; budget up to 256 KiB plus row/index overhead per cover and assess backup, packet, and replication limits with the team. No media data is returned in store lists. No migration was executed. Before the table exists, store lists and other existing features continue to work; cover reads show placeholders and cover writes return 503.
+[`002_proposed_store_media.sql`](../database/migrations/002_proposed_store_media.sql) creates one optional compressed image per store, keyed by `(tenant_id, store_id)`, with a composite foreign key to `stores(tenant_id, id)` and `ON DELETE CASCADE`. The `MEDIUMBLOB` stores bytes in the shared database so all API instances can serve the same images; a check limits stored bytes to 256 KiB and another restricts the type to WebP. This increases database storage, replication, and backup traffic; budget up to 256 KiB plus row/index overhead per cover and assess backup, packet, and replication limits with the team. No media data is returned in store lists. This migration is part of the current schema. Before the table exists, store lists and other existing features continue to work; cover reads show placeholders and cover writes return 503.
 
 Rollback requires first backing up/exporting any covers the team wants to retain, then manually executing `DROP TABLE store_media;` against the explicitly selected intended database after coordinating with every API instance. This permanently removes covers; store rows remain intact. Deployments should test the migration and rollback on a disposable copy first.
 
@@ -133,17 +136,17 @@ Rollback requires first backing up/exporting any covers the team wants to retain
 2. Open `/seller/dashboard`; compare total, active, suspended, and recent stores to the tenant's store list. Use Add store, or open `/seller/stores` and select Manage store. Edit a disposable store's name, slug, description, and currency and save. Confirm status cannot be changed from the seller UI.
 3. Select a JPEG, PNG, or WebP cover, check the preview, save, reload, and verify it appears on the card. Replace and remove it. Try a non-image file, a file over 5 MiB, and a mismatched MIME type: the server must reject each. Verify animated inputs never produce animated output. Inspect audit rows for `store_updated`, `cover_updated`, and `cover_removed`; failed actions should have no audit row.
 4. As a user without membership in that tenant, try the tenant store and cover endpoints: access must be denied. As platform admin, suspend the disposable store or its tenant and verify `/stores`, its public detail, and its public cover URL are unavailable; restore the original status. Confirm a tenant member can still see the cover of an individually suspended store while the tenant remains active.
-5. Verify public pagination, store details and the product integration placeholder on desktop and mobile, in both themes. Use an API instance on another machine pointed at the same disposable database to confirm the same cover is served. Do not paste bearer tokens or credentials into shared logs.
+5. Verify public pagination, store details and products on desktop and mobile, in both themes. Use an API instance on another machine pointed at the same disposable database to confirm the same cover is served. Do not paste bearer tokens or credentials into shared logs.
 
 ## Public store directory and store categories
 
-The existing product `categories` table remains store-scoped and unchanged. The separately proposed [store-category migration](../database/migrations/003_proposed_store_categories.sql) creates a global `store_categories` lookup with the nine requested names and slugs, then adds nullable `stores.store_category_id` and a foreign key. Existing rows remain unclassified. **The migration has not been run.** Coordinate with the team, back up and test on a disposable copy, then select the intended database explicitly before manual execution. The file contains the rollback SQL; reverting drops category assignments, so export them before rollback if needed. MySQL DDL may commit implicitly, so plan for partial failures and review every statement.
+The existing product `categories` table remains store-scoped and unchanged. The [store-category migration](../database/migrations/003_proposed_store_categories.sql) creates a global `store_categories` lookup with the nine requested names and slugs, then adds nullable `stores.store_category_id` and a foreign key. Existing rows remain unclassified. This migration (003) is part of the current schema. On a database that does not have it yet, coordinate with the team, back up and test on a disposable copy, then select the intended database explicitly before manual execution. The file contains the rollback SQL; reverting drops category assignments, so export them before rollback if needed. MySQL DDL may commit implicitly, so plan for partial failures and review every statement.
 
 - `GET /api/store-categories` returns `{categories, available}`. Before migration it returns an empty list and `available: false`.
 - `GET /api/store-directory` accepts literal substring `search`, optional positive `category` ID, `sort=name|newest`, positive `page`, and `pageSize` from 1 to 50 (default 12). It returns `{stores, total, page, pageSize}`; all results require both an active tenant and active store. Filtering, counting, sorting and pagination happen in SQL. Cover bytes are not included.
 - Existing public and tenant store lists retain their response shape; when the migration is present, individual stores additionally carry `categoryId`, `category`, and `categorySlug`. Unclassified stores have null values. The existing public store detail has the same optional fields. Seller create and update accept optional `storeCategoryId` as a decimal string or null. Omitting it preserves existing behavior; null on update clears the assignment. Unknown category IDs are rejected by the foreign key. The server returns 503 for a category write when the proposed schema is unavailable. Status remains admin-controlled.
 
-Before migration, the public directory still works with search, sort and pagination, and the seller forms omit the category selector. Existing stores have no inferred category. After migration, the forms offer the lookup values and an unclassified option. The homepage still uses the existing unpaginated public list; only the directory uses the paginated endpoint. Substring search uses a leading wildcard and can scan rows; exact counts and deep offset pages can be expensive on large datasets. Evaluate plans and write overhead on a disposable dataset before separately reviewing optional indexes such as:
+Before migration, the public directory still works with search, sort and pagination, and the seller forms omit the category selector. Existing stores have no inferred category. After migration, the forms offer the lookup values and an unclassified option. The homepage and the directory both use the paginated endpoint. Substring search uses a leading wildcard and can scan rows; exact counts and deep offset pages can be expensive on large datasets. Evaluate plans and write overhead on a disposable dataset before separately reviewing optional indexes such as:
 
 ```sql
 CREATE INDEX ix_stores_status_name_id ON stores (status, name, id);
@@ -252,13 +255,13 @@ Invalid inputs or headers return `400`. The existing authorization and scope err
 
 ## Public customer catalogue
 
-These routes are unauthenticated. JSON responses and binary images use
-`Cache-Control: no-store`.
+These routes are unauthenticated. JSON responses use `Cache-Control: no-store`.
+Product images use `Cache-Control: public, max-age=300`.
 
 | Method and path | Success body |
 |---|---|
-| `GET /api/products` | `{ products, nextCursor }` |
-| `GET /api/stores/:slug/products` | `{ products, nextCursor }` |
+| `GET /api/products` | `{ products, nextCursor, total? }` |
+| `GET /api/stores/:slug/products` | `{ products, nextCursor, total? }` |
 | `GET /api/products/:productId` | `{ product }` |
 | `GET /api/stores/:slug/product-categories` | `{ categories, nextCursor }` |
 | `GET /api/products/:productId/media/:mediaId` | WebP bytes with `Content-Type: image/webp` and `X-Content-Type-Options: nosniff` |
@@ -294,7 +297,8 @@ current stock availability. Checkout can still fail as stock changes.
 
 The category collection accepts only `limit` and `cursor` and sorts by name
 and numeric ID ascending. Collection cursors represent positions in a live
-catalogue. There is no frozen snapshot across requests or exact total count.
+catalogue. There is no frozen snapshot across requests. The first page of products
+includes an exact `total` when it is at most 1,000 and quick to count.
 `nextCursor` is null at the end. A missing or hidden resource returns a
 resource-specific 404. An eligible store with no results returns 200 with an
 empty collection. Invalid collection parameters or IDs return 400.

@@ -1,136 +1,716 @@
-# Matjari — Multi-Tenant eCommerce Platform
+<div align="center">
 
-**[Live Demo](https://matjari-three.vercel.app/)**
+<img src="apps/web/public/favicon.svg" alt="Matjari logo" width="84" height="84">
 
-Matjari is a multi-tenant, multi-store eCommerce project for **Advanced Database Systems — Fall 2026**. It demonstrates how a shared platform can serve independent businesses. Each business is a **tenant** and can own several **stores**. Stores contain products, inventory and orders.
+# Matjari
 
-The frontend has two modes. Without `VITE_API_URL`, the local demo uses fictional browser data. With `VITE_API_URL`, it uses the Express/MySQL API for authentication, public stores, tenant store management, and platform administration. Guests can browse public stores. Product, inventory, order, checkout, account, analytics, and monitoring integrations remain separate work and show placeholders in API mode.
+**Multi-Tenant eCommerce Platform**
 
-## Frontend demo features
+*Many stores. One marketplace.*
 
-These features use local mock data in demo mode.
+An-Najah National University · Faculty of Engineering and Information Technology<br>
+DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 
-| Area | Implemented features |
-| --- | --- |
-| Customer | Product and store browsing, search and filters, protected shopping cart, demo checkout, order history and current-status tracking, local demo accounts and profile editing |
-| Seller | Tenant-scoped dashboard, multi-store switching, store creation, product management, inventory updates, order management and sales overview |
-| Admin | Platform overview, tenant and store management, analytics and sample monitoring events |
-| Shared | Light/Dark themes, responsive layouts, demo role-based access control (RBAC), shared mock data and localStorage persistence |
+[![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](https://dev.mysql.com/doc/refman/8.4/en/)
+[![Redis 7.4](https://img.shields.io/badge/Redis-7.4-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+[![Node.js 22.13+](https://img.shields.io/badge/Node.js-22.13%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Order tracking shows the current demo status, without shipment tracking numbers or delivery estimates. Checkout collects no payment.
+[Hosted demo](https://matjari-three.vercel.app/) · [Setup](#installation-and-setup) · [ERD](database/schema/erd/matjari-erd.pdf) · [DDL](database/schema/ddl/matjari-schema.sql) · [Course evidence](#database-course-objectives)
 
-## Technology stack
+</div>
 
-- **Implemented frontend:** React 19, React DOM, React Router 7, Vite 8, JavaScript/JSX, CSS, Lucide React icons, React Context and browser localStorage. ESLint and Node's built-in test runner support verification.
-- **API-backed scope:** Node.js, Express 5, MySQL via mysql2, bcrypt, JWT and Sharp. The API implements registration/login, tenant-scoped store operations, store media and categories, and platform administration; it does not run migrations automatically.
-- **Other integrations:** product/catalog, inventory, orders/checkout, account, analytics and monitoring remain pending in API mode. Redis, Elasticsearch and Kibana are not connected by this feature.
+Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
-## Repository structure
+> [!NOTE]
+> **Project status, 28 December 2026.** The application and the T01, T02, T04 and T05 experiments are complete on local datasets of up to 16 million rows. The final dataset of about 50 million rows has not been measured. See [known limitations and pending integration](#known-limitations-and-pending-integration).
+
+## Table of Contents
+
+1. [Project Overview](#project-overview)
+2. [Features](#features)
+3. [System Architecture](#system-architecture)
+4. [Technology Stack](#technology-stack)
+5. [Repository Structure](#repository-structure)
+6. [Installation and Setup](#installation-and-setup)
+7. [Database Design](#database-design)
+8. [Database Course Objectives](#database-course-objectives)
+9. [Performance and Benchmarking](#performance-and-benchmarking)
+10. [Testing](#testing)
+11. [Operations and Maintenance](#operations-and-maintenance)
+12. [Security and Data Integrity](#security-and-data-integrity)
+13. [Team Members](#team-members)
+14. [Project Deliverables](#project-deliverables)
+15. [Known Limitations and Pending Integration](#known-limitations-and-pending-integration)
+16. [Further Documentation](#further-documentation)
+
+## Project Overview
+
+### Problem statement
+
+A platform that hosts many merchants in one database must keep every merchant's data separate, never sell stock twice, and stay fast when a few large stores hold most of the orders. The course target is about 200 stores and 50 million records of deliberately uneven size.
+
+### Objectives
+
+- Provide complete shopper, merchant and administrator workflows on a real API and database.
+- Make cross-tenant access fail in the API, and make cross-tenant references fail in MySQL.
+- Keep checkout atomic, repeatable without duplicates, and correct under concurrent load.
+- Answer store pages and checkout in under 1 second, and search and dashboards in under 2 seconds.
+- Support every database claim with a script, a plan or a recorded measurement.
+
+### Multi-tenant model
+
+Matjari uses **one database and one shared schema**. A *tenant* is a business and may own several *stores*. Users are global: one account can shop everywhere and can also be an `owner` or `seller` in one or more tenants through a membership. The reasons and the alternatives are recorded in the [shared-schema decision](docs/db102/ADR-shared-schema.md).
+
+## Features
+
+| Area | Implemented |
+|---|---|
+| **Public marketplace** | Store directory with categories, storefronts, product pages, keyword search, filters by price, stock and category, sorting, cursor pagination |
+| **Customer** | Registration and sign-in, profile, address book, cart across several stores, cash-on-delivery checkout, order history, status tracking, cancellation |
+| **Merchant** | Business registration, several stores per tenant, covers, categories, products and photos, stock adjustments with a movement history, order processing, sales dashboard per store |
+| **Platform administration** | Overview, tenants, stores, users and memberships, suspension and reactivation, audit log |
+| **Tenant isolation** | Membership checked on every merchant request, tenant and store conditions in the queries, composite foreign keys |
+| **Analytics and monitoring** | Event and trend reports, live throughput, latency, connections, lock waits and deadlocks, alerts with runbook hints |
+
+Payments are records only: there is no payment gateway and no shipping provider. All routes are listed in [pages and routes](docs/frontend/PAGES_AND_ROUTES.md), and the verified endpoints in the [API contracts](apps/web/API_CONTRACTS_NEEDED.md).
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Browser"]
+        WEB["React single-page application<br/>marketplace · customer · merchant · admin"]
+    end
+
+    subgraph Server["Node.js"]
+        API["Express REST API<br/>authentication · validation · tenant checks"]
+        TX["Transaction layer<br/>fixed lock order · deadlock retry"]
+        MON["Monitoring sampler<br/>metrics every 5 s · alerts"]
+    end
+
+    subgraph Data["Data services"]
+        DB[("MySQL 8.4 / InnoDB<br/>source of truth")]
+        RD[("Redis 7.4<br/>sessions · cart cache")]
+    end
+
+    subgraph Optional["Optional search, off by default"]
+        WRK["Outbox worker"]
+        ES[("Elasticsearch 9.6")]
+        KB["Kibana 9.6"]
+    end
+
+    JOB["derived-data.mjs<br/>for proposed migrations 018 and 019"]
+
+    WEB -->|"HTTP, JSON, bearer token"| API
+    API --> TX --> DB
+    API -->|"prepared reads"| DB
+    API --> RD
+    MON -->|"read-only account"| DB
+    MON -->|"ping"| RD
+    DB -.->|"product_search_outbox"| WRK
+    WRK -.-> ES
+    API -.->|"relevance search"| ES
+    KB -.-> ES
+    JOB -.->|"daily refresh"| DB
+```
+
+Solid lines are the standard deployment. Dashed lines are optional or proposed.
+
+### Request flow
+
+1. The browser sends JSON to `/api`, with a bearer token on protected routes.
+2. The API verifies the token, then the session in Redis, then the user's current status and role in MySQL.
+3. Merchant routes also check an active membership in the tenant named in the URL. Administrator routes check the platform role.
+4. Reads use prepared statements with bound values. Writes run in one transaction with a fixed lock order and are retried after a deadlock.
+5. After the commit, the API invalidates the cart cache and replies.
+
+| Layer | Responsibility |
+|---|---|
+| React application | Interface and navigation. Its route guards are a convenience, not a security boundary |
+| Express API | Authentication, authorization, validation, business rules, monitoring |
+| MySQL | All permanent data, constraints, row locks and transactions |
+| Redis | Eight-hour sessions, sign-out, and a ten-second cart cache. If the cache fails, carts are read from MySQL |
+| Elasticsearch and Kibana | Optional relevance search and index inspection. MySQL still checks visibility of every result |
+
+## Technology Stack
+
+Versions come from the lockfiles, container definitions and recorded test runs.
+
+| Technology | Version | Purpose |
+|---|---|---|
+| MySQL, InnoDB | 8.4 (tested on 8.4.13) | Primary database. The team's shared server runs 8.0.46, and the schema was validated on both |
+| Redis | 7.4 | Sessions and cart cache |
+| Node.js | 22.13+ or 24+ | API, tools and tests |
+| Express | 5.3 | REST API |
+| mysql2 | 3.26 | Connection pool and hand-written SQL. No ORM is used |
+| ioredis | 6.2 | Redis client |
+| jsonwebtoken, bcryptjs | 9.0, 3.0 | Tokens and password hashing |
+| sharp | 0.35 | Checks uploaded images and converts them to WebP |
+| React, React Router | 19.3, 7.18 | User interface and routing |
+| Vite, ESLint | 8.3, 10.12 | Development server, build and code checks |
+| Elasticsearch, Kibana | 9.6.0 | Optional product search and inspection |
+| Python | 3.12 | Data generators and some experiments |
+| Podman or Docker | – | Redis, Elasticsearch and disposable test servers |
+
+## Repository Structure
 
 ```text
 Matjari/
 ├── apps/
-│   ├── api/                 # Express authentication, store and administration API
-│   └── web/                 # React/Vite frontend
-│       ├── public/          # Static icons and bundled fallback store covers
-│       ├── src/             # Marketplace, customer, seller, admin and shared logic
-│       ├── tests/           # Node and optional browser suites
-│       ├── PHASE4.md        # Historical integration report
-│       ├── PHASE5.md        # Historical customer report
-│       ├── DEMO_RBAC.md     # Access-control report
-│       ├── PHASE6.md        # Theme and QA report
-│       └── vercel.json      # SPA rewrite
-├── docs/                    # Documentation index and frontend guides
-├── database/                # Schema, generators and review-only SQL proposals
-└── infrastructure/          # Placeholder; no deployment infrastructure yet
+│   ├── api/
+│   │   ├── src/              Express routes, transactions, monitoring, search
+│   │   ├── scripts/          Shared entry point, derived data, integration checks
+│   │   ├── tests/            Unit tests without a database
+│   │   └── docs/             Backend notes and SQL grants
+│   └── web/
+│       ├── src/              React application: public, customer, seller, admin
+│       ├── public/           Icons, hero images and default store covers
+│       └── tests/            Unit and browser tests
+├── database/
+│   ├── migrations/           Numbered SQL files, 001–011 and proposals 016–019
+│   ├── schema/               ERD, consolidated DDL and design review
+│   ├── experiments/          Scripts behind the course evidence
+│   ├── generators/           Synthetic data
+│   ├── proposals/            Reviewed data changes, never applied automatically
+│   └── tests/                Offline tests for generators and experiments
+├── docs/
+│   ├── db102/                Course evidence; final/ holds T01, T02, T04, T05
+│   ├── frontend/             Architecture, routes, design system, testing
+│   └── *.md                  API guide, integration guide, deployment runbook
+└── infrastructure/
+    ├── redis/                Redis configuration and start script
+    └── search/               Compose files for Elasticsearch and Kibana
 ```
 
-## Prerequisites
+## Installation and Setup
 
-Install Git, Node.js and npm. Neither package declares a project-level `engines` or `packageManager` field. The locked frontend tools require Node **20.19+ on the 20.x line, 22.13+ on the 22.x line, or 24+**. This documentation task verified Node **22.23.2** and npm **10.9.8**. There is no explicit npm minimum in the project.
+Matjari runs in three modes. Do not mix their settings.
 
-No database, API server or environment file is required for the frontend demo.
+| Mode | Needs | Data | Use it for |
+|---|---|---|---|
+| **Demo** | Node.js only | Sample data in the browser | A quick look at the interface |
+| **Local development** | Node.js, MySQL, Redis | Your own private database | Running the full system |
+| **Shared deployment** | Team access and approval | The team's shared MySQL | The final demonstration, by the designated operator only |
 
-## Getting started
+### Prerequisites
+
+| Software | Version | Needed for |
+|---|---|---|
+| Git and npm | Any recent version | All modes. npm 10.9 was used for testing |
+| Node.js | 22.13+ on the 22 line, or 24+ | All modes. The demo alone also runs on 20.19+ |
+| MySQL server and client | 8.4 | Local development |
+| Redis | 7.4, or Podman to run the included script | Local development |
+
+The commands below are for Linux or WSL and run from the repository root. There is no root `package.json`.
+
+### Clone and install
 
 ```bash
 git clone https://github.com/MarahZaid/Matjari.git
 cd Matjari
+npm ci --prefix apps/api
 npm ci --prefix apps/web
+```
+
+### Option A: demo mode
+
+```bash
 npm run dev --prefix apps/web
 ```
 
-Open the URL printed by Vite, normally `http://localhost:5173`. Vite chooses another port if the default is occupied. `npm install --prefix apps/web` is an alternative when intentionally updating dependencies; `npm ci` uses the committed lockfile for a repeatable install. There is no root npm workspace or root package script.
+Make sure that `VITE_API_URL` is not set, then open <http://localhost:5173>. At `/login`, choose a customer, seller or administrator; no password is needed. **Reset Demo Data** restores the sample data. The [hosted demo](https://matjari-three.vercel.app/) is documented as this mode. Details: [demo authentication](docs/frontend/DEMO_AUTH_RBAC.md).
 
-For API mode, configure the API and frontend locally using the [API setup](docs/MULTI_TENANCY_API.md) and the existing `.env.example` files. Never commit environment files or credentials. Check the [shared database integration guide](docs/SHARED_DATABASE_INTEGRATION.md) before manually applying any proposed schema or synthetic-data changes.
+### Option B: local development
 
-## Production build
+Use a private MySQL server, never the shared one.
+
+<details>
+<summary><strong>1. Create the database</strong></summary>
+
+The consolidated DDL contains migrations 001 to 011. It creates a database named `matjari` and stops if one already exists.
+
+```bash
+mysql -u root -p < database/schema/ddl/matjari-schema.sql
+```
+
+Create the application account with a password of your own, in a MySQL session as `root`:
+
+```sql
+CREATE USER 'matjari_app'@'localhost' IDENTIFIED BY '<your-password>';
+```
+
+Then give it only the rights that the API needs:
+
+```bash
+mysql -u root -p matjari < apps/api/docs/runtime-grants.sql
+```
+
+The only rows in the new database are nine store categories.
+
+</details>
+
+<details>
+<summary><strong>Alternative: run the migrations one by one</strong></summary>
+
+Use this instead of the DDL, not after it. The files are not repeatable, and MySQL commits each DDL statement at once. Migration 001 creates and selects `matjari_shared`, so replace the name to get a clearly local database:
+
+```bash
+sed 's/matjari_shared/matjari/g' database/migrations/001_create_matjari.sql | mysql -u root -p
+for file in database/migrations/0{02,03,04,05,06,07,08,09,10,11}_*.sql; do
+  echo "$file"
+  mysql -u root -p matjari < "$file" || break
+done
+```
+
+Files 002 to 011 still have `proposed` in their names, but they belong to the current schema. Migrations **016 to 019 are real proposals**. See [migration order](#deployment-and-migration-order).
+
+</details>
+
+<details>
+<summary><strong>2. Start Redis</strong></summary>
+
+With Podman, the included script starts a password-protected Redis on `127.0.0.1:6379`:
+
+```bash
+infrastructure/redis/start.sh
+```
+
+You can also use your own local Redis at `redis://127.0.0.1:6379`. Without Redis (empty `REDIS_URL`) the site works, but sign-out answers 503 because tokens cannot be revoked.
+
+</details>
+
+<details>
+<summary><strong>3. Configure the environment</strong></summary>
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+openssl rand -hex 32     # use the output as JWT_SECRET
+```
+
+Set these values in `apps/api/.env`:
+
+| Variable | Local value |
+|---|---|
+| `DB_HOST`, `DB_PORT` | `127.0.0.1`, `3306` |
+| `DB_NAME` | `matjari` (the example file says `matjari_dev`) |
+| `DB_USER`, `DB_PASSWORD` | `matjari_app` and the password you chose |
+| `DB_SERVER_PUBLIC_KEY_PATH` | Absolute path of the key file created below |
+| `JWT_SECRET` | At least 32 random characters |
+| `CORS_ORIGIN` | `http://localhost:5173` |
+| `REDIS_URL` | `redis://127.0.0.1:6379`, or as in step 4 when you use `start.sh` |
+| `DB_MONITOR_USER`, `DB_MONITOR_PASSWORD` | Optional, for [database monitoring](#monitoring-and-alerts) |
+
+**MySQL public key.** Over plain TCP, `mysql2` refuses the first login with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` until it knows the server's public key. Export it from your own server:
+
+```bash
+mysql -u root -p --raw --skip-column-names -e "SELECT VARIABLE_VALUE FROM performance_schema.global_status WHERE VARIABLE_NAME = 'Caching_sha2_password_rsa_public_key'" > "$HOME/matjari-mysql-key.pem"
+```
+
+Alternatively, add `DB_SOCKET_PATH` with the path of the local MySQL socket; no key is needed then.
+
+`apps/web/.env` needs only `VITE_API_URL=http://localhost:5000`. Git ignores `.env` files; never commit them.
+
+</details>
+
+<details>
+<summary><strong>4. Start the API and the website</strong></summary>
+
+Terminal 1, with Redis from the included script:
+
+```bash
+REDIS_URL="$(infrastructure/redis/start.sh url)" npm run dev --prefix apps/api
+```
+
+With another Redis, set `REDIS_URL` in `.env` and run `npm run dev --prefix apps/api`.
+
+Terminal 2:
+
+```bash
+npm run dev --prefix apps/web
+```
+
+| Address | Content |
+|---|---|
+| <http://localhost:5173> | Website |
+| <http://localhost:5000/api/health> | API status. `mysql` and `redis` should be `up` |
+
+</details>
+
+<details>
+<summary><strong>5. Create the first accounts</strong></summary>
+
+1. Register at `/register`. Every new account is a customer.
+2. To become a merchant, sign in and open `/sell`. Create the business and store, then add products with stock.
+3. To get an administrator, register a separate account and promote it in your **local** database, then sign in again:
+
+```sql
+UPDATE matjari.users SET platform_role = 'platform_admin' WHERE email = '<your-admin-email>';
+```
+
+The API allows five sign-in attempts per address in 15 minutes, including successful ones. Restarting the API clears the count.
+
+</details>
+
+<details>
+<summary><strong>Production build of the website</strong></summary>
 
 ```bash
 npm run build --prefix apps/web
 npm run preview --prefix apps/web
 ```
 
-The build writes `apps/web/dist`. Preview normally opens at `http://localhost:4173`; use the printed URL.
+The build goes to `apps/web/dist`. The preview normally opens at <http://localhost:4173>; to use it with the API, set `CORS_ORIGIN` to that address. Hosting settings are in the [frontend deployment guide](docs/frontend/DEPLOYMENT.md).
+
+</details>
+
+### Option C: shared deployment
+
+The shared site is started by its designated operator, on the operator's own computer and over a private network. The address, accounts and approvals are not in this repository. Reading and writing are separate modes, and writing needs explicit team approval. Follow the [shared deployment runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md); do not adapt the local steps above.
+
+The same entry point can be tested without the shared server, on a private MySQL 8.0.46 and Redis (needs Podman):
+
+```bash
+bash apps/api/scripts/verify-shared-deployment.sh
+```
+
+## Database Design
+
+[![Overview of the Matjari schema: 23 tables and 29 foreign keys](database/schema/erd/01-overview.svg)](database/schema/erd/matjari-erd.pdf)
+
+| File | Content |
+|---|---|
+| [Full ERD (PDF)](database/schema/erd/matjari-erd.pdf) | All diagrams: overview, complete physical model, tenant isolation, one page per domain |
+| [Editable ERD (draw.io)](database/schema/erd/matjari-erd.drawio) | The same diagrams for diagrams.net |
+| [Consolidated DDL](database/schema/ddl/matjari-schema.sql) | Current schema, migrations 001 to 011 |
+| [DDL with proposals](database/schema/ddl/matjari-schema-with-proposals.sql) | Current schema plus 016 to 019 |
+| [Schema guide](database/schema/README.md) · [Design review](database/schema/DESIGN-REVIEW.md) · [Validation](database/schema/validation.json) | Notation, known weaknesses, recorded checks |
+
+### Tenant isolation in the keys
+
+`stores` has a unique key on `(tenant_id, id)`, and `products` and `orders` have one on `(tenant_id, store_id, id)`. Child tables refer to the whole key:
+
+```sql
+-- order_items: the product must belong to the same tenant and store as the order
+FOREIGN KEY (tenant_id, store_id, order_id)   REFERENCES orders   (tenant_id, store_id, id)
+FOREIGN KEY (tenant_id, store_id, product_id) REFERENCES products (tenant_id, store_id, id)
+```
+
+MySQL therefore rejects an order line, cart item or stock row that points to another tenant's product, even if the API had a bug. Of the 29 foreign keys, 16 carry `tenant_id`.
+
+Other rules in the schema:
+
+- **Stock:** `CHECK (reserved_quantity <= quantity_on_hand)`, unsigned quantities, and no stock movement of zero.
+- **History:** order lines keep the product name, SKU and price at the time of purchase. Products and stores with orders cannot be deleted.
+- **Repeated requests:** the key `(customer_id, idempotency_key)` lets a checkout be repeated without a second order.
+- **Uniqueness:** store addresses are unique on the platform, and SKUs within a store.
+
+### Current and proposed schema
+
+| Layer | Migrations | Status |
+|---|---|---|
+| **Current** | 001–011 | 23 tables. Used by the application. On the shared server, 004 (two optional indexes) was missing when last read on 28 December 2026 |
+| **Reserved** | 012–015 | Numbers kept free for team coordination. This branch has no files for them |
+| **Proposed** | 016–019 | 28 tables with these. Tested locally, **not applied** to the shared database. They wait for the validated final dataset, the baseline measurements and a compatibility review |
+
+| Proposal | Content |
+|---|---|
+| [016](database/migrations/016_proposed_t02_workload_indexes.sql) | Indexes for the home page, price filter, order and event reports |
+| [017](database/migrations/017_proposed_users_role_lock_index.sql) | Index that stops administrator actions from locking every user |
+| [018](database/migrations/018_proposed_event_daily_counts.sql) | Daily event totals |
+| [019](database/migrations/019_proposed_product_search_words.sql) | Word index for product search |
+
+### Proposed event partitioning
+
+MySQL does not support foreign keys on partitioned InnoDB tables. The proposed design therefore **keeps the original `events` table with its foreign keys** and adds a separate, partitioned copy of the data for analytics. Its author reports a local experiment on 800,000 events, with partition pruning and before/after comparisons.
+
+The proposal is a file on the author's branch, `database/completion/events-partition-proposal.sql`. It has not been merged, reviewed or deployed, and the ERD and DDL do not include it.
+
+## Database Course Objectives
+
+**Status:** *Complete (local)* means implemented, executed and recorded on a private server. *Partial* means that final work is outstanding.
+
+| Objective | Implementation | How it was verified | Evidence | Status |
+|---|---|---|---|---|
+| **T01** Query Processing | Ten most expensive queries of a mixed workload, with a root cause for each | Ranked from `performance_schema`, run twice; `EXPLAIN ANALYZE` for all nine `SELECT` statements | [T01](docs/db102/final/T01.md) | Complete (local); repeat at 50M |
+| **T02** Indexing and Optimization | New indexes, daily event totals, word index, query changes | Before and after on the same data at 5.55 and 16 million rows; storage and write cost; result equivalence tests | [T02](docs/db102/final/T02.md) | Complete (local); 016–019 are proposals; repeat at 50M |
+| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL checked against the migrations on two MySQL versions; 14 forbidden statements rejected; integrity checks after each local load | [Schema](database/schema/README.md), [bulk loading](docs/db102/feature4/bulk-loading.md), [local dataset](docs/db102/final/evidence/large/dataset.json) | Partial: 16M rows loaded and checked locally. The final dataset is being loaded; completion and validation are pending |
+| **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
+| **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local); 017 is a proposal |
+| **T06** Partitioning | Weekly range partitions on an isolated copy of product data | `EXPLAIN` shows one, two or all four partitions, depending on the query | [P17, T06](docs/db102/p17/README.md#t06--show-the-partitions-column) | Partial: lab demonstration here. A further experiment on `events` is reported complete by its author and [awaits review](#proposed-event-partitioning) |
+| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: lab demonstration here. Further local work is reported complete and awaits review |
+| **T08** Replication and High Availability *(optional bonus)* | Assigned to a team member | – | None in this repository | Awaiting confirmation |
+| **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented and live on the shared server. Further local evidence awaits review |
+
+The detailed gap analysis for T01, T02, T04 and T05 is in the [checklist](docs/db102/final/CHECKLIST.md). Earlier experiments are indexed in the [DB-102 evidence guide](docs/db102/README.md).
+
+## Performance and Benchmarking
+
+> [!IMPORTANT]
+> These are **local** results on synthetic data. The final dataset of about 50 million rows has not been measured, and no performance claim is made for it.
+
+### Test conditions
+
+| | Small dataset | Large dataset |
+|---|--:|--:|
+| Total rows | 5,553,350 | 16,025,580 |
+| Events | 2,500,000 | 10,000,000 |
+| Products | 99,503 | 999,512 |
+| Orders | 400,000 | 400,000 |
+| Tenants / stores | 200 / 1,000 | 200 / 1,000 |
+
+Client and server shared one laptop, with MySQL 8.4.13, a 1 GB buffer pool and no Redis. The largest store holds 70,961 of the 400,000 orders. Compare the columns with each other rather than reading the times as absolute.
+
+### Before and after
+
+95th percentile in milliseconds with eight clients. "After" is the new code with migrations 016 to 019. The target is 2,000 ms.
+
+| Page | 5.55M before | 5.55M after | 16M before | 16M after |
+|---|--:|--:|--:|--:|
+| Admin events by type, 90 days | 1,978 | 17.6 | 8,249 | 40.5 |
+| Admin events by day, 90 days | 1,134 | 23.8 | 9,987 | 42.5 |
+| Admin overview, 90 days | 802 | 386 | 1,301 | 391 |
+| Search, common words | 632 | 164 | 5,222 | 176 |
+| Search, two words | 834 | 352 | 5,599 | 359 |
+| Search, few matches | 791 | 287 | 5,194 | **2,086** |
+| Search, no match | 555 | 179 | 5,527 | 872 |
+
+Searches with few matches still miss the target slightly at one million products.
+
+### Rows read, indexes only
+
+Median of one client on the small dataset, with the code changes and migration 016, but without the tables of 018 and 019.
+
+| Query | Before, ms | After, ms | Rows read before | Rows read after |
+|---|--:|--:|--:|--:|
+| Home page, newest products | 54.4 | 0.37 | 99,639 | 155 |
+| Price filter | 141 | 0.40 | 104,517 | 152 |
+| Search, common word | 148 | 1.20 | 99,643 | 478 |
+| Search, rare word | 157 | 253 | 99,507 | 99,507 |
+| Merchant top products, 90 days | 514 | 80.9 | 324,096 | 99,319 |
+
+Rare words are slower with the indexes alone, which is why migration 019 was added.
+
+**Cost.** Migration 016 adds a net 47.2 MB on the small dataset. Changing the status of 5,000 orders in bulk takes 97.0 ms instead of 31.7 ms, while the median checkout changed from 9.7 to 9.8 ms. All plans, write tests and limitations are in [T02](docs/db102/final/T02.md).
+
+### Reproduce the benchmarks
+
+<details>
+<summary><strong>Commands and requirements</strong></summary>
+
+You need Linux, the MySQL 8.4 server programs, Node.js, `npm ci --prefix apps/api`, the full Git history and about 10 GB of free disk space. The recorded run took 26 minutes.
+
+```bash
+export MATJARI_DB102_EVIDENCE=/tmp/matjari-evidence    # keeps the committed evidence unchanged
+database/experiments/t01-t05/run-all.sh
+```
+
+The script starts its own MySQL server without a network connection. It reads no `.env` file and cannot reach the shared database.
+
+The large dataset needs about 15 GB and its own folders:
+
+```bash
+export MATJARI_DB102_LAB=/tmp/matjari-large MATJARI_DB102_EVIDENCE=/tmp/matjari-large-evidence
+node database/experiments/t01-t05/load.mjs --events=10000000 --products=1000000
+node database/experiments/t01-t05/concurrent.mjs --commit=5e379d2 --name=t02-concurrent-large --inplace=yes
+```
+
+The read-only procedure for the final database is in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md). It needs the database owner's approval.
+
+</details>
 
 ## Testing
 
+| Suite | Command | Needs |
+|---|---|---|
+| API unit tests | `npm test --prefix apps/api` | Installed dependencies |
+| Frontend unit tests | `npm test --prefix apps/web` | Installed dependencies |
+| Lint | `npm run lint --prefix apps/web` | Installed dependencies |
+| Generator and proposal tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s database/tests` | Python 3 |
+| Experiment harness tests | `node --test database/tests/feature4-*.test.mjs` | API dependencies |
+| API integration | `bash apps/api/scripts/verify-final-backend.sh` | MySQL and Redis programs, not as root |
+| Shared entry point | `bash apps/api/scripts/verify-shared-deployment.sh` | Podman |
+| Browser, connected site | `npm run test:stack --prefix apps/web` | MySQL and Redis programs, Chrome, Playwright |
+| Browser, demo mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
+
+The first five suites use no database. On 28 December 2026, with Node.js 22.23.5, they passed: 411 API tests, 88 frontend tests, 5 Python tests and 89 harness tests, with a clean lint and build.
+
+The integration suites create their own private servers with invented data and never use a shared database.
+
+<details>
+<summary><strong>Browser tests and database demonstrations</strong></summary>
+
+Playwright is not a project dependency. Pass the path of an existing installation, and set `CHROME_PATH` if Chrome is not at `/usr/bin/google-chrome`:
+
 ```bash
-npm test --prefix apps/api
-npm test --prefix apps/web
-npm run lint --prefix apps/web
-npm run build --prefix apps/web
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s database/tests -v
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:stack --prefix apps/web
 ```
 
-The API tests use a local HTTP server and fake database objects, not MySQL. Frontend Node tests use mocks/demo data. The Python tests reconstruct the seed and inspect generated proposals offline; they do not execute SQL. Optional browser suites require a running frontend plus externally supplied Playwright and Chrome. Real MySQL integration requires a separately provisioned disposable database and manual checks in the [integration guide](docs/SHARED_DATABASE_INTEGRATION.md).
+Add `KEEP=1` to leave the site running afterwards with sample accounts. The script prints the address and password.
 
-## Demo access
+For demo mode, start the site on a fixed port and test it from a second terminal:
 
-With API mode disabled, start as a **Guest**, or open `/login` and select a **Customer Demo**, a tenant-associated **Seller Demo**, or **Platform Admin Demo**. No password is requested. `/register` creates a local customer profile using fictional details.
+```bash
+npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
+WEB_URL=http://127.0.0.1:5180 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:browser --prefix apps/web
+```
 
-Customer login is required for cart, account and checkout. A guest's Add to Cart action returns to the product after customer login; press Add to Cart again. Sellers and admins receive an access-denied page for customer tools. Sign out before choosing a different role or seller tenant.
+These database experiments need no loaded dataset, only the MySQL 8.4 server programs and the API dependencies:
 
-**Reset Demo Data** asks for confirmation and restores the seed, removes local edits and orders, signs out and clears the cart. Theme preference is retained. See [demo authentication and RBAC](docs/frontend/DEMO_AUTH_RBAC.md).
+```bash
+export MATJARI_DB102_EVIDENCE=/tmp/matjari-evidence
+node database/experiments/t01-t05/t04.mjs acid        # rollback, anomalies, lost reply
+node database/experiments/t01-t05/t04.mjs crash       # server killed during checkouts
+node database/experiments/t01-t05/t05.mjs races       # last 100 units, tenant attacks
+node database/experiments/t01-t05/t05.mjs deadlocks   # deadlock, then the fixed lock order
+```
 
-## Deployment
+Show the recorded T06, T07 and T09 results without starting a server:
 
-The [hosted demo](https://matjari-three.vercel.app/) is intended as a frontend demonstration. API availability depends on the deployment configuration; verify it independently.
+```bash
+python3 -B database/experiments/p17/show.py
+```
 
-The frontend supports Vercel deployment with `apps/web` as the Root Directory, Vite as the framework, `npm run build` as the Build Command and `dist` as the Output Directory. The repository includes a SPA rewrite for deep links. See the [deployment guide](docs/frontend/DEPLOYMENT.md).
+New T06, T07 and T09 runs currently work only on the WSL and Docker Desktop setup described in [P17](docs/db102/p17/README.md).
 
-## Project status
+</details>
 
-The demo stores records and sessions locally in the browser and is intended for one active tab. API mode provides real authentication and server-side tenant/admin checks for the implemented scope; it is not a complete commerce backend. No real payment processing, shipping integration or live telemetry is included.
+## Operations and Maintenance
 
-Active tenant members with either `owner` or `seller` role can list, create and edit that tenant's stores and manage their covers. Platform-admin status and membership management is separate; platform admins do not implicitly receive tenant membership. The API rechecks active users and membership on protected requests.
+### Monitoring and alerts
 
-JWTs expire after eight hours. Sign-out removes the token from the browser session but does not revoke a copied token on the server; a copied token remains usable until expiry unless the user is disabled. Login and registration have separate per-IP, per-process limits of five attempts per 15 minutes. They include successful and invalid attempts, reset on restart, and are not shared across instances. Public or multi-instance deployment needs a trusted shared/edge limiter, proxy configuration, HTTPS, XSS protections and a separate security review.
+`GET /api/health` reports MySQL, Redis and search. Administrators see throughput, latency, connections, lock waits and deadlocks at `/admin/monitoring`, sampled every five seconds with 15 minutes of history.
 
-### Staging notes
+| Alert | Condition |
+|---|---|
+| Lock waits | At least one for 10 seconds |
+| Deadlocks | A new deadlock in the sample |
+| Connections | 85% of the maximum for 10 seconds |
+| Database monitoring | The configured probe fails |
+| Redis | The configured probe fails |
+| API errors | 5% server errors in a sample of 10 or more requests |
 
-Do not stage local `.env` files, credentials, build outputs or dependencies. The old generic storefront illustrations in `apps/web/public/store-covers/` are unreferenced and should not be staged: `amber.svg`, `blue.svg`, `coral.svg`, `indigo.svg`, `lavender.svg`, `ochre.svg`, `olive.svg`, `rose.svg`, `sage.svg`, `slate.svg`, `teal.svg`, and `terracotta.svg`. The 36 category WebP fallbacks and their README are used by the public directory.
+Database metrics use a separate account that cannot read or change any Matjari table; [monitoring-grants.sql](apps/api/docs/monitoring-grants.sql) creates it. On the shared server this account, `matjari_monitor`, is in place: its rights were verified, and the live dashboard showed deadlocks, lock waits and the longest transaction. Metrics and alerts are kept in memory and are lost when the API restarts.
 
-## Documentation
+### Backup and recovery
 
-- [Shared database integration guide](docs/SHARED_DATABASE_INTEGRATION.md)
-- [Multi-tenancy and administration API](docs/MULTI_TENANCY_API.md)
-- [Documentation index](docs/README.md)
-- [Frontend developer guide](apps/web/README.md)
-- [Architecture](docs/frontend/ARCHITECTURE.md)
-- [Pages and routes](docs/frontend/PAGES_AND_ROUTES.md)
-- [User flows](docs/frontend/USER_FLOWS.md)
-- [Demo authentication and RBAC](docs/frontend/DEMO_AUTH_RBAC.md)
-- [Multi-tenant model](docs/frontend/MULTI_TENANT.md)
-- [Design system](docs/frontend/DESIGN_SYSTEM.md)
-- [Deployment](docs/frontend/DEPLOYMENT.md)
-- [Testing](docs/frontend/TESTING.md)
+Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. **No backup schedule for the final database is recorded in this repository yet.**
 
-## Team members
+### Derived data
+
+The tables of migrations 018 and 019 need a refresh at least once a day, once they are approved and applied. Without it, results stay correct but become slower. The commands take their connection from `DERIVED_DB_*` variables, not from `.env`:
+
+```bash
+node apps/api/scripts/derived-data.mjs refresh --approved   # first fill, then daily
+node apps/api/scripts/derived-data.mjs verify --approved    # must report no differences
+```
+
+Use `rebuild` after a bulk load or manual changes, but never for events after old events were deleted. The variables and rights are listed in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md#fill-and-check-the-new-tables).
+
+### Deployment and migration order
+
+No migration runs automatically. For the final database the order is:
+
+1. Load and validate the data, then run `ANALYZE TABLE`. If the partitioned analytics copy is approved, agree on its place in this order first.
+2. Take the "before" measurement.
+3. Release the current API code. **Never apply 016 before this step:** with the old code it made the home page seven times slower.
+4. Apply 016 and 017, then 018 and 019, and the [derived-data grants](apps/api/docs/derived-data-grants.sql).
+5. Fill and verify the derived tables, and schedule the refresh.
+6. Take the "after" measurement.
+
+### Runbooks
+
+| Topic | Document |
+|---|---|
+| Start, check and stop the shared site | [Shared deployment runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) |
+| Slow checkout, lock waits, deadlocks | [Deadlock runbook](docs/db102/deadlock-runbook.md), [concurrency runbook](docs/db102/concurrency-runbook.md) |
+| Final migrations and their coordination | [Migration note](docs/db102/final/COORDINATION.md) |
+| Applied product and inventory migrations | [Migration ledger](database/migration-ledger.md) |
+| Search index and worker | [Product search](docs/db102/product-search.md) |
+
+## Security and Data Integrity
+
+| Area | Implemented protection |
+|---|---|
+| **Passwords** | bcrypt with cost 12; 12 to 72 bytes |
+| **Sessions** | Signed tokens that expire after eight hours. With Redis, sign-out revokes the token, and protected routes answer 503 if Redis is down |
+| **Attempt limits** | Five registrations and five sign-ins per address in 15 minutes, counted per API process |
+| **Authorization** | User status and role are read again on every request. Merchant writes check the membership again inside the transaction |
+| **Tenant isolation** | Tenant and store conditions in merchant queries, plus composite foreign keys. A user who is not a member gets 403, and another tenant's record gives 404 |
+| **Input** | Checks of type, length and format, prepared statements, and a 16 KB limit for JSON |
+| **Images** | Only JPEG, PNG and WebP. Product photos and covers are stored as WebP of at most 256 KB |
+| **Transactions** | One transaction per business action, up to three attempts after a deadlock, replies only after the commit |
+| **Repeated requests** | Checkout and stock adjustments use an idempotency key |
+| **Audit** | Administrator, merchant and order changes are logged in the same transaction as the change |
+| **Credentials** | `.env` files are ignored by Git. Separate, restricted accounts are provided for the API and for monitoring |
+
+Before any public use, the platform would still need HTTPS, an attempt limit shared by all API processes, and an independent security review.
+
+## Team Members
+
+**Group 04**
 
 - Alaa Dere
 - Hiba Burhan
 - Marah Zaid
 - Shorouq Derieh
 
-**Advanced Database Systems — Fall 2026**
+## Project Deliverables
+
+| Deliverable | Location | Status |
+|---|---|---|
+| Source code, scripts and tests | This repository | Available; final merge pending |
+| ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | Available for migrations 001–011; final version after team integration |
+| DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | Available for migrations 001–011; final version after team integration |
+| Experiments and evidence | [T01, T02, T04, T05](docs/db102/final/README.md), [T06, T07, T09](docs/db102/p17/README.md) | Available for local datasets |
+| Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
+| Demonstration video (at most 15 minutes) | Not linked yet | Pending |
+| Contribution table | Not in the repository yet | Pending |
+
+## Known Limitations and Pending Integration
+
+| Open item | Depends on | Effect |
+|---|---|---|
+| Final dataset: 10 million orders and 40 million events | Shorouq | Loading and validation are pending. Full-scale response times are unknown |
+| Partitioned analytics copy of `events` (T06) | Shorouq; team review | Proposal not merged. If accepted, the ERD and DDL gain a table and must be generated again |
+| Backup and recovery work (T07) | Shorouq; team review | Local work is reported complete, but its evidence is not in this branch |
+| Further monitoring evidence (T09) | Team review | Reported complete, but not in this branch |
+| Migrations 012–015 | Team coordination | Contents not agreed; the numbers are reserved |
+| Migrations 016–019 | Final dataset, baseline measurements, compatibility review | The measured improvements are not active on the shared database |
+| Replication and failover (T08) | Assigned team member | Optional bonus; status awaiting confirmation |
+
+**Measurements that need the final dataset:** the T01 ranking, all T02 comparisons, index sizes and build times, browser response times, and `EXPLAIN` on the partitioned copy of `events`, if it is accepted.
+
+**Known technical limits**
+
+- Searches with few matches grow with the number of products and are at risk above one million.
+- The admin overview reads every order in the chosen period, so it grows with the number of orders.
+- In the mixed load test, 5 deadlocks remained in stock adjustments. All were retried successfully.
+- The shared server uses `innodb_flush_log_at_trx_commit = 2`. A power failure could lose about the last second of confirmed orders.
+- The partitioning experiment on product data showed pruning, but indexed date ranges were not faster on the partitioned table.
+- Elasticsearch and Kibana were verified locally and are switched off in the shared deployment script.
+
+## Further Documentation
+
+| Topic | Start here |
+|---|---|
+| API | [API guide](docs/MULTI_TENANCY_API.md), [backend notes](apps/api/docs/final-backend-completion.md), [verified contracts](apps/web/API_CONTRACTS_NEEDED.md) |
+| Frontend | [Developer guide](apps/web/README.md), [architecture](docs/frontend/ARCHITECTURE.md), [user flows](docs/frontend/USER_FLOWS.md), [multi-tenant model](docs/frontend/MULTI_TENANT.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [testing](docs/frontend/TESTING.md) |
+| Database | [Schema guide](database/schema/README.md), [shared database integration](docs/SHARED_DATABASE_INTEGRATION.md), [orders and transactions](docs/db102/orders-transactions.md) |
+| Course evidence | [Final evidence](docs/db102/final/README.md), [all DB-102 documents](docs/db102/README.md) |
+| All guides | [Documentation index](docs/README.md) |
+
+Some of these documents record an earlier phase of the project. Where they differ, this README describes the current state.
+
+This repository contains no open-source license.
+
+---
+
+<div align="center">
+
+**Matjari** · Group 04 · DB-102 Advanced Database Systems · An-Najah National University · Fall 2026
+
+</div>

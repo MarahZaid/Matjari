@@ -1,10 +1,30 @@
 # Matjari documentation
 
-These guides describe the current frontend demo, checked against the repository on October 27, 2026.
+The site runs in two modes. With `VITE_API_URL` set, it uses the Matjari API with MySQL and Redis. Without it, it is a browser demo with sample data. Start with the [project README](../README.md) for setup, architecture and course status.
 
-**[Live Demo](https://matjari-three.vercel.app/)** — frontend demo using mock data and browser localStorage. See the [deployment guide](frontend/DEPLOYMENT.md) for Vercel configuration and automatic redeployment.
+**[Hosted demo](https://matjari-three.vercel.app/)**: the browser demo, with sample data in localStorage. See the [deployment guide](frontend/DEPLOYMENT.md) for Vercel configuration and automatic redeployment.
+
+## API, database and operations
+
+| Guide | Contents |
+| --- | --- |
+| [API guide](MULTI_TENANCY_API.md) | Endpoints, authorization, limits and local verification |
+| [Backend notes](../apps/api/docs/final-backend-completion.md) | Sales, onboarding, events, health and monitoring |
+| [Verified API contracts](../apps/web/API_CONTRACTS_NEEDED.md) | What each page uses and how it was checked |
+| [Orders and transactions](db102/orders-transactions.md) | Checkout, order lifecycle, isolation experiments |
+| [Schema, ERD and DDL](../database/schema/README.md) | Submission files and how they are generated |
+| [Shared database integration](SHARED_DATABASE_INTEGRATION.md) | Rules for manual changes to a shared database |
+| [Shared deployment runbook](SHARED_DEPLOYMENT_RUNBOOK.md) | Starting, checking and stopping the shared site |
+
+## Course evidence
+
+- [Final evidence for T01, T02, T04 and T05](db102/final/README.md)
+- [Demonstrations for T06, T07 and T09](db102/p17/README.md)
+- [All DB-102 documents](db102/README.md)
 
 ## Frontend guides
+
+These guides were written for the browser demo and checked on October 27, 2026. The routes and layouts also serve the connected site, but statements about sessions, storage and data describe the demo.
 
 | Guide | Contents |
 | --- | --- |
@@ -21,7 +41,7 @@ See also the [project overview](../README.md) and [frontend developer guide](../
 
 ## Existing implementation reports
 
-Preserved reports record their implementation phase, not a new execution during this documentation task:
+These reports are kept as a record of their implementation phase:
 
 - [Phase 4: shared frontend integration](../apps/web/PHASE4.md)
 - [Phase 5: customer shopping](../apps/web/PHASE5.md)
@@ -29,5 +49,3 @@ Preserved reports record their implementation phase, not a new execution during 
 - [Phase 6: frontend polish and QA](../apps/web/PHASE6.md)
 
 Phase 4's unguarded role controls, legacy cart import and customer selector were replaced by session-based guards. Phase 5's password field was removed in Phase 5.1. Use the current guides for setup and behavior; retain those older statements as historical context.
-
-[DB-102 multi-tenancy and administration evidence](db102/README.md)
