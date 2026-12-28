@@ -1,0 +1,25 @@
+{
+  "note": "Cold InnoDB pool (dump/load disabled), not OS page cache; global read delta includes background I/O. Plan follows measured cold query.",
+  "samples": [
+    {
+      "tier": "small",
+      "store": 149,
+      "orders": 111,
+      "query": "SELECT currency,COUNT(*),SUM(total_amount) FROM orders WHERE tenant_id=149 AND store_id=149 AND placed_at >= '2026-01-01' AND placed_at < '2027-01-01' GROUP BY currency",
+      "result": "JOD\t111\t45106.21",
+      "cold_wall_s": 0.10167510900009802,
+      "global_physical_buffer_reads_delta": 120,
+      "warm_explain_analyze": "-> Table scan on <temporary>  (actual time=0.819..0.82 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=0.818..0.818 rows=1 loops=1)\n        -> Filter: ((orders.placed_at >= TIMESTAMP'2026-01-01 00:00:00') and (orders.placed_at < TIMESTAMP'2027-01-01 00:00:00'))  (cost=109 rows=12.3) (actual time=0.245..0.643 rows=111 loops=1)\n            -> Index lookup on orders using uq_orders_scope_id (tenant_id=149, store_id=149)  (cost=109 rows=111) (actual time=0.0859..0.465 rows=111 loops=1)"
+    },
+    {
+      "tier": "large",
+      "store": 7,
+      "orders": 7127,
+      "query": "SELECT currency,COUNT(*),SUM(total_amount) FROM orders WHERE tenant_id=7 AND store_id=7 AND placed_at >= '2026-01-01' AND placed_at < '2027-01-01' GROUP BY currency",
+      "result": "ILS\t7127\t3112209.03",
+      "cold_wall_s": 0.3450591999999233,
+      "global_physical_buffer_reads_delta": 256,
+      "warm_explain_analyze": "-> Table scan on <temporary>  (actual time=19.6..19.6 rows=1 loops=1)\n    -> Aggregate using temporary table  (actual time=19.6..19.6 rows=1 loops=1)\n        -> Filter: ((orders.placed_at >= TIMESTAMP'2026-01-01 00:00:00') and (orders.placed_at < TIMESTAMP'2027-01-01 00:00:00'))  (cost=2016 rows=1461) (actual time=0.407..16.8 rows=7127 loops=1)\n            -> Index lookup on orders using uq_orders_scope_id (tenant_id=7, store_id=7)  (cost=2016 rows=13148) (actual time=0.405..16 rows=7127 loops=1)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "disk_free_bytes": 19798200320,
+  "cpu_count": 9,
+  "platform": "Linux 6.18.64",
+  "meminfo": [
+    "MemTotal:       10206448 kB",
+    "MemFree:         9728696 kB",
+    "MemAvailable:    9594812 kB"
+  ]
+}

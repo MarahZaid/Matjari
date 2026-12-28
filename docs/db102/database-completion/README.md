@@ -1,0 +1,99 @@
+# DB-102 database completion — T03, T06, T07, T09
+**Prepared from** the supplied main archive at 279efae plus the supplied final-backend patch (student reports remote commit f2577a9). The current workspace had no Git checkout, no MySQL/Redis executables and no authorized direct GitHub access. The deliverable is additive and intended for `feature/database-completion` branched from the existing `feature/final-backend-completion` commit. No web files, existing migrations, shared credentials, settings, privileges or data were modified. No commit or push. Do not confuse previously recorded evidence, offline generation, and pending new MySQL evidence.
+
+## 1. Requirements and evidence checklist
+
+Sources: instructor's *Multi-Tenant eCommerce Platform*, *Final Project Submission* pp.1–2, T03 slide 42, T06 summary slide 44, T07 recovery plan and summary, T09 golden rules and summary. Final goal is approximately 50M **orders + events** on the actual marketplace, about 200 unequal stores; supporting records are additional. The final rubric gives T06 6, T07 8, T09 6 points. T03's schema/data work supports full-scale flows and schema evidence.
+
+| Objective | Existing valid evidence | New implementation / actual result | Still required |
+|---|---|---|---|
+| T03 tenancy ADR, existing FK and scoped keys | [ADR](../ADR-shared-schema.md), [previous checklist](../checklist.md), existing 100,200-row experiment | Full schema reference 001–011; no FK removal | Team review latest shared DDL (8.0.46 vs required 8.4) |
+| T03 seeded skewed, correlated data | [feature4 small generator](../../../database/generators/feature4-data.mjs) | 1M orders+events generated and audited **offline**; 200 stores, 12k products, 50k customers. Four offline generator tests pass | Run private MySQL 1M load; verify exact counts, storage, timing |
+| T03 LOAD DATA, PK order, bytes/row; indexes after | [earlier loading and cold query evidence](../results.md) | Strict non-LOCAL LOAD DATA; atomic checkpoints; validated source plus index-after measurement in separate T06 projection; cold-query runner | Run real scripts; preserve existing FK/unique-support indexes; no canonical index drops |
+| T03 ~50M actual data / marketplace speed | Not proven | Full local guard/estimate, scaling parameters; no full load | Resource approval, shared owner approval, actual load/manifest, integrated UI/Elasticsearch search/checkout/dashboard latency |
+| T06 partition justification, pruning, cross-partition query | [P17](../p17/README.md): 100k product projection, actual pruning | New canonical-events-derived monthly projection proposal, plain comparison identical data/indexes | Run local T06, review with Marah, agree whether projection satisfies instructor, deploy only after approval |
+| T07 recurring backup, PITR, RPO/RTO | [P17](../p17/results.json): two real snapshots and successful three-product PITR | New full-application-schema drill, exact restore checksums, closed-log archives, repeatable scheduler commands | Run local, measure results, actual approved off-host schedule/retention, full-scale restore rehearsal |
+| T09 dashboard/alerts | [P17](../p17/dashboard-run.json) real lock-wait lifecycle; student transcript: 394 API unit tests + 7 integration groups passed in earlier private lab | Reuse backend monitoring; actual isolated alert drill prepared (health, slow digest, query latency, connections, live lock wait, deadlock, Redis outage) | Run script against local 1M lab; Marah UI integration and Alaa-approved monitoring principal; verify live dashboards |
+| Schema/DDL and release | 001–011 previously exercised by backend integration script | Consolidated schema reference + live mysqldump DDL exporter; proposal separate | Actual DDL export from latest approved server and final ERD/report by team |
+
+No new real MySQL evidence is claimed from this workspace. Existing P17 measurements are recorded separately and should be reused rather than represented as current full-scale results.
+
+## 2. Actual offline measurements (seed 28102)
+
+See [generation JSON](evidence/generation.json), [independent audit](evidence/audit.json), [progress transcript](evidence/generator-progress.txt), [unit tests](evidence/generator-tests.txt), [resource precheck](evidence/resources.json), [runtime blocker](evidence/mysql-runtime-blocker.txt).
+
+- On the execution workspace: 9 logical CPUs, ~9.7 GiB RAM, ~19.8 GB free on workspace filesystem (not the student's laptop or server).
+- Generated 200,000 orders + 800,000 events, **1,000,000 target rows**; 279,772 items and 200,000 matching payments.
+- Dimensions: 200 tenants/stores/owners/memberships/categories each, 12,000 products/inventory, 50,000 shoppers/addresses, 50,200 users. All 200 stores present in generated order sample.
+- Large 20 stores: 140,136 orders (70.068%); next 40: 39,962 (19.981%); remaining 140: 19,902 (9.951%).
+- 11.415491 s generating and writing TSV batches, hashing and removing them; 87,600 target rows/s. 162,967,085 total TSV bytes (including dimensions and related records); peak batch TSV 14,405,312 bytes. The audit regenerated the same sample and verified row totals, event scopes, quantities and currencies; it took 6.866 s.
+- 50M target = 10M orders + 40M events, plus ~14M items and 10M payments, fixed dimensions. Raw TSV linear estimate: fixed 14,405,312 bytes + 50 × 148,561,773 bytes = 7,442,493,962 bytes (~7.44 GB). **This is not InnoDB size**, does not include indexes, binlogs, backup copies or temporary DDL space. The workspace's free disk is insufficient to assume safe full loading. Use measured MySQL datadir from rehearsal and the conservative guard; seek actual server disk approval.
+
+## 3. Fast Ubuntu commands (run from repo root, ordinary user)
+
+Prerequisites: Python 3.10+, MySQL Community 8.4 client/server including mysqldump/mysqlbinlog, Redis server/client, Node and npm dependencies in apps/api. No sudo in these lab scripts, no TCP database address, no .env. The lab refuses non-8.4, non-private sockets, identity mismatches, unsafe paths and unexpected migrations. Check actual DDL compatibility with 8.0 independently with owner.
+
+```bash
+cd ~/projects/Matjari-final-backend
+command -v mysqld mysql mysqldump mysqlbinlog redis-server redis-cli
+df -h "$HOME"
+free -h
+python3 database/completion/test_generate.py
+python3 database/completion/lab.py resources --lab "$HOME/db102-one-million"
+python3 database/completion/lab.py rehearse --lab "$HOME/db102-one-million"
+```
+
+The last command creates a **new** datadir, binds a Unix socket only, applies existing migrations 001–011 into `matjari_completion_lab`, and loads/validates the sample. It shuts down only that subprocess and retains its private data/evidence. It cannot create a shared schema. If interrupted after initialization and schema bootstrap, use the same config and resume, not recreate:
+
+```bash
+python3 database/completion/lab.py resume --lab "$HOME/db102-one-million"
+```
+
+If initialization/bootstrap itself fails, inspect the failed lab log and use a new lab path after fixing the issue; do not force resume. No manual deletions, forced unlocks, FK disabling or repair of a shared server.
+
+Continue after the 1M run is green:
+```bash
+python3 database/completion/lab.py cold --lab "$HOME/db102-one-million"
+python3 database/completion/lab.py partition --lab "$HOME/db102-one-million"
+npm --prefix apps/api ci
+python3 database/completion/lab.py monitor --lab "$HOME/db102-one-million"
+```
+Use a **separate** small source for the controlled recovery mistakes, so one-million-record data stays intact:
+```bash
+python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"
+python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"
+```
+The small source still has the same fixed catalogue and customer dimensions. T07 snapshots/backups and source/restore data remain in private mode-700 lab directories; do not add them to Git. Preserve only sanitized measurement files and logs. The canonical full schema is exported as `evidence/full-tested-schema.sql` upon successful load. T06 also exports `t06-tested-projection.sql`.
+
+Inspect actual evidence:
+```bash
+ls -lh "$HOME/db102-one-million/evidence"
+cat "$HOME/db102-one-million/evidence/t03-load.json"
+cat "$HOME/db102-one-million/evidence/t03-cold.json"
+cat "$HOME/db102-one-million/evidence/t06-partition.json"
+cat "$HOME/db102-one-million/evidence/t09-monitor.json"
+cat "$HOME/db102-recovery/evidence/t07-recovery.json"
+```
+
+**Do not run the full load yet.** Only after successful 1M evidence and resource review, a completely new isolated local full-scale lab can be explicitly authorized. The guard reads actual 1M config/timing/integrity evidence, checks seed/batch and disk capacity; it deliberately reserves >=3× a conservative scaled datadir plus 2 GiB. This command is provided for review, not executed:
+```bash
+# ONLY after independent local capacity review and explicit student approval.
+python3 database/completion/lab.py full-local --records 50000000 \
+  --lab "$HOME/db102-fifty-million" \
+  --rehearsal-evidence "$HOME/db102-one-million/evidence/t03-load.json" \
+  --accept-local-full-load
+```
+No shared import path is implemented. The shared server has real data and non-contiguous IDs and may have independently changed indexes. Do not copy these explicit lab IDs or restore this dump over it. Agree whether the team should use a clean new schema, perform offset/remapping plus verified migration/import, or adopt a clean restored lab dataset through separately approved cutover. Reindex Elasticsearch in approved scope; review store visibility, current stock and live event semantics. All synthetic accounts are deliberately non-login placeholders; the monitor smoke temporarily activates two fixture credentials then restores the original hashes and timestamps. Real demo accounts must be created via normal APIs or by an approved operator. Do not expose passwords/tokens in evidence.
+
+### T03 design specifics
+The existing feature4 generator's deterministic scoped references, synthetic identities and event names are retained conceptually, replacing uniform orders with 70/20/10 tier distribution. Integer cents; fixed product SKU/name snapshot, one or two items per order, same-store/currency payment, customer address and one default address. Products' current inventory is a synthetic end-state snapshot, not replayed historical stock movements; historical payments are educational records, not real payments. Orders/events generated across Jan–Dec 27 2026, with correlated increasing order/event times; purchase records correspond to placement even when unpaid, cancellations have explicit events. Per-order seeded PRNG makes resumed batches identical. The schema's canonical parent rows and FK/unique/check constraints stay active. Bulk files are in primary-key order within each table; non-LOCAL LOAD DATA into strict InnoDB transactions. Each fact batch inserts orders, items, payments, events and updates a durable checkpoint atomically. Batch counts are asserted by a control CHECK table. A failed transaction rolls back all its rows; a lost result after commit uses the stored checkpoint. Timing gaps after interruption are reported as incomplete rather than fabricated. Canonical FK-supporting indexes are kept; the T06 independent projection measures deferred secondary-index construction safely. Do not disable constraints for speed.
+
+The historical T03 cold-query result remains valid for its fixture; the new cold runner restarts only its own MySQL with buffer-pool dump/load disabled, measures a large/small store's same sales grouping and global physical reads, then captures EXPLAIN ANALYZE on the subsequent warm run. OS cache is not cleared. MySQL approximate table rows/data/index allocation kept separate from exact counts. Load timing excludes verification and server startup, includes batch generation and SQL round trips. The new API smoke exercises live public catalogue, customer history, merchant scoped sales, another tenant denied, admin events totals and monitoring authorization without writes to application facts; it does not replace full-scale checkout/search benchmarks.
+
+### T06 design choice and proof
+`events` is the large append-heavy table behind actual admin analytics date-range and type queries (`apps/api/src/analytics.js`), rather than catalogue projections. RANGE COLUMNS(event_time) by month supports narrow date ranges, two-month ranges, rolling retention and future data. Unbounded queries cannot prune. Primary key includes event_time as every MySQL partitioned unique key must include it. InnoDB user partitioning disallows FKs on both sides: canonical `events` has references to store/customer. Removing FKs or changing ID uniqueness is unacceptable without team decision. The proposal therefore keeps source of truth, writes, FK constraints, and all current API paths unchanged. Plain and monthly projections copy exact id/time/scope/type (not unnecessary metadata); identical primary and secondary keys, exact row-by-row comparison, result equality, EXPLAIN partitions and 8 warm timed repeats (alternating order, discard first). Source projection loads sorted by id; builds indexes afterwards and measures both. No speedup is assumed. See [SQL proposal](../../../database/completion/events-partition-proposal.sql).
+
+For actual integration, coordinate with Marah: create an independently named projection in an approved migration, build from an agreed consistent snapshot/watermark, validate all scoped rows and date reports, choose refresh mechanism (explicit snapshot/rebuild or project-approved incremental event pipeline, including customer deletion/nulling), expose freshness; only then switch date analytics reads behind a flag. Keep old analytics path as fallback. Atomic rename of newly built projection may wait on MDL; set session lock_wait_timeout during approved release, inspect long transactions first, estimate both-copy storage. Add next month partitions via REORGANIZE p_future before boundary; never drop canonical history as partition maintenance. Rollback: switch flag back to canonical events; preserve projection for inspection, drop only after explicit approval. No dual-write or read-path change has been made. Instructor may require actual partitioned app reads; show existing P17 plus new event projection honestly, and get acceptance/approved integration.
+
+### T09 evidence
+New script runs actual application on random localhost HTTP port in the private lab, with a read-only application principal, separate monitor principal (SELECT data_lock_waits, PROCESS for transaction age), and private Redis. Health/summary/alerts use real backend endpoints. Measured SQL SLEEP digest (synthetic slow probe; not T01 ranking), actual DB p95/query count/connections, real waiting row lock held >=10 s with firing/resolved alert, real deadlock count using two local row locks, brief private Redis pause and recovery. User-facing metrics originate from the existing backend. Low privilege/unknown metrics must be null rather than zero; verify SHOW GRANTS and the server version. For shared account Alaa must approve host-specific database login and SELECT on performance_schema.data_lock_waits; PROCESS is global and exposes transaction details, so request only if acceptable, otherwise leave longest transaction unknown. No elevated privilege for app account. Keep JWT/Redis configured, TLS and grants private, no tokens/passwords logged. Shared production load, deadlocks, saturation or outage are not deliberately induced. Existing earlier checks of logout/revocation remain valid.

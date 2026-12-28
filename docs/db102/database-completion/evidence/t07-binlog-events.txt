@@ -1,0 +1,212 @@
+# The proper term is pseudo_replica_mode, but we use this compatibility alias
+# to make the statement usable on server versions 8.0.24 and older.
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=1*/;
+/*!50003 SET @OLD_COMPLETION_TYPE=@@COMPLETION_TYPE,COMPLETION_TYPE=0*/;
+DELIMITER /*!*/;
+# at 127
+#261227 21:39:54 server id 28102  end_log_pos 127 CRC32 0xefc1d3a2 	Start: binlog v 4, server v 8.4.11 created 261227 21:39:54
+# at 158
+#261227 21:39:57 server id 28102  end_log_pos 237 CRC32 0x096dee89 	Anonymous_GTID	last_committed=0	sequence_number=1	rbr_only=yes	original_committed_timestamp=1798407597434649	immediate_commit_timestamp=1798407597434649	transaction_length=656
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1798407597434649 (2026-12-27 21:39:57.434649 UTC)
+# immediate_commit_timestamp=1798407597434649 (2026-12-27 21:39:57.434649 UTC)
+/*!80001 SET @@session.original_commit_timestamp=1798407597434649*//*!*/;
+/*!80014 SET @@session.original_server_version=80411*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80411*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 237
+#261227 21:39:57 server id 28102  end_log_pos 353 CRC32 0x0d31a32a 	Query	thread_id=56	exec_time=0	error_code=0
+SET TIMESTAMP=1798407597.427670/*!*/;
+SET @@session.pseudo_thread_id=56/*!*/;
+SET @@session.foreign_key_checks=1, @@session.sql_auto_is_null=0, @@session.unique_checks=1, @@session.autocommit=1/*!*/;
+SET @@session.sql_mode=1168113696/*!*/;
+SET @@session.auto_increment_increment=1, @@session.auto_increment_offset=1/*!*/;
+/*!\C latin1 *//*!*/;
+SET @@session.character_set_client=8,@@session.collation_connection=8,@@session.collation_server=255/*!*/;
+SET @@session.time_zone='SYSTEM'/*!*/;
+SET @@session.lc_time_names=0/*!*/;
+SET @@session.collation_database=DEFAULT/*!*/;
+/*!80011 SET @@session.default_collation_for_utf8mb4=255*//*!*/;
+BEGIN
+/*!*/;
+# at 353
+#261227 21:39:57 server id 28102  end_log_pos 457 CRC32 0x22329928 	Table_map: `matjari_completion_lab`.`products` mapped to number 179
+# has_generated_invisible_primary_key=0
+# at 457
+#261227 21:39:57 server id 28102  end_log_pos 783 CRC32 0x7da15f8a 	Update_rows: table id 179 flags: STMT_END_F
+### UPDATE `matjari_completion_lab`.`products`
+### WHERE
+###   @1=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-001' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Cotton shirt / Model 01' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=84.19 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+### SET
+###   @1=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-001' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Cotton shirt / Model 01' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=85.44 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:57.427' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+# at 783
+#261227 21:39:57 server id 28102  end_log_pos 814 CRC32 0xeaafc5d4 	Xid = 1057
+COMMIT/*!*/;
+# at 814
+#261227 21:39:57 server id 28102  end_log_pos 893 CRC32 0x6fb1bd07 	Anonymous_GTID	last_committed=1	sequence_number=2	rbr_only=yes	original_committed_timestamp=1798407597452944	immediate_commit_timestamp=1798407597452944	transaction_length=660
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1798407597452944 (2026-12-27 21:39:57.452944 UTC)
+# immediate_commit_timestamp=1798407597452944 (2026-12-27 21:39:57.452944 UTC)
+/*!80001 SET @@session.original_commit_timestamp=1798407597452944*//*!*/;
+/*!80014 SET @@session.original_server_version=80411*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80411*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 893
+#261227 21:39:57 server id 28102  end_log_pos 1009 CRC32 0xfe326428 	Query	thread_id=57	exec_time=0	error_code=0
+SET TIMESTAMP=1798407597.449146/*!*/;
+BEGIN
+/*!*/;
+# at 1009
+#261227 21:39:57 server id 28102  end_log_pos 1113 CRC32 0x2de291d2 	Table_map: `matjari_completion_lab`.`products` mapped to number 179
+# has_generated_invisible_primary_key=0
+# at 1113
+#261227 21:39:57 server id 28102  end_log_pos 1443 CRC32 0x0d07378d 	Update_rows: table id 179 flags: STMT_END_F
+### UPDATE `matjari_completion_lab`.`products`
+### WHERE
+###   @1=2 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-002' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Linen trousers / Model 02' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=163.38 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+### SET
+###   @1=2 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-002' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Linen trousers / Model 02' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=165.88 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:57.449' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+# at 1443
+#261227 21:39:57 server id 28102  end_log_pos 1474 CRC32 0xa97ee268 	Xid = 1063
+COMMIT/*!*/;
+# at 1474
+#261227 21:39:58 server id 28102  end_log_pos 1553 CRC32 0x5e79cb36 	Anonymous_GTID	last_committed=2	sequence_number=3	rbr_only=yes	original_committed_timestamp=1798407598284431	immediate_commit_timestamp=1798407598284431	transaction_length=948
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1798407598284431 (2026-12-27 21:39:58.284431 UTC)
+# immediate_commit_timestamp=1798407598284431 (2026-12-27 21:39:58.284431 UTC)
+/*!80001 SET @@session.original_commit_timestamp=1798407598284431*//*!*/;
+/*!80014 SET @@session.original_server_version=80411*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80411*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 1553
+#261227 21:39:58 server id 28102  end_log_pos 1669 CRC32 0x8519f288 	Query	thread_id=86	exec_time=0	error_code=0
+SET TIMESTAMP=1798407598.239780/*!*/;
+BEGIN
+/*!*/;
+# at 1669
+#261227 21:39:58 server id 28102  end_log_pos 1773 CRC32 0x70917dd5 	Table_map: `matjari_completion_lab`.`products` mapped to number 179
+# has_generated_invisible_primary_key=0
+# at 1773
+#261227 21:39:58 server id 28102  end_log_pos 2391 CRC32 0x571e5827 	Update_rows: table id 179 flags: STMT_END_F
+### UPDATE `matjari_completion_lab`.`products`
+### WHERE
+###   @1=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-001' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Cotton shirt / Model 01' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=85.44 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:57.427' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+### SET
+###   @1=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-001' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Cotton shirt / Model 01' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=1.00 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:58.239' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+### UPDATE `matjari_completion_lab`.`products`
+### WHERE
+###   @1=2 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-002' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Linen trousers / Model 02' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=165.88 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:57.449' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+### SET
+###   @1=2 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @2=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @3=1 /* LONGINT meta=0 nullable=0 is_null=0 */
+###   @4=1 /* LONGINT meta=0 nullable=1 is_null=0 */
+###   @5='DB102-001-002' /* VARSTRING(320) meta=320 nullable=0 is_null=0 */
+###   @6='Linen trousers / Model 02' /* VARSTRING(880) meta=880 nullable=0 is_null=0 */
+###   @7='Synthetic fashion catalogue listing' /* BLOB/TEXT meta=2 nullable=1 is_null=0 */
+###   @8=NULL /* VARSTRING(4000) meta=4000 nullable=1 is_null=1 */
+###   @9=1.00 /* DECIMAL(13,2) meta=3330 nullable=0 is_null=0 */
+###   @10='ILS' /* STRING(12) meta=65036 nullable=0 is_null=0 */
+###   @11=1 /* TINYINT meta=0 nullable=0 is_null=0 */
+###   @12='2025-12-01 00:00:00.000' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @13='2026-12-27 21:39:58.239' /* DATETIME(3) meta=3 nullable=0 is_null=0 */
+###   @14=0 /* LONGINT meta=0 nullable=0 is_null=0 */
+# at 2391
+#261227 21:39:58 server id 28102  end_log_pos 2422 CRC32 0xf66f9872 	Xid = 1181
+COMMIT/*!*/;
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+DELIMITER ;
+# End of log file
+/*!50003 SET COMPLETION_TYPE=@OLD_COMPLETION_TYPE*/;
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=0*/;

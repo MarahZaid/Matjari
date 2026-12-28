@@ -1,0 +1,1180 @@
+{
+  "samples": [
+    {
+      "label": "baseline",
+      "sampledAt": "2026-12-27T22:23:55.979Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": null,
+        "transactionsPerSecond": null,
+        "latencyP95Ms": 7.173,
+        "errorsPerSecond": 0,
+        "threadsConnected": 3,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": null,
+        "deadlocks": 0,
+        "deadlocksPerSecond": null
+      },
+      "api": {
+        "requestsPerSecond": 6.941,
+        "errorRate": 0,
+        "latencyP95Ms": 322.85,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "post-compatibility-baseline",
+      "sampledAt": "2026-12-27T22:23:59.670Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 9.211,
+        "transactionsPerSecond": 0.542,
+        "latencyP95Ms": 366.36,
+        "errorsPerSecond": 0,
+        "threadsConnected": 5,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": 0.984,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 2.438,
+        "errorRate": 0,
+        "latencyP95Ms": 1544.833,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "slow-query",
+      "sampledAt": "2026-12-27T22:24:00.501Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 13.233,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": 301.75,
+        "errorsPerSecond": 0,
+        "threadsConnected": 7,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": 1,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 6.015,
+        "errorRate": 0,
+        "latencyP95Ms": 10.308,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "lock-wait-start",
+      "sampledAt": "2026-12-27T22:24:00.562Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 211.622,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 1,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": 0.989,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        }
+      ]
+    },
+    {
+      "label": "lock-wait-5s",
+      "sampledAt": "2026-12-27T22:24:05.671Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 0.979,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 1,
+        "longestTransactionSeconds": 5,
+        "bufferPoolHitRate": 1,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        }
+      ]
+    },
+    {
+      "label": "lock-wait-10s",
+      "sampledAt": "2026-12-27T22:24:10.785Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 0.978,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 1,
+        "longestTransactionSeconds": 10,
+        "bufferPoolHitRate": null,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        }
+      ]
+    },
+    {
+      "label": "lock-wait-cleared",
+      "sampledAt": "2026-12-27T22:24:11.303Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 13.505,
+        "transactionsPerSecond": 3.859,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": 1,
+        "deadlocks": 0,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:11.303Z",
+          "queriesPerSecond": 13.505,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "deadlock-observed",
+      "sampledAt": "2026-12-27T22:24:11.844Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 25.875,
+        "transactionsPerSecond": 3.696,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": 1,
+        "deadlocks": 1,
+        "deadlocksPerSecond": 1.848
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:11.303Z",
+          "queriesPerSecond": 13.505,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:11.844Z",
+          "queriesPerSecond": 25.875,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "deadlock-cleared",
+      "sampledAt": "2026-12-27T22:24:12.360Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 9.705,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": null,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": null,
+        "deadlocks": 1,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0,
+        "errorRate": null,
+        "latencyP95Ms": null,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:11.303Z",
+          "queriesPerSecond": 13.505,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:11.844Z",
+          "queriesPerSecond": 25.875,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:12.360Z",
+          "queriesPerSecond": 9.705,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "redis-unavailable",
+      "sampledAt": "2026-12-27T22:24:13.397Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 5.785,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": 0.7,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": null,
+        "deadlocks": 1,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0.964,
+        "errorRate": 1,
+        "latencyP95Ms": 1003.803,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:11.303Z",
+          "queriesPerSecond": 13.505,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:11.844Z",
+          "queriesPerSecond": 25.875,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:12.360Z",
+          "queriesPerSecond": 9.705,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:13.397Z",
+          "queriesPerSecond": 5.785,
+          "latencyP95Ms": 0.7,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        }
+      ]
+    },
+    {
+      "label": "redis-recovered",
+      "sampledAt": "2026-12-27T22:24:35.426Z",
+      "intervalSeconds": 5,
+      "database": {
+        "available": true,
+        "queriesPerSecond": 0.272,
+        "transactionsPerSecond": 0,
+        "latencyP95Ms": 0.671,
+        "errorsPerSecond": 0,
+        "threadsConnected": 9,
+        "maxConnections": 151,
+        "lockWaits": 0,
+        "longestTransactionSeconds": 0,
+        "bufferPoolHitRate": null,
+        "deadlocks": 1,
+        "deadlocksPerSecond": 0
+      },
+      "api": {
+        "requestsPerSecond": 0.045,
+        "errorRate": 0,
+        "latencyP95Ms": 1.398,
+        "checkoutsPerMinute": 0
+      },
+      "history": [
+        {
+          "t": "2026-12-27T22:23:55.979Z",
+          "queriesPerSecond": null,
+          "latencyP95Ms": 7.173,
+          "errorsPerSecond": 0,
+          "threadsConnected": 3,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:23:59.670Z",
+          "queriesPerSecond": 9.211,
+          "latencyP95Ms": 366.36,
+          "errorsPerSecond": 0,
+          "threadsConnected": 5,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.501Z",
+          "queriesPerSecond": 13.233,
+          "latencyP95Ms": 301.75,
+          "errorsPerSecond": 0,
+          "threadsConnected": 7,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:00.562Z",
+          "queriesPerSecond": 211.622,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:05.671Z",
+          "queriesPerSecond": 0.979,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:10.785Z",
+          "queriesPerSecond": 0.978,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 1
+        },
+        {
+          "t": "2026-12-27T22:24:11.303Z",
+          "queriesPerSecond": 13.505,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:11.844Z",
+          "queriesPerSecond": 25.875,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:12.360Z",
+          "queriesPerSecond": 9.705,
+          "latencyP95Ms": null,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:13.397Z",
+          "queriesPerSecond": 5.785,
+          "latencyP95Ms": 0.7,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        },
+        {
+          "t": "2026-12-27T22:24:35.426Z",
+          "queriesPerSecond": 0.272,
+          "latencyP95Ms": 0.671,
+          "errorsPerSecond": 0,
+          "threadsConnected": 9,
+          "lockWaits": 0
+        }
+      ]
+    }
+  ],
+  "health": [
+    {
+      "label": "healthy",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Matjari API is running!",
+        "status": "ok",
+        "checks": {
+          "mysql": "up",
+          "redis": "up",
+          "search": "disabled"
+        },
+        "time": "2026-12-27T22:23:55.588Z"
+      }
+    },
+    {
+      "label": "redis-paused",
+      "status": 503,
+      "body": {
+        "success": false,
+        "message": "Matjari dependencies unavailable",
+        "status": "degraded",
+        "error": "Matjari dependencies unavailable",
+        "checks": {
+          "mysql": "up",
+          "redis": "down",
+          "search": "disabled"
+        },
+        "time": "2026-12-27T22:24:13.395Z"
+      }
+    },
+    {
+      "label": "redis-recovered",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Matjari API is running!",
+        "status": "ok",
+        "checks": {
+          "mysql": "up",
+          "redis": "up",
+          "search": "disabled"
+        },
+        "time": "2026-12-27T22:24:35.356Z"
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "label": "baseline",
+      "alerts": [],
+      "firing": 0,
+      "total": 0,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "post-compatibility-baseline",
+      "alerts": [],
+      "firing": 0,
+      "total": 0,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "slow-query",
+      "alerts": [],
+      "firing": 0,
+      "total": 0,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "lock-wait-start",
+      "alerts": [],
+      "firing": 0,
+      "total": 0,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "lock-wait-5s",
+      "alerts": [],
+      "firing": 0,
+      "total": 0,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "lock-wait-10s",
+      "alerts": [
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 1,
+      "total": 1,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "lock-wait-cleared",
+      "alerts": [
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 0,
+      "total": 1,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "deadlock-observed",
+      "alerts": [
+        {
+          "id": "d4ae6a08-7d57-480e-a6bb-23e93ccbc3f1",
+          "rule": "deadlocks",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1.848,
+          "threshold": 1e-06,
+          "condition": "New InnoDB deadlock in the sample",
+          "openedAt": "2026-12-27T22:24:11.844Z",
+          "resolvedAt": "2026-12-27T22:24:12.360Z",
+          "runbook": "Inspect SHOW ENGINE INNODB STATUS; check conflicting lock order; review bounded retry metrics."
+        },
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 1,
+      "total": 2,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "deadlock-cleared",
+      "alerts": [
+        {
+          "id": "d4ae6a08-7d57-480e-a6bb-23e93ccbc3f1",
+          "rule": "deadlocks",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1.848,
+          "threshold": 1e-06,
+          "condition": "New InnoDB deadlock in the sample",
+          "openedAt": "2026-12-27T22:24:11.844Z",
+          "resolvedAt": "2026-12-27T22:24:12.360Z",
+          "runbook": "Inspect SHOW ENGINE INNODB STATUS; check conflicting lock order; review bounded retry metrics."
+        },
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 0,
+      "total": 2,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "redis-unavailable",
+      "alerts": [
+        {
+          "id": "afd48b71-d86b-4eba-ab76-81c45b038cb0",
+          "rule": "redis_unavailable",
+          "severity": "critical",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "Configured Redis probe failed",
+          "openedAt": "2026-12-27T22:24:13.397Z",
+          "resolvedAt": "2026-12-27T22:24:35.426Z",
+          "runbook": "Check Redis service; verify network and URL; check Redis memory and connection health."
+        },
+        {
+          "id": "d4ae6a08-7d57-480e-a6bb-23e93ccbc3f1",
+          "rule": "deadlocks",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1.848,
+          "threshold": 1e-06,
+          "condition": "New InnoDB deadlock in the sample",
+          "openedAt": "2026-12-27T22:24:11.844Z",
+          "resolvedAt": "2026-12-27T22:24:12.360Z",
+          "runbook": "Inspect SHOW ENGINE INNODB STATUS; check conflicting lock order; review bounded retry metrics."
+        },
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 1,
+      "total": 3,
+      "page": 1,
+      "pageSize": 50
+    },
+    {
+      "label": "redis-recovered",
+      "alerts": [
+        {
+          "id": "afd48b71-d86b-4eba-ab76-81c45b038cb0",
+          "rule": "redis_unavailable",
+          "severity": "critical",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "Configured Redis probe failed",
+          "openedAt": "2026-12-27T22:24:13.397Z",
+          "resolvedAt": "2026-12-27T22:24:35.426Z",
+          "runbook": "Check Redis service; verify network and URL; check Redis memory and connection health."
+        },
+        {
+          "id": "d4ae6a08-7d57-480e-a6bb-23e93ccbc3f1",
+          "rule": "deadlocks",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1.848,
+          "threshold": 1e-06,
+          "condition": "New InnoDB deadlock in the sample",
+          "openedAt": "2026-12-27T22:24:11.844Z",
+          "resolvedAt": "2026-12-27T22:24:12.360Z",
+          "runbook": "Inspect SHOW ENGINE INNODB STATUS; check conflicting lock order; review bounded retry metrics."
+        },
+        {
+          "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+          "rule": "lock_waits",
+          "severity": "warning",
+          "state": "resolved",
+          "value": 1,
+          "threshold": 1,
+          "condition": "At least 1 lock wait for 10 s",
+          "openedAt": "2026-12-27T22:24:10.785Z",
+          "resolvedAt": "2026-12-27T22:24:11.303Z",
+          "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+        }
+      ],
+      "firing": 0,
+      "total": 3,
+      "page": 1,
+      "pageSize": 50
+    }
+  ],
+  "sql": {
+    "slowDigest": [
+      {
+        "DIGEST_TEXT": "SELECT `SLEEP` (?) AS `db102_slow_probe`",
+        "COUNT_STAR": "1",
+        "SUM_TIMER_WAIT": "300437006000",
+        "MAX_TIMER_WAIT": "300437006000"
+      }
+    ]
+  },
+  "checks": [
+    "MySQL and Redis health; admin-only endpoint; dedicated monitor privileges",
+    "Generated products, customer histories, scoped merchant sales, analytics and RBAC through actual API",
+    "Measured DB latency, traffic, connections, and Performance Schema slow digest",
+    "Real lock-wait alert fired and resolved; no data writes",
+    "Real MySQL deadlock counter increment and alert",
+    "Actual Redis failure and recovery; real HTTP monitoring alert history"
+  ],
+  "apiAlerts": {
+    "alerts": [
+      {
+        "id": "afd48b71-d86b-4eba-ab76-81c45b038cb0",
+        "rule": "redis_unavailable",
+        "severity": "critical",
+        "state": "resolved",
+        "value": 1,
+        "threshold": 1,
+        "condition": "Configured Redis probe failed",
+        "openedAt": "2026-12-27T22:24:13.397Z",
+        "resolvedAt": "2026-12-27T22:24:35.426Z",
+        "runbook": "Check Redis service; verify network and URL; check Redis memory and connection health."
+      },
+      {
+        "id": "d4ae6a08-7d57-480e-a6bb-23e93ccbc3f1",
+        "rule": "deadlocks",
+        "severity": "warning",
+        "state": "resolved",
+        "value": 1.848,
+        "threshold": 1e-06,
+        "condition": "New InnoDB deadlock in the sample",
+        "openedAt": "2026-12-27T22:24:11.844Z",
+        "resolvedAt": "2026-12-27T22:24:12.360Z",
+        "runbook": "Inspect SHOW ENGINE INNODB STATUS; check conflicting lock order; review bounded retry metrics."
+      },
+      {
+        "id": "c3e751b4-f2ab-4758-97be-e190d51a1828",
+        "rule": "lock_waits",
+        "severity": "warning",
+        "state": "resolved",
+        "value": 1,
+        "threshold": 1,
+        "condition": "At least 1 lock wait for 10 s",
+        "openedAt": "2026-12-27T22:24:10.785Z",
+        "resolvedAt": "2026-12-27T22:24:11.303Z",
+        "runbook": "Check active InnoDB transactions; inspect data_lock_waits; review transaction duration and lock ordering."
+      }
+    ],
+    "firing": 0,
+    "total": 3,
+    "page": 1,
+    "pageSize": 20
+  },
+  "success": true
+}

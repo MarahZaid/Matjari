@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/6c0d2f03634b/repo/database/completion/lab.py", line 314, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/workspace/scratch/6c0d2f03634b/repo/database/completion/lab.py", line 284, in main
+    commands("mysqld","mysql","mysqldump")
+  File "/workspace/scratch/6c0d2f03634b/repo/database/completion/lab.py", line 24, in commands
+    for name in names: require(shutil.which(name),f"Missing local executable: {name}")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/6c0d2f03634b/repo/database/completion/lab.py", line 22, in require
+    if not ok: raise RuntimeError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Missing local executable: mysqld
+exit=1

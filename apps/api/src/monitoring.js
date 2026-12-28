@@ -71,7 +71,10 @@ async function readStatus(db) {
     optional('SELECT COUNT(*) AS value FROM performance_schema.data_lock_waits'),
     optional('SELECT COALESCE(MAX(TIMESTAMPDIFF(SECOND,trx_started,NOW())),0) AS value FROM information_schema.innodb_trx')
   ]);
-  return { ...result,maxConnections,lockWaits,longestTransactionSeconds };
+  const deadlocks = result.innodb_deadlocks ?? await optional(
+    "SELECT \`COUNT\` AS value FROM information_schema.INNODB_METRICS WHERE NAME='lock_deadlocks' AND STATUS='enabled'"
+  );
+  return { ...result,innodb_deadlocks:deadlocks,maxConnections,lockWaits,longestTransactionSeconds };
 }
 const delta = (current, previous, key) => {
   const a=current?.[key], b=previous?.[key];
@@ -81,7 +84,7 @@ const ratio = (a,b) => a == null || b == null || b <= 0 ? null : round(a/b);
 const rate = (n,seconds) => n == null || !(seconds > 0) ? null : round(n/seconds);
 const sum = (a,b) => a == null || b == null ? null : a+b;
 
-export function createMonitoring({ monitoringDb = null, redis = null, clock = Date.now } = {}) {
+export function createMonitoring({ monitoringDb = null, redis = null, clock = () => performance.timeOrigin + performance.now() } = {}) {
   let apiBucket=fresh(), dbBucket=fresh(), previous=null, lastTime=clock(), running=null, timer;
   let current={ sampledAt:new Date(lastTime).toISOString(), intervalSeconds, database:{available:false},
     api:{requestsPerSecond:null,errorRate:null,latencyP95Ms:null,checkoutsPerMinute:null}, history:[] };

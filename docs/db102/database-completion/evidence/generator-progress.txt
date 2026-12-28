@@ -1,0 +1,91 @@
+{"phase": "dimensions", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000}, "batch_bytes": 14405312}
+{"phase": "1", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 5000, "order_items": 6981, "payments": 5000, "events": 20000}, "batch_bytes": 3619694}
+{"phase": "5001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 10000, "order_items": 13980, "payments": 10000, "events": 40000}, "batch_bytes": 3645532}
+{"phase": "10001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 15000, "order_items": 20961, "payments": 15000, "events": 60000}, "batch_bytes": 3675975}
+{"phase": "15001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 20000, "order_items": 27921, "payments": 20000, "events": 80000}, "batch_bytes": 3674485}
+{"phase": "20001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 25000, "order_items": 34922, "payments": 25000, "events": 100000}, "batch_bytes": 3679081}
+{"phase": "25001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 30000, "order_items": 41927, "payments": 30000, "events": 120000}, "batch_bytes": 3698226}
+{"phase": "30001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 35000, "order_items": 48938, "payments": 35000, "events": 140000}, "batch_bytes": 3699353}
+{"phase": "35001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 40000, "order_items": 55958, "payments": 40000, "events": 160000}, "batch_bytes": 3699008}
+{"phase": "40001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 45000, "order_items": 62925, "payments": 45000, "events": 180000}, "batch_bytes": 3695365}
+{"phase": "45001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 50000, "order_items": 69964, "payments": 50000, "events": 200000}, "batch_bytes": 3700809}
+{"phase": "50001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 55000, "order_items": 76953, "payments": 55000, "events": 220000}, "batch_bytes": 3704002}
+{"phase": "55001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 60000, "order_items": 83945, "payments": 60000, "events": 240000}, "batch_bytes": 3704878}
+{"phase": "60001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 65000, "order_items": 90895, "payments": 65000, "events": 260000}, "batch_bytes": 3701176}
+{"phase": "65001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 70000, "order_items": 97910, "payments": 70000, "events": 280000}, "batch_bytes": 3705039}
+{"phase": "70001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 75000, "order_items": 104956, "payments": 75000, "events": 300000}, "batch_bytes": 3709303}
+{"phase": "75001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 80000, "order_items": 111957, "payments": 80000, "events": 320000}, "batch_bytes": 3704350}
+{"phase": "80001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 85000, "order_items": 118910, "payments": 85000, "events": 340000}, "batch_bytes": 3701678}
+{"phase": "85001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 90000, "order_items": 125871, "payments": 90000, "events": 360000}, "batch_bytes": 3701413}
+{"phase": "90001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 95000, "order_items": 132869, "payments": 95000, "events": 380000}, "batch_bytes": 3705873}
+{"phase": "95001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 100000, "order_items": 139850, "payments": 100000, "events": 400000}, "batch_bytes": 3703389}
+{"phase": "100001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 105000, "order_items": 146901, "payments": 105000, "events": 420000}, "batch_bytes": 3742033}
+{"phase": "105001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 110000, "order_items": 153923, "payments": 110000, "events": 440000}, "batch_bytes": 3738193}
+{"phase": "110001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 115000, "order_items": 160911, "payments": 115000, "events": 460000}, "batch_bytes": 3736814}
+{"phase": "115001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 120000, "order_items": 167945, "payments": 120000, "events": 480000}, "batch_bytes": 3740234}
+{"phase": "120001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 125000, "order_items": 174974, "payments": 125000, "events": 500000}, "batch_bytes": 3739225}
+{"phase": "125001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 130000, "order_items": 181953, "payments": 130000, "events": 520000}, "batch_bytes": 3734607}
+{"phase": "130001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 135000, "order_items": 188904, "payments": 135000, "events": 540000}, "batch_bytes": 3732215}
+{"phase": "135001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 140000, "order_items": 195864, "payments": 140000, "events": 560000}, "batch_bytes": 3734443}
+{"phase": "140001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 145000, "order_items": 202821, "payments": 145000, "events": 580000}, "batch_bytes": 3733756}
+{"phase": "145001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 150000, "order_items": 209829, "payments": 150000, "events": 600000}, "batch_bytes": 3737518}
+{"phase": "150001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 155000, "order_items": 216791, "payments": 155000, "events": 620000}, "batch_bytes": 3733657}
+{"phase": "155001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 160000, "order_items": 223735, "payments": 160000, "events": 640000}, "batch_bytes": 3732417}
+{"phase": "160001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 165000, "order_items": 230719, "payments": 165000, "events": 660000}, "batch_bytes": 3735637}
+{"phase": "165001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 170000, "order_items": 237764, "payments": 170000, "events": 680000}, "batch_bytes": 3740117}
+{"phase": "170001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 175000, "order_items": 244753, "payments": 175000, "events": 700000}, "batch_bytes": 3736002}
+{"phase": "175001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 180000, "order_items": 251698, "payments": 180000, "events": 720000}, "batch_bytes": 3733690}
+{"phase": "180001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 185000, "order_items": 258663, "payments": 185000, "events": 740000}, "batch_bytes": 3733586}
+{"phase": "185001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 190000, "order_items": 265681, "payments": 190000, "events": 760000}, "batch_bytes": 3737939}
+{"phase": "190001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 195000, "order_items": 272747, "payments": 195000, "events": 780000}, "batch_bytes": 3742840}
+{"phase": "195001", "generated": {"tenants": 200, "users": 50200, "tenant_memberships": 200, "stores": 200, "categories": 200, "products": 12000, "inventory": 12000, "customers": 50000, "customer_addresses": 50000, "orders": 200000, "order_items": 279772, "payments": 200000, "events": 800000}, "batch_bytes": 3738221}
+{
+  "mode": "generator-only; no MySQL load",
+  "config": {
+    "version": 1,
+    "records": 1000000,
+    "orders": 200000,
+    "events": 800000,
+    "seed": 28102,
+    "batch_orders": 5000,
+    "stores": 200,
+    "customers": 50000,
+    "products_per_store": 60
+  },
+  "counts": {
+    "tenants": 200,
+    "users": 50200,
+    "tenant_memberships": 200,
+    "stores": 200,
+    "categories": 200,
+    "products": 12000,
+    "inventory": 12000,
+    "customers": 50000,
+    "customer_addresses": 50000,
+    "orders": 200000,
+    "order_items": 279772,
+    "payments": 200000,
+    "events": 800000
+  },
+  "tsv_bytes": {
+    "tenants": 22303,
+    "users": 6854680,
+    "tenant_memberships": 7384,
+    "stores": 20495,
+    "categories": 5695,
+    "products": 1790271,
+    "inventory": 503934,
+    "customers": 1778296,
+    "customer_addresses": 3422254,
+    "orders": 38491018,
+    "order_items": 22251264,
+    "payments": 17412012,
+    "events": 70407479
+  },
+  "total_tsv_bytes": 162967085,
+  "peak_batch_tsv_bytes": 14405312,
+  "sha256_batch_stream": "59c916c81d2398952470f7ece60c7f19e09ba937861ae038ab1220ee010746d1",
+  "elapsed_s": 11.415491018000012,
+  "target_records_per_s": 87600.26164649372,
+  "disk_free_bytes": 19798421504
+}
