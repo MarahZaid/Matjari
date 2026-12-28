@@ -1,0 +1,31 @@
+{"run":"final2026","committedThroughOrder":2000,"targetFactRows":10000,"batchSeconds":3.1402589000000005}
+{"run":"final2026","committedThroughOrder":4000,"targetFactRows":20000,"batchSeconds":3.0400138000000005}
+{"run":"final2026","committedThroughOrder":5000,"targetFactRows":25000,"batchSeconds":1.4753483999999952}
+{
+  "run": "final2026",
+  "orders": {
+    "orders": "5000",
+    "cancelled": "233",
+    "bad_totals": "0"
+  },
+  "items": {
+    "items": "6981",
+    "bad_items": "0"
+  },
+  "payments": {
+    "payments": "5000",
+    "distinct_orders": "5000",
+    "bad_payments": "0"
+  },
+  "events": {
+    "events": "20000",
+    "purchases": "5000",
+    "cancelled": "233",
+    "bad_scope": "0"
+  },
+  "lines": {
+    "bad_subtotals": "0"
+  },
+  "targetFacts": 25000,
+  "recordedDatabaseSeconds": 7.578988899999997
+}

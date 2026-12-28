@@ -1,0 +1,9 @@
+test_config_bounds (__main__.GeneratorTests.test_config_bounds) ... ok
+test_dimensions_integrity (__main__.GeneratorTests.test_dimensions_integrity) ... ok
+test_order_semantics_and_skew (__main__.GeneratorTests.test_order_semantics_and_skew) ... ok
+test_resumable_deterministic_batches (__main__.GeneratorTests.test_resumable_deterministic_batches) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.844s
+
+OK

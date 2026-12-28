@@ -1,0 +1,27 @@
+{
+  "interval_s": 3,
+  "backups": [
+    {
+      "number": 1,
+      "started_at": "2026-12-27T21:39:51.516870+00:00",
+      "completed_at": "2026-12-27T21:39:54.444180+00:00",
+      "elapsed_s": 2.8998458240002947,
+      "bytes": 17915669,
+      "sha256": "3e38ed2d41042d241b71dce67685fe4b468952b6e8cdf61953865497b6a658f7",
+      "file": "snapshot-1.sql",
+      "binlog": "binlog.000003",
+      "position": 158
+    },
+    {
+      "number": 2,
+      "started_at": "2026-12-27T21:39:54.596350+00:00",
+      "completed_at": "2026-12-27T21:39:55.922420+00:00",
+      "elapsed_s": 1.3020198789999995,
+      "bytes": 17915669,
+      "sha256": "fd22521895f9bb9ba824c58146661c564132f347666438c0901986411dad56f8",
+      "file": "snapshot-2.sql",
+      "binlog": "binlog.000004",
+      "position": 158
+    }
+  ]
+}

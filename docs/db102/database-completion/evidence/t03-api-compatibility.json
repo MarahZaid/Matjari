@@ -1,0 +1,36 @@
+{
+  "scope": "Read-only API smoke on generated local data; search engine disabled, not full scale checkout/performance proof",
+  "expectedOrders": 7093,
+  "observations": [
+    {
+      "path": "/api/stores/db102-store-1/products?limit=5",
+      "status": 200,
+      "wallMs": 29.22083799999973
+    },
+    {
+      "path": "/api/tenants/1/stores/1/analytics/sales?from=2026-01-01&to=2026-12-27",
+      "status": 200,
+      "wallMs": 1549.2286290000002
+    },
+    {
+      "path": "/api/tenants/2/stores/2/analytics/sales?from=2026-01-01&to=2026-12-27",
+      "status": 403,
+      "wallMs": 13.22571599999992
+    },
+    {
+      "path": "/api/customer/orders?limit=10",
+      "status": 200,
+      "wallMs": 19.71349199999986
+    },
+    {
+      "path": "/api/admin/monitoring/summary",
+      "status": 403,
+      "wallMs": 5.758079999999609
+    },
+    {
+      "path": "/api/admin/analytics/events?from=2026-06-01&to=2026-06-30",
+      "status": 200,
+      "wallMs": 371.7176529999997
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "run": "final2026",
+  "orders": {
+    "orders": "200000",
+    "cancelled": "8089",
+    "bad_totals": "0"
+  },
+  "items": {
+    "items": "279772",
+    "bad_items": "0"
+  },
+  "payments": {
+    "payments": "200000",
+    "distinct_orders": "200000",
+    "bad_payments": "0"
+  },
+  "events": {
+    "events": "800000",
+    "purchases": "200000",
+    "cancelled": "8089",
+    "bad_scope": "0"
+  },
+  "lines": {
+    "bad_subtotals": "0"
+  },
+  "targetFacts": 1000000,
+  "recordedDatabaseSeconds": 292.61437665600016
+}
