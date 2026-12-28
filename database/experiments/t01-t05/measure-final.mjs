@@ -3,30 +3,40 @@
 //   FINAL_DB_HOST=... FINAL_DB_PORT=... FINAL_DB_USER=... FINAL_DB_PASSWORD=... FINAL_DB_NAME=... \
 //   node database/experiments/t01-t05/measure-final.mjs --approved --label=final-before [--clients=8]
 //
-// FINAL_DB_SOCKET may replace the host for a local copy. Use a SELECT-only account.
+// FINAL_DB_SOCKET may replace the host for a local copy. Over TCP, FINAL_DB_SERVER_PUBLIC_KEY_PATH names the server's
+// trusted public key. The account needs SELECT; more rights do no harm, because every session is checked to be read only.
 // - Refuses to run without --approved, and reads only the FINAL_DB_* variables, never apps/api/.env.
 // - Every session is SET SESSION TRANSACTION READ ONLY before use, and public event logging is off, so
-//   MySQL itself rejects any write. No DDL, no locking reads.
+//   MySQL itself rejects any write. This is tested on every connection before use and checked again at the end.
 // - One request at a time. --clients=8 repeats each page with eight clients for 5 seconds, which loads the server: ask first.
 // - EXPLAIN ANALYZE really executes each query. Agree a quiet moment with the database owner first.
 // Connection details are never written to the evidence file.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { dbTarget } from '../../../apps/api/src/db-target.js';
 import { mysql, root, round, rowsRead, saveJson, saveText, stats, watchCpu } from './lab.mjs';
 
 const args = process.argv.slice(2), label = args.map(a => /^--label=([a-z0-9-]+)$/.exec(a)?.[1]).find(Boolean) ?? 'final', runs = Number(args.map(a => /^--runs=(\d+)$/.exec(a)?.[1]).find(Boolean) ?? 15), clients = Number(args.map(a => /^--clients=(\d+)$/.exec(a)?.[1]).find(Boolean) ?? 1);
 assert(clients >= 1 && clients <= 16, 'Between 1 and 16 clients');
 assert(args.includes('--approved'), 'The database owner must approve this run. Add --approved afterwards.');
 const env = process.env, need = name => { assert(env[name], `Set ${name}`); return env[name]; };
-const target = env.FINAL_DB_SOCKET ? { socketPath: env.FINAL_DB_SOCKET } : { host: need('FINAL_DB_HOST'), port: Number(env.FINAL_DB_PORT ?? 3306) };
-const config = { ...target, user: need('FINAL_DB_USER'), password: env.FINAL_DB_PASSWORD ?? '', database: need('FINAL_DB_NAME'), supportBigNumbers: true, bigNumberStrings: true };
-async function readOnly() { const c = await mysql.createConnection(config); await c.query('SET SESSION TRANSACTION READ ONLY'); return c; }
+const config = { ...dbTarget(env, 'FINAL_DB'), user: need('FINAL_DB_USER'), password: env.FINAL_DB_PASSWORD ?? '', database: need('FINAL_DB_NAME'), supportBigNumbers: true, bigNumberStrings: true };
+const isReadOnly = async c => Number((await c.query('SELECT @@session.transaction_read_only AS ro'))[0][0].ro) === 1;
+async function readOnly() {
+  const c = await mysql.createConnection(config);
+  try {
+    await c.query('SET SESSION TRANSACTION READ ONLY'); assert(await isReadOnly(c), 'The session is not read-only');
+    // Matches no row. MySQL must refuse it because of the session, or because the account may not delete at all.
+    const refused = await c.query('DELETE FROM events WHERE id = 0').then(() => 'nothing', e => e.code);
+    assert(['ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION', 'ER_TABLEACCESS_DENIED_ERROR'].includes(refused), `A write was not refused as expected (${refused})`);
+    return c;
+  } catch (error) { c.destroy(); throw error; }
+}
 
 // These connections serve the application, so nothing can reach a session that is not read-only.
 const conn = await readOnly(), observer = await readOnly(), workers = [conn]; let server;
 try {
-  await assert.rejects(conn.query('CREATE TEMPORARY TABLE lab_probe (id INT) SELECT 1 AS id').then(() => conn.query('DELETE FROM events WHERE id=0')), 'The session is not read-only');
   const one = async (sql, p = []) => (await conn.query(sql, p))[0][0];
   const [counts] = await conn.query("SELECT table_name AS t, table_rows AS estimatedRows, data_length AS dataBytes, index_length AS indexBytes FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' ORDER BY table_rows DESC");
   const big = await one("SELECT o.tenant_id AS t, o.store_id AS s, s.slug, COUNT(*) AS orders FROM orders o JOIN stores s ON s.id=o.store_id AND s.status='active' JOIN tenants t ON t.id=o.tenant_id AND t.status='active' GROUP BY o.tenant_id,o.store_id,s.slug ORDER BY orders DESC LIMIT 1");
@@ -65,6 +75,7 @@ try {
   }
   const slowest = [...statements.values()].sort((a, b) => b.ms - a.ms).slice(0, 10), plans = [];
   for (const s of slowest) { s.rowsRead = await rowsRead(observer, s.sql, s.p); const tree = await observer.query(`EXPLAIN ANALYZE ${s.sql}`, s.p).then(([r]) => Object.values(r[0])[0], e => `(${e.code})`); plans.push(`${s.page}  client ${round(s.ms, 1)} ms  rows read ${s.rowsRead}\n${s.sql.trim()}\n\n${tree}`); }
+  for (const c of [...workers, observer]) assert(await isReadOnly(c), 'A session did not stay read-only');
   saveText(`final-plans-${label}.txt`, plans.join(`\n\n${'='.repeat(100)}\n`));
-  saveJson(`final-${label}.json`, { label, version: (await one('SELECT VERSION() AS v')).v, tables: counts, largestStoreOrders: Number(big.orders), latestOrderDay: last.d, clients, proposedIndexes: indexes, derived, pages: result, slowestStatements: slowest.map(({ page, sql, ms, rowsRead: rows }) => ({ page, ms: round(ms, 1), rowsRead: rows, sql })) });
+  saveJson(`final-${label}.json`, { label, version: (await one('SELECT VERSION() AS v')).v, tables: counts, largestStoreOrders: Number(big.orders), latestOrderDay: last.d, clients, readOnlySessions: workers.length + 1, proposedIndexes: indexes, derived, pages: result, slowestStatements: slowest.map(({ page, sql, ms, rowsRead: rows }) => ({ page, ms: round(ms, 1), rowsRead: rows, sql })) });
 } finally { server?.closeAllConnections(); server?.close(); for (const c of workers) await c.end(); await observer.end(); }

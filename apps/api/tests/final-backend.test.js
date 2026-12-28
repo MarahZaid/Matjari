@@ -234,3 +234,59 @@ test('C-04 deadlocks come from the InnoDB metric when the server has no status v
   metric=null;assert.equal((await sample()).deadlocks,null);
   granted=false;assert.equal((await sample()).deadlocks,null);
 });
+
+function clockLab() {
+  const state={now:1_800_000_000_000,questions:0,deadlocks:0,wait:0,granted:true};
+  const monitoringDb={async query({sql}){
+    if(sql.startsWith('SHOW GLOBAL STATUS')) return [[['Questions',state.questions],['Innodb_deadlocks',state.deadlocks],['Innodb_row_lock_current_waits',state.wait]]
+      .map(([Variable_name,Value])=>({Variable_name,Value:String(Value)}))];
+    if(sql.includes('data_lock_waits')&&!state.granted)throw Error('not granted');
+    return [[{value:sql.includes('data_lock_waits')?state.wait:0}]];
+  }};
+  const monitor=createMonitoring({monitoringDb,clock:()=>state.now});
+  const tick=async(ms=5000)=>{state.now+=ms;state.questions+=50;return monitor.sample();};
+  const alert=rule=>monitor.alerts({page:1,pageSize:50}).alerts.find(a=>a.rule===rule);
+  return {state,monitor,tick,alert};
+}
+
+test('C-04 monitoring keeps sampling after the wall clock is set back',async()=>{
+  for(const jump of [-6000,-60_000,-3_600_000]) {
+    const {state,monitor,tick}=clockLab();
+    await tick();await tick();
+    state.now+=jump;
+    const first=await tick();
+    assert.equal(first.history.length,3,`sampled at once after ${jump} ms`);
+    assert.equal(first.sampledAt,new Date(state.now).toISOString());
+    assert.equal(first.database.queriesPerSecond,10,'one normal interval is assumed');
+    assert.equal((await tick()).database.queriesPerSecond,10);
+    assert.equal(monitor.summary().history.length,4);
+  }
+  const {tick}=clockLab();await tick();
+  assert.equal((await tick(0)).history.length,1,'no time passed, no new sample');
+});
+
+test('C-05 alerts survive a clock that is set back: duration, deadlocks, lock-wait fallback and resolution',async()=>{
+  const {state,tick,alert}=clockLab();
+  state.granted=false; // lock waits then come from Innodb_row_lock_current_waits
+  await tick();state.wait=1;await tick();
+  assert.equal(alert('lock_waits'),undefined);
+  state.now-=3_600_000;state.deadlocks=1;
+  const jumped=await tick();
+  assert.equal(jumped.database.lockWaits,1);assert.equal(jumped.database.deadlocks,1);
+  assert.equal(alert('deadlocks').state,'firing','a deadlock during the jump is not lost');
+  assert.equal(alert('lock_waits'),undefined,'5 seconds are not yet 10');
+  await tick();
+  assert.equal(alert('lock_waits').state,'firing');assert.equal(alert('deadlocks').state,'resolved');
+  state.wait=0;state.now-=60_000;await tick();
+  assert.equal(alert('lock_waits').state,'resolved');
+});
+
+test('C-04 checkouts per minute stay correct when the clock is set back',async()=>{
+  const {state,monitor,tick}=clockLab();
+  const checkout=()=>{let finish;const res={statusCode:201,once:(_,f)=>{finish=f;}};monitor.middleware({method:'POST',path:'/api/checkout'},res,()=>{});finish();};
+  await tick();checkout();await tick();
+  state.now-=3_600_000;checkout();
+  assert.equal((await tick()).api.checkoutsPerMinute,2);
+  for(let i=0;i<13;i++)await tick();
+  assert.equal(monitor.summary().api.checkoutsPerMinute,0,'old checkouts still expire');
+});

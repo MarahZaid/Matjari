@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, collections, fcntl, hashlib, json, os, re, shutil, stat, subprocess, sys, time, uuid
 from pathlib import Path
+from migrations import baseline
 from generate import COLS, DIMENSIONS, FACTS, config, dimensions, facts, write_batch
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -99,8 +100,7 @@ class Lab:
         self.check(marker=False)
         self.sql(f"CREATE DATABASE {CONTROL}; CREATE TABLE {CONTROL}.identity(token CHAR(36) PRIMARY KEY); INSERT INTO {CONTROL}.identity VALUES ('{self.identity}');")
         if restore: return
-        migrations=sorted((ROOT/"database/migrations").glob("0[01][0-9]_*.sql"))
-        require([p.name[:3] for p in migrations]==[f"{i:03d}" for i in range(1,12)],"Review migrations before continuing (expected 001–011)")
+        migrations=baseline(ROOT/"database/migrations")
         output=[]
         for p in migrations:
             sql=p.read_text()
