@@ -4,6 +4,10 @@ import { once } from 'node:events';
 import mysql from 'mysql2/promise';
 
 import { createApp } from '../src/app.js';
+import { assertDisposableDb, disposableTarget } from './disposable-db.mjs';
+
+// Needs a disposable database with the schema: TEST_DB_SOCKET or TEST_DB_PORT on this machine, TEST_DB_NAME,
+// TEST_DB_USER and TEST_DB_PASSWORD. It never runs against the shared server.
 
 const runId = randomUUID();
 const name = `OT Customer Test ${runId}`;
@@ -16,11 +20,9 @@ const emails = [
 const password = randomBytes(24).toString('hex');
 
 const db = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: 3306,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: 'matjari_shared',
+    ...disposableTarget(process.env, process.env.TEST_DB_NAME || 'matjari_customers_test'),
+    user: process.env.TEST_DB_USER,
+    password: process.env.TEST_DB_PASSWORD,
     connectionLimit: 5,
     supportBigNumbers: true,
     bigNumberStrings: true
@@ -97,9 +99,7 @@ try {
       VERSION() AS version
   `);
 
-    assert.equal(target.dbName, 'matjari_shared');
-    assert.equal(target.hostname, 'alaadere');
-    assert.equal(Number(target.port), 3306);
+    await assertDisposableDb(db);
 
     console.log('Verified database:', target);
     console.log('Run ID:', runId);

@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import { assertDisposableDb } from './disposable-db.mjs';
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 
@@ -218,6 +219,7 @@ try {
       VERSION() AS version
   `);
 
+    await assertDisposableDb(db);
     assert.equal(
         server.databaseName,
         'matjari_orders_test'

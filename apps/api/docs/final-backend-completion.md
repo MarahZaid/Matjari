@@ -24,6 +24,7 @@ Use existing API client, JSON errors, and exact endpoints below.
 | C-10 | GET /admin/audit-logs | New order rows entityType=order, action=order_status_changed, details={from,to}; redaction permits only actual order statuses. |
 | C-11 | GET /admin/analytics/events, /trends | Existing response; new real event types, see below. |
 | C-12 | GET /products/:productId/media/:mediaId | Successful visible WebP returns Cache-Control: public, max-age=300. JSON and errors no-store. |
+| C-13 | GET /customer/orders, /customer/checkouts/:reference, /tenants/:tenantId/stores/:storeId/orders | Every order also has itemCount and itemPreview, its first 3 items as {productId,name,primaryImage}, read in one query per page. In the details of an order every item also has primaryImage: {id,url} or null. Names and prices stay the recorded ones; the image is the product's present first one. For a product that is no longer public the url is GET /customer/orders/:orderId/products/:productId/media/:mediaId for its buyer (bearer, private, no-store) and the store's own media address for its merchant. |
 
 Sales response (shape, not fixture data):
 

@@ -36,6 +36,13 @@ const p={...s,sid:s.id,id:String(r.j.product.id)};pr.push(p);if(i%4!==3)J.push(r
 const ct=await tok('customer');
 const a=(await rq('POST','/customer/addresses',{t:ct,b:{label:'Home',recipientName:'Lina Qasem',line1:'14 Rafidia Street',city:'Nablus',country:'Palestine',postalCode:'00970'}})).j.address.id;
 await rq('POST','/customer/addresses',{t:ct,b:{label:'Office',recipientName:'Lina Qasem',line1:'2 University Road',city:'Hebron',country:'Palestine'}});
+// The oldest order holds one product of each kind of photo. The first is withdrawn afterwards.
+{const s=st.find(x=>x.t!==T[5]&&x.i===0),base=`/tenants/${s.t}/stores/${s.id}`,ids=[];
+for(const [i,name] of ['Withdrawn with a photo','Headphones / Model 60','Umbrella / Model 02','Plain without a photo'].entries())ids.push((await rq('POST',base+'/products',{t:mt,b:{name,sku:`ORDER-PHOTO-${i}`,price:'10.00',active:true,initialQuantity:9,currency:s.cur}})).j.product.id);
+await rq('POST',`${base}/products/${ids[0]}/media`,{t:mt,raw:imgs[s.c+'1'],h:{'content-type':'image/jpeg'}});
+for(const [i,id] of ids.entries())await rq('POST','/cart/items',{t:ct,b:{productId:id,quantity:i+1}});
+await rq('POST','/checkout',{t:ct,b:{addressId:a,paymentMethod:'cash_on_delivery'},h:{'idempotency-key':randomUUID()}});
+await rq('PATCH',`${base}/products/${ids[0]}`,{t:mt,b:{active:false}})}
 const live=pr.filter((p,i)=>p.i===0||i%3===0);
 const orders=[];
 for(let o=0;o<16;o++){for(const x of[live[(o*7)%live.length],live[(o*7+3)%live.length]])await rq('POST','/cart/items',{t:ct,b:{productId:x.id,quantity:1+o%2}});

@@ -638,6 +638,50 @@ async function faults() {
   pass('faults: failed request with retry, missing images, expired session, service outages, an older API, loading then error, outdated page files, rare sales and monitoring answers');
 }
 
+// The fixture's oldest order: a withdrawn product with a photo, two generated products and a plain one.
+async function orderImages() {
+  const list = (await call('/customer/orders?limit=100', tokens.customer)).orders;
+  const placed = list.find(order => order.itemPreview.some(item => item.name === 'Withdrawn with a photo'));
+  assert.equal(placed.itemCount, 4);
+  assert.deepEqual(placed.itemPreview.map(item => item.name), ['Withdrawn with a photo', 'Headphones / Model 60', 'Umbrella / Model 02']);
+  assert.ok(list.every(order => order.itemCount > 0 && order.itemPreview.length === Math.min(3, order.itemCount)));
+  const { order } = await call(`/customer/orders/${placed.id}`, tokens.customer);
+  assert.deepEqual(order.items.map(item => [item.quantity, item.unitPrice, item.lineTotal]), [[1, '10.00', '10.00'], [2, '10.00', '20.00'], [3, '10.00', '30.00'], [4, '10.00', '40.00']]);
+  assert.equal(order.total, '100.00');
+  const [mine, ...others] = order.items.map(item => item.primaryImage);
+  assert.deepEqual(others, [null, null, null]);
+  const own = mine.url.replace(/^\/api/, ''), raw = (path, token) => fetch(`${api}/api${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  assert.match(own, new RegExp(`^/customer/orders/${order.id}/products/${order.items[0].productId}/media/`));
+  const image = await raw(own, tokens.customer);
+  assert.equal(image.status, 200); assert.equal(image.headers.get('content-type'), 'image/webp'); assert.match(image.headers.get('cache-control'), /private/);
+  assert.equal((await raw(own)).status, 401);
+  assert.equal((await raw(own, tokens.merchant)).status, 404, 'only the buyer');
+  assert.equal((await raw(own.replace(/orders\/\d+/, `orders/${list.find(entry => entry.id !== order.id).id}`), tokens.customer)).status, 404, 'only through an order with this product');
+  assert.equal((await raw(own.replace(/products\/\d+/, `products/${order.items[1].productId}`), tokens.customer)).status, 404);
+  const scope = `/tenants/${order.tenantId}/stores/${order.storeId}`, theirs = (await call(`${scope}/orders/${order.id}`, tokens.merchant)).order;
+  assert.match(theirs.items[0].primaryImage.url, new RegExp(`^/api${scope}/products/`));
+  assert.equal((await send('GET', `${scope}/orders/${order.id}`, tokens.customer)).status, 403);
+
+  for (const [role, details, row] of [['customer', `/account/orders/${order.id}`, '.order-line'], ['merchant', `/seller/orders/${order.id}?storeId=${order.storeId}`, '.seller-table-wrap tbody tr']]) {
+    const page = await open({ role });
+    if (role === 'merchant') await page.addInitScript(value => sessionStorage.setItem('matjari-workspace', value), JSON.stringify({ tenantId: order.tenantId, stores: { [order.tenantId]: order.storeId } }));
+    await page.visit(details); await page.locator(row).nth(3).waitFor();
+    const thumb = n => page.locator(row).nth(n);
+    await thumb(0).locator('img[src^="blob:"]').waitFor();
+    for (const [n, type] of [[1, 'headphones'], [2, 'umbrella']]) assert.match(await thumb(n).locator('img').getAttribute('src'), new RegExp(`/product-images/${type}-`));
+    assert.equal(await thumb(3).locator('img').count(), 0); await thumb(3).locator('.product-tile').waitFor();
+    const files = await page.locator(row).locator('img.default-photo').evaluateAll(all => all.map(img => img.getAttribute('src')));
+    await page.visit(role === 'customer' ? '/account/orders' : '/seller/orders');
+    const entry = page.locator(role === 'customer' ? `.order-row[href$="/${order.id}"]` : `tr:has(a[href*="/orders/${order.id}?"])`);
+    for (let pages = 0; pages < 9 && !await entry.waitFor({ timeout: 1500 }).then(() => true, () => false); pages++) await page.button('Next').click();
+    await entry.scrollIntoViewIfNeeded(); await entry.locator('.order-thumbs img[src^="blob:"]').waitFor();
+    assert.deepEqual(await entry.locator('.order-thumbs img.default-photo').evaluateAll(all => all.map(img => img.getAttribute('src'))), files, 'same photos in the list and the details');
+    assert.ok(!page.calls.some(path => /\/orders\/\d+$/.test(path)), 'the list asks for no single order');
+    await finish(page);
+  }
+  pass('order photos: uploaded first, also after the product is withdrawn, then illustrative, then a tile; private to the buyer and the business');
+}
+
 const routes = {
   guest: ['/', '/products', '/products/:product', '/stores', '/stores/:store', '/login', '/register', '/sell'],
   customer: ['/', '/cart', '/checkout', '/account', '/account/orders'],
@@ -665,7 +709,7 @@ async function layout(width, theme) {
 }
 
 const matrix = [[320, 'light'], [390, 'dark'], [768, 'light'], [1024, 'dark'], [1280, 'light'], [1440, 'dark'], [1920, 'light'], [1920, 'dark']];
-const groups = { guest, register, customer, merchant, images, admin, faults, layout: () => Promise.all([0, 1].map(async lane => { for (const [width, theme] of matrix.filter((_, i) => i % 2 === lane)) await layout(width, theme); })) };
+const groups = { guest, register, customer, merchant, images, orderImages, admin, faults, layout: () => Promise.all([0, 1].map(async lane => { for (const [width, theme] of matrix.filter((_, i) => i % 2 === lane)) await layout(width, theme); })) };
 const chosen = process.env.LIVE_GROUPS ? process.env.LIVE_GROUPS.split(',') : Object.keys(groups);
 let failed = 0;
 try {

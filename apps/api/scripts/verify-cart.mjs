@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import mysql from 'mysql2/promise';
+import { assertDisposableDb } from './disposable-db.mjs';
 
 import { createApp } from '../src/app.js';
 import { createRedisServices } from '../src/redis.js';
@@ -181,6 +182,7 @@ try {
       @@hostname AS hostname,
       @@port AS port
   `);
+    await assertDisposableDb(db);
 
     assert.equal(target.dbName, 'matjari_orders_test');
     assert.equal(target.hostname, 'DESKTOP-LUEKL7G');
