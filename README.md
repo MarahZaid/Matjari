@@ -25,7 +25,7 @@ DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
 > [!NOTE]
-> **Project status, 28 December 2026.** The application and the T01, T02, T04 and T05 experiments are complete on local datasets of up to 16 million rows. The final dataset of about 50 million rows has not been measured. See [known limitations and pending integration](#known-limitations-and-pending-integration).
+> **Project status, 28 December 2026.** The application and the T01, T02, T04 and T05 experiments are complete on local datasets of up to 16 million rows. The final dataset of 50 million orders and events is loaded on the shared server and passed the loader's integrity checks, but response times on it have not been measured. See [known limitations and pending integration](#known-limitations-and-pending-integration).
 
 ## Table of Contents
 
@@ -413,8 +413,8 @@ Other rules in the schema:
 | Layer | Migrations | Status |
 |---|---|---|
 | **Current** | 001–011 | 23 tables. Used by the application. On the shared server, 004 (two optional indexes) was missing when last read on 28 December 2026 |
-| **Reserved** | 012–015 | Numbers kept free for team coordination. This branch has no files for them |
-| **Proposed** | 016–019 | 28 tables with these. Tested locally, **not applied** to the shared database. They wait for the validated final dataset, the baseline measurements and a compatibility review |
+| **Unused** | 012–015 | Numbers kept free for team coordination. No files were delivered for them |
+| **Proposed** | 016–019 | 28 tables with these. Tested locally, **not applied** to the shared database. They wait for the baseline measurements on the final dataset and the owner's approval |
 
 | Proposal | Content |
 |---|---|
@@ -427,7 +427,7 @@ Other rules in the schema:
 
 MySQL does not support foreign keys on partitioned InnoDB tables. The proposed design therefore **keeps the original `events` table with its foreign keys** and adds a separate, partitioned copy of the data for analytics. Its author reports a local experiment on 800,000 events, with partition pruning and before/after comparisons.
 
-The proposal is a file on the author's branch, `database/completion/events-partition-proposal.sql`. It has not been merged, reviewed or deployed, and the ERD and DDL do not include it.
+The proposal is [events-partition-proposal.sql](database/completion/events-partition-proposal.sql). It is merged and reviewed, but not deployed, and the ERD and DDL do not include it. In the experiment, pruning worked but date ranges were not faster, so the [recommendation](docs/db102/database-completion/README.md#recommendation-keep-the-projection-experimental) is to keep it experimental.
 
 ## Database Course Objectives
 
@@ -437,13 +437,13 @@ The proposal is a file on the author's branch, `database/completion/events-parti
 |---|---|---|---|---|
 | **T01** Query Processing | Ten most expensive queries of a mixed workload, with a root cause for each | Ranked from `performance_schema`, run twice; `EXPLAIN ANALYZE` for all nine `SELECT` statements | [T01](docs/db102/final/T01.md) | Complete (local); repeat at 50M |
 | **T02** Indexing and Optimization | New indexes, daily event totals, word index, query changes | Before and after on the same data at 5.55 and 16 million rows; storage and write cost; result equivalence tests | [T02](docs/db102/final/T02.md) | Complete (local); 016–019 are proposals; repeat at 50M |
-| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL checked against the migrations on two MySQL versions; 14 forbidden statements rejected; integrity checks after each local load | [Schema](database/schema/README.md), [bulk loading](docs/db102/feature4/bulk-loading.md), [local dataset](docs/db102/final/evidence/large/dataset.json) | Partial: 16M rows loaded and checked locally. The final dataset is being loaded; completion and validation are pending |
+| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL checked against the migrations on two MySQL versions; 14 forbidden statements rejected; integrity checks after each local load | [Schema](database/schema/README.md), [bulk loading](docs/db102/feature4/bulk-loading.md), [local dataset](docs/db102/final/evidence/large/dataset.json) | Loaded: 10M orders and 40M events on the shared server, [checks passed](docs/db102/database-completion/evidence/shared-full-verification.json). Response times not measured |
 | **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
 | **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local); 017 is a proposal |
-| **T06** Partitioning | Weekly range partitions on an isolated copy of product data | `EXPLAIN` shows one, two or all four partitions, depending on the query | [P17, T06](docs/db102/p17/README.md#t06--show-the-partitions-column) | Partial: lab demonstration here. A further experiment on `events` is reported complete by its author and [awaits review](#proposed-event-partitioning) |
-| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: lab demonstration here. Further local work is reported complete and awaits review |
+| **T06** Partitioning | Weekly range partitions on an isolated copy of product data | `EXPLAIN` shows one, two or all four partitions, depending on the query | [P17, T06](docs/db102/p17/README.md#t06--show-the-partitions-column) | Complete (local): product data and [800,000 events](docs/db102/database-completion/evidence/t06-partition.json). [Not used by the application](#proposed-event-partitioning) |
+| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: [full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) complete locally. Backup after the final load, schedule and full-size restore are open |
 | **T08** Replication and High Availability *(optional bonus)* | Assigned to a team member | – | None in this repository | Awaiting confirmation |
-| **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented and live on the shared server. Further local evidence awaits review |
+| **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented and live on the shared server. [Alert drill](docs/db102/database-completion/evidence/t09-monitor.json) complete locally |
 
 The detailed gap analysis for T01, T02, T04 and T05 is in the [checklist](docs/db102/final/CHECKLIST.md). Earlier experiments are indexed in the [DB-102 evidence guide](docs/db102/README.md).
 
@@ -529,6 +529,8 @@ The read-only procedure for the final database is in [FINAL-DATASET.md](docs/db1
 | API unit tests | `npm test --prefix apps/api` | Installed dependencies |
 | Frontend unit tests | `npm test --prefix apps/web` | Installed dependencies |
 | Lint | `npm run lint --prefix apps/web` | Installed dependencies |
+| Laboratory tests | `for t in migrations generate; do PYTHONDONTWRITEBYTECODE=1 python3 database/completion/test_$t.py; done` | Python 3 |
+| Bulk loader tests | `node --test apps/api/scripts/shared-seed.test.mjs` | API dependencies, Python 3 |
 | Generator and proposal tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s database/tests` | Python 3 |
 | Experiment harness tests | `node --test database/tests/feature4-*.test.mjs` | API dependencies |
 | API integration | `bash apps/api/scripts/verify-final-backend.sh` | MySQL and Redis programs, not as root |
@@ -536,7 +538,7 @@ The read-only procedure for the final database is in [FINAL-DATASET.md](docs/db1
 | Browser, connected site | `npm run test:stack --prefix apps/web` | MySQL and Redis programs, Chrome, Playwright |
 | Browser, demo mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
 
-The first five suites use no database. On 28 December 2026, with Node.js 22.23.5, they passed: 411 API tests, 88 frontend tests, 5 Python tests and 89 harness tests, with a clean lint and build.
+The first seven suites use no database. On 28 December 2026, with Node.js 22.23.5, they passed: 418 API tests, 88 frontend tests, 10 laboratory tests, 2 bulk loader tests, 5 Python tests and 89 harness tests, with a clean lint and build.
 
 The integration suites create their own private servers with invented data and never use a shared database.
 
@@ -597,7 +599,7 @@ Database metrics use a separate account that cannot read or change any Matjari t
 
 ### Backup and recovery
 
-Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. **No backup schedule for the final database is recorded in this repository yet.**
+Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. A second drill on the full schema with 5,000 orders and events took 36.0 s from the mistake to the checked restore. **For the final database, no backup schedule and no backup after the load are recorded in this repository yet.**
 
 ### Derived data
 
@@ -608,13 +610,13 @@ node apps/api/scripts/derived-data.mjs refresh --approved   # first fill, then d
 node apps/api/scripts/derived-data.mjs verify --approved    # must report no differences
 ```
 
-Use `rebuild` after a bulk load or manual changes, but never for events after old events were deleted. The variables and rights are listed in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md#fill-and-check-the-new-tables).
+Use `rebuild` after a bulk load or manual changes, but never for events after old events were deleted. The variables and rights are listed in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md#5-apply-018-and-decide-on-019).
 
 ### Deployment and migration order
 
 No migration runs automatically. For the final database the order is:
 
-1. Load and validate the data, then run `ANALYZE TABLE`. If the partitioned analytics copy is approved, agree on its place in this order first.
+1. Done: load and validate the data. Still needed: a backup, then `ANALYZE TABLE`.
 2. Take the "before" measurement.
 3. Release the current API code. **Never apply 016 before this step:** with the old code it made the home page seven times slower.
 4. Apply 016 and 017, then 018 and 019, and the [derived-data grants](apps/api/docs/derived-data-grants.sql).
@@ -662,10 +664,10 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 
 | Deliverable | Location | Status |
 |---|---|---|
-| Source code, scripts and tests | This repository | Available; final merge pending |
+| Source code, scripts and tests | This repository | Available; database work merged on 28 December 2026 |
 | ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | Available for migrations 001–011; final version after team integration |
 | DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | Available for migrations 001–011; final version after team integration |
-| Experiments and evidence | [T01, T02, T04, T05](docs/db102/final/README.md), [T06, T07, T09](docs/db102/p17/README.md) | Available for local datasets |
+| Experiments and evidence | [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available for local datasets; load evidence for the final dataset |
 | Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
 | Demonstration video (at most 15 minutes) | Not linked yet | Pending |
 | Contribution table | Not in the repository yet | Pending |
@@ -674,12 +676,11 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 
 | Open item | Depends on | Effect |
 |---|---|---|
-| Final dataset: 10 million orders and 40 million events | Shorouq | Loading and validation are pending. Full-scale response times are unknown |
-| Partitioned analytics copy of `events` (T06) | Shorouq; team review | Proposal not merged. If accepted, the ERD and DDL gain a table and must be generated again |
-| Backup and recovery work (T07) | Shorouq; team review | Local work is reported complete, but its evidence is not in this branch |
-| Further monitoring evidence (T09) | Team review | Reported complete, but not in this branch |
-| Migrations 012–015 | Team coordination | Contents not agreed; the numbers are reserved |
-| Migrations 016–019 | Final dataset, baseline measurements, compatibility review | The measured improvements are not active on the shared database |
+| Response times on the final dataset | Baseline measurement and owner's approval | Full-scale response times are unknown |
+| Partitioned analytics copy of `events` (T06) | Team; instructor | Recommended to stay experimental. If accepted, the ERD and DDL gain a table and must be generated again |
+| Backup and recovery of the final database (T07) | Alaa, Shorouq | No backup after the load is recorded, and restore time at full size is unknown |
+| Migrations 012–015 | Team | The merged work contains no such files; confirm that the numbers stay unused |
+| Migrations 016–019 | Baseline measurements, owner's approval | The measured improvements are not active on the shared database |
 | Replication and failover (T08) | Assigned team member | Optional bonus; status awaiting confirmation |
 
 **Measurements that need the final dataset:** the T01 ranking, all T02 comparisons, index sizes and build times, browser response times, and `EXPLAIN` on the partitioned copy of `events`, if it is accepted.

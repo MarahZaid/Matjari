@@ -30,4 +30,4 @@ Checked on 28 December 2026. "Complete" means implemented, executed and recorded
 
 Reused earlier evidence: [orders and transactions](../orders-transactions.md), [catalogue transactions](../transactions-concurrency-experiments.md), [authorization review](../authorization-review.md), [deadlock runbook](../deadlock-runbook.md), [P17](../p17) and [P18](../p18).
 
-T03, T06, T07 and T09 belong to Shorouq and were not touched.
+T03, T06, T07 and T09 belong to Shorouq; see [database completion](../database-completion/README.md).

@@ -4,22 +4,22 @@ How to run the full Matjari website on `matjari_shared`. The website, API and Re
 
 ## State of the shared server
 
-Read on 2026-12-28 with Marah's account. Nothing was changed.
+Read on 2026-12-28 with Marah's account, before the final load. The data row was updated from the [counts taken after the load](db102/database-completion/evidence/shared-final-counts.txt).
 
 | Item | Found |
 | --- | --- |
 | Server | `alaadere`, MySQL 8.0.46, up to 300 connections, clock on EET |
 | Migrations | 001, 002, 003 and 005 to 011 are applied and match the repository files. 004 (two indexes) is missing |
 | Marah's rights on `matjari_shared` | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES |
-| Missing rights | PROCESS, and SELECT on `performance_schema.data_lock_waits`. Both are for monitoring only |
-| Data | About 100,000 users, 1,000 stores and 200 businesses. Almost no products and no orders |
+| Missing rights of Marah's account | PROCESS, and SELECT on `performance_schema.data_lock_waits`. The separate monitoring account has them, see [For Alaa](#for-alaa) |
+| Data | 150,003 users, 1,000 stores, 200 businesses, 12,002 products, 10,000,001 orders and 40,000,005 events |
 | Administrators | One active `platform_admin` account |
 | Redis on Alaa's computer | Not reachable, and not needed |
 
 ## Before the first start with writes
 
-1. **Agree on a time with Shorouq.** The site adds rows to `users`, `orders`, `events` and other tables, which can change the results of a running experiment, load or backup.
-2. **Have a recent backup** of `matjari_shared`. Marah's account cannot see whether one exists.
+1. **Agree on a time with Shorouq.** The site adds rows to `users`, `orders`, `events` and other tables, which can change the results of a running experiment, measurement or backup. **Keep the site in `read` mode, or stopped, during the [final measurements](db102/final/FINAL-DATASET.md).**
+2. **Have a recent backup** of `matjari_shared`. The backup after the final load was still pending when the [storage record](db102/database-completion/evidence/shared-storage.txt) was written.
 3. **Know the administrator's password**, or agree with the team which account becomes administrator.
 
 ## Start (Marah)
@@ -70,7 +70,7 @@ Use `serve`, not `funnel`: funnel would publish the site on the internet.
 
 ## For Alaa
 
-One file, about a minute, no restart:
+**Already done, according to the [project README](../README.md#monitoring-and-alerts):** the account `matjari_monitor` exists and the live dashboard uses it. The steps are kept for a new server. One file, about a minute, no restart:
 
 ```bash
 sudo mysql < apps/api/docs/monitoring-grants.sql
@@ -82,13 +82,13 @@ It creates a monitoring account and prints its password once. Alaa sends that pa
 ( umask 077; read -rsp 'Monitoring password: ' p && printf %s "$p" > ~/.config/matjari-shared/monitor-password )
 ```
 
-Until then, Monitoring shows throughput, connections and lock waits with Marah's account. Deadlocks and the longest transaction stay empty.
+Without this account, Monitoring shows throughput, connections and lock waits with Marah's account. Deadlocks and the longest transaction stay empty.
 
 Later, and not needed for the demonstration: a separate API account with fewer rights than Marah's. The list is `apps/api/docs/runtime-grants.sql`, with the account named `matjari_api` and the search outbox line added.
 
 ## Migration 004 (optional)
 
-No page needs it. It adds an index to `audit_logs` and one to `stores`. Marah's account can apply it, but it changes what Shorouq's index experiments measure, so agree first.
+No page needs it. It adds an index to `audit_logs` and one to `stores`. Marah's account can apply it, but it changes what the final measurements compare, so apply it either before the baseline or after the last measurement.
 
 ```bash
 mysql -h <address> -u marah -p matjari_shared < database/migrations/004_proposed_db102_query_indexes.sql

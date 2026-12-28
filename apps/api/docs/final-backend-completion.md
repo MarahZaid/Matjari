@@ -101,7 +101,8 @@ production API, or apply grants to Alaa's shared server independently. Optional 
 produce null fields, not fabricated zero counts. Monitoring SQL probes have bounded timeouts.
 The dedicated account in this example must be provisioned separately; it was not created here.
 
-Every 5 seconds (single in-flight sample, no overlap):
+Every 5 seconds (single in-flight sample, no overlap). If the wall clock is set back, sampling goes on: one normal
+interval is assumed, and running alert durations and the checkout window move with the clock:
 - database.available: configured monitoring connection successfully read global status.
 - queriesPerSecond: delta of MySQL global Questions / elapsed seconds.
 - transactionsPerSecond: delta of Com_commit + Com_rollback / elapsed seconds (explicit transaction commands,

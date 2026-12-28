@@ -1,5 +1,7 @@
 # T07: backup and point-in-time recovery runbook (proposal + isolated drill)
 
+**Status, 28 December 2026.** The drill below was run on a private lab with 5,000 orders and events: both good commits recovered, none lost, 36.0 s from the mistake to the checked restore ([evidence](evidence/t07-recovery.json)). For the shared server, the backup taken before the full load passed a gzip check. The backup after the load is pending, no schedule is installed, and a restore of the full dataset has not been timed ([storage record](evidence/shared-storage.txt)).
+
 ## Previous verified results (reuse)
 See [P17](../p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay) and [raw recovery](../p17/results.json). The measured small three-product fixture restored snapshot 125/70/60; replayed two good commits through position 792 before a bad price update, recovered 135/75/60. Snapshot restore/check 4.9872 s, replay/check 0.8539 s, rebuild including instance replacement 204.237 s. Zero intended transactions were lost. These are previous fixture measurements, not recoverability of 50M records. Do not repeat this exact old experiment merely to collect redundant evidence.
 
@@ -33,4 +35,4 @@ Templates not installed. Ensure PATH contains MySQL tools; cron overlap is rejec
 6. Only with owner + team approval repair affected data or perform controlled cutover, keeping original source and backups for rollback. Update report with actual downtime/commits lost, version, size, replay range and evidence; do not claim targets achieved until measured.
 
 ## Live video
-Show actual timer job timestamps and backup checksums, wrong committed price in disposable schema, binlog file/positions, exact independent restore checksum and expected prices, elapsed recovery timing. Existing P17 real evidence remains an alternative for the instructor's live drill while the new full-schema run is pending.
+Show actual timer job timestamps and backup checksums, wrong committed price in disposable schema, binlog file/positions, exact independent restore checksum and expected prices, elapsed recovery timing. Existing P17 real evidence remains an alternative for the instructor's live drill next to the full-schema run.

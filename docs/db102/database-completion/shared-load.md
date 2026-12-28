@@ -1,5 +1,7 @@
 # Shared data loading — reviewed additive proposal (separate from private lab)
 
+**Status, 28 December 2026: carried out.** Pilot, 1M and full load are complete under run ID `final2026`, and the loader's checks passed at each stage ([pilot](evidence/shared-pilot-verification.json), [1M](evidence/shared-one-million-verification.json), [50M](evidence/shared-full-verification.json)). The text below is the plan as it was approved. **Do not run `load` again**, and keep the control table `db102_shared_seed_runs`: it is the record of the load and is not part of the application schema.
+
 Observed Alaa server: alaadere / matjari_shared / MySQL 8.0.46, 181 tenants with active stores, 846 active stores, USD/EUR/ILS. User has SELECT/INSERT/CREATE/UPDATE etc; no DROP or FILE assumption. Keep existing tenants, stores, users, memberships and all original rows. Select 200 existing active stores (one per represented tenant then fill), use actual store currency, existing IDs and auto-increment. Add 50k synthetic users/customers/addresses, 12k products and inventory, 200 store categories, and search outbox at revision 1. No actual people/passwords, mock users cannot log in. No shared changes were made in the assistant environment.
 
 ## Preconditions

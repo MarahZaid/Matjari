@@ -11,7 +11,7 @@
 - [How to measure the final dataset](FINAL-DATASET.md)
 - [Note for Shorouq and Alaa: migrations 016 to 019](COORDINATION.md)
 
-**Scale.** T01 was measured on 5.55 million rows and T02 on 5.55 and 16 million, not on the required 50 million. Full-scale performance is not claimed. One kind of search still misses 2 seconds slightly on the larger dataset. Migrations 016 to 019 are proposals and have not been applied to the shared database.
+**Scale.** T01 was measured on 5.55 million rows and T02 on 5.55 and 16 million, not on the required 50 million. The final dataset is now loaded, but nothing has been measured on it, so full-scale performance is not claimed. One kind of search still misses 2 seconds slightly on the larger dataset. Migrations 016 to 019 are proposals and have not been applied to the shared database.
 
 ## Reproduce
 

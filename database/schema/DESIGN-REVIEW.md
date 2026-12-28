@@ -12,7 +12,9 @@ Findings on migrations 001 to 011, and on 016 to 019 where stated. **Nothing was
 
 ## Missing rules
 
-The API follows all of these rules today. The risk is data that does not come through the API, above all the **bulk load of 50 million rows**.
+The API follows all of these rules today. The risk is data that does not come through the API, above all the bulk load of 50 million rows.
+
+**After the load:** the loader checked its own rows and found no violation of D1, D2 or D3 ([verification](../../docs/db102/database-completion/evidence/shared-full-verification.json)). That covers the generated rows only, not the few rows created through the site, and it does not replace a constraint.
 
 | # | Priority | Finding | Possible fix |
 |---|---|---|---|
@@ -25,6 +27,8 @@ The API follows all of these rules today. The risk is data that does not come th
 | D7 | Low | `product_search_outbox` has no foreign key to `products`. This is deliberate: a deleted product still needs its last message | None; keep it documented |
 
 ## Partitioning `events` (T06)
+
+**The merged proposal does not do this.** It keeps `events` unchanged and adds a separate [partitioned copy](../completion/events-partition-proposal.sql), so no foreign key is lost. The rest of this section explains why `events` itself should not be partitioned.
 
 MySQL does not allow foreign keys on partitioned InnoDB tables, and the partition column must be in every unique key. Monthly partitions therefore need the primary key `(id, event_time)` and **both foreign keys of `events` removed**.
 
@@ -42,7 +46,7 @@ WHERE e.store_id IS NOT NULL AND s.id IS NULL;   -- must be 0
 | # | Priority | Finding | Suggestion |
 |---|---|---|---|
 | I1 | Medium | **`ix_products_store_active` is redundant.** `ix_products_store_active_newest` (migration 010) starts with the same columns. It is the only redundant index MySQL's `sys` schema reports, with or without 016 to 019 | Drop it after measuring |
-| I2 | Medium | On `events`, no API query filters by tenant, store or customer. `ix_events_tenant_time` is unused by the API; `ix_events_store_time` and `ix_events_customer_time` are needed only by the foreign keys | Decide before the bulk load. If `events` is partitioned, all three serve no API query |
+| I2 | Medium | On `events`, no API query filters by tenant, store or customer. `ix_events_tenant_time` is unused by the API; `ix_events_store_time` and `ix_events_customer_time` are needed only by the foreign keys | They were in place during the bulk load. Measure their size at 40 million events before deciding |
 | I3 | Low | `ix_movements_scope_time` serves no API query | Drop it, or keep it for a planned report |
 | I4 | Low | Customer order history sorts by `id`, but its index is `(customer_id, placed_at)`, so MySQL sorts the customer's orders each time (seen in the plan) | No action while customers have few orders |
 | I5 | Low | Two indexes on `inventory_movements` were created by MySQL and are named after the foreign keys | None; harmless |
@@ -52,10 +56,11 @@ I2 and I3 consider the API only. Check reports and experiments before dropping a
 ## Unused columns
 
 - `products.image_url`: the API never reads or writes it; images are in `product_media`.
-- `events.customer_id`: the API never fills it, so events cannot be traced to a customer. That is good for privacy, but reports per customer are impossible.
+- `events.customer_id`: the API never fills it; only the generated events have a value. Reports per customer would therefore show generated data only.
 
 ## Inconsistent documents
 
+- The headers of the generated DDL files and `schema.config.json` say that no partitioning DDL exists. Correct both at the next build.
 - Files 002 to 011 are still named "proposed", although all except 004 are on the shared server. Do not rename them now, because scripts use the names.
 - The [migration ledger](../migration-ledger.md) covers only 005 to 010.
 - [README_TEAM.md](../README_TEAM.md) describes the first 17 tables and says that the schema was never executed.
