@@ -13,10 +13,12 @@ function useLean() {
     let frame = 0, x = 0, y = 0;
     const draw = () => { frame = 0; node.style.setProperty('--lean-x', x.toFixed(3)); node.style.setProperty('--lean-y', y.toFixed(3)); };
     const aim = (toX, toY) => { x = toX; y = toY; frame ||= requestAnimationFrame(draw); };
-    const move = event => aim(event.clientX / window.innerWidth * 2 - 1, event.clientY / window.innerHeight * 2 - 1), rest = () => aim(0, 0);
+    const move = event => event.buttons || aim(event.clientX / window.innerWidth * 2 - 1, event.clientY / window.innerHeight * 2 - 1), rest = () => aim(0, 0);
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; }; // a pressed photo stays under the pointer
     node.addEventListener('pointermove', move, { passive: true });
     node.addEventListener('pointerleave', rest);
-    return () => { cancelAnimationFrame(frame); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', rest); };
+    node.addEventListener('pointerdown', stop);
+    return () => { stop(); node.removeEventListener('pointerdown', stop); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', rest); };
   }, []);
   return stage;
 }

@@ -100,7 +100,9 @@
   .sparse .product-name { font-size: 20px; }
 }
 .product-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.product-image { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--sunken); }
+/* The link keeps its place; the frame inside it is what lifts, so the edge under the pointer stays a link. */
+.product-image { display: block; aspect-ratio: 4 / 3; border-radius: 14px; }
+.product-frame { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 14px; background: var(--sunken); }
 .product-image img { width: 100%; height: 100%; object-fit: cover; }
 
 .image-label { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: var(--surface); font-size: 14px; font-weight: 600; }
@@ -129,8 +131,8 @@
 
 /* Stores */
 .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
-.store-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
-.store-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--sunken); }
+.store-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.store-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 13px 13px 0 0; background: var(--sunken); }
 .store-cover { width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--sunken); color: var(--muted); }
 .store-cover img, .store-image > img { width: 100%; height: 100%; object-fit: cover; }
 .store-cover:has(img) { display: block; }
