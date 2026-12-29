@@ -5,6 +5,10 @@
 requires no MySQL instance. See the [PR draft](pr-draft.md). Historical live
 results below refer to the saved runs. S6B reviewed files and tests offline.
 
+**Merged into `main`:** the implementation through [PR #26](https://github.com/MarahZaid/Matjari/pull/26), the
+container lab, outage and fair benchmark with commit `9092b01`. It remains an isolated
+experiment. Nothing is deployed or used by the application.
+
 ## Current status
 
 | Item | Result |
@@ -112,10 +116,9 @@ Never change privileges, mounts, namespaces or services to pass that check.
 - S7B and S8 save each completed round. Only a final PASSED record is a valid result. The host checks are boundary observations. They cannot prove the
   absence of transient changes throughout a run.
 
-## Candidate file inventory
+## File inventory
 
-Files up to S7 are already committed. The S8 files and the documentation updates
-are new. Review them explicitly before staging.
+All files below are merged into `main`.
 
 | Root or subdirectory | Files |
 |---|---|
@@ -143,8 +146,5 @@ Fixture emails use a reserved invalid domain and login hashes are placeholders.
 - [x] Prepare [PR text](pr-draft.md) and reviewer instructions.
 - [x] Complete equivalence, outage and benchmark runs in the [container lab](isolated-lab.md).
 - [x] Repeat the benchmark with [equal checks](fair-benchmark.md). Direct-host runs stay blocked and are not needed.
-- [ ] Review branch divergence with the team before integration. No remote refresh in S6B.
-- [ ] Obtain explicit commit approval, review the exact candidate paths and staged diff,
-      then make a scoped local commit. Never stage generated journals or personal files.
-- [ ] Obtain separate approval before pushing or opening a PR. Confirm the target branch
-      and disclose the limitations to reviewers. Update the project README only if authorized.
+- [x] Merge into `main`: PR #26, then commit `9092b01`.
+- [x] Update the project README and the [evidence matrix](../final/EVIDENCE-MATRIX.md#sharding-experiment-t06).

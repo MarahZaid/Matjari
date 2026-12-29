@@ -32,4 +32,14 @@ Checked on 29 December 2026. "Complete" means implemented, executed and recorded
 
 Reused earlier evidence: [orders and transactions](../orders-transactions.md), [catalogue transactions](../transactions-concurrency-experiments.md), [authorization review](../authorization-review.md), [deadlock runbook](../deadlock-runbook.md), [P17](../p17) and [P18](../p18).
 
-T03, T06, T07 and T09: see [database completion](../database-completion/README.md). Tenant-based sharding for T06 is an isolated experiment in [PR #26](https://github.com/MarahZaid/Matjari/pull/26), which awaits review.
+T03, T06, T07 and T09: see [database completion](../database-completion/README.md).
+
+T06 has two separate isolated experiments, neither used by the application:
+
+| Requirement | Now | Status | Limits |
+|---|---|---|---|
+| **T06** Partitioning | [800,000 events](../database-completion/evidence/t06-partition.json) in monthly partitions: pruning shown, equal results | Complete (isolated) | No speedup for date ranges. Whether a lab copy is enough is a question for the instructor |
+| **T06** Tenant-based sharding | [Two database servers](../sharding/README.md) on one machine: 34 of 34 query cases equal | Complete (isolated) | Generated data; not run on the shared database |
+| T06 Real shard outage | [Six cycles](../sharding/isolated-lab.md#s7c-outage-and-recovery), all recovered and verified | Complete (isolated) | Manual restart. No failover or replica |
+| T06 Sharding performance | [Fair benchmark](../sharding/fair-benchmark.md): 56,544 calls on 8,785 and 1,481,176 logical rows | Complete (isolated) | Mixed: slower for small queries across shards, faster for some large reports |
+| T06 Offline tests | 219 of 219 pass: 177 Python, 42 Node.js | Complete | |

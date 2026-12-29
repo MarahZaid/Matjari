@@ -11,8 +11,9 @@ The [S8 fair benchmark](fair-benchmark.md) separates harness cost from sharding 
 56,544 calls on 8,785 and 1,481,176 logical rows, with mixed results, and includes a [short explanation for examiners](fair-benchmark.md#for-examiners-in-two-minutes).
 
 Start with the [evidence matrix and delivery audit](delivery.md) or the
-[PR draft](pr-draft.md). The reviewed base is
-`38b1591c983112adf0dd81a9d496e6c75812bd47`.
+[PR draft](pr-draft.md). The experiment is merged into `main` and not deployed. Its original base was
+`38b1591c983112adf0dd81a9d496e6c75812bd47`. It is separate from the
+[event partitioning experiment](../database-completion/README.md#t06-design-choice-and-proof).
 
 **Never execute original migration 001. It targets `matjari_shared`.**
 The lab uses only its standalone schema. Never point these tools at an

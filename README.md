@@ -25,7 +25,7 @@ DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
 > [!NOTE]
-> **Project status, 29 December 2026.** All work through pull request #27 is merged, except #26. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is implemented in a separate pull request that is not merged yet. Open: the restore test and schedule of the backup, the final ERD and DDL, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
+> **Project status, 29 December 2026.** All work through pull request #28 is merged, and so is the extended validation of the sharding experiment. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. Open: the restore test and schedule of the backup, the final ERD and DDL, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
 
 ## Table of Contents
 
@@ -432,11 +432,36 @@ State of `matjari_shared` as recorded after the release of 28 December 2026 ([sc
 
 The shared database has 25 application tables, plus `db102_shared_seed_runs`, the record of the bulk loader. Some of the applied files still have `proposed` in their names.
 
-### Tenant-based sharding, in review
+### Tenant-based sharding
 
-Tenant-based horizontal sharding is implemented in [PR #26](https://github.com/MarahZaid/Matjari/pull/26). It awaits review and is **not merged or deployed**: the code and evidence are only in that pull request, and the shared 50M data was not touched.
+Tenant-based horizontal sharding is a **completed isolated experiment**. It is not used by the application, and the shared 50M database was never contacted. It is separate from the [event partitioning](#proposed-event-partitioning) below: partitioning splits one table inside one server, while sharding places whole tenants on different servers.
 
-In an isolated lab, two separate database servers hold the tenants with even and odd IDs. The author reports 34 of 34 query results equal to a single database and 149 of 149 tests passed, including a simulated loss and recovery of one shard. In an independent offline review, 147 of 149 tests passed; the other two stopped with environment-dependent errors ([details](docs/db102/final/EVIDENCE-MATRIX.md#offline-review-of-pr-26)). This is a review observation without an archived log, pending a portable rerun. A real shard outage was not tested, and the benchmark did not finish with a valid result.
+Tenants with even IDs are on one database server and tenants with odd IDs on another. Both servers run in isolated containers on **one physical machine**.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Same answers as a single server | 34 of 34 query cases | [Equivalence](docs/db102/sharding/evidence/s7a-equivalence.json) |
+| Real outage of one shard | 6 of 6 cycles recovered (3 clean stops, 3 kills), every stored row verified. Even tenants kept working; odd tenants and global reports failed explicitly, without partial answers | [Outage](docs/db102/sharding/isolated-lab.md#s7c-outage-and-recovery) |
+| Fair benchmark | 56,544 measured calls with equal checks in both arms, all answers correct | [Benchmark](docs/db102/sharding/fair-benchmark.md) |
+| Offline tests | 219 of 219 | [Commands](docs/db102/sharding/README.md#offline-review) |
+
+**Performance depends on the workload.** Throughput of the two shards relative to one server with the same total CPU and memory; above 1 favors sharding:
+
+| Queries | Clients | Small data, 8,785 rows | Scaled data, 1,481,176 rows |
+|---|--:|--:|--:|
+| One tenant | 1 | 0.99 | 1.00 |
+| One tenant | 4 | 0.99 | **0.85** |
+| One tenant | 8 | 0.99 | 1.41 |
+| Across shards | 1 | **0.69** | 2.00 |
+| Across shards | 4 | **0.68** | 1.05 |
+| Across shards | 8 | **0.67** | 1.36 |
+
+- Small queries across shards lose, mainly because the second server must also be contacted and verified.
+- Large reports can gain, because each server scans half of the rows at the same time.
+- The gain with 8 clients is partly unexplained and may reflect contention inside the single server.
+- An [earlier benchmark](docs/db102/sharding/isolated-lab.md#s7b-benchmark-results) showed shards 5.7 to 9.7 times slower overall. Most of that came from unequal checks in the test harness, which the fair benchmark removed.
+
+Recovery is a manual restart. There is no replica, automatic failover or high availability: while a shard is down, its tenants are offline. More limits are in the [benchmark report](docs/db102/sharding/fair-benchmark.md#limitations).
 
 ### Proposed event partitioning
 
@@ -455,7 +480,7 @@ The proposal is [events-partition-proposal.sql](database/completion/events-parti
 | **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL of 001–011 checked against the migrations; 14 forbidden statements rejected; integrity checks after each load | [Schema](database/schema/README.md), [dataset](docs/db102/final/FINAL-DATASET.md#what-the-dataset-contains), [load check](docs/db102/database-completion/evidence/shared-full-verification.json), [bulk loading](docs/db102/feature4/bulk-loading.md) | Data complete on the shared server. ERD and DDL must be generated again |
 | **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
 | **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local). 017 is deployed; its effect was not measured on the shared server |
-| **T06** Partitioning and Sharding | Range partitions on isolated copies of products and events. Tenant-based sharding over two servers in [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | `EXPLAIN` shows only the needed partitions, with equal results. For sharding: 34/34 equal query results and 149/149 tests, author-reported; 147/149 in an independent offline review, with two environment-dependent errors | [Products](docs/db102/p17/README.md#t06--show-the-partitions-column), [800,000 events](docs/db102/database-completion/evidence/t06-partition.json); sharding only in the pull request | Isolated experiments. Partitioning: complete locally, [not used by the application](#proposed-event-partitioning). [Sharding](#tenant-based-sharding-in-review): implemented, **pending review and merge** |
+| **T06** Partitioning and Sharding | Range partitions on isolated copies of products and events. Separately, tenant-based horizontal sharding over two isolated database servers | `EXPLAIN` shows only the needed partitions, with equal results. For sharding: 34/34 query cases equal to one server, six real outage and recovery cycles, and a fair benchmark of 56,544 calls with mixed results | [Products](docs/db102/p17/README.md#t06--show-the-partitions-column), [800,000 events](docs/db102/database-completion/evidence/t06-partition.json), [sharding](docs/db102/sharding/README.md) | Isolated experiments. Partitioning: complete locally, [not used by the application](#proposed-event-partitioning). [Sharding](#tenant-based-sharding): complete in a container lab, **not deployed** |
 | **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: [full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) complete locally. A [backup after the final load](docs/db102/database-completion/evidence/shared-post-load-backup.txt) exists; its restore and a schedule are unverified |
 | **T08** Replication and High Availability *(optional bonus)* | – | – | None in this repository | Not evidenced |
 | **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented, and [sampled on the shared server](docs/db102/bonus/screenshots/matjari-system.png). [Alert drill](docs/db102/database-completion/evidence/t09-monitor.json) complete locally |
@@ -572,12 +597,13 @@ The read-only procedure for the shared database is in [RELEASE-50M.md](docs/db10
 | Bulk loader tests | `node --test apps/api/scripts/shared-seed.test.mjs` | API dependencies, Python 3 |
 | Generator and proposal tests | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s database/tests` | Python 3 |
 | Experiment harness tests | `node --test database/tests/feature4-*.test.mjs` | API dependencies |
+| Sharding lab, offline tests | `(cd database/experiments/sharding && python3 -E -s -B -m unittest discover -s tests && node --test tests/*.test.mjs)` | Linux, Python 3.12, Node.js 22 or later |
 | API integration | `bash apps/api/scripts/verify-final-backend.sh` | MySQL and Redis programs, not as root |
 | Shared entry point | `bash apps/api/scripts/verify-shared-deployment.sh` | Podman |
 | Browser, connected site | `npm run test:stack --prefix apps/web` | MySQL and Redis programs, Chrome, Playwright |
 | Browser, demo mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
 
-The first seven suites use no database. Latest recorded results: 450 API tests and 89 harness tests ([record](docs/db102/final/evidence/advanced-report-optimization/README.md#correctness)) and 115 frontend tests with a clean lint and build ([record](docs/frontend/TESTING.md#latest-results)) on 29 December 2026; 10 laboratory, 2 bulk loader and 5 Python tests on 28 December.
+The first eight suites use no database. Latest recorded results: 450 API tests and 89 harness tests ([record](docs/db102/final/evidence/advanced-report-optimization/README.md#correctness)) and 115 frontend tests with a clean lint and build ([record](docs/frontend/TESTING.md#latest-results)) on 29 December 2026; 219 sharding tests (177 Python, 42 Node.js) on the same day; 10 laboratory, 2 bulk loader and 5 Python tests on 28 December.
 
 The integration suites create their own private servers with invented data and never use a shared database.
 
@@ -709,7 +735,7 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Source code, scripts and tests | This repository | Available; database work merged on 28 December 2026 |
 | ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | **Historical**, migrations 001–011. Final version pending |
 | DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | **Historical**, migrations 001–011. Final version pending |
-| Experiments and evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available: local experiments, and load, T01 and T02 on the shared dataset |
+| Experiments and evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [T06 sharding](docs/db102/sharding/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available: local experiments, and load, T01 and T02 on the shared dataset |
 | Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
 | Demonstration video (at most 15 minutes) | Not linked yet | Pending |
 | Contribution table | Not in the repository yet | Pending |
@@ -722,7 +748,6 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Final ERD and DDL | Team | The generated files lack 017, reduced 016 and 018 |
 | Admin overview and sales of the largest store | Decision on [020](docs/db102/final/evidence/advanced-report-optimization/README.md#recommendation), after a rehearsal on a restored backup | Both miss 2 s at 50 million rows |
 | Daily refresh of the event totals | Database owner and operator | Without a schedule, event reports slow down day by day |
-| Tenant-based sharding (T06), [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | Independent review, then merge | Implemented and tested in a separate lab, **not in this branch**. No real shard outage was tested, and there is no valid benchmark |
 | Partitioned analytics copy of `events` (T06) | Instructor | Recommended to stay experimental. If it must be used by the application, the schema gains a table |
 | Replication and failover (T08) | Evidence from the topic owner | Optional bonus; no evidence in this repository |
 | Final report, video, contribution table | Team | Required for the submission |
@@ -735,6 +760,7 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 - The admin overview reads every order in the chosen period, so it grows with the number of orders.
 - In the mixed load test, 5 deadlocks remained in stock adjustments. All were retried successfully.
 - The shared server uses `innodb_flush_log_at_trx_commit = 2`. A power failure could lose about the last second of confirmed orders.
+- The [sharding experiment](#tenant-based-sharding) ran both servers on one laptop with generated, read-only data that fits in memory. It does not support checkout across shards, has no replica and does not predict results at 50 million rows.
 - The partitioning experiment on product data showed pruning, but indexed date ranges were not faster on the partitioned table.
 - Elasticsearch and Kibana are off in the shared deployment script unless it is started with `MATJARI_SEARCH=1`. They run on one laptop as a single node. See the [bonus evidence](docs/db102/bonus/README.md).
 

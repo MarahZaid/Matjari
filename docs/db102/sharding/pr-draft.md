@@ -1,5 +1,7 @@
 # T06 — Demonstrate tenant-based MySQL sharding in an isolated lab
 
+> **Merged.** This text is kept as a record. Current status: [delivery audit](delivery.md).
+
 ## Purpose and design
 
 This proof of concept routes unsigned tenant IDs by BigInt parity. Orders,
