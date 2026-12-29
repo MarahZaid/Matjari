@@ -1,0 +1,76 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 9,
+ "failed": 0,
+ "comparedAnswers": 960,
+ "results": [
+  {
+   "name": "Before the proposal is applied: same answers, orders work",
+   "passed": true,
+   "ms": 1161
+  },
+  {
+   "name": "Tables and triggers without a first fill: reports still read orders",
+   "passed": true,
+   "ms": 366
+  },
+  {
+   "name": "The first rebuild fills the totals, although changes were already recorded; refresh never does it by itself",
+   "passed": true,
+   "ms": 850,
+   "evidence": {
+    "rebuilt": true,
+    "totalRows": 152,
+    "salesRows": 158,
+    "movedChanges": 32
+   }
+  },
+  {
+   "name": "An account without rights on the totals still creates and changes orders, and its reports read orders",
+   "passed": true,
+   "ms": 230
+  },
+  {
+   "name": "A refresh that fails between two steps changes nothing; the next one completes",
+   "passed": true,
+   "ms": 5960,
+   "evidence": {
+    "waiting": 114
+   }
+  },
+  {
+   "name": "The server is killed during a refresh and during a rebuild: same answers after recovery",
+   "passed": true,
+   "ms": 10379,
+   "evidence": {
+    "pendingAfterEachCrash": [
+     86,
+     86
+    ]
+   }
+  },
+  {
+   "name": "A total that was changed by hand is found by verify and repaired by rebuild",
+   "passed": true,
+   "ms": 240
+  },
+  {
+   "name": "A missing trigger: the next report reads orders, and maintenance refuses without changing anything (more in safety.mjs)",
+   "passed": true,
+   "ms": 872
+  },
+  {
+   "name": "Rollback: tables and triggers disappear, orders are untouched, both versions still agree, and it can be applied again",
+   "passed": true,
+   "ms": 2026
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T18:00:32.618Z",
+  "cpuCheckMs": {
+   "start": 99.7,
+   "end": 58.6
+  }
+ }
+}

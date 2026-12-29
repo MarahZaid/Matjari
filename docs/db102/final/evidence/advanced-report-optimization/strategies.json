@@ -1,0 +1,156 @@
+{
+ "clients": 8,
+ "transaction": "insert order and item, commit; confirm it, commit",
+ "store": "one store, one day",
+ "cpu": {
+  "medianMHz": 3000,
+  "checkMs": 66.4,
+  "slowShare": 0.01,
+  "throttled": false
+ },
+ "result": {
+  "dirty, pause 0 ms": {
+   "ms": {
+    "n": 9042,
+    "min": 2.365,
+    "median": 3.75,
+    "p95": 5.89,
+    "max": 38.148
+   },
+   "ordersPerSecond": [
+    2025,
+    1869,
+    2134
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  },
+  "dirty, pause 10 ms": {
+   "ms": {
+    "n": 1556,
+    "min": 20.939,
+    "median": 23.059,
+    "p95": 25.122,
+    "max": 56.041
+   },
+   "ordersPerSecond": [
+    341,
+    349,
+    347
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  },
+  "counter, pause 0 ms": {
+   "ms": {
+    "n": 2225,
+    "min": 10.168,
+    "median": 15.25,
+    "p95": 22.887,
+    "max": 68.235
+   },
+   "ordersPerSecond": [
+    503,
+    528,
+    452
+   ],
+   "lockWaits": 4447,
+   "lockWaitMs": 30308,
+   "errors": {}
+  },
+  "counter, pause 10 ms": {
+   "ms": {
+    "n": 216,
+    "min": 101.212,
+    "median": 183.159,
+    "p95": 198.953,
+    "max": 202.38
+   },
+   "ordersPerSecond": [
+    48,
+    48,
+    48
+   ],
+   "lockWaits": 429,
+   "lockWaitMs": 34108,
+   "errors": {}
+  },
+  "append, pause 0 ms": {
+   "ms": {
+    "n": 7600,
+    "min": 2.376,
+    "median": 4.344,
+    "p95": 7.218,
+    "max": 38.459
+   },
+   "ordersPerSecond": [
+    1553,
+    1984,
+    1529
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  },
+  "append, pause 10 ms": {
+   "ms": {
+    "n": 1474,
+    "min": 20.949,
+    "median": 23.379,
+    "p95": 32.948,
+    "max": 58.901
+   },
+   "ordersPerSecond": [
+    321,
+    328,
+    334
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  },
+  "none, pause 0 ms": {
+   "ms": {
+    "n": 9398,
+    "min": 2.299,
+    "median": 3.545,
+    "p95": 5.697,
+    "max": 49.799
+   },
+   "ordersPerSecond": [
+    2184,
+    1892,
+    2189
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  },
+  "none, pause 10 ms": {
+   "ms": {
+    "n": 1573,
+    "min": 20.922,
+    "median": 22.737,
+    "p95": 25.422,
+    "max": 34.068
+   },
+   "ordersPerSecond": [
+    349,
+    345,
+    355
+   ],
+   "lockWaits": 0,
+   "lockWaitMs": 0,
+   "errors": {}
+  }
+ },
+ "recorded": {
+  "at": "2026-12-29T16:05:39.744Z",
+  "cpuCheckMs": {
+   "start": 106.5,
+   "end": 66.2
+  }
+ }
+}

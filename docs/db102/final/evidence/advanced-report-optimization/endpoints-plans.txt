@@ -1,0 +1,701 @@
+Arm A | Admin overview, 90 days
+SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+parameters ["2026-09-29","2026-12-27"]
+
+-> Aggregate: count(0)  (cost=5633 rows=1) (actual time=6.82..6.82 rows=1 loops=1)
+    -> Filter: ((customers.created_at >= TIMESTAMP'2026-09-29 00:00:00') and (customers.created_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=5074 rows=5592) (actual time=6.82..6.82 rows=0 loops=1)
+        -> Table scan on customers  (cost=5074 rows=50337) (actual time=0.0589..4.85 rows=50000 loops=1)
+
+
+====================================================================================================
+Arm A | Admin overview, 90 days
+SELECT status, COUNT(*) AS count
+       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY status
+       ORDER BY status
+parameters ["2026-09-29","2026-12-27"]
+
+-> Sort: orders.`status`  (actual time=1895..1895 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=1895..1895 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=1895..1895 rows=6 loops=1)
+            -> Filter: ((orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=339323 rows=365822) (actual time=175..845 rows=2.49e+6 loops=1)
+                -> Table scan on orders  (cost=339323 rows=3.29e+6) (actual time=0.035..593 rows=3.32e+6 loops=1)
+
+
+====================================================================================================
+Arm A | Admin overview, 90 days
+SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales
+       FROM orders
+       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY currency
+       ORDER BY currency
+parameters ["cancelled","2026-09-29","2026-12-27"]
+
+-> Sort: orders.currency  (actual time=1834..1834 rows=3 loops=1)
+    -> Table scan on <temporary>  (actual time=1834..1834 rows=3 loops=1)
+        -> Aggregate using temporary table  (actual time=1834..1834 rows=3 loops=1)
+            -> Filter: ((orders.`status` <> 'cancelled') and (orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=339323 rows=304851) (actual time=232..1102 rows=2.39e+6 loops=1)
+                -> Table scan on orders  (cost=339323 rows=3.29e+6) (actual time=0.0342..705 rows=3.32e+6 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, largest store, 90 days
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: o.currency  (actual time=361..361 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=361..361 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=361..361 rows=1 loops=1)
+            -> Filter: ((o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36466 rows=21571) (actual time=134..297 rows=87646 loops=1)
+                -> Index lookup on o using uq_orders_scope_id (tenant_id=18, store_id=18), with index condition: ((o.store_id = 18) and (o.tenant_id = 18))  (cost=36466 rows=194182) (actual time=0.838..288 rows=117083 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, largest store, 90 days
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: o.`status`  (actual time=215..215 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=215..215 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=215..215 rows=6 loops=1)
+            -> Filter: ((o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36466 rows=21571) (actual time=50.6..182 rows=87646 loops=1)
+                -> Index lookup on o using uq_orders_scope_id (tenant_id=18, store_id=18), with index condition: ((o.store_id = 18) and (o.tenant_id = 18))  (cost=36466 rows=194182) (actual time=0.298..174 rows=117083 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, largest store, 90 days
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: `date`, o.currency  (actual time=277..277 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=277..277 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=277..277 rows=90 loops=1)
+            -> Filter: ((o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36466 rows=21571) (actual time=78.2..221 rows=87646 loops=1)
+                -> Index lookup on o using uq_orders_scope_id (tenant_id=18, store_id=18), with index condition: ((o.store_id = 18) and (o.tenant_id = 18))  (cost=36466 rows=194182) (actual time=0.521..212 rows=117083 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, largest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+parameters ["18","18","2026-09-29","2026-12-27","18","18"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=981..982 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=981..981 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=981..981 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=981..981 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=981..981 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=981..981 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=981..981 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=981..981 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=56061 rows=27484) (actual time=119..926 rows=117864 loops=1)
+                                    -> Filter: ((o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=37939 rows=17976) (actual time=119..409 rows=84131 loops=1)
+                                        -> Index lookup on o using uq_orders_scope_id (tenant_id=18, store_id=18), with index condition: ((o.store_id = 18) and (o.tenant_id = 18))  (cost=37939 rows=194182) (actual time=2.51..393 rows=117083 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=18, store_id=18, order_id=o.id), with index condition: ((i.store_id = 18) and (i.tenant_id = 18))  (cost=0.855 rows=1.53) (actual time=0.00559..0.006 rows=1.4 loops=84131)
+    -> Filter: ((p.store_id = 18) and (p.tenant_id = 18))  (cost=0.995 rows=0.05) (actual time=0.00411..0.00416 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.995 rows=1) (actual time=0.00394..0.00396 rows=1 loops=10)
+
+
+====================================================================================================
+Arm A | Merchant sales, smallest store, 90 days
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: o.currency  (actual time=4.16..4.16 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=4.16..4.16 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=4.15..4.15 rows=1 loops=1)
+            -> Index range scan on o using ix_orders_store_time over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000'), with index condition: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=854 rows=1678) (actual time=0.299..3 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, smallest store, 90 days
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: o.`status`  (actual time=3.75..3.75 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=3.74..3.74 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=3.74..3.74 rows=6 loops=1)
+            -> Index range scan on o using ix_orders_store_time over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000'), with index condition: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=854 rows=1678) (actual time=0.343..2.93 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, smallest store, 90 days
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: `date`, o.currency  (actual time=3.88..3.88 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=3.83..3.85 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=3.83..3.83 rows=90 loops=1)
+            -> Index range scan on o using ix_orders_store_time over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000'), with index condition: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=854 rows=1678) (actual time=0.257..2.77 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm A | Merchant sales, smallest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+parameters ["76","76","2026-09-29","2026-12-27","76","76"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=9.65..9.66 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=9.64..9.65 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=9.64..9.64 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=9.64..9.64 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=9.63..9.63 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=9.63..9.63 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=9.61..9.61 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=9.6..9.6 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=2243 rows=2138) (actual time=0.291..8.62 rows=2241 loops=1)
+                                    -> Filter: (o.`status` <> 'cancelled')  (cost=854 rows=1398) (actual time=0.282..3.03 rows=1616 loops=1)
+                                        -> Index range scan on o using ix_orders_store_time over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000'), with index condition: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=854 rows=1678) (actual time=0.281..2.86 rows=1678 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=76, store_id=76, order_id=o.id), with index condition: ((i.store_id = 76) and (i.tenant_id = 76))  (cost=0.841 rows=1.53) (actual time=0.00298..0.00335 rows=1.39 loops=1616)
+    -> Filter: ((p.store_id = 76) and (p.tenant_id = 76))  (cost=0.989 rows=0.05) (actual time=0.00164..0.00169 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.989 rows=1) (actual time=0.00148..0.00149 rows=1 loops=10)
+
+
+====================================================================================================
+Arm B | Admin overview, 90 days
+SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+parameters ["2026-09-29","2026-12-27"]
+
+-> Aggregate: count(0)  (cost=5633 rows=1) (actual time=6.48..6.48 rows=1 loops=1)
+    -> Filter: ((customers.created_at >= TIMESTAMP'2026-09-29 00:00:00') and (customers.created_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=5074 rows=5592) (actual time=6.48..6.48 rows=0 loops=1)
+        -> Table scan on customers  (cost=5074 rows=50337) (actual time=0.0504..4.63 rows=50000 loops=1)
+
+
+====================================================================================================
+Arm B | Admin overview, 90 days
+SELECT status, COUNT(*) AS count
+       FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY status
+       ORDER BY status
+parameters ["2026-09-29","2026-12-27"]
+
+-> Sort: orders.`status`  (actual time=1687..1687 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=1687..1687 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=1687..1687 rows=6 loops=1)
+            -> Filter: ((orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=322387 rows=1.6e+6) (actual time=0.0276..661 rows=2.49e+6 loops=1)
+                -> Covering index range scan on orders using ix_orders_placed_report over ('2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=322387 rows=1.6e+6) (actual time=0.0266..446 rows=2.49e+6 loops=1)
+
+
+====================================================================================================
+Arm B | Admin overview, 90 days
+SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales
+       FROM orders
+       WHERE status <> ? AND placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY)
+       GROUP BY currency
+       ORDER BY currency
+parameters ["cancelled","2026-09-29","2026-12-27"]
+
+-> Sort: orders.currency  (actual time=1466..1466 rows=3 loops=1)
+    -> Table scan on <temporary>  (actual time=1466..1466 rows=3 loops=1)
+        -> Aggregate using temporary table  (actual time=1466..1466 rows=3 loops=1)
+            -> Filter: ((orders.`status` <> 'cancelled') and (orders.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (orders.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=322387 rows=1.33e+6) (actual time=0.0316..822 rows=2.39e+6 loops=1)
+                -> Covering index range scan on orders using ix_orders_placed_report over ('2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=322387 rows=1.6e+6) (actual time=0.0302..516 rows=2.49e+6 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, largest store, 90 days
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: o.currency  (actual time=100..100 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=100..100 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=100..100 rows=1 loops=1)
+            -> Filter: ((o.store_id = 18) and (o.tenant_id = 18) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36693 rows=178112) (actual time=0.0374..34.6 rows=87646 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 18 AND store_id = 18 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=36693 rows=178112) (actual time=0.0363..24.7 rows=87646 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, largest store, 90 days
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: o.`status`  (actual time=65.1..65.1 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=65.1..65.1 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=65.1..65.1 rows=6 loops=1)
+            -> Filter: ((o.store_id = 18) and (o.tenant_id = 18) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36693 rows=178112) (actual time=0.033..29.5 rows=87646 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 18 AND store_id = 18 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=36693 rows=178112) (actual time=0.032..19.9 rows=87646 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, largest store, 90 days
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+parameters ["18","18","2026-09-29","2026-12-27"]
+
+-> Sort: `date`, o.currency  (actual time=91.9..91.9 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=91.8..91.8 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=91.8..91.8 rows=90 loops=1)
+            -> Filter: ((o.store_id = 18) and (o.tenant_id = 18) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=36693 rows=178112) (actual time=0.0362..34.6 rows=87646 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 18 AND store_id = 18 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=36693 rows=178112) (actual time=0.0353..24.1 rows=87646 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, largest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+parameters ["18","18","2026-09-29","2026-12-27","18","18"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=372..372 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=372..372 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=372..372 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=372..372 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=372..372 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=372..372 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=372..372 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=372..372 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=158612 rows=226383) (actual time=0.0418..320 rows=117864 loops=1)
+                                    -> Filter: ((o.store_id = 18) and (o.tenant_id = 18) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=36693 rows=148427) (actual time=0.0314..38.2 rows=84131 loops=1)
+                                        -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 18 AND store_id = 18 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=36693 rows=178112) (actual time=0.0299..20.9 rows=87646 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=18, store_id=18, order_id=o.id), with index condition: ((i.store_id = 18) and (i.tenant_id = 18))  (cost=0.669 rows=1.53) (actual time=0.00284..0.00322 rows=1.4 loops=84131)
+    -> Filter: ((p.store_id = 18) and (p.tenant_id = 18))  (cost=0.995 rows=0.05) (actual time=0.00189..0.00194 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.995 rows=1) (actual time=0.0017..0.00172 rows=1 loops=10)
+
+
+====================================================================================================
+Arm B | Merchant sales, smallest store, 90 days
+SELECT o.currency, COUNT(*) AS orders,
+        SUM(o.status='cancelled') AS cancelledOrders,
+        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.currency ORDER BY o.currency
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: o.currency  (actual time=1.73..1.73 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=1.73..1.73 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=1.73..1.73 rows=1 loops=1)
+            -> Filter: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=347 rows=1678) (actual time=0.0346..0.595 rows=1678 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=347 rows=1678) (actual time=0.0335..0.427 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, smallest store, 90 days
+SELECT o.status, COUNT(*) AS count FROM orders o
+        WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY o.status ORDER BY o.status
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: o.`status`  (actual time=1.15..1.15 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=1.15..1.15 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=1.15..1.15 rows=6 loops=1)
+            -> Filter: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=347 rows=1678) (actual time=0.0272..0.521 rows=1678 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=347 rows=1678) (actual time=0.0264..0.347 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, smallest store, 90 days
+SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+        FROM orders o WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY date,o.currency ORDER BY date,o.currency
+parameters ["76","76","2026-09-29","2026-12-27"]
+
+-> Sort: `date`, o.currency  (actual time=1.56..1.56 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=1.52..1.53 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=1.52..1.52 rows=90 loops=1)
+            -> Filter: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=347 rows=1678) (actual time=0.0289..0.558 rows=1678 loops=1)
+                -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=347 rows=1678) (actual time=0.0282..0.392 rows=1678 loops=1)
+
+
+====================================================================================================
+Arm B | Merchant sales, smallest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.units, CAST(top.gross AS CHAR) AS grossSales
+        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
+        AND o.placed_at >= ? AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY) AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.units DESC,top.product_id,top.currency
+parameters ["76","76","2026-09-29","2026-12-27","76","76"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=7.8..7.81 rows=10 loops=1)
+    -> Sort: top.units DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=7.8..7.8 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=7.79..7.79 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=7.79..7.79 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=7.79..7.79 rows=10 loops=1)
+                    -> Sort: units DESC, i.product_id, i.currency, limit input to 10 row(s) per chunk  (actual time=7.79..7.79 rows=10 loops=1)
+                        -> Table scan on <temporary>  (actual time=7.76..7.77 rows=60 loops=1)
+                            -> Aggregate using temporary table  (actual time=7.76..7.76 rows=60 loops=1)
+                                -> Nested loop inner join  (cost=1495 rows=2133) (actual time=0.0363..6.78 rows=2241 loops=1)
+                                    -> Filter: ((o.store_id = 76) and (o.tenant_id = 76) and (o.placed_at >= TIMESTAMP'2026-09-29 00:00:00') and (o.placed_at < <cache>(('2026-12-27' + interval 1 day))) and (o.`status` <> 'cancelled'))  (cost=347 rows=1398) (actual time=0.0286..0.723 rows=1616 loops=1)
+                                        -> Covering index range scan on o using ix_orders_store_report over (tenant_id = 76 AND store_id = 76 AND '2026-09-29 00:00:00.000' <= placed_at < '2026-12-28 00:00:00.000')  (cost=347 rows=1678) (actual time=0.0274..0.406 rows=1678 loops=1)
+                                    -> Index lookup on i using ix_order_items_order (tenant_id=76, store_id=76, order_id=o.id), with index condition: ((i.store_id = 76) and (i.tenant_id = 76))  (cost=0.669 rows=1.53) (actual time=0.00327..0.00363 rows=1.39 loops=1616)
+    -> Filter: ((p.store_id = 76) and (p.tenant_id = 76))  (cost=0.989 rows=0.05) (actual time=0.00152..0.00157 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.989 rows=1) (actual time=0.00137..0.00139 rows=1 loops=10)
+
+
+====================================================================================================
+Arm C | Admin overview, 90 days
+SELECT COUNT(*) AS totalCustomers FROM customers WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)
+parameters ["2026-09-29","2026-12-27"]
+
+-> Aggregate: count(0)  (cost=5633 rows=1) (actual time=6.52..6.52 rows=1 loops=1)
+    -> Filter: ((customers.created_at >= TIMESTAMP'2026-09-29 00:00:00') and (customers.created_at < <cache>(('2026-12-27' + interval 1 day))))  (cost=5074 rows=5592) (actual time=6.52..6.52 rows=0 loops=1)
+        -> Table scan on customers  (cost=5074 rows=50337) (actual time=0.0606..4.67 rows=50000 loops=1)
+
+
+====================================================================================================
+Arm C | Admin overview, 90 days
+SELECT id FROM order_totals_state WHERE id = 1
+parameters undefined
+
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=43e-6..79e-6 rows=1 loops=1)
+
+
+====================================================================================================
+Arm C | Admin overview, 90 days
+WITH cells AS (SELECT status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals WHERE order_date >= ? AND order_date <= ? GROUP BY status, currency UNION ALL SELECT status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes WHERE order_date >= ? AND order_date <= ? GROUP BY status, currency) parts
+    GROUP BY status, currency, position HAVING SUM(n) <> 0)
+     SELECT 'status' AS part, position, status AS name, SUM(n) AS n, NULL AS amount FROM cells GROUP BY position, status
+     UNION ALL
+     SELECT 'currency', 99, currency, NULL, CAST(SUM(amount) AS CHAR) FROM cells WHERE status <> 'cancelled' GROUP BY currency
+     ORDER BY position, name
+parameters ["2026-09-29","2026-12-27","2026-09-29","2026-12-27"]
+
+-> Sort: position, `name`  (cost=2.6..2.6 rows=0) (actual time=94.7..94.7 rows=9 loops=1)
+    -> Table scan on <union temporary>  (cost=2.5..2.5 rows=0) (actual time=94.7..94.7 rows=9 loops=1)
+        -> Union all materialize  (cost=0..0 rows=0) (actual time=94.7..94.7 rows=9 loops=1)
+            -> Table scan on <temporary>  (actual time=94.7..94.7 rows=6 loops=1)
+                -> Aggregate using temporary table  (actual time=94.7..94.7 rows=6 loops=1)
+                    -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=94.7..94.7 rows=18 loops=1)
+                        -> Materialize CTE cells if needed  (cost=0..0 rows=0) (actual time=94.7..94.7 rows=18 loops=1)
+                            -> Filter: (`sum(parts.n)` <> 0)  (actual time=94.7..94.7 rows=18 loops=1)
+                                -> Table scan on <temporary>  (actual time=94.7..94.7 rows=18 loops=1)
+                                    -> Aggregate using temporary table  (actual time=94.7..94.7 rows=18 loops=1)
+                                        -> Table scan on parts  (cost=2.5..2.5 rows=0) (actual time=94.6..94.6 rows=18 loops=1)
+                                            -> Union all materialize  (cost=0..0 rows=0) (actual time=94.6..94.6 rows=18 loops=1)
+                                                -> Table scan on <temporary>  (actual time=94.6..94.6 rows=18 loops=1)
+                                                    -> Aggregate using temporary table  (actual time=94.6..94.6 rows=18 loops=1)
+                                                        -> Filter: ((order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=12972 rows=63649) (actual time=0.386..29.1 rows=87488 loops=1)
+                                                            -> Covering index range scan on order_daily_totals using ix_order_daily_totals_date over ('2026-09-29' <= order_date <= '2026-12-27')  (cost=12972 rows=63649) (actual time=0.385..21 rows=87488 loops=1)
+                                                -> Table scan on <temporary>  (actual time=0.0129..0.0129 rows=0 loops=1)
+                                                    -> Aggregate using temporary table  (actual time=0.0125..0.0125 rows=0 loops=1)
+                                                        -> Filter: ((order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.45 rows=1) (actual time=0.00709..0.00709 rows=0 loops=1)
+                                                            -> Table scan on order_total_changes  (cost=0.45 rows=2) (actual time=0.00685..0.00685 rows=0 loops=1)
+            -> Table scan on <temporary>  (actual time=0.0137..0.0139 rows=3 loops=1)
+                -> Aggregate using temporary table  (actual time=0.0134..0.0134 rows=3 loops=1)
+                    -> Filter: (cells.`status` <> 'cancelled')  (cost=0.125..7163 rows=57286) (actual time=0.00248..0.00557 rows=15 loops=1)
+                        -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=0.00158..0.0032 rows=18 loops=1)
+                            -> Materialize CTE cells if needed (query plan printed elsewhere)  (cost=0..0 rows=0) (never executed)
+
+
+====================================================================================================
+Arm C | Merchant sales, largest store, 90 days
+SELECT id FROM order_totals_state WHERE id = 1
+parameters undefined
+
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=36e-6..70e-6 rows=1 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, largest store, 90 days
+SELECT currency, SUM(n) AS orders,
+    SUM(CASE WHEN status='cancelled' THEN n ELSE 0 END) AS cancelledOrders, CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END) AS CHAR) AS grossSales,
+    CAST(SUM(CASE WHEN payment_status='paid' THEN amount ELSE 0 END) AS CHAR) AS paidSales,
+    CAST(CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount END)/SUM(CASE WHEN status <> 'cancelled' THEN n END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+    FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY currency ORDER BY currency
+parameters ["18","18","2026-09-29","2026-12-27","18","18","2026-09-29","2026-12-27"]
+
+-> Sort: cells.currency  (actual time=1.8..1.8 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=1.79..1.79 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=1.79..1.79 rows=1 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=1.34..1.39 rows=540 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=1.34..1.34 rows=540 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=1.14..1.22 rows=540 loops=1)
+                        -> Table scan on <temporary>  (actual time=1.14..1.19 rows=540 loops=1)
+                            -> Aggregate using temporary table  (actual time=1.14..1.14 rows=540 loops=1)
+                                -> Table scan on parts  (cost=193..199 rows=288) (actual time=0.563..0.607 rows=540 loops=1)
+                                    -> Union all materialize  (cost=193..193 rows=288) (actual time=0.562..0.562 rows=540 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=164 rows=288) (actual time=0.0313..0.373 rows=540 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 18) and (order_daily_totals.tenant_id = 18) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=110 rows=540) (actual time=0.0277..0.195 rows=540 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=110 rows=540) (actual time=0.0268..0.135 rows=540 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.0043..0.0043 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.0038..0.0038 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 18) and (order_total_changes.tenant_id = 18) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.0021..0.0021 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00201..0.00201 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, largest store, 90 days
+SELECT status, SUM(n) AS count FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY position, status ORDER BY position
+parameters ["18","18","2026-09-29","2026-12-27","18","18","2026-09-29","2026-12-27"]
+
+-> Sort: cells.position, cells.`status`  (actual time=1.73..1.73 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=1.73..1.73 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=1.73..1.73 rows=6 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=1.47..1.51 rows=540 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=1.47..1.47 rows=540 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=1.23..1.32 rows=540 loops=1)
+                        -> Table scan on <temporary>  (actual time=1.23..1.28 rows=540 loops=1)
+                            -> Aggregate using temporary table  (actual time=1.22..1.22 rows=540 loops=1)
+                                -> Table scan on parts  (cost=193..199 rows=288) (actual time=0.603..0.649 rows=540 loops=1)
+                                    -> Union all materialize  (cost=193..193 rows=288) (actual time=0.603..0.603 rows=540 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=164 rows=288) (actual time=0.0347..0.402 rows=540 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 18) and (order_daily_totals.tenant_id = 18) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=110 rows=540) (actual time=0.0315..0.203 rows=540 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=110 rows=540) (actual time=0.0307..0.147 rows=540 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.00371..0.00371 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.00323..0.00323 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 18) and (order_total_changes.tenant_id = 18) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.00174..0.00174 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00166..0.00166 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, largest store, 90 days
+SELECT DATE_FORMAT(order_date,'%Y-%m-%d') AS date, currency, SUM(n) AS orders, CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END) AS CHAR) AS grossSales
+    FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY order_date, currency ORDER BY order_date, currency
+parameters ["18","18","2026-09-29","2026-12-27","18","18","2026-09-29","2026-12-27"]
+
+-> Sort: cells.order_date, cells.currency  (actual time=1.87..1.87 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=1.84..1.85 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=1.84..1.84 rows=90 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=1.45..1.5 rows=540 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=1.45..1.45 rows=540 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=1.2..1.3 rows=540 loops=1)
+                        -> Table scan on <temporary>  (actual time=1.2..1.25 rows=540 loops=1)
+                            -> Aggregate using temporary table  (actual time=1.2..1.2 rows=540 loops=1)
+                                -> Table scan on parts  (cost=193..199 rows=288) (actual time=0.586..0.633 rows=540 loops=1)
+                                    -> Union all materialize  (cost=193..193 rows=288) (actual time=0.586..0.586 rows=540 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=164 rows=288) (actual time=0.0212..0.384 rows=540 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 18) and (order_daily_totals.tenant_id = 18) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=110 rows=540) (actual time=0.0182..0.19 rows=540 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=110 rows=540) (actual time=0.0176..0.136 rows=540 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.00399..0.00399 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.00358..0.00358 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 18) and (order_total_changes.tenant_id = 18) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.00192..0.00192 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00183..0.00183 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, largest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.n AS units, CAST(top.amount AS CHAR) AS grossSales
+        FROM (SELECT product_id, currency, SUM(n) AS n, SUM(amount) AS amount FROM (
+      SELECT product_id, currency, SUM(units) AS n, SUM(amount) AS amount FROM product_daily_sales WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY product_id, currency
+      UNION ALL
+      SELECT i.product_id, i.currency, SUM(c.order_count * CAST(i.quantity AS SIGNED)), SUM(c.order_count * i.line_total) FROM order_total_changes c FORCE INDEX (PRIMARY) STRAIGHT_JOIN order_items i ON i.tenant_id = c.tenant_id AND i.store_id = c.store_id AND i.order_id = c.order_id WHERE c.tenant_id = CAST(? AS UNSIGNED) AND c.store_id = CAST(? AS UNSIGNED) AND c.order_date >= ? AND c.order_date <= ? AND c.status <> 'cancelled' GROUP BY i.product_id, i.currency) parts
+    GROUP BY product_id, currency HAVING SUM(n) <> 0 ORDER BY n DESC,product_id,currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.n DESC,top.product_id,top.currency
+parameters ["18","18","2026-09-29","2026-12-27","18","18","2026-09-29","2026-12-27","18","18"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=4.21..4.22 rows=10 loops=1)
+    -> Sort: top.n DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=4.2..4.2 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=4.2..4.2 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=4.2..4.2 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=4.19..4.19 rows=10 loops=1)
+                    -> Sort: n DESC, parts.product_id, parts.currency  (actual time=4.19..4.19 rows=10 loops=1)
+                        -> Filter: (`sum(parts.n)` <> 0)  (actual time=4.16..4.17 rows=60 loops=1)
+                            -> Table scan on <temporary>  (actual time=4.16..4.16 rows=60 loops=1)
+                                -> Aggregate using temporary table  (actual time=4.16..4.16 rows=60 loops=1)
+                                    -> Table scan on parts  (cost=2.5..2.5 rows=0) (actual time=4.13..4.13 rows=60 loops=1)
+                                        -> Union all materialize  (cost=0..0 rows=0) (actual time=4.13..4.13 rows=60 loops=1)
+                                            -> Table scan on <temporary>  (actual time=4.1..4.11 rows=60 loops=1)
+                                                -> Aggregate using temporary table  (actual time=4.1..4.1 rows=60 loops=1)
+                                                    -> Filter: ((product_daily_sales.store_id = 18) and (product_daily_sales.tenant_id = 18) and (product_daily_sales.order_date >= DATE'2026-09-29') and (product_daily_sales.order_date <= DATE'2026-12-27'))  (cost=2788 rows=13770) (actual time=0.251..1.9 rows=5400 loops=1)
+                                                        -> Index range scan on product_daily_sales using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=2788 rows=13770) (actual time=0.25..1.3 rows=5400 loops=1)
+                                            -> Table scan on <temporary>  (actual time=0.00787..0.00787 rows=0 loops=1)
+                                                -> Aggregate using temporary table  (actual time=0.00759..0.00759 rows=0 loops=1)
+                                                    -> Nested loop inner join  (cost=1.28 rows=0.742) (actual time=0.00483..0.00483 rows=0 loops=1)
+                                                        -> Filter: ((c.store_id = 18) and (c.tenant_id = 18) and (c.order_date >= DATE'2026-09-29') and (c.order_date <= DATE'2026-12-27') and (c.`status` <> 'cancelled'))  (cost=0.46 rows=0.5) (actual time=0.00438..0.00438 rows=0 loops=1)
+                                                            -> Index range scan on c using PRIMARY over (tenant_id = 18 AND store_id = 18 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.0041..0.0041 rows=0 loops=1)
+                                                        -> Index lookup on i using ix_order_items_order (tenant_id=18, store_id=18, order_id=c.order_id), with index condition: ((i.store_id = 18) and (i.tenant_id = 18))  (cost=1.78 rows=1.48) (never executed)
+    -> Filter: ((p.store_id = 18) and (p.tenant_id = 18))  (cost=0.995 rows=0.05) (actual time=0.00157..0.00162 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.995 rows=1) (actual time=0.00142..0.00144 rows=1 loops=10)
+
+
+====================================================================================================
+Arm C | Merchant sales, smallest store, 90 days
+SELECT id FROM order_totals_state WHERE id = 1
+parameters undefined
+
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=36e-6..70e-6 rows=1 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, smallest store, 90 days
+SELECT currency, SUM(n) AS orders,
+    SUM(CASE WHEN status='cancelled' THEN n ELSE 0 END) AS cancelledOrders, CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END) AS CHAR) AS grossSales,
+    CAST(SUM(CASE WHEN payment_status='paid' THEN amount ELSE 0 END) AS CHAR) AS paidSales,
+    CAST(CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount END)/SUM(CASE WHEN status <> 'cancelled' THEN n END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+    FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY currency ORDER BY currency
+parameters ["76","76","2026-09-29","2026-12-27","76","76","2026-09-29","2026-12-27"]
+
+-> Sort: cells.currency  (actual time=1.32..1.33 rows=1 loops=1)
+    -> Table scan on <temporary>  (actual time=1.32..1.32 rows=1 loops=1)
+        -> Aggregate using temporary table  (actual time=1.32..1.32 rows=1 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=0.976..1.01 rows=382 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=0.975..0.975 rows=382 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=0.815..0.877 rows=382 loops=1)
+                        -> Table scan on <temporary>  (actual time=0.814..0.846 rows=382 loops=1)
+                            -> Aggregate using temporary table  (actual time=0.814..0.814 rows=382 loops=1)
+                                -> Table scan on parts  (cost=138..143 rows=211) (actual time=0.44..0.47 rows=382 loops=1)
+                                    -> Union all materialize  (cost=138..138 rows=211) (actual time=0.439..0.439 rows=382 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=116 rows=211) (actual time=0.0261..0.293 rows=382 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 76) and (order_daily_totals.tenant_id = 76) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=78.2 rows=382) (actual time=0.0183..0.141 rows=382 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=78.2 rows=382) (actual time=0.0175..0.0999 rows=382 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.00425..0.00425 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.00374..0.00374 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 76) and (order_total_changes.tenant_id = 76) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.00206..0.00206 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00195..0.00195 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, smallest store, 90 days
+SELECT status, SUM(n) AS count FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY position, status ORDER BY position
+parameters ["76","76","2026-09-29","2026-12-27","76","76","2026-09-29","2026-12-27"]
+
+-> Sort: cells.position, cells.`status`  (actual time=1.14..1.14 rows=6 loops=1)
+    -> Table scan on <temporary>  (actual time=1.14..1.14 rows=6 loops=1)
+        -> Aggregate using temporary table  (actual time=1.14..1.14 rows=6 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=0.956..0.986 rows=382 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=0.955..0.955 rows=382 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=0.793..0.856 rows=382 loops=1)
+                        -> Table scan on <temporary>  (actual time=0.793..0.824 rows=382 loops=1)
+                            -> Aggregate using temporary table  (actual time=0.792..0.792 rows=382 loops=1)
+                                -> Table scan on parts  (cost=138..143 rows=211) (actual time=0.405..0.436 rows=382 loops=1)
+                                    -> Union all materialize  (cost=138..138 rows=211) (actual time=0.405..0.405 rows=382 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=116 rows=211) (actual time=0.0212..0.267 rows=382 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 76) and (order_daily_totals.tenant_id = 76) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=78.2 rows=382) (actual time=0.0183..0.132 rows=382 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=78.2 rows=382) (actual time=0.0176..0.0951 rows=382 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.00404..0.00404 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.00363..0.00363 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 76) and (order_total_changes.tenant_id = 76) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.00196..0.00196 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00185..0.00185 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, smallest store, 90 days
+SELECT DATE_FORMAT(order_date,'%Y-%m-%d') AS date, currency, SUM(n) AS orders, CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END) AS CHAR) AS grossSales
+    FROM (SELECT order_date, status, payment_status, currency, position, SUM(n) AS n, SUM(amount) AS amount FROM (SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_daily_totals FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency UNION ALL SELECT order_date, status, payment_status, currency, status + 0 AS position, SUM(order_count) AS n, SUM(amount) AS amount
+    FROM order_total_changes FORCE INDEX (PRIMARY) WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY order_date, status, payment_status, currency) parts
+    GROUP BY order_date, status, payment_status, currency, position HAVING SUM(n) <> 0) cells GROUP BY order_date, currency ORDER BY order_date, currency
+parameters ["76","76","2026-09-29","2026-12-27","76","76","2026-09-29","2026-12-27"]
+
+-> Sort: cells.order_date, cells.currency  (actual time=1.32..1.32 rows=90 loops=1)
+    -> Table scan on <temporary>  (actual time=1.29..1.3 rows=90 loops=1)
+        -> Aggregate using temporary table  (actual time=1.29..1.29 rows=90 loops=1)
+            -> Table scan on cells  (cost=2.5..2.5 rows=0) (actual time=1.01..1.04 rows=382 loops=1)
+                -> Materialize  (cost=0..0 rows=0) (actual time=1.01..1.01 rows=382 loops=1)
+                    -> Filter: (`sum(parts.n)` <> 0)  (actual time=0.849..0.91 rows=382 loops=1)
+                        -> Table scan on <temporary>  (actual time=0.848..0.879 rows=382 loops=1)
+                            -> Aggregate using temporary table  (actual time=0.848..0.848 rows=382 loops=1)
+                                -> Table scan on parts  (cost=138..143 rows=211) (actual time=0.445..0.475 rows=382 loops=1)
+                                    -> Union all materialize  (cost=138..138 rows=211) (actual time=0.444..0.444 rows=382 loops=1)
+                                        -> Group aggregate: sum(order_daily_totals.order_count), sum(order_daily_totals.amount)  (cost=116 rows=211) (actual time=0.0239..0.288 rows=382 loops=1)
+                                            -> Filter: ((order_daily_totals.store_id = 76) and (order_daily_totals.tenant_id = 76) and (order_daily_totals.order_date >= DATE'2026-09-29') and (order_daily_totals.order_date <= DATE'2026-12-27'))  (cost=78.2 rows=382) (actual time=0.0206..0.144 rows=382 loops=1)
+                                                -> Index range scan on order_daily_totals using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=78.2 rows=382) (actual time=0.0199..0.104 rows=382 loops=1)
+                                        -> Table scan on <temporary>  (actual time=0.00415..0.00415 rows=0 loops=1)
+                                            -> Aggregate using temporary table  (actual time=0.00372..0.00372 rows=0 loops=1)
+                                                -> Filter: ((order_total_changes.store_id = 76) and (order_total_changes.tenant_id = 76) and (order_total_changes.order_date >= DATE'2026-09-29') and (order_total_changes.order_date <= DATE'2026-12-27'))  (cost=0.46 rows=1) (actual time=0.00185..0.00185 rows=0 loops=1)
+                                                    -> Index range scan on order_total_changes using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00174..0.00174 rows=0 loops=1)
+
+
+====================================================================================================
+Arm C | Merchant sales, smallest store, 90 days
+SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
+        top.n AS units, CAST(top.amount AS CHAR) AS grossSales
+        FROM (SELECT product_id, currency, SUM(n) AS n, SUM(amount) AS amount FROM (
+      SELECT product_id, currency, SUM(units) AS n, SUM(amount) AS amount FROM product_daily_sales WHERE tenant_id = CAST(? AS UNSIGNED) AND store_id = CAST(? AS UNSIGNED) AND order_date >= ? AND order_date <= ? GROUP BY product_id, currency
+      UNION ALL
+      SELECT i.product_id, i.currency, SUM(c.order_count * CAST(i.quantity AS SIGNED)), SUM(c.order_count * i.line_total) FROM order_total_changes c FORCE INDEX (PRIMARY) STRAIGHT_JOIN order_items i ON i.tenant_id = c.tenant_id AND i.store_id = c.store_id AND i.order_id = c.order_id WHERE c.tenant_id = CAST(? AS UNSIGNED) AND c.store_id = CAST(? AS UNSIGNED) AND c.order_date >= ? AND c.order_date <= ? AND c.status <> 'cancelled' GROUP BY i.product_id, i.currency) parts
+    GROUP BY product_id, currency HAVING SUM(n) <> 0 ORDER BY n DESC,product_id,currency LIMIT 10) top
+        JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
+        ORDER BY top.n DESC,top.product_id,top.currency
+parameters ["76","76","2026-09-29","2026-12-27","76","76","2026-09-29","2026-12-27","76","76"]
+
+-> Nested loop inner join  (cost=12.5 rows=0) (actual time=1.49..1.5 rows=10 loops=1)
+    -> Sort: top.n DESC, top.product_id, top.currency  (cost=2.6..2.6 rows=0) (actual time=1.49..1.49 rows=10 loops=1)
+        -> Table scan on top  (cost=2.5..2.5 rows=0) (actual time=1.48..1.48 rows=10 loops=1)
+            -> Materialize  (cost=0..0 rows=0) (actual time=1.48..1.48 rows=10 loops=1)
+                -> Limit: 10 row(s)  (actual time=1.48..1.48 rows=10 loops=1)
+                    -> Sort: n DESC, parts.product_id, parts.currency  (actual time=1.48..1.48 rows=10 loops=1)
+                        -> Filter: (`sum(parts.n)` <> 0)  (actual time=1.46..1.46 rows=60 loops=1)
+                            -> Table scan on <temporary>  (actual time=1.45..1.46 rows=60 loops=1)
+                                -> Aggregate using temporary table  (actual time=1.45..1.45 rows=60 loops=1)
+                                    -> Table scan on parts  (cost=2.5..2.5 rows=0) (actual time=1.43..1.43 rows=60 loops=1)
+                                        -> Union all materialize  (cost=0..0 rows=0) (actual time=1.43..1.43 rows=60 loops=1)
+                                            -> Table scan on <temporary>  (actual time=1.41..1.42 rows=60 loops=1)
+                                                -> Aggregate using temporary table  (actual time=1.41..1.41 rows=60 loops=1)
+                                                    -> Filter: ((product_daily_sales.store_id = 76) and (product_daily_sales.tenant_id = 76) and (product_daily_sales.order_date >= DATE'2026-09-29') and (product_daily_sales.order_date <= DATE'2026-12-27'))  (cost=673 rows=3322) (actual time=0.064..0.652 rows=1847 loops=1)
+                                                        -> Index range scan on product_daily_sales using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=673 rows=3322) (actual time=0.0633..0.447 rows=1847 loops=1)
+                                            -> Table scan on <temporary>  (actual time=0.00365..0.00365 rows=0 loops=1)
+                                                -> Aggregate using temporary table  (actual time=0.00346..0.00346 rows=0 loops=1)
+                                                    -> Nested loop inner join  (cost=1.28 rows=0.742) (actual time=0.00227..0.00227 rows=0 loops=1)
+                                                        -> Filter: ((c.store_id = 76) and (c.tenant_id = 76) and (c.order_date >= DATE'2026-09-29') and (c.order_date <= DATE'2026-12-27') and (c.`status` <> 'cancelled'))  (cost=0.46 rows=0.5) (actual time=0.00193..0.00193 rows=0 loops=1)
+                                                            -> Index range scan on c using PRIMARY over (tenant_id = 76 AND store_id = 76 AND '2026-09-29' <= order_date <= '2026-12-27')  (cost=0.46 rows=1) (actual time=0.00184..0.00184 rows=0 loops=1)
+                                                        -> Index lookup on i using ix_order_items_order (tenant_id=76, store_id=76, order_id=c.order_id), with index condition: ((i.store_id = 76) and (i.tenant_id = 76))  (cost=1.78 rows=1.48) (never executed)
+    -> Filter: ((p.store_id = 76) and (p.tenant_id = 76))  (cost=0.989 rows=0.05) (actual time=0.00119..0.00124 rows=1 loops=10)
+        -> Single-row index lookup on p using PRIMARY (id=top.product_id)  (cost=0.989 rows=1) (actual time=0.00108..0.00109 rows=1 loops=10)

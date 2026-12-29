@@ -1,0 +1,44 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 5,
+ "failed": 0,
+ "comparedAnswers": 420,
+ "results": [
+  {
+   "name": "Apply, first fill, changes and refreshes on the source: all six tables are identical on the replica, so its triggers did not fire",
+   "passed": true,
+   "ms": 1670,
+   "evidence": {
+    "pendingOnBoth": 41
+   }
+  },
+  {
+   "name": "Reports of an API that reads the replica use the totals and are right",
+   "passed": true,
+   "ms": 1109
+  },
+  {
+   "name": "release.sh refuses to run on the read-only replica",
+   "passed": true,
+   "ms": 167
+  },
+  {
+   "name": "A trigger dropped on the replica only: its reports read orders, the source goes on",
+   "passed": true,
+   "ms": 204
+  },
+  {
+   "name": "A rebuild on the source does not repair that replica; after its promotion, a rebuild there does",
+   "passed": true,
+   "ms": 1683
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T17:59:57.376Z",
+  "cpuCheckMs": {
+   "start": 80.7,
+   "end": 48.7
+  }
+ }
+}

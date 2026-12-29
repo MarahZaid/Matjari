@@ -1,0 +1,89 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 10,
+ "failed": 0,
+ "comparedAnswers": 1830,
+ "results": [
+  {
+   "name": "No orders at all: same empty answers without, with empty and with built totals",
+   "passed": true,
+   "ms": 1319
+  },
+  {
+   "name": "400 orders in 9 stores of 3 tenants, 3 currencies, every status and payment status: same answers before any refresh",
+   "passed": true,
+   "ms": 3225,
+   "evidence": {
+    "pendingChanges": 400
+   }
+  },
+  {
+   "name": "Same answers after a refresh, and nothing is pending",
+   "passed": true,
+   "ms": 587,
+   "evidence": {
+    "comparedRows": 826
+   }
+  },
+  {
+   "name": "Refreshing again changes nothing",
+   "passed": true,
+   "ms": 1043,
+   "evidence": {
+    "answersSha256": "a7de9ba6f348fa61edbce5a9828a7dea0ece0865cbdcfeccd2ebb23708bdbe77"
+   }
+  },
+  {
+   "name": "600 random changes in 12 rounds (status, payment, refund, amount, date, currency, delete, insert) with refreshes in between: same answers after each",
+   "passed": true,
+   "ms": 6565,
+   "evidence": {
+    "comparedRows": 935
+   }
+  },
+  {
+   "name": "A row that ends in the state it started in leaves no trace; an update of other columns records nothing",
+   "passed": true,
+   "ms": 985
+  },
+  {
+   "name": "A rolled back order or status change is not counted",
+   "passed": true,
+   "ms": 2273
+  },
+  {
+   "name": "Sales reports: other tenants 403, foreign store 404, no sign-in 401, customers on the overview 403, exactly as before",
+   "passed": true,
+   "ms": 45,
+   "evidence": [
+    403,
+    404,
+    401,
+    403,
+    200,
+    403,
+    403,
+    401,
+    400
+   ]
+  },
+  {
+   "name": "Every store total contains only orders of that tenant and store",
+   "passed": true,
+   "ms": 15
+  },
+  {
+   "name": "Withdrawn and renamed products, and suspended stores, keep the same report",
+   "passed": true,
+   "ms": 123
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T16:39:54.621Z",
+  "cpuCheckMs": {
+   "start": 79.9,
+   "end": 52.1
+  }
+ }
+}

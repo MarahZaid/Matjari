@@ -1,0 +1,324 @@
+{
+ "mysql": "8.0.46",
+ "range": {
+  "from": "2026-09-29",
+  "to": "2026-12-27"
+ },
+ "largestStore": {
+  "tenant": "18",
+  "store": "18",
+  "orders": "117083"
+ },
+ "reports": {
+  "Admin overview: orders and sales, 90 days": {
+   "current: two statements": {
+    "rowsRead": 9872423,
+    "statements": 2,
+    "oneClientMs": {
+     "n": 5,
+     "min": 2814.783,
+     "median": 2843.486,
+     "p95": 2886.85,
+     "max": 2886.85
+    },
+    "eightClientsMs": {
+     "n": 8,
+     "min": 7787.847,
+     "median": 7952.284,
+     "p95": 8014.944,
+     "max": 8014.944
+    },
+    "cpu": {
+     "medianMHz": 3714,
+     "checkMs": 49,
+     "rejected": 0
+    }
+   },
+   "rewrite: one scan for both": {
+    "rowsRead": 4986262,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 5,
+     "min": 2386.264,
+     "median": 2403.771,
+     "p95": 2428.302,
+     "max": 2428.302
+    },
+    "eightClientsMs": {
+     "n": 8,
+     "min": 5676.161,
+     "median": 5690.039,
+     "p95": 5732.273,
+     "max": 5732.273
+    },
+    "cpu": {
+     "medianMHz": 3798,
+     "checkMs": 48.4,
+     "rejected": 0
+    }
+   },
+   "hybrid: totals, last 7 days from orders": {
+    "rowsRead": 629901,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 9,
+     "min": 278.091,
+     "median": 279.78,
+     "p95": 284.166,
+     "max": 284.166
+    },
+    "eightClientsMs": {
+     "n": 32,
+     "min": 652.591,
+     "median": 673.214,
+     "p95": 687.689,
+     "max": 688.091
+    },
+    "cpu": {
+     "medianMHz": 3300,
+     "checkMs": 48.7,
+     "rejected": 0
+    }
+   },
+   "totals per store and day (proposal)": {
+    "rowsRead": 175148,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 28,
+     "min": 88.662,
+     "median": 91.851,
+     "p95": 94.68,
+     "max": 95.063
+    },
+    "eightClientsMs": {
+     "n": 96,
+     "min": 181.475,
+     "median": 218.151,
+     "p95": 222.586,
+     "max": 231.527
+    },
+    "cpu": {
+     "medianMHz": 3500,
+     "checkMs": 47.8,
+     "rejected": 0
+    }
+   },
+   "separate totals for the platform": {
+    "rowsRead": 3352,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 40,
+     "min": 2.224,
+     "median": 2.38,
+     "p95": 2.521,
+     "max": 2.657
+    },
+    "eightClientsMs": {
+     "n": 3699,
+     "min": 2.718,
+     "median": 5.12,
+     "p95": 7.437,
+     "max": 24.555
+    },
+    "cpu": {
+     "medianMHz": 3300,
+     "checkMs": 48.9,
+     "rejected": 0
+    }
+   }
+  },
+  "Merchant sales, largest store: totals, status, daily": {
+   "current: three statements": {
+    "rowsRead": 525979,
+    "statements": 3,
+    "oneClientMs": {
+     "n": 11,
+     "min": 243.368,
+     "median": 244.347,
+     "p95": 249.873,
+     "max": 249.873
+    },
+    "eightClientsMs": {
+     "n": 32,
+     "min": 597.648,
+     "median": 637.595,
+     "p95": 721.198,
+     "max": 736.336
+    },
+    "cpu": {
+     "medianMHz": 3400,
+     "checkMs": 48.8,
+     "rejected": 0
+    }
+   },
+   "totals per store and day (proposal)": {
+    "rowsRead": 9838,
+    "statements": 3,
+    "oneClientMs": {
+     "n": 40,
+     "min": 6.898,
+     "median": 7.385,
+     "p95": 8.438,
+     "max": 9.789
+    },
+    "eightClientsMs": {
+     "n": 1135,
+     "min": 8.994,
+     "median": 17.002,
+     "p95": 22.876,
+     "max": 36.747
+    },
+    "cpu": {
+     "medianMHz": 3200,
+     "checkMs": 48.8,
+     "rejected": 0
+    }
+   }
+  },
+  "Merchant sales, largest store: top products": {
+   "current": {
+    "rowsRead": 407588,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 6,
+     "min": 357.156,
+     "median": 367.099,
+     "p95": 638.61,
+     "max": 638.61
+    },
+    "eightClientsMs": {
+     "n": 24,
+     "min": 887.654,
+     "median": 1029.611,
+     "p95": 1054.739,
+     "max": 1062.307
+    },
+    "cpu": {
+     "medianMHz": 3500,
+     "checkMs": 48,
+     "rejected": 0
+    }
+   },
+   "covering index on order_items": {
+    "rowsRead": 407588,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 8,
+     "min": 351.316,
+     "median": 353.768,
+     "p95": 358.238,
+     "max": 358.238
+    },
+    "eightClientsMs": {
+     "n": 24,
+     "min": 859.337,
+     "median": 966.554,
+     "p95": 1019.232,
+     "max": 1019.244
+    },
+    "cpu": {
+     "medianMHz": 3600,
+     "checkMs": 46.8,
+     "rejected": 0
+    }
+   },
+   "covering index, hash join over all items of the store": {
+    "rowsRead": 407588,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 8,
+     "min": 320.716,
+     "median": 321.318,
+     "p95": 353.926,
+     "max": 353.926
+    },
+    "eightClientsMs": {
+     "n": 32,
+     "min": 662.194,
+     "median": 749.102,
+     "p95": 770.989,
+     "max": 771.174
+    },
+    "cpu": {
+     "medianMHz": 3400,
+     "checkMs": 49.2,
+     "rejected": 0
+    }
+   },
+   "covering index, hash join over the ID range of the orders": {
+    "rowsRead": 582882,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 7,
+     "min": 376.591,
+     "median": 382.589,
+     "p95": 384.988,
+     "max": 384.988
+    },
+    "eightClientsMs": {
+     "n": 24,
+     "min": 872.286,
+     "median": 904.64,
+     "p95": 922.325,
+     "max": 942.016
+    },
+    "cpu": {
+     "medianMHz": 3600,
+     "checkMs": 47.7,
+     "rejected": 0
+    }
+   },
+   "daily product sales (proposal)": {
+    "rowsRead": 11067,
+    "statements": 1,
+    "oneClientMs": {
+     "n": 40,
+     "min": 3.909,
+     "median": 4.34,
+     "p95": 4.495,
+     "max": 4.537
+    },
+    "eightClientsMs": {
+     "n": 1702,
+     "min": 7.126,
+     "median": 11.521,
+     "p95": 13.415,
+     "max": 21.233
+    },
+    "cpu": {
+     "medianMHz": 3200,
+     "checkMs": 50.1,
+     "rejected": 0
+    }
+   }
+  }
+ },
+ "sizeMB": {
+  "order_daily_totals.PRIMARY": 10.5,
+  "order_daily_totals.ix_order_daily_totals_date": 10.6,
+  "order_items.PRIMARY": 561,
+  "order_items.ix_order_items_order": 198,
+  "order_items.ix_order_items_product": 253,
+  "order_items.ix_order_items_report": 312,
+  "order_platform_daily.PRIMARY": 0.1,
+  "orders.PRIMARY": 626,
+  "orders.ix_orders_checkout_ref": 164,
+  "orders.ix_orders_customer_time": 154,
+  "orders.ix_orders_placed_report": 119.8,
+  "orders.ix_orders_store_report": 183,
+  "orders.uq_orders_scope_id": 113.8,
+  "product_daily_sales.PRIMARY": 100.8
+ },
+ "tableRows": {
+  "order_daily_totals": "116651",
+  "order_platform_daily": "2160",
+  "product_daily_sales": "780330"
+ },
+ "recorded": {
+  "at": "2026-12-29T17:09:51.657Z",
+  "cpuCheckMs": {
+   "start": 74,
+   "end": 48.8
+  }
+ }
+}

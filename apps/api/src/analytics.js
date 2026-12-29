@@ -1,4 +1,5 @@
 import { dailyEventTotals, sealedThrough } from './event-rollup.js';
+import { orderTotals, orderTotalsReady } from './order-totals.js';
 import { withTransaction } from './transaction.js';
 
 function validDate(value) {
@@ -44,6 +45,22 @@ async function readEvents(db, from, summed, counted) {
     const sealed = await sealedThrough(conn);
     return (await conn.execute(...(usable(sealed) ? summed(sealed) : counted)))[0];
   });
+}
+
+// Orders per status and sales per currency, from one read of the daily order totals or, without them, of orders.
+// position is the place of the status in its ENUM, which is how the report has always sorted it.
+async function readOrders(db, totals, counted) {
+  const read = async (conn, source) => (await conn.execute(
+    `WITH cells AS (${source.sql})
+     SELECT 'status' AS part, position, status AS name, SUM(n) AS n, NULL AS amount FROM cells GROUP BY position, status
+     UNION ALL
+     SELECT 'currency', 99, currency, NULL, CAST(SUM(amount) AS CHAR) FROM cells WHERE status <> 'cancelled' GROUP BY currency
+     ORDER BY position, name`,
+    source.params
+  ))[0];
+  if (!(await orderTotalsReady(db))) return read(db, counted);
+  // In one snapshot, so that the totals cannot be switched off between the check and the read.
+  return withTransaction(db, async conn => read(conn, await orderTotalsReady(conn) ? totals : counted));
 }
 
 export function registerAnalytics(app, db, auth, admin) {
@@ -113,29 +130,20 @@ export function registerAnalytics(app, db, auth, admin) {
       `SELECT COUNT(*) AS totalCustomers FROM customers${customer.sql ? ' WHERE ' + customer.sql : ''}`,
       customer.params
     );
-    const [ordersByStatus] = await db.execute(
-      `SELECT status, COUNT(*) AS count
-       FROM orders${order.sql ? ' WHERE ' + order.sql : ''}
-       GROUP BY status
-       ORDER BY status`,
-      order.params
-    );
-
+    const orders = await readOrders(db, orderTotals({ from, to }), {
+      sql: `SELECT status, currency, status + 0 AS position, COUNT(*) AS n, SUM(total_amount) AS amount
+        FROM orders${order.sql ? ' WHERE ' + order.sql : ''} GROUP BY status, currency`,
+      params: order.params
+    });
+    const ordersByStatus = orders.filter(row => row.part === 'status').map(row => ({ status: row.name, count: Number(row.n) }));
     // Sales represent non-cancelled order amounts, not confirmed payments.
     // Return each currency's exact decimal sum as a string.
-    const [salesByCurrency] = await db.execute(
-      `SELECT currency, CAST(SUM(total_amount) AS CHAR) AS totalSales
-       FROM orders
-       WHERE status <> ?${order.sql ? ' AND ' + order.sql : ''}
-       GROUP BY currency
-       ORDER BY currency`,
-      ['cancelled', ...order.params]
-    );
+    const salesByCurrency = orders.filter(row => row.part === 'currency').map(row => ({ currency: row.name, totalSales: row.amount }));
 
     res.json({
       totalCustomers: Number(customers.totalCustomers),
-      totalOrders: ordersByStatus.reduce((total, row) => total + Number(row.count), 0),
-      ordersByStatus: ordersByStatus.map(row => ({ status: row.status, count: Number(row.count) })),
+      totalOrders: ordersByStatus.reduce((total, row) => total + row.count, 0),
+      ordersByStatus,
       salesByCurrency
     });
   });

@@ -1,0 +1,380 @@
+{
+ "part": "mixed",
+ "rounds": 6,
+ "warmupRounds": 1,
+ "clients": "6 writers, 2 report readers",
+ "bufferPool": "640M for each of the simultaneous servers",
+ "rejectedRounds": 0,
+ "cpu": [
+  {
+   "medianMHz": 3500,
+   "checkMs": 48.2,
+   "slowShare": 0.01,
+   "throttled": false
+  },
+  {
+   "medianMHz": 3528,
+   "checkMs": 47.3,
+   "slowShare": 0.01,
+   "throttled": false
+  },
+  {
+   "medianMHz": 3700,
+   "checkMs": 48.7,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 3401,
+   "checkMs": 48.8,
+   "slowShare": 0.03,
+   "throttled": false
+  },
+  {
+   "medianMHz": 3500,
+   "checkMs": 49,
+   "slowShare": 0.01,
+   "throttled": false
+  },
+  {
+   "medianMHz": 3500,
+   "checkMs": 48.2,
+   "slowShare": 0.01,
+   "throttled": false
+  }
+ ],
+ "storageMB": {
+  "A": {
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_store_time": 140,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6
+  },
+  "B": {
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_placed_report": 119.8,
+   "orders.ix_orders_store_report": 183,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6
+  },
+  "C": {
+   "order_daily_totals.PRIMARY": 10.5,
+   "order_daily_totals.ix_order_daily_totals_date": 10.6,
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "order_total_changes.PRIMARY": 0,
+   "order_total_changes.ix_order_total_changes_id": 0,
+   "order_totals_state.PRIMARY": 0,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_placed_report": 119.8,
+   "orders.ix_orders_store_report": 182.8,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6,
+   "product_daily_sales.PRIMARY": 100.8
+  }
+ },
+ "totalsVerifiedAfterwards": {
+  "ready": true,
+  "comparedRows": 901175,
+  "differences": []
+ },
+ "arms": {
+  "A": {
+   "label": "before the optimizations: 001-011",
+   "operations": {
+    "checkout": {
+     "count": 5370,
+     "medianPerSecond": 147.7,
+     "perSecondByRound": [
+      163.8,
+      158.7,
+      157.3,
+      123.5,
+      147.7,
+      144
+     ],
+     "ms": {
+      "n": 5370,
+      "min": 7.442,
+      "median": 18.952,
+      "p95": 35.544,
+      "max": 187.219
+     },
+     "perOperation": {
+      "redoBytes": 34764.5,
+      "binlogBytes": 6333.5,
+      "rowsInserted": 17.3,
+      "rowsUpdated": 4.4,
+      "rowsRead": 8842.4
+     },
+     "rowLockWaits": 837,
+     "rowLockWaitMs": 4482,
+     "deadlocks": 0
+    },
+    "status": {
+     "count": 5370,
+     "medianPerSecond": 147.7,
+     "perSecondByRound": [
+      163.8,
+      158.7,
+      157.3,
+      123.5,
+      147.7,
+      144
+     ],
+     "ms": {
+      "n": 5370,
+      "min": 2.744,
+      "median": 8.985,
+      "p95": 24.718,
+      "max": 161.826
+     }
+    },
+    "overview": {
+     "count": 6,
+     "medianPerSecond": 0.2,
+     "perSecondByRound": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+     ],
+     "ms": {
+      "n": 6,
+      "min": 6240.736,
+      "median": 6510.537,
+      "p95": 7415.03,
+      "max": 7415.03
+     }
+    },
+    "sales": {
+     "count": 12,
+     "medianPerSecond": 0.3,
+     "perSecondByRound": [
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ms": {
+      "n": 12,
+      "min": 4164.947,
+      "median": 5341.74,
+      "p95": 8177.312,
+      "max": 8177.312
+     }
+    }
+   }
+  },
+  "B": {
+   "label": "deployed: 017, reduced 016, 018",
+   "operations": {
+    "checkout": {
+     "count": 4877,
+     "medianPerSecond": 139.7,
+     "perSecondByRound": [
+      139.7,
+      77.8,
+      56.2,
+      179.7,
+      179,
+      180.5
+     ],
+     "ms": {
+      "n": 4877,
+      "min": 8.108,
+      "median": 18.263,
+      "p95": 31.623,
+      "max": 175.932
+     },
+     "perOperation": {
+      "redoBytes": 44769.2,
+      "binlogBytes": 6333.2,
+      "rowsInserted": 17.3,
+      "rowsUpdated": 4.4,
+      "rowsRead": 16592.3
+     },
+     "rowLockWaits": 678,
+     "rowLockWaitMs": 3260,
+     "deadlocks": 0
+    },
+    "status": {
+     "count": 4877,
+     "medianPerSecond": 139.7,
+     "perSecondByRound": [
+      139.7,
+      77.8,
+      56.2,
+      179.7,
+      179,
+      180.5
+     ],
+     "ms": {
+      "n": 4877,
+      "min": 2.7,
+      "median": 8.962,
+      "p95": 26.083,
+      "max": 107.853
+     }
+    },
+    "overview": {
+     "count": 12,
+     "medianPerSecond": 0.3,
+     "perSecondByRound": [
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ],
+     "ms": {
+      "n": 12,
+      "min": 3193.518,
+      "median": 3717.906,
+      "p95": 4326.67,
+      "max": 4326.67
+     }
+    },
+    "sales": {
+     "count": 43,
+     "medianPerSecond": 1.2,
+     "perSecondByRound": [
+      1,
+      1.3,
+      1.3,
+      1.2,
+      1.2,
+      1.2
+     ],
+     "ms": {
+      "n": 43,
+      "min": 731.809,
+      "median": 927.581,
+      "p95": 1176.316,
+      "max": 1348.299
+     }
+    }
+   }
+  },
+  "C": {
+   "label": "proposal on top of B",
+   "refreshes": 36,
+   "operations": {
+    "checkout": {
+     "count": 5491,
+     "medianPerSecond": 171.3,
+     "perSecondByRound": [
+      173.8,
+      171.3,
+      51.5,
+      166.2,
+      177.2,
+      175.2
+     ],
+     "ms": {
+      "n": 5491,
+      "min": 9.199,
+      "median": 19.18,
+      "p95": 27.104,
+      "max": 133.696
+     },
+     "perOperation": {
+      "redoBytes": 59993,
+      "binlogBytes": 7405.9,
+      "rowsInserted": 21.8,
+      "rowsUpdated": 6.4,
+      "rowsRead": 8815.8
+     },
+     "rowLockWaits": 854,
+     "rowLockWaitMs": 3517,
+     "deadlocks": 0
+    },
+    "status": {
+     "count": 5491,
+     "medianPerSecond": 171.3,
+     "perSecondByRound": [
+      173.8,
+      171.3,
+      51.5,
+      166.2,
+      177.2,
+      175.2
+     ],
+     "ms": {
+      "n": 5491,
+      "min": 3.118,
+      "median": 8.904,
+      "p95": 18.783,
+      "max": 68.846
+     }
+    },
+    "overview": {
+     "count": 266,
+     "medianPerSecond": 7.2,
+     "perSecondByRound": [
+      7.3,
+      7.3,
+      8.5,
+      6.8,
+      7.2,
+      7.2
+     ],
+     "ms": {
+      "n": 266,
+      "min": 103.471,
+      "median": 134.518,
+      "p95": 164.247,
+      "max": 224.785
+     }
+    },
+    "sales": {
+     "count": 1577,
+     "medianPerSecond": 40.5,
+     "perSecondByRound": [
+      41.3,
+      40.5,
+      60.2,
+      39.2,
+      41.7,
+      40
+     ],
+     "ms": {
+      "n": 1577,
+      "min": 12.351,
+      "median": 22.294,
+      "p95": 32.199,
+      "max": 59.687
+     }
+    }
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-29T17:17:37.372Z",
+  "cpuCheckMs": {
+   "start": 74.3,
+   "end": 47.6
+  }
+ }
+}

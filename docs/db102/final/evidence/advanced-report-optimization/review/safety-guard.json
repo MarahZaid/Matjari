@@ -1,0 +1,71 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 8,
+ "failed": 0,
+ "comparedAnswers": 780,
+ "results": [
+  {
+   "name": "Each of the five triggers disappears: the next report already reads orders, and the state row is not touched",
+   "passed": true,
+   "ms": 2665,
+   "evidence": [
+    "orders_totals_insert",
+    "orders_totals_update",
+    "orders_totals_delete",
+    "order_items_totals_update",
+    "order_items_totals_delete"
+   ]
+  },
+  {
+   "name": "A trigger that was missing for a while and is back: the totals stay unused, refresh refuses, rebuild repairs",
+   "passed": true,
+   "ms": 1261
+  },
+  {
+   "name": "Triggers with the right name but another body, event or table are refused by rebuild",
+   "passed": true,
+   "ms": 632
+  },
+  {
+   "name": "Triggers come and go during orders, rebuilds and reports: every snapshot that uses the totals is exact",
+   "passed": true,
+   "ms": 12432,
+   "evidence": {
+    "used": 4505,
+    "unused": 2009,
+    "dropped": 46,
+    "rebuilds": 108,
+    "writes": 3694
+   }
+  },
+  {
+   "name": "No function, no right to run it, or its creator deleted: reports read orders without an error",
+   "passed": true,
+   "ms": 1021,
+   "evidence": "with the creator deleted, orders fail loudly (ER_NO_SUCH_USER); reports stay right"
+  },
+  {
+   "name": "verify changes nothing: read only for the server, works without any right to write, also when it finds errors",
+   "passed": true,
+   "ms": 226
+  },
+  {
+   "name": "invalidate switches the totals off at once, also with a missing trigger; only rebuild switches them on",
+   "passed": true,
+   "ms": 268
+  },
+  {
+   "name": "LIMIT: TRUNCATE fires no trigger. The totals stay in use and wrong; verify finds it",
+   "passed": true,
+   "ms": 210
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T17:59:51.423Z",
+  "cpuCheckMs": {
+   "start": 108,
+   "end": 55.8
+  }
+ }
+}
