@@ -129,18 +129,6 @@ class Safety(unittest.TestCase):
             self.assertEqual(self.lab._environment(base),
                              {"HOME": str(base), "TMPDIR": str(base / "tmp"), "PATH": "/usr/bin:/bin"})
 
-    def test_identity_mismatch(self):
-        self.lab.prepare("baseline")
-        child = Mock(pid=os.getpid())
-        child.poll.return_value = None
-        self.lab._children["baseline"] = child
-        try:
-            # A real file distinct from this process's executable, even without a server install.
-            with patch.object(lab, "SERVER", __file__), self.assertRaisesRegex(lab.Unsafe, "Wrong server process"):
-                self.lab.verified_socket("baseline")
-        finally:
-            self.lab._children.clear()
-
     def test_shards_cannot_start_first(self):
         with self.assertRaisesRegex(lab.Unsafe, "Baseline"):
             with self.lab.phase(lab.PHASES[1]):
@@ -213,6 +201,30 @@ class ProcessIdentity(unittest.TestCase):
         cwd.symlink_to(self.base / "tmp")
         with self.assertRaisesRegex(lab.Unsafe, "working directory"):
             self.verify()
+
+    def test_identity_mismatch(self):
+        # Use real file identities in the fake proc tree, including a same-name impostor.
+        expected = self.base / "vendor/bin/mysqld"
+        expected.parent.mkdir(parents=True)
+        expected.touch()
+        other = self.base / "other/bin/mysqld"
+        other.parent.mkdir(parents=True)
+        other.touch()
+        link = self.proc / "exe"
+        with patch.object(lab, "SERVER", str(expected)):
+            self.write_args(self.runtime.command("baseline", initialize=False))
+            link.unlink()
+            link.symlink_to(expected)
+            self.assertEqual(self.verify(), self.sock)
+            link.unlink()
+            link.symlink_to(other)
+            with self.assertRaisesRegex(lab.Unsafe, "Wrong server process"):
+                self.verify()
+
+    def test_missing_server_executable_fails_closed(self):
+        with patch.object(lab, "SERVER", str(self.base / "missing-server")):
+            with self.assertRaises(FileNotFoundError):
+                self.verify()
 
     def test_substituted_executable(self):
         (self.proc / "exe").unlink()

@@ -2,7 +2,7 @@
 import json
 from threading import Barrier
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import benchmark as m
 import bench_smoke as live
@@ -114,15 +114,67 @@ class Benchmark(unittest.TestCase):
                 live.main()
         self.assertFalse(live.lab.RUNTIME_ENABLED)
 
+    def budget_fixture(self, *, cpus=2, free=5 * live.GIB, **overrides):
+        # Only fixture paths are readable. Unexpected probes fail the test.
+        files = {
+            "/proc/meminfo": "MemAvailable: 8388608 kB",
+            "/proc/cpuinfo": "model name: fixture",
+            "/proc/self/cgroup": "0::/fixture",
+            "/proc/self/mountinfo": "1 0 0:1 / /sys/fs/cgroup rw - cgroup2 cgroup2 rw",
+            "/sys/fs/cgroup/cgroup.subtree_control": "cpu memory",
+            "/sys/fs/cgroup/fixture/cgroup.controllers": "cpu memory",
+            "/sys/fs/cgroup/fixture/memory.max": "max",
+            "/sys/fs/cgroup/fixture/memory.high": "max",
+            "/sys/fs/cgroup/fixture/cpu.max": "max 100000",
+        }
+        files.update({"/sys/fs/cgroup/fixture/" + key.replace("_", "."): value
+                      for key, value in overrides.items()})
+
+        def read(path):
+            value = files[str(path)]
+            if isinstance(value, Exception):
+                raise value
+            return value
+
+        with (patch.object(live.Path, "read_text", autospec=True, side_effect=read),
+              patch.object(live.Path, "resolve", autospec=True, side_effect=lambda p: p),
+              patch.object(live.Path, "is_file", return_value=False),
+              patch.object(live.resources.os.path, "lexists", return_value=False),
+              patch.object(live, "os") as host,
+              patch.object(live.shutil, "disk_usage", return_value=Mock(free=free, total=16 * live.GIB)),
+              patch.object(live.subprocess, "check_output", return_value="fixturefs"),
+              patch.object(live.platform, "machine", return_value="fixture")):
+            host.sched_getaffinity.return_value = set(range(cpus))
+            host.stat.return_value.st_dev = 1
+            host.major.return_value, host.minor.return_value = 0, 1
+            host.getloadavg.return_value = (0.0, 0.0, 0.0)
+            return live.environment()
+
     def test_budget(self):
-        # Keep CPU affinity as the only failing budget, regardless of host limits.
-        with (patch.object(live.resources, "available_memory", return_value=8 * live.GIB),
-              patch.object(live.resources, "limits", return_value=dict(memory_headroom=None, cpus=None)),
-              patch("bench_smoke.shutil.disk_usage") as usage,
-              patch("bench_smoke.os.sched_getaffinity", return_value={1}),
-              self.assertRaisesRegex(live.lab.Unsafe, "Insufficient smoke headroom")):
-            usage.return_value.free = 8 * live.GIB
-            live.environment()
+        for limits in (dict(cpus=1), dict(cpu_max="199999 100000"),
+                       dict(free=5 * live.GIB - 1),
+                       dict(memory_max=str(6 * live.GIB), memory_current=str(2 * live.GIB + 1))):
+            with self.subTest(limits=limits), self.assertRaisesRegex(live.lab.Unsafe, "Insufficient smoke headroom"):
+                self.budget_fixture(**limits)
+
+    def test_budget_finite_and_unlimited(self):
+        unlimited = self.budget_fixture()  # memory.current deliberately absent
+        self.assertEqual(unlimited["available_bytes"], 8 * live.GIB)
+        self.assertIsNone(unlimited["cpu_limit"])
+        for cap, expected in ((6, 4), (12, 8)):
+            with self.subTest(cap=cap):
+                result = self.budget_fixture(memory_max=str(cap * live.GIB),
+                                             memory_current=str(2 * live.GIB), cpu_max="200000 100000")
+                self.assertEqual(result["available_bytes"], expected * live.GIB)
+                self.assertEqual(result["cpu_limit"], 2)
+
+    def test_budget_unverifiable_cgroup(self):
+        for field in ("memory_max", "memory_current", "cpu_max"):
+            for error in (FileNotFoundError, PermissionError, ValueError):
+                limits = dict(memory_max=str(6 * live.GIB), memory_current="0")
+                limits[field] = "invalid" if error is ValueError else error()
+                with self.subTest(field=field, error=error), self.assertRaises(live.lab.Unsafe):
+                    self.budget_fixture(**limits)
 
     def test_persistent_reader_with_fake_restricted_sessions(self):
         from contextlib import ExitStack
