@@ -40,6 +40,6 @@ Reference snapshots assume no updates or synchronization.
 Only dimension indexes, shopper and tenant summaries, incremental hashes and
 one order group are needed. Fact ID uniqueness follows from strict monotonicity.
 The order-count parameter permits 200000 orders and 800000 events with fixed
-dimensions. S3B verified the smoke profile only. Larger profiles need separate
-validation and dimension sizing. The smoke loaders preserve exact strings,
+dimensions. S3B verified the smoke profile only. [S8](fair-benchmark.md) later verified the
+maximum size, 1,481,176 logical rows, with the same fixed dimensions. The smoke loaders preserve exact strings,
 parent-first order and local constraints and independently reconcile stored rows.

@@ -102,6 +102,10 @@ not test power loss or interrupted transactions.
 
 ## S7B benchmark results
 
+> **S8 update:** the two arms below did different amounts of checking. The
+> [fair benchmark](fair-benchmark.md) measures that overhead, explains the ratios and
+> the global p95, and repeats the comparison with equal checks. S7's figures are unchanged.
+
 **On this workload the sharded arm was slower in every cell.** Overall median
 latency was 5.7 to 9.7 times the baseline and throughput fell to 10–16% of it.
 Every one of the 8,370 measured calls per arm returned the pinned answer, with

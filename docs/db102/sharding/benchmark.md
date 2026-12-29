@@ -2,7 +2,9 @@
 
 > **Update:** the same workload later passed in the [S7 container lab](isolated-lab.md).
 > This page keeps the S5B design and its failed attempt. Its host gates still apply
-> to direct host runs, which remain blocked.
+> to direct host runs, which remain blocked. The [S8 fair benchmark](fair-benchmark.md)
+> replaces this workload's unequal checks and fixed order, and ran the larger dataset that
+> was disabled here. Everything below is the historical direct-host record.
 
 This compares end-to-end business reads on one Linux host. The two verified
 adapters have different verification, language and IPC costs. The result
@@ -21,7 +23,7 @@ node --test tests/*.test.mjs
 for f in *.mjs tests/*.mjs; do node --check "$f" || exit 1; done
 ```
 
-**Stop here. Runtime blocked at S5B.4.** Only after separate read-only preflight and retry approvals, confirm the reviewed revision against base
+**Stop here. Direct host runtime blocked at S5B.4.** Only after separate read-only preflight and retry approvals, confirm the reviewed revision against base
 38b1591c983112adf0dd81a9d496e6c75812bd47,
 unchanged pins and passing tests. Use a quiet host with no other lab.
 Check Linux procfs, cgroup v2, findmnt, Node, non-root execution, private
@@ -241,5 +243,5 @@ The recorded operator observation found two matching but incomplete scans.
 The procfs root had two mount entries and PID 2 did not establish the required
 kernel-thread identity. Two foreign-owned socket nodes could not be reconciled
 with any visible monitored process or listener. Both scans failed completeness.
-No separate JSON artifact was retained for this observation. The current
-restriction applies to all future live exercises.
+No separate JSON artifact was retained for this observation. The
+restriction applies to servers started directly on the host, not to the container lab.

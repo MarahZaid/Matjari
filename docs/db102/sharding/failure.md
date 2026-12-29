@@ -1,8 +1,8 @@
 # S6A | Offline single-shard failure simulation
 
 > **Update:** a [real outage and recovery](isolated-lab.md#s7c-outage-and-recovery) was
-> later completed in the S7 container lab. This page records the earlier simulation
-> and the plan for direct host runs, which remain blocked.
+> later completed in the S7 container lab: six cycles, all recovered. This page records the
+> earlier simulation and the unused plan for direct host runs, which remain blocked.
 
 ## Evidence boundaries
 
@@ -10,8 +10,8 @@
 | --- | --- |
 | Real MySQL reads with both shards available | [S4B.2](evidence/s4b2.json) matched all 34 [independent baseline cases](evidence/s4b1.json) across 13 contracts, including three denials. |
 | Simulated loss and recovery of shard1 | [Offline tests](../../../database/experiments/sharding/tests/failure.test.mjs) exercise the actual reader, routing and aggregation with opaque fake handles and fixed row projections. |
-| Live outage and restart | **Blocked and unperformed.** No evidence of live availability, failover, restart time or durability under crash. |
-| Performance | [S5B failed](evidence/s5b-aborted.json) at the final host identity check. No valid measurements or performance conclusion are available. |
+| Real outage and restart | **Completed in containers.** [S7C](evidence/s7c-outage.json) stopped shard1 six times, three of them with SIGKILL. No failover. Never performed directly on the host. |
+| Performance | [S5B failed](evidence/s5b-aborted.json) on the host and kept no measurements. The container runs [S7B](isolated-lab.md#s7b-benchmark-results) and [S8](fair-benchmark.md) are valid. |
 
 Run from the dedicated worktree root with Node.js 22 or later.
 
@@ -39,11 +39,12 @@ Recovery replaces the failed capability. Assertions cover row contents,
 statement destinations, paid totals, inventory, order lines and payments,
 distinct buyers, weighted averages, ranking, event ownership and cursor order.
 These are small deterministic examples. The simulation does not replay all
-34 SQL cases or prove that the current live adapter survives losing a peer.
+34 SQL cases. S7C later did that with real servers.
 
-## Future live plan — BLOCKED
+## Historical direct-host plan
 
-No runtime command is authorized here. The last [host assessment](benchmark.md)
+**Not used.** The container lab achieved these goals another way. This plan is kept as a record and
+authorizes no command. The last [host assessment](benchmark.md)
 found an ambiguous procfs root, missing independent kernel-thread proof and
 two unresolved socket nodes. Their presence alone cannot establish activity.
 
@@ -92,16 +93,12 @@ two unresolved socket nodes. Their presence alone cannot establish activity.
    children exited, no residual endpoints, PID files or roots and unchanged
    protected inventory. Publish sanitized pass evidence only after every gate.
 
-## Delivery checklist
+## Checklist outcome
 
-- [x] Link S4B.1, S4B.2, failed S5B and executable S6A tests from the sharding docs.
-- [ ] Obtain a passing independent visibility assessment before live work.
-- [ ] Review and test the dedicated restart controller and degraded adapter.
-- [ ] With separate approval, capture live outage, recovery and cleanup evidence.
-- [ ] Keep performance unavailable unless a separate benchmark passes.
-- [ ] Review the project README and submission requirements with the team.
-      State unperformed work explicitly and link only validated artifacts.
-- [ ] Review the full branch including untracked files, current main divergence,
-      evidence digests, secrets, scope and offline test results before staging.
-- [ ] Obtain approval before staging, committing, pushing or opening a PR.
-      Include validation commands, limitations and outstanding evidence.
+- [x] Link S4B.1, S4B.2, failed S5B and the S6A tests from the sharding docs.
+- [x] Implement and test a restart controller and degraded reader, in the container lab.
+- [x] Capture real outage, recovery and cleanup evidence, in the container lab.
+- [x] Publish performance only after a separate valid benchmark (S7B, S8).
+- [ ] Direct-host visibility assessment: never passed, and no longer needed.
+
+The remaining delivery steps are in the [delivery checklist](delivery.md#delivery-checklist).
