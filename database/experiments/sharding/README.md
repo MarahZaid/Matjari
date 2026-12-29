@@ -4,17 +4,18 @@
 [Evidence and limitations](../../../docs/db102/sharding/delivery.md)
 
 **Never run migration 001. It targets `matjari_shared`.**
-Live execution is blocked. The historical S3 and S4 scripts do not enforce
+Direct host execution is blocked. Use the [isolated container lab](../../../docs/db102/sharding/isolated-lab.md)
+for the equivalence, benchmark and outage experiments. The historical S3 and S4 scripts do not enforce
 the later benchmark visibility gate. See [live prerequisites](../../../docs/db102/sharding/delivery.md#live-prerequisites)
 before considering any separately authorized replay.
 
 ## Offline smoke tests
 
-From this directory, run the following with Node.js 26 and Python 3.12.
+From this directory, run the following with Node.js 22 or later and Python 3.12.
 No installation, database or external data is required.
 
 ```sh
-node --test --test-isolation=none tests/*.test.mjs
+node --test tests/*.test.mjs
 python3 -B -m unittest discover -s tests
 ```
 

@@ -44,12 +44,12 @@ def regular(path):
     return path.read_text()
 
 
-def process_key(proc, pid):
+def process_key(proc, pid, parent=None):
     # Linux stat field 22 is starttime. The parenthesized comm can contain spaces and ')'.
     head, sep, tail = (proc / "stat").read_text().rpartition(")")
     fields = tail.split()
     require(sep and head.startswith(f"{pid} (") and len(fields) >= 20
-            and fields[1] == str(os.getpid()) and fields[19].isdecimal(),
+            and fields[1] == str(parent or os.getpid()) and fields[19].isdecimal(),
             "Invalid child process metadata")
     return pid, int(fields[19])
 
@@ -158,6 +158,16 @@ class Lab:
     def _environment(base):
         return {"HOME": str(base), "TMPDIR": str(base / "tmp"), "PATH": "/usr/bin:/bin"}
 
+    # Identity rules for a directly spawned child. podlab.py supplies the container rules.
+    def _key(self, proc, child):
+        return process_key(proc, child.pid)
+
+    def _is_server(self, proc):
+        return os.path.samefile(proc / "exe", SERVER)
+
+    def _recorded_pid(self, child):
+        return str(child.pid)
+
     def _listener_identity(self, role):
         self._check()
         if self._interrupted:
@@ -166,9 +176,9 @@ class Lab:
         require(child is not None and child.poll() is None, "No live owned child")
         base = self._root / role
         proc = PROC / str(child.pid)
-        require(proc.stat().st_uid == os.geteuid() and os.path.samefile(proc / "exe", SERVER),
+        require(proc.stat().st_uid == os.geteuid() and self._is_server(proc),
                 "Wrong server process")
-        require(process_key(proc, child.pid) == self._starts.get(role), "Changed process identity")
+        require(self._key(proc, child) == self._starts.get(role), "Changed process identity")
         expected = self.command(role, initialize=False)
         require((proc / "cmdline").read_bytes().split(b"\0") ==
                 [os.fsencode(arg) for arg in expected] + [b""], "Unexpected arguments")
@@ -176,7 +186,7 @@ class Lab:
         # Exact argv above and the same-session metadata probe enforce the actual datadir.
         require((proc / "cwd").resolve(strict=True) in (base, base / "data"),
                 "Unexpected process working directory")
-        require(regular(base / "run/mysql.pid").strip() == str(child.pid), "Wrong PID")
+        require(regular(base / "run/mysql.pid").strip() == self._recorded_pid(child), "Wrong PID")
         sock = base / "run/mysql.sock"
         endpoint = socket_key(sock)
         rows = [line.split() for line in (proc / "net/unix").read_text().splitlines()
@@ -234,7 +244,7 @@ class Lab:
         require(socket_key(sock) == endpoint and
                 self._listeners.setdefault(role, (endpoint, target)) == (endpoint, target),
                 "Changed socket or listener")
-        require(child.poll() is None and process_key(proc, child.pid) == self._starts[role],
+        require(child.poll() is None and self._key(proc, child) == self._starts[role],
                 "Child exited or changed")
         return sock
 

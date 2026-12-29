@@ -5,6 +5,10 @@
 requires no MySQL instance. See the [PR draft](pr-draft.md). Historical live
 results below refer to the saved runs. S6B reviewed files and tests offline.
 
+> **S7 update:** the [isolated container lab](isolated-lab.md) completed the
+> equivalence check, the benchmark and a real outage. Statements below about
+> blocked live runs apply to servers started directly on the host.
+
 ## Evidence matrix
 
 | Requirement | Checkpoint and evidence | Mode | Status | Scope or limitation |
@@ -24,7 +28,11 @@ results below refer to the saved runs. S6B reviewed files and tests offline.
 | Inventory and invalid evidence handling | [S5B.1 and S5B.3](../../../database/experiments/sharding/tests/test_inventory.py) | Mock | PASS | Synthetic procfs, interruption and visibility cases |
 | Host completeness | [S5B.2 and S5B.4](benchmark.md#s5b4-read-only-reassessment) | Read-only host observations | BLOCKED | Operator findings only, incomplete namespace proof and two unresolved socket nodes |
 | Shard1 loss and recovery | [S6A](../../../database/experiments/sharding/tests/failure.test.mjs) | Mock | PASS | Eight simulations using fixed projections and replacement handles |
-| Server shutdown and restart | [Future plan](failure.md#future-live-plan--blocked) | Live, not performed | BLOCKED | Needs verified environment, dedicated controller, degraded adapter and approval |
+| Inherited cgroup limits | [S7 tests](../../../database/experiments/sharding/tests/test_resources.py) | Mock and live host | PASS | Missing or hidden limits fail closed |
+| Container equivalence | [S7A](evidence/s7a-equivalence.json) | MySQL in rootless containers | PASS | 34/34 baseline and 34/34 routed cases |
+| Comparative performance retry | [S7B](evidence/s7b-summary.json) | MySQL in rootless containers | PASS | Valid run, shards slower in every cell, harness cost dominates |
+| Real shard outage and recovery | [S7C](evidence/s7c-outage.json) | MySQL in rootless containers | PASS | Three graceful and three SIGKILL cycles, manual restart, no failover |
+| Direct-host shutdown and restart | [Future plan](failure.md#future-live-plan--blocked) | Live, not performed | BLOCKED | Needs verified environment, dedicated controller, degraded adapter and approval |
 
 ## Architecture review
 
@@ -58,7 +66,7 @@ standalone DDL through the restricted lab. No application credentials, pool,
 default socket, TCP target, existing datadir or service changes are needed.
 
 For a future separately authorized reproduction use a trusted Linux checkout,
-Python 3.12, Node 26 and the root-owned MySQL **8.0.46** server and CLI at
+Python 3.12, Node.js 22 or later and the root-owned MySQL **8.0.46** server and CLI at
 `/usr/sbin/mysqld` and `/usr/bin/mysql`. The version gate is narrower than
 general MySQL 8 compatibility. Run as a non-root user with private storage,
 readable procfs and adequate CPU, RAM and disk. First require a separately
@@ -114,6 +122,8 @@ does not yet contain them. Review untracked files explicitly before staging.
 | tests under the experiment | failure.test.mjs, fixtures.test.mjs, queries.test.mjs, router.test.mjs |
 | Same tests directory | test_baseline.py, test_benchmark.py, test_equivalence.py, test_inventory.py, test_lab.py, test_reference.py, test_schema.py, test_shards.py, test_smoke.py |
 | docs/db102/sharding | README.md, baseline.md, benchmark.md, delivery.md, equivalence.md, failure.md, fixtures.md, pr-draft.md, queries.md, reference.md, shards.md |
+| S7 additions under the experiment | resources.py, podlab.py, outage.py, podrun.py, tests/test_resources.py, tests/test_podlab.py, tests/test_outage.py, tests/test_s7_evidence.py |
+| S7 additions under the documentation | isolated-lab.md, evidence/s7a-equivalence.json, evidence/s7b-summary.json, evidence/s7c-outage.json, evidence/s7b-aa48dafc676fc069ea9bce64/ |
 | evidence under the documentation | s3a.json, s3a2.json, s3a3.json, s3b.json, s3c1.json, s3c2.json, s4b1.json, s4b2-aborted.json, s4b2.json, s5b-aborted.json |
 
 Keep the ten pinned artifacts, including the failures. Exclude caches,
@@ -127,7 +137,7 @@ Fixture emails use a reserved invalid domain and login hashes are placeholders.
 - [x] Run offline suites, static checks, link checks, evidence hashes and Git scope checks.
 - [x] Prepare [PR text](pr-draft.md) and reviewer instructions.
 - [ ] Resolve host visibility before considering any approved live activity.
-- [ ] Keep benchmarking and live restart explicitly outstanding unless separately verified.
+- [x] Complete benchmarking and a live restart in the [container lab](isolated-lab.md).
 - [ ] Review branch divergence with the team before integration. No remote refresh in S6B.
 - [ ] Obtain explicit commit approval, review the exact candidate paths and staged diff,
       then make a scoped local commit. Never stage generated journals or personal files.

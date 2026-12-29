@@ -2,8 +2,10 @@
 
 This isolated proof of concept routes marketplace reads by tenant parity.
 On two disposable MySQL instances, 34 of 34 smoke scenarios matched the
-independent baseline. The benchmark failed final host verification. Recovery
-has only been simulated. No production integration or team dataset was used.
+independent baseline. The first benchmark (S5B) failed final host verification.
+The [S7 isolated container lab](isolated-lab.md) later completed the equivalence
+check, the benchmark and a real shard outage. No production integration or team
+dataset was used.
 
 Start with the [evidence matrix and delivery audit](delivery.md) or the
 [PR draft](pr-draft.md). The reviewed base is
@@ -11,11 +13,12 @@ Start with the [evidence matrix and delivery audit](delivery.md) or the
 
 **Never execute original migration 001. It targets `matjari_shared`.**
 The lab uses only its standalone schema. Never point these tools at an
-existing database or change a team service. Live runs are currently blocked.
+existing database or change a team service. Direct host runs remain blocked.
+Use only the container lab for live experiments.
 
 ## Offline review
 
-Use Linux, Python 3.12 and Node.js 26 with a trusted PATH. The repository
+Use Linux, Python 3.12 and Node.js 22 or later with a trusted PATH. The repository
 must include the checked-in schema references linked below. Use a writable
 checkout for temporary journal tests. No package installation or MySQL server
 is required. From the repository root run the following.
@@ -23,9 +26,12 @@ is required. From the repository root run the following.
 ```sh
 cd database/experiments/sharding
 python3 -E -s -B -m unittest discover -s tests -v
-node --test --test-isolation=none tests/*.test.mjs
+node --test tests/*.test.mjs
 python3 -E -s -B -c 'import bench_smoke as t; assert len(t.evidence()) == 34'
 ```
+
+Node.js 22 rejects the stable `--test-isolation` flag used by earlier notes.
+The default isolation works on every supported version.
 
 The suites use in-memory fixtures, simulated processes and temporary files.
 The final command checks the ten pinned JSON artifacts and ordered reference
@@ -127,7 +133,8 @@ merge rules, failure handling and the session verification boundary.
 [successful retry](evidence/s4b2.json) matched all 34 baseline scenarios.
 
 [Benchmark status](benchmark.md) records the failed attempt and host visibility
-blocker. No performance comparison is available.
+blocker. The [S7 results](isolated-lab.md#s7b-benchmark-results) are separate.
 
 [S6A failure simulation and delivery checklist](failure.md) covers offline
-routing, simulated recovery and the blocked live demonstration plan.
+routing, simulated recovery and the original live plan. The
+[real outage](isolated-lab.md#s7c-outage-and-recovery) is documented in S7.

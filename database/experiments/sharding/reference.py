@@ -209,16 +209,16 @@ def checked(tag, name, args, actual, oracle):
             "answer": actual, "answer_sha256": digest(actual), "oracle_match": True}
 
 
-def run():
+def run(factory=None, preflight=None):
     for key, pin in PINS.items():
         require(sha256(b.SOURCE.with_name(key + ".json").read_bytes()).hexdigest() == pin, "Evidence drift " + key)
     prior = json.loads(b.SOURCE.with_name("s3c1.json").read_text())["stored"]
     require(b.reconcile(b.fixtures()) == prior, "Fixture drift")
     data = cases.records()
-    smoke.preflight()
+    (preflight or smoke.preflight)()
     original = smoke.listeners()
     answers = []
-    with lab.Lab() as runtime:
+    with (factory or lab.Lab)() as runtime:
         root = runtime._root
         with runtime.phase(("baseline",)):
             pid = runtime._children["baseline"].pid

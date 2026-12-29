@@ -1,5 +1,9 @@
 # Benchmark design and failed S5B attempt
 
+> **Update:** the same workload later passed in the [S7 container lab](isolated-lab.md).
+> This page keeps the S5B design and its failed attempt. Its host gates still apply
+> to direct host runs, which remain blocked.
+
 This compares end-to-end business reads on one Linux host. The two verified
 adapters have different verification, language and IPC costs. The result
 cannot isolate database-only speedup or predict two independent machines.
@@ -13,7 +17,7 @@ cd database/experiments/sharding
 git --no-optional-locks status -sbuall
 python3 -E -s -B -c 'import bench_smoke as t; assert len(t.evidence()) == 34'
 python3 -E -s -B -m unittest discover -s tests
-node --test --test-isolation=none tests/*.test.mjs
+node --test tests/*.test.mjs
 for f in *.mjs tests/*.mjs; do node --check "$f" || exit 1; done
 ```
 

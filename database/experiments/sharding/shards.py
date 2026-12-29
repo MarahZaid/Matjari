@@ -89,6 +89,11 @@ def preflight_data():
 
 def guard(runtime, role, client):
     require(role in ROLES and set(runtime._children) == set(ROLES), "Unexpected servers")
+    session_guard(runtime, role, client)
+
+
+def session_guard(runtime, role, client):
+    """Per-server checks. Callers must verify the expected topology first."""
     sock = runtime.verified_socket(role)
     smoke.check_identity(smoke.probe(client, smoke.IDENTITY), runtime._uuids[role], sock.parent.parent)
     query = b"""SELECT DATABASE(),@@foreign_key_checks,@@unique_checks,@@autocommit,

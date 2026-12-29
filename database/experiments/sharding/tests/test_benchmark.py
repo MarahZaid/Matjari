@@ -116,10 +116,8 @@ class Benchmark(unittest.TestCase):
 
     def test_budget(self):
         # Keep CPU affinity as the only failing budget, regardless of host limits.
-        files = {"/proc/meminfo": "MemAvailable: 8388608 kB",
-                 "/sys/fs/cgroup/memory.max": "max",
-                 "/sys/fs/cgroup/cpu.max": "max 100000"}
-        with (patch.object(live.Path, "read_text", lambda path: files[str(path)]),
+        with (patch.object(live.resources, "available_memory", return_value=8 * live.GIB),
+              patch.object(live.resources, "limits", return_value=dict(memory_headroom=None, cpus=None)),
               patch("bench_smoke.shutil.disk_usage") as usage,
               patch("bench_smoke.os.sched_getaffinity", return_value={1}),
               self.assertRaisesRegex(live.lab.Unsafe, "Insufficient smoke headroom")):

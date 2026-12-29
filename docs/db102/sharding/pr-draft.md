@@ -17,13 +17,15 @@ no existing databases, marketplace connection settings or application services.
 - [Eight offline outage simulations](failure.md) checked even-tenant continuity,
   explicit odd-tenant rejection, rejection of partial analytics and exact results
   after restoring simulated sessions.
-- [Offline reproduction](README.md#offline-review) passed 115 Python and
+- [Isolated container lab](isolated-lab.md): 34/34 again on MySQL 8.0.46, a valid
+  benchmark and six real shard1 outages with verified recovery.
+- [Offline reproduction](README.md#offline-review) passed 152 Python and
   34 JavaScript tests. See the [evidence matrix and safety review](delivery.md).
 
 ## Limitations
 
-The [benchmark](benchmark.md) failed its final host check. No speedup or
-regression is established. Host visibility currently blocks live exercises.
-No live shard restart, automatic recovery, high availability, distributed
+Sharding was [slower in every benchmark cell](isolated-lab.md#s7b-benchmark-results).
+Harness checks dominate that result, so it does not measure database capacity.
+Shard restart is manual. No automatic recovery, high availability, distributed
 checkout, production rollout or run against the team's 50M dataset is claimed.
 Review offline only. Never run migration 001 against the shared database.

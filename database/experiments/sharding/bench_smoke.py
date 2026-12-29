@@ -1,5 +1,5 @@
 """Future S5B only. No arbitrary targets, SQL, datasets, or concurrency options."""
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from hashlib import sha256
 import json
 import os
@@ -15,6 +15,7 @@ import benchmark as m
 from bench_journal import Journal
 import equivalence as e
 from equivalence import b, lab, ref, shards, smoke, require
+import resources
 
 SUCCESS = "6708276a3badaa5062ec2a5de172f2b31d6067fa31e4752395f485975783e34e"
 ABORT = "56df0f0ee3f7826e07db562f240aab71b2152e9786727256ebe98bd18ce51303"
@@ -36,21 +37,19 @@ def evidence():
 
 
 def environment():
-    memory = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) * 1024
-    cg = Path("/sys/fs/cgroup")
-    cap = (cg / "memory.max").read_text().strip()
-    if cap != "max":
-        memory = min(memory, int(cap) - int((cg / "memory.current").read_text()))
+    memory = resources.available_memory()
+    limits = resources.limits()
+    if limits["memory_headroom"] is not None:
+        memory = min(memory, limits["memory_headroom"])
     cpus = len(os.sched_getaffinity(0))
-    quota, period = (cg / "cpu.max").read_text().split()
     disk = shutil.disk_usage("/tmp")
     require(memory >= 4 * GIB and disk.free >= 5 * GIB and cpus >= 2 and
-            (quota == "max" or int(quota) >= 2 * int(period)), "Insufficient smoke headroom")
+            (limits["cpus"] is None or limits["cpus"] >= 2), "Insufficient smoke headroom")
     dev = os.stat("/tmp").st_dev
     device = Path(f"/sys/dev/block/{os.major(dev)}:{os.minor(dev)}").resolve()
     rotation = next((p.read_text().strip() for p in (device / "queue/rotational",
                      device.parent / "queue/rotational") if p.is_file()), "unknown")
-    return dict(cpu_affinity_count=cpus, cpu_limit=None if quota == "max" else int(quota)/int(period),
+    return dict(cpu_affinity_count=cpus, cpu_limit=limits["cpus"],
                 cpu_model=next((s.split(":", 1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines()
                                if s.startswith("model name")), platform.machine()),
                 available_bytes=memory, disk_free=disk.free, disk_total=disk.total,
@@ -176,7 +175,7 @@ class Worker:
             b.exchange(self.reader.client, "COMMIT;")
 
 
-def phase(name, inputs, indices, journal):
+def phase(name, inputs, indices, journal, factory=None, observer=None):
     require(name in ("baseline", "shards"), "Unknown phase")
     journal.require_visibility(name)
     roles = BASE if name == "baseline" else e.ROLES
@@ -184,7 +183,7 @@ def phase(name, inputs, indices, journal):
     host = environment()
     initial = smoke.listeners()
     runs, explains = [], []
-    with lab.Lab(shards_only=roles != BASE) as runtime:
+    with (factory or lab.Lab)(shards_only=roles != BASE) as runtime:
         root = runtime._root
         with runtime.phase(roles):
             current = smoke.listeners()
@@ -210,7 +209,10 @@ def phase(name, inputs, indices, journal):
                                 explains.extend(plans(client, role, inputs[0], inputs[2]))
                         m.batch(workers, list(range(len(inputs[0]))))
                         m.batch(workers, m.schedule(indices, r, c, "warm", m.WARM))
-                        samples = m.batch(workers, m.schedule(indices, r, c, "measure", m.REPEATS))
+                        order = m.schedule(indices, r, c, "measure", m.REPEATS)
+                        # Resource counters are read outside every timed interval.
+                        with observer(name, runtime, r, c, workers) if observer else nullcontext():
+                            samples = m.batch(workers, order)
                         runs.append(dict(round=r, clients=c, samples=samples, mysql_clients=c*len(roles),
                                          processes=1+len(roles)+c*(len(roles)+int(roles != BASE)),
                                          load_average=list(os.getloadavg())))
@@ -228,19 +230,24 @@ def phase(name, inputs, indices, journal):
 
 def main():
     require(sys.argv[1:] == ["--approved-s5b-smoke"], "Separate S5B smoke authorization required")
+    print(execute())
+
+
+def execute(preflight=None, make_journal=Journal, factory=None, observer=None):
     cases = evidence()
     inputs = e.inputs()
     require(inputs[0] == cases, "Scenario mismatch")
     indices = [i for i, case in enumerate(cases) if case["scenario"] not in e.DENIALS]
     require(len(indices) == 31 and len({cases[i]["contract"] for i in indices}) == 13, "Missing cases")
     shards.preflight_data()
-    smoke.preflight()
+    (preflight or smoke.preflight)()
     require(not any(Path("/tmp").glob(lab.PREFIX + "*")), "Residual lab")
-    journal = Journal()
+    journal = make_journal()
     try:
         journal.boundary("preflight")
+        options = {k: v for k, v in dict(factory=factory, observer=observer).items() if v}
         def checked_phase(name):
-            result = phase(name, inputs, indices, journal)
+            result = phase(name, inputs, indices, journal, **options)
             journal.boundary(name)
             return result
         lab.RUNTIME_ENABLED = True
@@ -253,7 +260,7 @@ def main():
     except BaseException:
         journal.fail()
         raise
-    print(report)
+    return report
 
 
 def assemble(phases, cases, indices):

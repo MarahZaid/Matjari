@@ -1,5 +1,9 @@
 # S6A | Offline single-shard failure simulation
 
+> **Update:** a [real outage and recovery](isolated-lab.md#s7c-outage-and-recovery) was
+> later completed in the S7 container lab. This page records the earlier simulation
+> and the plan for direct host runs, which remain blocked.
+
 ## Evidence boundaries
 
 | Check | Status and evidence |
@@ -9,11 +13,11 @@
 | Live outage and restart | **Blocked and unperformed.** No evidence of live availability, failover, restart time or durability under crash. |
 | Performance | [S5B failed](evidence/s5b-aborted.json) at the final host identity check. No valid measurements or performance conclusion are available. |
 
-Run from the dedicated worktree root with Node 26.
+Run from the dedicated worktree root with Node.js 22 or later.
 
 ```sh
 cd database/experiments/sharding
-node --test --test-isolation=none tests/failure.test.mjs
+node --test tests/failure.test.mjs
 ```
 
 The suite starts with both handles available. It removes the odd handle or
