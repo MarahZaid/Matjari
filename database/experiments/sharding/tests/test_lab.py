@@ -135,7 +135,8 @@ class Safety(unittest.TestCase):
         child.poll.return_value = None
         self.lab._children["baseline"] = child
         try:
-            with self.assertRaisesRegex(lab.Unsafe, "Wrong server process"):
+            # A real file distinct from this process's executable, even without a server install.
+            with patch.object(lab, "SERVER", __file__), self.assertRaisesRegex(lab.Unsafe, "Wrong server process"):
                 self.lab.verified_socket("baseline")
         finally:
             self.lab._children.clear()
