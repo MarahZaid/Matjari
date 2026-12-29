@@ -4,14 +4,16 @@
 #   stack.sh down      stop both; the indexes and dashboards stay in named volumes
 #   stack.sh status    state, health, memory
 #   stack.sh dashboards  import kibana/dashboards.ndjson again (up does it the first time)
-#   stack.sh login     print the Kibana address and the read-only viewer login (secret: for your own terminal)
+#   stack.sh login     check and print the read-only Kibana login; changes nothing (secret: for your own terminal)
+#   stack.sh repair-viewer  set the viewer's password, role and enabled state again (nothing else changes an existing viewer)
 #   stack.sh env       print the settings for the API (secret: use it in $(...) or a private file only)
+# A second, separate copy needs its own MATJARI_SEARCH_DIR, _NAME, _PORT and MATJARI_KIBANA_PORT.
 # compose.shared.yaml describes the same two services for a machine with Docker Compose.
 set -Eeuo pipefail
 umask 077
 PRIVATE="${MATJARI_SEARCH_DIR:-$HOME/.config/matjari-search}"
 PREFIX="${MATJARI_SEARCH_NAME:-matjari-search}"
-ES_PORT=19200; KB_PORT=15601; VERSION=9.6.0
+ES_PORT="${MATJARI_SEARCH_PORT:-19200}"; KB_PORT="${MATJARI_KIBANA_PORT:-15601}"; VERSION=9.6.0
 ES="$PREFIX-es"; KB="$PREFIX-kibana"; NET="$PREFIX"
 CA="$PRIVATE/tls/ca.crt"
 
@@ -74,6 +76,52 @@ start_elasticsearch() {
   [[ -s "$PRIVATE/cursor-secret" ]] || random >"$PRIVATE/cursor-secret"
 }
 
+# A viewer for demonstrations: it reads the metrics and dashboards, never the search index, and changes nothing.
+VIEWER_ROLE='{"indices":[{"names":["matjari-monitor-*"],"privileges":["read","view_index_metadata"]}],"applications":[{"application":"kibana-.kibana","privileges":["feature_dashboard.read","feature_discover.read","feature_visualize.read"],"resources":["space:default"]}]}'
+VIEWER_NEEDS='{"index":[{"names":["matjari-monitor-search"],"privileges":["read"]}],"application":[{"application":"kibana-.kibana","privileges":["feature_dashboard.read"],"resources":["space:default"]}]}'
+exists() { # path; stops if Elasticsearch gives any other answer than yes or no
+  local code; code="$(es GET "$1" -o /dev/null -w '%{http_code}' 2>/dev/null)" || true
+  case "$code" in 200) return 0 ;; 404) return 1 ;; *) echo "Elasticsearch could not be asked about the viewer account (HTTP ${code:-000})" >&2; exit 1 ;; esac
+}
+as_viewer() { curl -sS --fail --cacert "$CA" -K <(printf 'user = "matjari_viewer:%s"\n' "$(<"$PRIVATE/viewer-password")") -X GET "https://localhost:$ES_PORT$1" -H 'Content-Type: application/json' "${@:2}" 2>/dev/null; }
+# Prints what is wrong with the viewer, or nothing. It only reads.
+viewer_problem() {
+  exists /_security/user/matjari_viewer || { echo 'the account does not exist'; return; }
+  [[ "$(es GET /_security/user/matjari_viewer | field matjari_viewer.enabled)" = true ]] || { echo 'the account is disabled'; return; }
+  [[ -s "$PRIVATE/viewer-password" ]] || { echo "the password file $PRIVATE/viewer-password is missing"; return; }
+  as_viewer /_security/_authenticate >/dev/null || { echo 'the account does not accept the stored password'; return; }
+  [[ "$(as_viewer /_security/user/_has_privileges -d "$VIEWER_NEEDS" | field has_all_requested)" = true ]] || echo 'the account may not read the dashboards or their data'
+}
+viewer_advice() { printf 'Kibana viewer: %s. Nothing was changed.\nIf this is not on purpose, run: stack.sh repair-viewer\n' "$1" >&2; }
+put_viewer() { # role, then account; the password is not in the process list
+  es PUT /_security/role/matjari_viewer -d "$VIEWER_ROLE" >/dev/null
+  es PUT /_security/user/matjari_viewer -d @<(printf '{"password":"%s","roles":["matjari_viewer"],"full_name":"Matjari dashboards","enabled":true}' "$(<"$1")") >/dev/null
+}
+# Creates the viewer only where nothing of it exists yet. Anything else is reported and left as it is.
+provision_viewer() {
+  local problem
+  if [[ ! -e "$PRIVATE/viewer-password" ]] && ! exists /_security/user/matjari_viewer && ! exists /_security/role/matjari_viewer; then
+    random >"$PRIVATE/viewer-password.new"; put_viewer "$PRIVATE/viewer-password.new"
+    mv "$PRIVATE/viewer-password.new" "$PRIVATE/viewer-password"
+  fi
+  problem="$(viewer_problem)"; [[ -z "$problem" ]] || viewer_advice "$problem"
+}
+running() { es GET / >/dev/null 2>&1 || { echo 'Elasticsearch is not running or does not accept its stored password. Start it with: stack.sh up' >&2; exit 1; }; }
+repair_viewer() {
+  local problem; running
+  problem="$(viewer_problem)"; echo "Before: ${problem:-no problem found}"
+  [[ -s "$PRIVATE/viewer-password" ]] || random >"$PRIVATE/viewer-password"
+  put_viewer "$PRIVATE/viewer-password"
+  problem="$(viewer_problem)"; [[ -z "$problem" ]] || { echo "Still wrong: $problem" >&2; exit 1; }
+  echo 'The Kibana viewer is enabled, has its role and accepts the stored password. Show it with: stack.sh login'
+}
+# Each value stands alone on its line: a space copied with the name or the password makes Kibana refuse the login.
+login() {
+  local problem; running
+  problem="$(viewer_problem)"; [[ -z "$problem" ]] || { viewer_advice "$problem"; exit 1; }
+  printf 'Address:\nhttps://localhost:%s\n\nUsername:\nmatjari_viewer\n\nPassword:\n%s\n\nThis login was just accepted by Elasticsearch. Copy without spaces before or after.\n' "$KB_PORT" "$(<"$PRIVATE/viewer-password")"
+}
+
 start_kibana() {
   if [[ ! -s "$PRIVATE/kibana.yml" ]]; then
     local token; token="$(es POST /_security/service/elastic/kibana/credential/token | field token.value)"
@@ -104,12 +152,7 @@ YML
       --env NODE_OPTIONS=--max-old-space-size=900 "docker.elastic.co/kibana/kibana:$VERSION" >/dev/null
   fi
   wait_for "$KB" 240 curl -sf --cacert "$CA" "https://localhost:$KB_PORT/login" -o /dev/null
-  # A viewer for demonstrations: it reads the metrics and dashboards, never the search index, and changes nothing.
-  if [[ ! -s "$PRIVATE/viewer-password" ]]; then
-    random >"$PRIVATE/viewer-password"
-    es PUT /_security/role/matjari_viewer -d '{"indices":[{"names":["matjari-monitor-*"],"privileges":["read","view_index_metadata"]}],"applications":[{"application":"kibana-.kibana","privileges":["feature_dashboard.read","feature_discover.read","feature_visualize.read"],"resources":["space:default"]}]}' >/dev/null
-    es PUT /_security/user/matjari_viewer -d @<(printf '{"password":"%s","roles":["matjari_viewer"],"full_name":"Matjari dashboards"}' "$(<"$PRIVATE/viewer-password")") >/dev/null
-  fi
+  provision_viewer
 }
 
 dashboards() {
@@ -127,8 +170,9 @@ case "${1:-}" in
   status) podman ps -a --filter "name=^$PREFIX-(es|kibana)$" --format '{{.Names}}  {{.Status}}  {{.Ports}}'
       es GET '/_cluster/health?filter_path=cluster_name,status,number_of_nodes,active_shards'; echo
       podman stats --no-stream --format '{{.Name}}  {{.MemUsage}}  {{.CPUPerc}}' $(podman ps -q --filter "name=^$PREFIX-(es|kibana)$") ;;
-  login) echo "https://localhost:$KB_PORT   user matjari_viewer   password $(<"$PRIVATE/viewer-password")" ;;
+  login) login ;;
+  repair-viewer) repair_viewer ;;
   env) printf 'export SHARED_SEARCH_URL=https://localhost:%s SHARED_SEARCH_CA_FILE=%q SHARED_SEARCH_API_KEY=%q SHARED_SEARCH_SYNC_KEY=%q SHARED_SEARCH_METRICS_KEY=%q SHARED_SEARCH_CURSOR_SECRET=%q\n' \
       "$ES_PORT" "$CA" "$(<"$PRIVATE/read-key")" "$(<"$PRIVATE/sync-key")" "$(<"$PRIVATE/metrics-key")" "$(<"$PRIVATE/cursor-secret")" ;;
-  *) sed -n '2,9p' "$0"; exit 1 ;;
+  *) sed -n '2,11p' "$0"; exit 1 ;;
 esac

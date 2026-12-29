@@ -61,7 +61,7 @@ Needs Podman, Node 22 and about 3.5 GB of free disk and 3 GB of free memory. Run
 
 ```bash
 MATJARI_SEARCH=1 bash apps/api/scripts/run-shared.sh read   # everything: Redis, Elasticsearch, Kibana, API, website
-infrastructure/search/stack.sh login                        # Kibana address and read-only login, for your own screen
+infrastructure/search/stack.sh login                        # Kibana address and read-only login, for your own screen; changes nothing
 infrastructure/search/stack.sh status
 infrastructure/search/stack.sh down                         # the data is kept
 ```
@@ -69,6 +69,8 @@ infrastructure/search/stack.sh down                         # the data is kept
 The website is at <http://127.0.0.1:15000>, Kibana at <https://localhost:15601>. The browser warns about the certificate, because `stack.sh` made its own authority (`~/.config/matjari-search/tls/ca.crt`). Without `MATJARI_SEARCH=1` the website works as before, with MySQL search.
 
 The first start downloads 1.4 GB, creates certificates, passwords and three API keys (read the index, maintain the index, write metrics) in `~/.config/matjari-search`, builds the index and imports the dashboards. Import them again with `stack.sh dashboards`.
+
+**Kibana login.** `stack.sh login` first checks the viewer account and then prints address, username and password, each on its own line. Copy them without spaces: `matjari_viewer` followed by a space is refused as "Username or password is incorrect". The account is created only on the first start. Later starts leave it alone, also when somebody disabled it or changed its password; `up` and `login` then name the problem. If that was not on purpose, `stack.sh repair-viewer` enables the account and sets its role and the stored password again.
 
 On a machine with Docker, [compose.shared.yaml](../../../infrastructure/search/compose.shared.yaml) describes the same services; it was not run for this evidence.
 
