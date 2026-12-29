@@ -68,7 +68,7 @@ Matjari uses **one database and one shared schema**. A *tenant* is a business an
 
 | Area | Implemented |
 |---|---|
-| **Public marketplace** | Store directory with categories, storefronts, product pages, keyword search, filters by price, stock and category, sorting, cursor pagination |
+| **Public marketplace** | Store directory with categories, storefronts, product pages, keyword search (optionally ranked, with tolerance for typing errors), filters by price, stock and category, sorting, cursor pagination |
 | **Customer** | Registration and sign-in, profile, address book, cart across several stores, cash-on-delivery checkout, order history, status tracking, cancellation |
 | **Merchant** | Business registration, several stores per tenant, covers, categories, products and photos, stock adjustments with a movement history, order processing, sales dashboard per store |
 | **Platform administration** | Overview, tenants, stores, users and memberships, suspension and reactivation, audit log |
@@ -96,7 +96,7 @@ flowchart TB
         RD[("Redis 7.4<br/>sessions · cart cache")]
     end
 
-    subgraph Optional["Optional search, off by default"]
+    subgraph Optional["Optional search and dashboards, off by default"]
         WRK["Outbox worker"]
         ES[("Elasticsearch 9.6")]
         KB["Kibana 9.6"]
@@ -114,6 +114,8 @@ flowchart TB
     WRK -.-> ES
     API -.->|"relevance search"| ES
     KB -.-> ES
+    DB -.->|"read-only index sync"| API
+    API -.->|"index, metrics"| ES
     JOB -.->|"daily refresh"| DB
 ```
 
@@ -133,7 +135,7 @@ Solid lines are the standard deployment. Dashed lines are optional or proposed.
 | Express API | Authentication, authorization, validation, business rules, monitoring |
 | MySQL | All permanent data, constraints, row locks and transactions |
 | Redis | Eight-hour sessions, sign-out, and a ten-second cart cache. If the cache fails, carts are read from MySQL |
-| Elasticsearch and Kibana | Optional relevance search and index inspection. MySQL still checks visibility of every result |
+| Elasticsearch and Kibana | Optional ranked search with automatic MySQL fallback, and three dashboards. MySQL still checks visibility, price and stock of every result |
 
 ## Technology Stack
 
@@ -151,7 +153,7 @@ Versions come from the lockfiles, container definitions and recorded test runs.
 | sharp | 0.35 | Checks uploaded images and converts them to WebP |
 | React, React Router | 19.3, 7.18 | User interface and routing |
 | Vite, ESLint | 8.3, 10.12 | Development server, build and code checks |
-| Elasticsearch, Kibana | 9.6.0 | Optional product search and inspection |
+| Elasticsearch, Kibana | 9.6.0 | Optional product search and dashboards |
 | Python | 3.12 | Data generators and some experiments |
 | Podman or Docker | – | Redis, Elasticsearch and disposable test servers |
 
@@ -182,7 +184,7 @@ Matjari/
 │   └── *.md                  API guide, integration guide, deployment runbook
 └── infrastructure/
     ├── redis/                Redis configuration and start script
-    └── search/               Compose files for Elasticsearch and Kibana
+    └── search/               Start script, dashboards and Compose files for Elasticsearch and Kibana
 ```
 
 ## Installation and Setup
@@ -631,7 +633,8 @@ No migration runs automatically. For the final database the order is:
 | Slow checkout, lock waits, deadlocks | [Deadlock runbook](docs/db102/deadlock-runbook.md), [concurrency runbook](docs/db102/concurrency-runbook.md) |
 | Final migrations and their coordination | [Migration note](docs/db102/final/COORDINATION.md) |
 | Applied product and inventory migrations | [Migration ledger](database/migration-ledger.md) |
-| Search index and worker | [Product search](docs/db102/product-search.md) |
+| Elasticsearch search and Kibana dashboards | [Bonus: design, results, demonstration](docs/db102/bonus/README.md) |
+| Earlier local search index and worker | [Product search](docs/db102/product-search.md) |
 
 ## Security and Data Integrity
 
@@ -692,7 +695,7 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 - In the mixed load test, 5 deadlocks remained in stock adjustments. All were retried successfully.
 - The shared server uses `innodb_flush_log_at_trx_commit = 2`. A power failure could lose about the last second of confirmed orders.
 - The partitioning experiment on product data showed pruning, but indexed date ranges were not faster on the partitioned table.
-- Elasticsearch and Kibana were verified locally and are switched off in the shared deployment script.
+- Elasticsearch and Kibana are off in the shared deployment script unless it is started with `MATJARI_SEARCH=1`. They run on one laptop as a single node. See the [bonus evidence](docs/db102/bonus/README.md).
 
 ## Further Documentation
 

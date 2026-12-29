@@ -1,0 +1,415 @@
+{
+  "measuredAt": "2026-12-28T23:03:19.710Z",
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "threads": 8,
+    "memoryGb": 15
+  },
+  "versions": {
+    "mysql": "8.0.46",
+    "elasticsearch": "9.6.0",
+    "node": "v22.23.5"
+  },
+  "setup": {
+    "products": 12000,
+    "samplesPerScenario": 60,
+    "concurrency": 8,
+    "note": "Private lab, both engines on this computer in containers, warm caches, taking turns. No migration 019 word index, as on the shared server."
+  },
+  "size": {
+    "mysqlProductsTableMb": 10.1,
+    "elasticsearchIndexMb": 6.33
+  },
+  "containerMemoryMb": {
+    "matjari-search-lab-mysql": 570,
+    "matjari-search-es": 1329
+  },
+  "results": [
+    {
+      "name": "Very common word",
+      "query": {
+        "q": "catalogue"
+      },
+      "inStore": false,
+      "products": 1500,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 34.65,
+          "p95": 46.44,
+          "mean": 33.09
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 13.53,
+          "p95": 20.81,
+          "mean": 15.04
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 144.16,
+          "p95": 69.72,
+          "serverCpuMsPerRequest": 44.08
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 263.13,
+          "p95": 43.31,
+          "serverCpuMsPerRequest": 12.67
+        }
+      }
+    },
+    {
+      "name": "Common word",
+      "query": {
+        "q": "lamp"
+      },
+      "inStore": false,
+      "products": 345,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 29.2,
+          "p95": 48.64,
+          "mean": 33.37
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 9.27,
+          "p95": 15.19,
+          "mean": 10.06
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 110.33,
+          "p95": 82.67,
+          "serverCpuMsPerRequest": 63.5
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 299.89,
+          "p95": 40.52,
+          "serverCpuMsPerRequest": 10.51
+        }
+      }
+    },
+    {
+      "name": "Two words",
+      "query": {
+        "q": "ceramic bowl"
+      },
+      "inStore": false,
+      "products": 345,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 29.78,
+          "p95": 57.06,
+          "mean": 35.65
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 9.08,
+          "p95": 13.87,
+          "mean": 9.64
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 112.68,
+          "p95": 81.67,
+          "serverCpuMsPerRequest": 63.03
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 305.88,
+          "p95": 42.28,
+          "serverCpuMsPerRequest": 9.32
+        }
+      }
+    },
+    {
+      "name": "Rare text",
+      "query": {
+        "q": "Canvas bag / Model 01"
+      },
+      "inStore": false,
+      "products": 22,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 28.75,
+          "p95": 43.14,
+          "mean": 30.67
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 7.95,
+          "p95": 8.86,
+          "mean": 8.06
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 107.64,
+          "p95": 88.48,
+          "serverCpuMsPerRequest": 65.42
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 371.1,
+          "p95": 29.18,
+          "serverCpuMsPerRequest": 8.5
+        }
+      }
+    },
+    {
+      "name": "No match",
+      "query": {
+        "q": "zzqxv"
+      },
+      "inStore": false,
+      "products": 0,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 19.28,
+          "p95": 31.27,
+          "mean": 21.44
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 13.16,
+          "p95": 20.26,
+          "mean": 14.34
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 208.66,
+          "p95": 60.64,
+          "serverCpuMsPerRequest": 30.98
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 314.23,
+          "p95": 30.41,
+          "serverCpuMsPerRequest": 10.59
+        }
+      }
+    },
+    {
+      "name": "Filtered: currency, price, in stock",
+      "query": {
+        "q": "lamp",
+        "currency": "USD",
+        "minPrice": "50",
+        "maxPrice": "99.99",
+        "availability": "IN_STOCK"
+      },
+      "inStore": false,
+      "products": 15,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 15.43,
+          "p95": 22.63,
+          "mean": 16.57
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 8.63,
+          "p95": 10.88,
+          "mean": 8.97
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 284.75,
+          "p95": 34.07,
+          "serverCpuMsPerRequest": 23.37
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 394.12,
+          "p95": 31.2,
+          "serverCpuMsPerRequest": 8.24
+        }
+      }
+    },
+    {
+      "name": "Sorted by price",
+      "query": {
+        "q": "lamp",
+        "currency": "USD",
+        "sort": "price-asc"
+      },
+      "inStore": false,
+      "products": 90,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 21.52,
+          "p95": 25.45,
+          "mean": 22.26
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 7.99,
+          "p95": 9.51,
+          "mean": 8.18
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 149.25,
+          "p95": 63.22,
+          "serverCpuMsPerRequest": 46
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 359.21,
+          "p95": 34.28,
+          "serverCpuMsPerRequest": 8.36
+        }
+      }
+    },
+    {
+      "name": "Inside one store",
+      "query": {
+        "q": "lamp"
+      },
+      "inStore": true,
+      "products": 15,
+      "equal": true,
+      "api": {
+        "mysql": {
+          "n": 60,
+          "median": 3.91,
+          "p95": 4.43,
+          "mean": 3.96
+        },
+        "elasticsearch": {
+          "n": 60,
+          "median": 12.62,
+          "p95": 14.09,
+          "mean": 12.82
+        }
+      },
+      "throughput": {
+        "mysql": {
+          "requestsPerSecond": 1202.17,
+          "p95": 9.14,
+          "serverCpuMsPerRequest": 0.68
+        },
+        "elasticsearch": {
+          "requestsPerSecond": 403.34,
+          "p95": 30.89,
+          "serverCpuMsPerRequest": 7.05
+        }
+      }
+    }
+  ],
+  "matching": [
+    {
+      "q": "catalogue",
+      "mysql": {
+        "n": 60,
+        "median": 14.1,
+        "p95": 28.8,
+        "mean": 16.28
+      },
+      "elasticsearch": {
+        "n": 60,
+        "median": 6.11,
+        "p95": 10.48,
+        "mean": 6.73
+      }
+    },
+    {
+      "q": "lamp",
+      "mysql": {
+        "n": 60,
+        "median": 12.32,
+        "p95": 24.41,
+        "mean": 13.74
+      },
+      "elasticsearch": {
+        "n": 60,
+        "median": 4.23,
+        "p95": 6.39,
+        "mean": 4.44
+      }
+    },
+    {
+      "q": "Canvas bag / Model 01",
+      "mysql": {
+        "n": 60,
+        "median": 12.55,
+        "p95": 18.09,
+        "mean": 13.44
+      },
+      "elasticsearch": {
+        "n": 60,
+        "median": 4.35,
+        "p95": 5.55,
+        "mean": 4.46
+      }
+    },
+    {
+      "q": "zzqxv",
+      "mysql": {
+        "n": 60,
+        "median": 11.85,
+        "p95": 20.92,
+        "mean": 13.23
+      },
+      "elasticsearch": {
+        "n": 60,
+        "median": 3.79,
+        "p95": 5.31,
+        "mean": 3.91
+      }
+    }
+  ],
+  "spelling": [
+    {
+      "q": "cermic bowl",
+      "mysqlProducts": 0,
+      "elasticsearchTotal": 345,
+      "first": "Ceramic bowl / Model 02",
+      "elasticsearch": {
+        "n": 20,
+        "median": 14.68,
+        "p95": 23.52,
+        "mean": 16.87
+      }
+    },
+    {
+      "q": "dsek lamp",
+      "mysqlProducts": 0,
+      "elasticsearchTotal": 345,
+      "first": "Desk lamp / Model 01",
+      "elasticsearch": {
+        "n": 20,
+        "median": 20.78,
+        "p95": 22.54,
+        "mean": 17.97
+      }
+    },
+    {
+      "q": "leathr belt",
+      "mysqlProducts": 0,
+      "elasticsearchTotal": 330,
+      "first": "Leather belt / Model 02",
+      "elasticsearch": {
+        "n": 20,
+        "median": 12.48,
+        "p95": 23.8,
+        "mean": 14.76
+      }
+    }
+  ]
+}

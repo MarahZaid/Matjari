@@ -184,6 +184,8 @@ export function registerMonitoring(app, db, redis, search, auth, admin, monitori
     res.status(health.success ? 200 : 503).json(health);
   });
   app.get('/api/admin/monitoring/summary',auth,admin,(_req,res)=>res.json(monitoring.summary()));
+  // Which engine answers searches and why. Administrators only: shoppers just learn how their text was compared.
+  app.get('/api/admin/monitoring/search',auth,admin,(_req,res)=>res.json(search?.status?.() ?? {active:'mysql',reason:'disabled',reachable:false,sync:null,counts:null,recent:[]}));
   app.get('/api/admin/monitoring/alerts',auth,admin,(req,res)=>{
     const {state,page='1',pageSize='20'}=req.query;
     if (Object.keys(req.query).some(k=>!['state','page','pageSize'].includes(k)) ||

@@ -24,7 +24,7 @@ const id = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value);
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const fields = 's.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt';
 
-export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error, redis = null, monitoring = createMonitoring({redis}), publicEventsEnabled = true }) {
+export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = null, searchOutbox = Boolean(productSearch), logError = console.error, redis = null, monitoring = createMonitoring({redis}), publicEventsEnabled = true, onSearch = null }) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
   const app = express();
   db = instrumentDatabase(db, monitoring);
@@ -175,7 +175,7 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     res.json({ user: req.user, memberships });
   });
   registerStoreDirectory(app, db, recordPublicEvent);
-  registerPublicCatalogue(app, db, productSearch, recordPublicEvent);
+  registerPublicCatalogue(app, db, productSearch, recordPublicEvent, onSearch);
   app.get('/api/stores', async (req, res) => {
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
     res.json({ stores: rows });

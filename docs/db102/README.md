@@ -2,6 +2,7 @@
 
 - [Final evidence for T01, T02, T04 and T05](final/README.md): start here for these four requirements
 - [Final dataset, partitioning, recovery and monitoring](database-completion/README.md): T03, T06, T07 and T09
+- [Bonus: Elasticsearch search and Kibana dashboards](bonus/README.md)
 - [Requirement checklist and exclusions](checklist.md)
 - [Measured queries, loading and cold reads](results.md) with [raw MySQL evidence](evidence/run.json)
 - [Shared-schema ADR](ADR-shared-schema.md)

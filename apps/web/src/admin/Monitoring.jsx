@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, CircleCheck, CircleX, Database, Gauge, Lock, PlugZap, Server, ShoppingBag, Timer, TriangleAlert, Zap } from 'lucide-react';
+import { Activity, CircleCheck, CircleX, Database, Gauge, Lock, PlugZap, Search, Server, ShoppingBag, Timer, TriangleAlert, Zap } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { apiRequest } from '../services/api';
 import { Badge, Empty, PageHeading, PendingService, Stats } from '../ui/kit';
@@ -99,6 +99,17 @@ function Alerts({ state }) {
   </Panel>;
 }
 
+const searchReasons = { unavailable: 'Elasticsearch does not answer', not_synchronized: 'The index was not compared with MySQL recently', disabled: 'Elasticsearch is not set up on this server' };
+function SearchEngine({ data }) {
+  const { active, reason, sync, counts, since } = data;
+  return <><h2 className="signal-title">Product search</h2><Stats items={[
+    { label: 'Answered by', value: active === 'elasticsearch' ? 'Elasticsearch' : 'MySQL', detail: reason ? searchReasons[reason] ?? reason : `Since ${time(since)}`, icon: Search, tone: reason && reason !== 'disabled' ? 'wait' : '' },
+    ...(counts ? [{ label: 'Searches by Elasticsearch', value: measured(counts.elasticsearch), detail: 'Since the API started', icon: Zap },
+      { label: 'Searches by MySQL', value: measured(counts.mysql), detail: 'Fallback and very short texts', icon: Database }] : []),
+    ...(sync ? [{ label: 'Index', value: sync.synchronized ? 'Up to date' : 'Behind', detail: sync.checkedAt ? `Checked ${time(sync.checkedAt)}` : 'Not checked yet', icon: Timer, tone: sync.synchronized ? '' : 'wait' }] : []),
+  ]} /></>;
+}
+
 export default function Monitoring() {
   const { token } = useAuth();
   const [now, setNow] = useState(Date.now);
@@ -106,9 +117,10 @@ export default function Monitoring() {
   const [health, checkHealth] = useLive('/health');
   const [summary, checkSummary] = useLive('/admin/monitoring/summary', token);
   const [alerts, checkAlerts] = useLive('/admin/monitoring/alerts?page=1&pageSize=20', token);
+  const [search, checkSearch] = useLive('/admin/monitoring/search', token);
   const missing = [summary, alerts].map(state => state.error?.status === 404);
   const sampled = Date.parse(summary.data?.sampledAt), stale = summary.data && now - sampled > STALE;
-  const retry = () => { checkSummary(); checkAlerts(); };
+  const retry = () => { checkSummary(); checkAlerts(); checkSearch(); };
   return <>
     <PageHeading title="Monitoring" description="Health of the API and its database, checked every 5 seconds" />
     <Health state={health} retry={checkHealth} />
@@ -117,6 +129,7 @@ export default function Monitoring() {
       The server does not report {missing.every(Boolean) ? 'query rate, latency, connections, locks or alerts' : missing[0] ? 'query rate, latency, connections or locks' : 'alerts'} yet. This page will show them, live, as soon as it does. No figures are estimated in the meantime.
     </PendingService>}
     {!missing[0] && (summary.loading ? <p role="status">Loading metrics…</p> : <>{summary.error && <p role="alert" className="alert">Metrics could not be refreshed: {summary.error.message}</p>}{summary.data && <Signals data={summary.data} />}</>)}
+    {search.data && !search.error && <SearchEngine data={search.data} />}
     {!missing[1] && <Alerts state={alerts} />}
   </>;
 }

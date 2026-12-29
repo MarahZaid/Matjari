@@ -1,5 +1,9 @@
 # P8 product search and transactional outbox
 
+> This page records the local work of 11 December. The current shared setup, with a read-only sync, MySQL fallback and
+> dashboards, is described in [bonus/README.md](bonus/README.md). Where the two differ, for example the 503 answer during an
+> outage, the newer page applies.
+
 P8.2/P8.3 implement local-only ranked search, an InnoDB outbox and a separate
 Elasticsearch worker. P8.4 has verified local Elasticsearch startup and
 migration 009 and isolated live integration. P8.5 initialized the normal local

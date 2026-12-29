@@ -14,11 +14,12 @@ let productSearch = null;
 const searchEnabled = process.env.PRODUCT_SEARCH_ENABLED === '1';
 if (searchEnabled) {
   const { assertLocalSearchDb, localDbConfig, openElastic } = await import('./search/local-config.js');
-  const { candidateSearch } = await import('./search/index.js');
+  const { createProductSearch } = await import('./search/service.js');
   localDbConfig(process.env);
   if ((process.env.SEARCH_CURSOR_SECRET?.length ?? 0) < 32) throw new Error('Expected a dedicated search cursor secret');
   await assertLocalSearchDb(db);
-  productSearch = candidateSearch(openElastic(process.env), process.env.SEARCH_CURSOR_SECRET);
+  productSearch = createProductSearch({ client: openElastic(process.env), secret: process.env.SEARCH_CURSOR_SECRET, clusterName: 'matjari-search-local' });
+  productSearch.start();
 }
 const redis = process.env.REDIS_URL
   ? await createRedisServices(

@@ -167,11 +167,12 @@ export function openSharedMonitorDb(env) {
     SHARED_DB_PASSWORD: env.SHARED_DB_MONITOR_PASSWORD, SHARED_DB_PASSWORD_FILE: env.SHARED_DB_MONITOR_PASSWORD_FILE }, 'monitor');
 }
 
-export function openSharedElastic(env) {
+// The three keys have separate rights: reading the index, keeping it equal to MySQL, and writing metrics.
+export function openSharedElastic(env, key = env.SHARED_SEARCH_API_KEY) {
   requireValue(env.MATJARI_SHARED_APPROVED === '1' &&
     env.SHARED_SEARCH_URL === 'https://localhost:19200' && env.SHARED_SEARCH_CA_FILE &&
-    env.SHARED_SEARCH_API_KEY, 'Expected approved shared Elasticsearch loopback URL, key and CA');
-  return new Client({ node: env.SHARED_SEARCH_URL, auth: { apiKey: env.SHARED_SEARCH_API_KEY },
+    key, 'Expected approved shared Elasticsearch loopback URL, key and CA');
+  return new Client({ node: env.SHARED_SEARCH_URL, auth: { apiKey: key },
     tls: { ca: readFileSync(env.SHARED_SEARCH_CA_FILE), rejectUnauthorized: true },
     requestTimeout: 3500, maxRetries: 0 });
 }

@@ -1,6 +1,13 @@
 export const readAlias = 'matjari-products-read';
 export const writeAlias = 'matjari-products-write';
 export const versionedIndex = /^matjari-products-v[0-9]{3,9}$/;
+// A test database gets its own index names, so it can never touch the index of the shared catalogue.
+export function indexNames(suffix = '') {
+  if (!/^(?:-[a-z]{2,12})?$/.test(suffix)) throw new Error('Invalid index name suffix');
+  const prefix = `matjari-products${suffix}`;
+  return { read: `${prefix}-read`, write: `${prefix}-write`, version: n => `${prefix}-v${String(n).padStart(3, '0')}`,
+    pattern: new RegExp(`^${prefix}-v([0-9]{3,9})$`) };
+}
 export const uint = (value, zero = false) => typeof value === 'string'
   && /^(0|[1-9][0-9]{0,19})$/.test(value) && (zero || value !== '0') && BigInt(value) <= 18446744073709551615n;
 export const keyFor = ({ tenantId, storeId, productId }) => [tenantId, storeId, productId].join(':');
