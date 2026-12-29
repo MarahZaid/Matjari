@@ -1,0 +1,4218 @@
+{
+ "note": "Metadata of the deployed schema for tools/compare-live.mjs. Written by tools/build.mjs.",
+ "fingerprint": "3a4bf56883f4",
+ "model": {
+  "tables": {
+   "audit_logs": {
+    "name": "audit_logs",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "actor_user_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "entity_type",
+      "type": "varchar(60)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "entity_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "action",
+      "type": "varchar(70)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "details",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_audit_actor_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "actor_user_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "created_at",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_audit_tenant_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "created_at",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_audit_actor",
+      "ref": "users",
+      "refSchema": "same",
+      "onDelete": "SET NULL",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "actor_user_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_audit_tenant",
+      "ref": "tenants",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "cart_items": {
+    "name": "cart_items",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "cart_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "quantity",
+      "type": "int unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_cart_items_product_scope",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_cart_product",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "cart_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_cart_items_cart",
+      "ref": "carts",
+      "refSchema": "same",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "cart_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_cart_items_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_cart_quantity",
+      "clause": "(`quantity` > 0)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "carts": {
+    "name": "carts",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "customer_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_carts_customer",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "customer_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_carts_customer",
+      "ref": "customers",
+      "refSchema": "same",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "customer_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "categories": {
+    "name": "categories",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "name",
+      "type": "varchar(120)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "slug",
+      "type": "varchar(140)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_categories_scope_id",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_categories_store_slug",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "slug",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_categories_store",
+      "ref": "stores",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "checkout_requests": {
+    "name": "checkout_requests",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "customer_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "idempotency_key",
+      "type": "varchar(128)",
+      "extra": "",
+      "charset": "ascii",
+      "default": null,
+      "nullable": false,
+      "collation": "ascii_bin",
+      "generated": ""
+     },
+     {
+      "name": "request_hash",
+      "type": "char(64)",
+      "extra": "",
+      "charset": "ascii",
+      "default": null,
+      "nullable": false,
+      "collation": "ascii_bin",
+      "generated": ""
+     },
+     {
+      "name": "response_json",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "customer_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "idempotency_key",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_checkout_requests_customer",
+      "ref": "customers",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "customer_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "customer_addresses": {
+    "name": "customer_addresses",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "customer_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "label",
+      "type": "varchar(60)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "recipient_name",
+      "type": "varchar(160)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "line1",
+      "type": "varchar(255)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "line2",
+      "type": "varchar(255)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "city",
+      "type": "varchar(120)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "country",
+      "type": "varchar(120)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "postal_code",
+      "type": "varchar(30)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "is_default",
+      "type": "tinyint(1)",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_addresses_customer",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "customer_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_addresses_customer",
+      "ref": "customers",
+      "refSchema": "same",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "customer_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "customers": {
+    "name": "customers",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "user_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "phone",
+      "type": "varchar(30)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_customers_user",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "user_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_customers_user",
+      "ref": "users",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "user_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "db102_shared_seed_runs": {
+    "name": "db102_shared_seed_runs",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "run_id",
+      "type": "varchar(20)",
+      "extra": "",
+      "charset": "ascii",
+      "default": null,
+      "nullable": false,
+      "collation": "ascii_bin",
+      "generated": ""
+     },
+     {
+      "name": "config",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "stores_json",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "next_order",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "items_loaded",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "load_seconds",
+      "type": "double",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "verified_through",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "run_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [],
+    "partitions": []
+   },
+   "event_daily_counts": {
+    "name": "event_daily_counts",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "event_date",
+      "type": "date",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "event_type",
+      "type": "varchar(70)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "event_count",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "event_date",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "event_type",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [],
+    "partitions": []
+   },
+   "event_rollup_state": {
+    "name": "event_rollup_state",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "tinyint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "sealed_through",
+      "type": "date",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "checked_event_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "seen_event_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "refreshed_at",
+      "type": "datetime(3)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [
+     {
+      "name": "chk_event_rollup_state_one_row",
+      "clause": "(`id` = 1)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "events": {
+    "name": "events",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "customer_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "event_type",
+      "type": "varchar(70)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "event_time",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "metadata",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_events_customer_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "customer_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "event_time",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_events_store_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "event_time",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_events_tenant_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "event_time",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_events_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "event_time",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_events_customer",
+      "ref": "customers",
+      "refSchema": "same",
+      "onDelete": "SET NULL",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "customer_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_events_store",
+      "ref": "stores",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_events_store_tenant",
+      "clause": "((`store_id` is null) or (`tenant_id` is not null))",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "inventory": {
+    "name": "inventory",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "quantity_on_hand",
+      "type": "int unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "reserved_quantity",
+      "type": "int unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_inventory_scope",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_inventory_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_inventory_reserved",
+      "clause": "(`reserved_quantity` <= `quantity_on_hand`)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "inventory_adjustment_requests": {
+    "name": "inventory_adjustment_requests",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "actor_user_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "idempotency_key",
+      "type": "varbinary(128)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "request_fingerprint",
+      "type": "binary(32)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "response_body",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_adjustment_requests_actor",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "actor_user_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_adjustment_requests_product",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "actor_user_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "idempotency_key",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_adjustment_requests_actor",
+      "ref": "users",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "actor_user_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_adjustment_requests_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_adjustment_requests_body",
+      "clause": "(json_type(`response_body`) = _utf8mb4\\'OBJECT\\')",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_adjustment_requests_key",
+      "clause": "(length(`idempotency_key`) between 1 and 128)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "inventory_movements": {
+    "name": "inventory_movements",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "actor_user_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "movement_type",
+      "type": "enum('restock','sale','adjustment','return')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "quantity_delta",
+      "type": "bigint",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "note",
+      "type": "varchar(500)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "fk_movements_actor",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "actor_user_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "fk_movements_product",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_movements_product_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "created_at",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_movements_scope_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "created_at",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_movements_actor",
+      "ref": "users",
+      "refSchema": "same",
+      "onDelete": "SET NULL",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "actor_user_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_movements_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_movements_nonzero",
+      "clause": "(`quantity_delta` <> 0)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "order_items": {
+    "name": "order_items",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "order_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_name_snapshot",
+      "type": "varchar(220)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "sku_snapshot",
+      "type": "varchar(80)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "unit_price",
+      "type": "decimal(13,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "currency",
+      "type": "char(3)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "quantity",
+      "type": "int unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "line_total",
+      "type": "decimal(15,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_order_items_order",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "order_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_order_items_product",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_order_items_order",
+      "ref": "orders",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "order_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     },
+     {
+      "name": "fk_order_items_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_order_items_values",
+      "clause": "((`unit_price` >= 0) and (`quantity` > 0) and (`line_total` >= 0))",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "orders": {
+    "name": "orders",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "checkout_reference",
+      "type": "char(36)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "customer_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "status",
+      "type": "enum('pending','confirmed','processing','shipped','delivered','cancelled')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "pending",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "payment_status",
+      "type": "enum('unpaid','paid','failed','refunded')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "unpaid",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "currency",
+      "type": "char(3)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "subtotal",
+      "type": "decimal(15,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "shipping_amount",
+      "type": "decimal(15,2)",
+      "extra": "",
+      "charset": null,
+      "default": "0.00",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "total_amount",
+      "type": "decimal(15,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "shipping_name",
+      "type": "varchar(160)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "shipping_address",
+      "type": "text",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "placed_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_orders_checkout_ref",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "checkout_reference",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_orders_customer_time",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "customer_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "placed_at",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_orders_placed_report",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "placed_at",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "status",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "currency",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "total_amount",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_orders_store_report",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "placed_at",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "status",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "payment_status",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "currency",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "total_amount",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_orders_scope_id",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_orders_customer",
+      "ref": "customers",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "customer_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_orders_store",
+      "ref": "stores",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_orders_totals",
+      "clause": "((`subtotal` >= 0) and (`shipping_amount` >= 0) and (`total_amount` >= 0))",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "payments": {
+    "name": "payments",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "order_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "method",
+      "type": "enum('demo','cash_on_delivery','manual')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "demo",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "status",
+      "type": "enum('pending','succeeded','failed','refunded')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "pending",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "amount",
+      "type": "decimal(15,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "currency",
+      "type": "char(3)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "reference_code",
+      "type": "varchar(120)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_payments_order",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "order_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_payments_order",
+      "ref": "orders",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "order_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_payments_amount",
+      "clause": "(`amount` >= 0)",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "product_media": {
+    "name": "product_media",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "position",
+      "type": "tinyint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "content_type",
+      "type": "varchar(32)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "image_data",
+      "type": "mediumblob",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_product_media_scope_position",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "position",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_product_media_product",
+      "ref": "products",
+      "refSchema": "same",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "product_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_product_media_position",
+      "clause": "(`position` between 1 and 5)",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_product_media_size",
+      "clause": "(length(`image_data`) between 1 and 262144)",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_product_media_type",
+      "clause": "(cast(`content_type` as char charset binary) = _binary\\'image/webp\\')",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "product_search_outbox": {
+    "name": "product_search_outbox",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "product_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "revision",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "event_type",
+      "type": "enum('upsert','tombstone')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "payload_version",
+      "type": "smallint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "1",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "payload",
+      "type": "json",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "state",
+      "type": "enum('pending','leased','delivered','dead')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "pending",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "attempt_count",
+      "type": "int unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "available_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "lease_token",
+      "type": "binary(16)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "lease_expires_at",
+      "type": "datetime(3)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "last_error_code",
+      "type": "varchar(64)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "delivered_at",
+      "type": "datetime(3)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_product_search_leases",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "state",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "lease_expires_at",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_product_search_ready",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "state",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "available_at",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_product_search_retention",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "state",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "delivered_at",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_product_search_revision",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "product_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "revision",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [
+     {
+      "name": "chk_product_search_delivery",
+      "clause": "(((`state` = _utf8mb4\\'delivered\\') and (`delivered_at` is not null)) or ((`state` <> _utf8mb4\\'delivered\\') and (`delivered_at` is null)))",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_product_search_lease",
+      "clause": "(((`state` = _utf8mb4\\'leased\\') and (`lease_token` is not null) and (`lease_expires_at` is not null)) or ((`state` <> _utf8mb4\\'leased\\') and (`lease_token` is null) and (`lease_expires_at` is null)))",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_product_search_payload",
+      "clause": "(json_type(`payload`) = _utf8mb4\\'OBJECT\\')",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_product_search_revision",
+      "clause": "((`revision` > 0) and (`payload_version` > 0))",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "products": {
+    "name": "products",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "category_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "sku",
+      "type": "varchar(80)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "name",
+      "type": "varchar(220)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "image_url",
+      "type": "varchar(1000)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "price",
+      "type": "decimal(13,2)",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "currency",
+      "type": "char(3)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "USD",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "active",
+      "type": "tinyint(1)",
+      "extra": "",
+      "charset": null,
+      "default": "1",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "search_revision",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": "0",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_products_category",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "category_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_products_store_active",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "active",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_products_store_active_newest",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "active",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "created_at",
+        "desc": true,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": true,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_products_scope_id",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_products_store_sku",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "sku",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_products_category",
+      "ref": "categories",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id",
+       "category_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "store_id",
+       "id"
+      ]
+     },
+     {
+      "name": "fk_products_store",
+      "ref": "stores",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_products_active",
+      "clause": "(`active` in (0,1))",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_products_price",
+      "clause": "(`price` >= 0)",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_products_sku_format",
+      "clause": "((char_length(`sku`) between 1 and 80) and (not(regexp_like(`sku`,_utf8mb4\\'[^A-Z0-9_-]\\',_utf8mb4\\'c\\'))))",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "store_categories": {
+    "name": "store_categories",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "name",
+      "type": "varchar(120)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "slug",
+      "type": "varchar(140)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_store_categories_slug",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "slug",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [],
+    "partitions": []
+   },
+   "store_media": {
+    "name": "store_media",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "content_type",
+      "type": "varchar(32)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "image_data",
+      "type": "mediumblob",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "store_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_store_media_store",
+      "ref": "stores",
+      "refSchema": "same",
+      "onDelete": "CASCADE",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id",
+       "store_id"
+      ],
+      "refColumns": [
+       "tenant_id",
+       "id"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "chk_store_media_size",
+      "clause": "(length(`image_data`) <= 262144)",
+      "enforced": "YES"
+     },
+     {
+      "name": "chk_store_media_type",
+      "clause": "(`content_type` = _utf8mb4\\'image/webp\\')",
+      "enforced": "YES"
+     }
+    ],
+    "partitions": []
+   },
+   "stores": {
+    "name": "stores",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "name",
+      "type": "varchar(180)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "slug",
+      "type": "varchar(190)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": true,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "currency",
+      "type": "char(3)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "USD",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "status",
+      "type": "enum('active','suspended')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "active",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "store_category_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": true,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_stores_category_status",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "store_category_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "status",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "ix_stores_tenant_status",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "status",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_stores_slug",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "slug",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_stores_tenant_id",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_stores_store_category",
+      "ref": "store_categories",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "store_category_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_stores_tenant",
+      "ref": "tenants",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "tenant_memberships": {
+    "name": "tenant_memberships",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "tenant_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "user_id",
+      "type": "bigint unsigned",
+      "extra": "",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "role",
+      "type": "enum('owner','seller')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "seller",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_memberships_user",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "user_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "tenant_id",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "user_id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [
+     {
+      "name": "fk_memberships_tenant",
+      "ref": "tenants",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "tenant_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     },
+     {
+      "name": "fk_memberships_user",
+      "ref": "users",
+      "refSchema": "same",
+      "onDelete": "RESTRICT",
+      "onUpdate": "NO ACTION",
+      "columns": [
+       "user_id"
+      ],
+      "refColumns": [
+       "id"
+      ]
+     }
+    ],
+    "checks": [],
+    "partitions": []
+   },
+   "tenants": {
+    "name": "tenants",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "name",
+      "type": "varchar(180)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "slug",
+      "type": "varchar(190)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "plan",
+      "type": "enum('starter','business','enterprise')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "starter",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "status",
+      "type": "enum('active','suspended')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "active",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_tenants_slug",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "slug",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [],
+    "partitions": []
+   },
+   "users": {
+    "name": "users",
+    "engine": "InnoDB",
+    "comment": "",
+    "collation": "utf8mb4_0900_ai_ci",
+    "rowFormat": "Dynamic",
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint unsigned",
+      "extra": "auto_increment",
+      "charset": null,
+      "default": null,
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "full_name",
+      "type": "varchar(160)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "email",
+      "type": "varchar(254)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "password_hash",
+      "type": "varchar(255)",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": null,
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "platform_role",
+      "type": "enum('customer','platform_admin')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "customer",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "status",
+      "type": "enum('active','disabled')",
+      "extra": "",
+      "charset": "utf8mb4",
+      "default": "active",
+      "nullable": false,
+      "collation": "utf8mb4_0900_ai_ci",
+      "generated": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     },
+     {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+      "charset": null,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "nullable": false,
+      "collation": null,
+      "generated": ""
+     }
+    ],
+    "indexes": [
+     {
+      "name": "ix_users_platform_role",
+      "unique": false,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "platform_role",
+        "desc": false,
+        "prefix": null
+       },
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "PRIMARY",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "id",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     },
+     {
+      "name": "uq_users_email",
+      "unique": true,
+      "type": "BTREE",
+      "visible": "YES",
+      "columns": [
+       {
+        "name": "email",
+        "desc": false,
+        "prefix": null
+       }
+      ]
+     }
+    ],
+    "fks": [],
+    "checks": [],
+    "partitions": []
+   }
+  },
+  "other": {
+   "views": 0,
+   "events": 0,
+   "routines": 0,
+   "triggers": 0
+  }
+ }
+}

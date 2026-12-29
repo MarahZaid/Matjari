@@ -1,6 +1,6 @@
 # Shared migration ledger
 
-**State of `matjari_shared`, recorded after the release of 28 December 2026.**
+**State of `matjari_shared`, recorded after the release of 28 December 2026.** The [manifest](schema/deployed-manifest.json) lists the same steps with file hashes; the [ERD and DDL](schema/README.md) are built from it.
 
 | Migration | Shared status | Evidence |
 |---|---|---|
