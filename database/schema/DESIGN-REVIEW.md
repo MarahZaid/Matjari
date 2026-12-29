@@ -62,6 +62,5 @@ I2 and I3 consider the API only. Check reports and experiments before dropping a
 
 - The headers of the generated DDL files and `schema.config.json` say that no partitioning DDL exists. Correct both at the next build.
 - Files 002 to 011 are still named "proposed", although all except 004 are on the shared server. Do not rename them now, because scripts use the names.
-- The [migration ledger](../migration-ledger.md) covers only 005 to 010.
 - [README_TEAM.md](../README_TEAM.md) describes the first 17 tables and says that the schema was never executed.
-- The shared server runs MySQL 8.0.46, while the project specification and the proposal say 8.4. The schema is the same on both, but the report should state the version used.
+- The generated ERD and DDL stop at 011. The shared database also has 017, a reduced 016 and 018 ([differences](README.md#differences-from-the-deployed-schema)).

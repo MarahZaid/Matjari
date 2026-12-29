@@ -6,12 +6,12 @@
 
 ## Needed
 
-| | Who |
+| | Role |
 |---|---|
-| An administrator account for `apply` and `rollback`. With binary logging, MySQL lets only such an account create triggers. It becomes their `DEFINER`: **if it is ever deleted, no order can be written** | Alaa |
-| A rehearsal of all steps on a restored copy of the complete backup. The duration of the first fill and the storage at 50M are not known yet | Marah, Alaa |
-| A tested backup, free disk space, and no long open transaction | Alaa |
-| An account for the maintenance, with the rights in [020_grants.sql](020_grants.sql) | Alaa grants, Marah runs |
+| An administrator account for `apply` and `rollback`. With binary logging, MySQL lets only such an account create triggers. It becomes their `DEFINER`: **if it is ever deleted, no order can be written** | Administrator |
+| A rehearsal of all steps on a restored copy of the complete backup. The duration of the first fill and the storage at 50M are not known yet | Operator, administrator |
+| A tested backup, free disk space, and no long open transaction | Administrator |
+| An account for the maintenance, with the rights in [020_grants.sql](020_grants.sql) | Administrator grants, operator runs |
 | Migrations 017, reduced 016 and 018 in place. The script checks the index it needs | |
 
 ## Steps
@@ -22,7 +22,7 @@ Set `FINAL_DB_*` for the administrator and `DERIVED_DB_*` for the maintenance ac
 R=database/releases/advanced-report-optimization/release.sh
 $R preflight                                   # "No blocking finding."
 $R apply --approved                            # "020: applied", "totals NOT in use"
-# Alaa runs 020_grants.sql with the real account names
+# The administrator runs 020_grants.sql with the real account names
 node apps/api/scripts/derived-data.mjs rebuild --approved orders   # first fill
 node apps/api/scripts/derived-data.mjs verify  --approved orders   # "ready":true, "reason":null, "differences":[]
 $R status                                      # "totals in use"
