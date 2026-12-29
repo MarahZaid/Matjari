@@ -187,11 +187,11 @@ test('admin overview is GET-only during the logout transition', () => {
   assert(!permitted('GET', '/api/admin/users', true));
 });
 
-test('the exact five analytics statements pass the adapter with bound application dates', async () => {
+test('the exact four analytics statements pass the adapter with bound application dates', async () => {
   const calls = [];
   const db = restrictedDb({ async execute(sql, params) {
-    // Migration 018 is not part of this schema, so both event reports count events.
-    if (sql.includes('FROM event_rollup_state')) throw Object.assign(Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
+    // Migrations 018 and 020 are not part of this schema, so the reports read events and orders.
+    if (/FROM (event_rollup|order_totals)_state/.test(sql)) throw Object.assign(Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
     calls.push(sql);
     assert.deepEqual(params.slice(-2), [query.from, query.to]);
     return [sql.includes('totalCustomers') ? [{ totalCustomers: '0' }] : []];
@@ -199,7 +199,7 @@ test('the exact five analytics statements pass the adapter with bound applicatio
   const handlers = [];
   registerAnalytics({ get(...args) { handlers.push(args.at(-1)); } }, db);
   for (const handler of handlers) await handler({ query }, { json() {} });
-  assert.equal(new Set(calls).size, 5);
+  assert.equal(new Set(calls).size, 4);
 });
 
 test('real public store SELECT can fall back on migration 001 without broad SQL access', async () => {

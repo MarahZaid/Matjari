@@ -1,0 +1,114 @@
+{
+ "backlog": [
+  {
+   "pendingChanges": 0,
+   "overviewMs": {
+    "n": 10,
+    "min": 123.368,
+    "median": 125.584,
+    "p95": 146.215,
+    "max": 146.215
+   },
+   "largestStoreMs": {
+    "n": 10,
+    "min": 17.095,
+    "median": 17.83,
+    "p95": 20.176,
+    "max": 20.176
+   },
+   "refresh": {
+    "seconds": 0.01,
+    "movedChanges": 0
+   }
+  },
+  {
+   "pendingChanges": 1000,
+   "overviewMs": {
+    "n": 10,
+    "min": 123.673,
+    "median": 125.605,
+    "p95": 142.077,
+    "max": 142.077
+   },
+   "largestStoreMs": {
+    "n": 10,
+    "min": 17.691,
+    "median": 17.895,
+    "p95": 24.029,
+    "max": 24.029
+   },
+   "refresh": {
+    "seconds": 0.39,
+    "movedChanges": 1000
+   }
+  },
+  {
+   "pendingChanges": 10000,
+   "overviewMs": {
+    "n": 10,
+    "min": 135.956,
+    "median": 143.188,
+    "p95": 153.456,
+    "max": 153.456
+   },
+   "largestStoreMs": {
+    "n": 10,
+    "min": 22.829,
+    "median": 38.014,
+    "p95": 52.052,
+    "max": 52.052
+   },
+   "refresh": {
+    "seconds": 2.97,
+    "movedChanges": 10000
+   }
+  },
+  {
+   "pendingChanges": 100000,
+   "overviewMs": {
+    "n": 10,
+    "min": 184.867,
+    "median": 188.932,
+    "p95": 233.142,
+    "max": 233.142
+   },
+   "largestStoreMs": {
+    "n": 10,
+    "min": 38.287,
+    "median": 42.464,
+    "p95": 53.819,
+    "max": 53.819
+   },
+   "refresh": {
+    "seconds": 41.14,
+    "movedChanges": 100000
+   }
+  }
+ ],
+ "rebuild": {
+  "seconds": 65.07,
+  "rebuilt": true,
+  "totalRows": 115581,
+  "salesRows": 780330,
+  "movedChanges": 0
+ },
+ "verify": {
+  "seconds": 28.48,
+  "ready": true,
+  "comparedRows": 895911,
+  "differences": []
+ },
+ "cpu": {
+  "medianMHz": 4000,
+  "checkMs": 47.6,
+  "slowShare": 0.08,
+  "throttled": false
+ },
+ "recorded": {
+  "at": "2026-12-29T16:39:21.337Z",
+  "cpuCheckMs": {
+   "start": 105.6,
+   "end": 47.8
+  }
+ }
+}

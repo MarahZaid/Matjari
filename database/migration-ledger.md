@@ -22,4 +22,10 @@
 
 Commands: [RELEASE-50M.md](../docs/db102/final/RELEASE-50M.md).
 
+**Proposal, 29 December 2026. Not applied.**
+
+| File | Decision |
+|---|---|
+| [020](releases/advanced-report-optimization/020_order_report_totals.sql) | Daily order totals for the reports. Tested on private servers only. Kept outside `migrations/`. Procedure: [DEPLOYMENT.md](releases/advanced-report-optimization/DEPLOYMENT.md) |
+
 The [manual deployment record](../docs/db102/product-schema-deployment.md) contains the shared metadata totals and table counts. The [P13.2 JSON](../docs/db102/evidence/p132-20261212-rehearsal.json) records migration hashes, data digests, FK orphan counts, and smoke outcomes from the isolated restore only.
