@@ -1,4 +1,5 @@
 // Connections of the private lab. Nothing here can reach the shared database.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { assertDisposableDb } from '../../../apps/api/scripts/disposable-db.mjs';
@@ -11,8 +12,10 @@ export const labDir = process.env.MATJARI_LAB_DIR ?? `/var/tmp/matjari-search-la
 export const searchDir = process.env.MATJARI_SEARCH_DIR ?? `${process.env.HOME}/.config/matjari-search`;
 
 export async function openLab(options = {}) {
+  // After a restart MySQL asks for a full login. Its public key is taken from the container, not from the connection.
+  const serverPublicKey = execFileSync('podman', ['exec', 'matjari-search-lab-mysql', 'cat', '/var/lib/mysql/public_key.pem'], { encoding: 'utf8' });
   const db = mysql.createPool({ host: '127.0.0.1', port: 13306, user: 'root', password: readFileSync(`${labDir}/password`, 'utf8'), database: 'matjari_search_lab',
-    connectionLimit: 10, supportBigNumbers: true, bigNumberStrings: true, timezone: 'Z', ...options });
+    serverPublicKey, connectionLimit: 10, supportBigNumbers: true, bigNumberStrings: true, timezone: 'Z', ...options });
   await assertDisposableDb(db);
   return db;
 }

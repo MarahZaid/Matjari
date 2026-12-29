@@ -27,7 +27,7 @@ flowchart LR
 | Reason (administrators only) | Meaning |
 |---|---|
 | `unavailable` | Elasticsearch did not answer within 1.5 s, or is another cluster. It is asked again only after a background check succeeds, every 5 s |
-| `not_synchronized` | The index has not been compared with MySQL in the last 30 s, or holds a newer revision than MySQL |
+| `not_synchronized` | The sync has not succeeded in the last 30 s, the whole index has not been compared since Elasticsearch was last away, or it holds a newer revision than MySQL |
 | `short_text` | One or two characters: the index stores runs of three |
 
 Shoppers see only how the text was compared (`matching`: `ranked`, `similar` or `exact`). Administrators see the engine and the reason on the Monitoring page and at `GET /api/admin/monitoring/search`.
@@ -37,7 +37,7 @@ Shoppers see only how the text was compared (`matching`: `ranked`, `similar` or 
 **Synchronisation** ([sync.js](../../../apps/api/src/search/sync.js)). The project already wrote a `product_search_outbox` row in the same transaction as each product change. The existing worker claims and acknowledges those rows, which is not allowed on the shared database. The new sync therefore only reads:
 
 1. Every 2 s it reads outbox rows it has not seen and loads the present state of those products.
-2. At the start and every 5 min it compares revision and checksum of all products. This also finds changes made directly in SQL.
+2. At the start, after every loss of Elasticsearch and every 5 min it compares revision and checksum of all products. This also finds changes made directly in SQL. After an outage MySQL keeps answering until this comparison has succeeded.
 3. A higher revision always wins, and each product has one fixed document ID, so repeats and delays cannot create duplicates or bring a deleted product back.
 4. A rebuild fills a new index and then moves the name to it in one step, so searches continue.
 
@@ -74,9 +74,30 @@ On a machine with Docker, [compose.shared.yaml](../../../infrastructure/search/c
 
 ## Results
 
-### Checks
+### Checks on the shared catalogue
 
-[verification.json](evidence/verification.json): **43 of 43** end-to-end checks passed on a private copy of the catalogue: equal results for 15 searches, tenant isolation, visibility, photos, synchronisation, purchase, outage, recovery and rebuild. In that run, with the outbox read every 0.5 s, a change was searchable after about 0.4 to 0.6 s. With the normal setting allow about 2 s more.
+[shared-verification.json](evidence/shared-verification.json): **30 of 30** checks passed on 29 December 2026 against the site started with the one-line command above, on the real shared database. MySQL was only read. [verify-shared.mjs](../../../database/experiments/search-bonus/verify-shared.mjs) repeats them in about two minutes while the site runs.
+
+| Check | Result |
+|---|---|
+| Start with the one-line command | Three complete starts with stopped containers: 44, 73 and 74 s until the first answer |
+| Index against MySQL | 12,002 of 12,002 products equal, field by field |
+| Elasticsearch against MySQL | 12 searches, all pages: same products, prices, stock and order |
+| Dashboard 1 | Products per category, per store and prices per currency equal SQL |
+| Event totals | 40,000,000 in Kibana and in `event_daily_counts`; all seven types and all 2,530 daily counts equal |
+| Fallback | MySQL answered 1.2 s after Elasticsearch was stopped; 104 of 104 requests answered, slowest 1.8 s |
+| Recovery | Elasticsearch answered again 32 s after its start |
+| Repair | One missing, one wrong and one invented document in the local index were corrected before the index was used again |
+| Outbox | All 12,004 rows identical in every column before and after: 12,001 pending, 3 delivered, no attempts, no leases. Products identical too |
+| Dashboards | 13, 13 and 16 panels, none with an error or without data |
+
+The event totals are compared with the daily counts, which are the source of the chart. The 40 million single events were not counted again, to spare the shared server.
+
+This run found two faults, both corrected and covered by a test: page addresses such as `/products?q=lamp` answered 404 when opened directly, because the launcher builds the website in a folder below `~/.config`; and after an outage without product changes the index was used again before it had been compared.
+
+### Checks with changes, on a private copy
+
+[verification.json](evidence/verification.json): **43 of 43** end-to-end checks passed on a private copy of the catalogue: equal results for 15 searches, tenant isolation, visibility, photos, synchronisation, purchase, outage, recovery and rebuild. In that run, with the outbox read every 0.5 s, a change was searchable after about 0.4 to 0.5 s. With the normal setting allow about 2 s more.
 
 ### Speed
 
@@ -104,7 +125,7 @@ Raw data: [run 1](evidence/benchmark-run1.json), [run 2](evidence/benchmark-run2
 
 ## Failure and recovery
 
-Elasticsearch was really stopped and started on 29 December 2026 while the read-only API served the shared catalogue. A second client asked for `desk lamp` every 2 seconds and got HTTP 200 all 77 times; the slowest answer took 2.1 s.
+The first drill, before the correction above: Elasticsearch was really stopped and started on 29 December 2026 while the read-only API served the shared catalogue. A second client asked for `desk lamp` every 2 seconds and got HTTP 200 all 77 times; the slowest answer took 2.1 s.
 
 | Time | Event |
 |---|---|
@@ -113,7 +134,7 @@ Elasticsearch was really stopped and started on 29 December 2026 while the read-
 | 01:06:10 | `podman start matjari-search-es` |
 | 01:06:43 | Answers from Elasticsearch again, 33 s after the start. Nearly all of it is the start of Elasticsearch itself |
 
-The [search dashboard](screenshots/matjari-search.png) shows the same switch. The lab run also covers a server that accepts connections but stays silent: the first search waited 1.6 s, the next one 41 ms. It covers a product created during the outage as well: it was found through MySQL at once and in the index 0.5 s after the connection returned.
+The [search dashboard](screenshots/matjari-search.png) shows the two later drills of the afternoon, at 15:06 and 15:09. The lab run also covers a server that accepts connections but stays silent: the first search waited 1.6 s, the next one 39 ms. It covers a product created during the outage as well: it was found through MySQL at once and in the index 0.8 s after the connection returned.
 
 ## Live demonstration
 
@@ -150,4 +171,6 @@ database/experiments/search-bonus/lab.sh down
 - The availability filter is applied in MySQL, because stock changes too often for the index. With a rare combination a page can hold fewer products than usual and still offer the next one.
 - Names are ordered like in MySQL for the present catalogue. Unusual punctuation could be ordered differently.
 - Search and API charts begin when the API starts with `MATJARI_SEARCH=1`. No older values were added.
-- Not yet checked, because the shared database server was offline at the end of the work: a complete start with `MATJARI_SEARCH=1 run-shared.sh read`, the event totals in Kibana against SQL, and a last comparison of the shared outbox with its state before the work. The same API with the same settings had run on the shared data before, started by hand.
+- MySQL is on another laptop. When that connection drops, both engines wait for it: one search took 16 s during a short interruption at the first start, and the health page reported MySQL as down until the connection returned. Elasticsearch does not protect against an outage of MySQL.
+- Live product changes were tested on the private copy only, because the shared database was not to be changed.
+- The state of the MySQL replication could not be read with this account. The integration sends it no commands.

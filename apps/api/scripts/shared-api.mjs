@@ -59,7 +59,8 @@ export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, 
   } }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
   app.use(express.static(webRoot, { dotfiles: 'deny' }));
-  app.get('/{*path}', (_req, res) => res.sendFile(join(webRoot, 'index.html')));
+  // With `root`, a dot-folder above the site (run-shared.sh builds under ~/.config) does not make this a 404.
+  app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: webRoot }));
   return app;
 }
 

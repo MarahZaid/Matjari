@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from '../src/app.js';
-import { searchQuery, within } from '../src/search/index.js';
+import { mappingVersion, searchQuery, within } from '../src/search/index.js';
 import { createProductSearch } from '../src/search/service.js';
 import { createIndexSync, reconcile } from '../src/search/sync.js';
 import { indexNames } from '../src/search/projection.js';
@@ -144,6 +144,33 @@ test('synchronisation only reads MySQL and repairs missing, changed and deleted 
   for (const sql of statements.slice(1, -1)) assert.match(sql, /^SELECT /);
   products[0][1] = '0';
   assert.equal((await reconcile(conn, client, 'x')).conflicts, 1);
+});
+
+test('after an outage the index is used again only when all of it was compared with MySQL', async () => {
+  let down = false, compared = 0, duringCompare = () => {};
+  const conn = { release() {}, async query(sql) {
+    if (sql.startsWith('SET SESSION')) return [{}];
+    if (sql.includes('MAX(id)')) return [[{ last: '9' }]];
+    return [[]];
+  } };
+  const reach = result => async () => { if (down) throw new Error('down'); return result; };
+  const client = elastic({ info: reach({ cluster_name: 'c' }), openPointInTime: reach({ id: 'p' }),
+    search: async () => { compared++; duringCompare(); return { hits: { hits: [] } }; },
+    indices: { getAlias: reach({ 'matjari-products-v001': {} }), getMapping: reach({ 'matjari-products-v001': { mappings: { _meta: { mappingVersion } } } }) } });
+  const sync = createIndexSync({ db: { getConnection: async () => conn }, client }), productSearch = createProductSearch({ client, secret, sync });
+  await productSearch.probe(); await sync.run();
+  assert.deepEqual([productSearch.blocked(), compared], [null, 1]);
+  await sync.run(); assert.equal(compared, 1); // Nothing new: no second comparison.
+  down = true; await productSearch.probe(); await sync.run();
+  assert.equal(productSearch.blocked(), 'unavailable');
+  down = false; await productSearch.probe();
+  assert.equal(productSearch.blocked(), 'not_synchronized');
+  // Another failure in the middle of the comparison makes that comparison worthless.
+  duringCompare = () => { duringCompare = () => {}; productSearch.failed(); };
+  await sync.run(); await productSearch.probe();
+  assert.deepEqual([productSearch.blocked(), compared], ['not_synchronized', 2]);
+  await sync.run();
+  assert.deepEqual([productSearch.blocked(), compared], [null, 3]);
 });
 
 test('the index position moves on only after Elasticsearch accepted the change', async () => {

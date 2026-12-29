@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -252,4 +255,20 @@ test('interim marah serves only the website; monitoring connects without a schem
   } });
   await assertSharedDb(db(null),config);
   await assert.rejects(assertSharedDb(db('matjari_shared'),config));
+});
+
+test('page addresses open the website when it is built inside a dot-folder', async () => {
+  const folder = mkdtempSync(join(tmpdir(),'matjari-site-')), webRoot = join(folder,'.config/dist-shared');
+  mkdirSync(webRoot,{ recursive:true }); writeFileSync(join(webRoot,'index.html'),'<title>Site</title>'); writeFileSync(join(webRoot,'.private'),'hidden');
+  const server = createSharedApp({ db:{ query:async () => [[]] }, jwtSecret:'synthetic shared secret'.repeat(3), webRoot }).listen(0,'127.0.0.1');
+  await once(server,'listening');
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    for (const path of ['/','/products?q=lamp','/products/63']) {
+      const response = await fetch(base+path);
+      assert.equal(response.status,200,path); assert.match(await response.text(),/Site/);
+    }
+    assert.doesNotMatch(await (await fetch(`${base}/.private`)).text(),/hidden/);
+    assert.equal((await fetch(`${base}/api/unknown`)).status,404);
+  } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); rmSync(folder,{ recursive:true }); }
 });

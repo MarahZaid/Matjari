@@ -6,7 +6,7 @@ export function createProductSearch({ client, secret, names, sync = null, cluste
   const engine = candidateSearch(client, secret, names);
   const counts = { elasticsearch: 0, mysql: 0, error: 0 }, recent = [];
   let reachable = null, since = clock(), timer, stopped = false;
-  const set = value => { if (reachable !== value) { reachable = value; since = clock(); } };
+  const set = value => { if (reachable !== value) { if (!value) sync?.recheck?.(); reachable = value; since = clock(); } };
 
   // A search never waits for a server that is known to be down: only this check can bring it back.
   async function probe() {

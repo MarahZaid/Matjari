@@ -1,0 +1,388 @@
+{
+  "started": "2026-12-29T13:08:51.305Z",
+  "finished": "2026-12-29T13:10:48.451Z",
+  "database": "shared MySQL 8.0.46, read-only",
+  "elasticsearch": "9.6.0",
+  "passed": 30,
+  "failed": 0,
+  "eventTotals": {
+    "mysql": {
+      "add_to_cart": 10000000,
+      "checkout_started": 10000000,
+      "order_cancelled": 400525,
+      "page_view": 3199998,
+      "product_view": 3202832,
+      "purchase": 10000000,
+      "search": 3196645
+    },
+    "kibana": {
+      "add_to_cart": 10000000,
+      "checkout_started": 10000000,
+      "order_cancelled": 400525,
+      "page_view": 3199998,
+      "product_view": 3202832,
+      "purchase": 10000000,
+      "search": 3196645
+    },
+    "allMysql": 40000000,
+    "allKibana": 40000000
+  },
+  "fallbackAfterMs": 1184,
+  "recoveryAfterMs": 31878,
+  "probes": {
+    "all": 104,
+    "ok": 104,
+    "slowestMs": 1789
+  },
+  "outbox": {
+    "outbox": "fbc689aeaee419102b650ca33c18cff5c5de204aea53b27093718745caf92cb8",
+    "products": "30242560c86ef209d7d8301da00cd824243c620e32ecf1051227692b6d69cc87",
+    "states": [
+      {
+        "state": "pending",
+        "type": "upsert",
+        "n": "12000",
+        "attempts": "0",
+        "leases": "0",
+        "lastId": "12003"
+      },
+      {
+        "state": "pending",
+        "type": "tombstone",
+        "n": "1",
+        "attempts": "0",
+        "leases": "0",
+        "lastId": "12004"
+      },
+      {
+        "state": "delivered",
+        "type": "upsert",
+        "n": "2",
+        "attempts": "0",
+        "leases": "0",
+        "lastId": "2"
+      },
+      {
+        "state": "delivered",
+        "type": "tombstone",
+        "n": "1",
+        "attempts": "0",
+        "leases": "0",
+        "lastId": "3"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "group": "start",
+      "name": "MySQL, Redis and search are up",
+      "ok": true,
+      "detail": {
+        "mysql": "up",
+        "redis": "up",
+        "search": "up"
+      }
+    },
+    {
+      "group": "synchronisation",
+      "name": "every product in the index equals MySQL, field by field",
+      "ok": true,
+      "detail": {
+        "products": 12002,
+        "wrong": 0,
+        "extra": 0
+      }
+    },
+    {
+      "group": "Kibana",
+      "name": "products per category equal MySQL",
+      "ok": true,
+      "detail": {
+        "groups": 9,
+        "products": 12000
+      }
+    },
+    {
+      "group": "Kibana",
+      "name": "products per store equal MySQL",
+      "ok": true,
+      "detail": {
+        "groups": 200,
+        "products": 12000
+      }
+    },
+    {
+      "group": "Kibana",
+      "name": "prices per currency equal MySQL",
+      "ok": true,
+      "detail": [
+        [
+          "EUR",
+          3660,
+          5.13,
+          152.54,
+          299.98
+        ],
+        [
+          "ILS",
+          4860,
+          5.07,
+          152.61,
+          299.85
+        ],
+        [
+          "USD",
+          3480,
+          5.03,
+          152.25,
+          299.94
+        ]
+      ]
+    },
+    {
+      "group": "Kibana",
+      "name": "event totals per type equal MySQL",
+      "ok": true,
+      "detail": {
+        "mysql": 40000000,
+        "kibana": 40000000
+      }
+    },
+    {
+      "group": "Kibana",
+      "name": "every daily event count equals MySQL",
+      "ok": true,
+      "detail": {
+        "rows": 2530
+      }
+    },
+    {
+      "group": "search",
+      "name": "a typing error finds ceramic bowls",
+      "ok": true,
+      "detail": {
+        "total": 345
+      }
+    },
+    {
+      "group": "synchronisation",
+      "name": "the damage of the local index is real",
+      "ok": true,
+      "detail": {
+        "products": 12002,
+        "wrong": 2,
+        "extra": 1
+      }
+    },
+    {
+      "group": "search",
+      "name": "a product that is only in the index is never shown",
+      "ok": true
+    },
+    {
+      "group": "fallback",
+      "name": "MySQL answers after Elasticsearch is stopped",
+      "ok": true,
+      "detail": {
+        "afterMs": 1184
+      }
+    },
+    {
+      "group": "same results",
+      "name": "a common word: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 345,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "two words: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 345,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "part of a word: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 345,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "upper case: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 675,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "a word of the description: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 1320,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price ascending: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 90,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price descending: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 165,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "name: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 345,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "price range: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 14,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "in stock: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 345,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "out of stock: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 0,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "nothing: Elasticsearch and MySQL agree on every product, price and position",
+      "ok": true,
+      "detail": {
+        "products": 0,
+        "differentAt": -1
+      }
+    },
+    {
+      "group": "recovery",
+      "name": "Elasticsearch answers again by itself",
+      "ok": true,
+      "detail": {
+        "afterMs": 31878
+      }
+    },
+    {
+      "group": "fallback",
+      "name": "every request during the outage was answered",
+      "ok": true,
+      "detail": {
+        "all": 104,
+        "ok": 104,
+        "slowestMs": 1789
+      }
+    },
+    {
+      "group": "synchronisation",
+      "name": "all three damaged documents were repaired from MySQL",
+      "ok": true,
+      "detail": {
+        "products": 12002,
+        "wrong": 0,
+        "extra": 0
+      }
+    },
+    {
+      "group": "Kibana",
+      "name": "the switch to MySQL and back is recorded, without failed searches",
+      "ok": true,
+      "detail": {
+        "elasticsearch|ready|ok": 2,
+        "mysql|continued|ok": 35,
+        "mysql|not_synchronized|ok": 4,
+        "mysql|unavailable|ok": 110
+      }
+    },
+    {
+      "group": "read only",
+      "name": "MySQL refuses a write in such a session",
+      "ok": true,
+      "detail": "ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION"
+    },
+    {
+      "group": "read only",
+      "name": "every column of every outbox row is unchanged",
+      "ok": true,
+      "detail": [
+        {
+          "state": "pending",
+          "type": "upsert",
+          "n": "12000",
+          "attempts": "0",
+          "leases": "0",
+          "lastId": "12003"
+        },
+        {
+          "state": "pending",
+          "type": "tombstone",
+          "n": "1",
+          "attempts": "0",
+          "leases": "0",
+          "lastId": "12004"
+        },
+        {
+          "state": "delivered",
+          "type": "upsert",
+          "n": "2",
+          "attempts": "0",
+          "leases": "0",
+          "lastId": "2"
+        },
+        {
+          "state": "delivered",
+          "type": "tombstone",
+          "n": "1",
+          "attempts": "0",
+          "leases": "0",
+          "lastId": "3"
+        }
+      ]
+    },
+    {
+      "group": "read only",
+      "name": "every column of every product is unchanged",
+      "ok": true
+    }
+  ]
+}

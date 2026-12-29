@@ -1,22 +1,22 @@
 {
-  "started": "2026-12-28T23:02:03.110Z",
-  "finished": "2026-12-28T23:02:17.932Z",
+  "started": "2026-12-29T13:12:24.046Z",
+  "finished": "2026-12-29T13:12:40.665Z",
   "database": "private lab, MySQL 8.0.46, copy of the catalogue",
   "elasticsearch": "9.6.0",
   "passed": 43,
   "failed": 0,
   "timingsMs": {
-    "firstBuildMs": 2623,
-    "createdMs": 543,
-    "renamedMs": 372,
-    "activatedMs": 431,
-    "reopenedMs": 18,
-    "directChangeMs": 1286,
-    "firstSearchOfHangMs": 1578,
-    "nextSearchOfHangMs": 41,
-    "hangRecoveredMs": 604,
-    "recoveredMs": 457,
-    "deletedMs": 394
+    "firstBuildMs": 3925,
+    "createdMs": 426,
+    "renamedMs": 375,
+    "activatedMs": 518,
+    "reopenedMs": 22,
+    "directChangeMs": 1202,
+    "firstSearchOfHangMs": 1579,
+    "nextSearchOfHangMs": 39,
+    "hangRecoveredMs": 703,
+    "recoveredMs": 779,
+    "deletedMs": 421
   },
   "checks": [
     {
@@ -68,20 +68,6 @@
     },
     {
       "group": "same results",
-      "name": "price ascending (165 products)",
-      "ok": true,
-      "detail": {
-        "elastic": 165,
-        "mysql": 165,
-        "totals": [
-          165,
-          165
-        ],
-        "firstDifference": -1
-      }
-    },
-    {
-      "group": "same results",
       "name": "price descending (165 products)",
       "ok": true,
       "detail": {
@@ -110,6 +96,34 @@
     },
     {
       "group": "same results",
+      "name": "price ascending (165 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 165,
+        "mysql": 165,
+        "totals": [
+          165,
+          165
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "a common word (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
       "name": "out of stock (0 products)",
       "ok": true,
       "detail": {
@@ -124,7 +138,21 @@
     },
     {
       "group": "same results",
-      "name": "a common word (345 products)",
+      "name": "name (345 products)",
+      "ok": true,
+      "detail": {
+        "elastic": 345,
+        "mysql": 345,
+        "totals": [
+          345,
+          345
+        ],
+        "firstDifference": -1
+      }
+    },
+    {
+      "group": "same results",
+      "name": "part of a word (345 products)",
       "ok": true,
       "detail": {
         "elastic": 345,
@@ -152,20 +180,6 @@
     },
     {
       "group": "same results",
-      "name": "name (345 products)",
-      "ok": true,
-      "detail": {
-        "elastic": 345,
-        "mysql": 345,
-        "totals": [
-          345,
-          345
-        ],
-        "firstDifference": -1
-      }
-    },
-    {
-      "group": "same results",
       "name": "in stock (345 products)",
       "ok": true,
       "detail": {
@@ -173,20 +187,6 @@
         "mysql": 345,
         "totals": [
           null,
-          345
-        ],
-        "firstDifference": -1
-      }
-    },
-    {
-      "group": "same results",
-      "name": "part of a word (345 products)",
-      "ok": true,
-      "detail": {
-        "elastic": 345,
-        "mysql": 345,
-        "totals": [
-          345,
           345
         ],
         "firstDifference": -1
@@ -240,17 +240,17 @@
       "name": "a new product becomes searchable",
       "ok": true,
       "detail": {
-        "firstBuildMs": 2623,
-        "createdMs": 543,
-        "renamedMs": 372,
-        "activatedMs": 431,
-        "reopenedMs": 18,
-        "directChangeMs": 1286,
-        "firstSearchOfHangMs": 1578,
-        "nextSearchOfHangMs": 41,
-        "hangRecoveredMs": 604,
-        "recoveredMs": 457,
-        "deletedMs": 394
+        "firstBuildMs": 3925,
+        "createdMs": 426,
+        "renamedMs": 375,
+        "activatedMs": 518,
+        "reopenedMs": 22,
+        "directChangeMs": 1202,
+        "firstSearchOfHangMs": 1579,
+        "nextSearchOfHangMs": 39,
+        "hangRecoveredMs": 703,
+        "recoveredMs": 779,
+        "deletedMs": 421
       }
     },
     {
@@ -334,13 +334,13 @@
       "group": "failure",
       "name": "a server that hangs delays one search by at most about two seconds",
       "ok": true,
-      "detail": 1578
+      "detail": 1579
     },
     {
       "group": "failure",
       "name": "the searches after it do not wait",
       "ok": true,
-      "detail": 41
+      "detail": 39
     },
     {
       "group": "failure",
@@ -371,7 +371,7 @@
       "group": "recovery",
       "name": "each product exists once in the index",
       "ok": true,
-      "detail": "{\"productId\":\"12013\",\"description\":null,\"priceMinor\":1250,\"s"
+      "detail": "{\"productId\":\"12017\",\"description\":null,\"priceMinor\":1250,\"s"
     },
     {
       "group": "rebuild",

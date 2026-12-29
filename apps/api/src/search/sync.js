@@ -111,7 +111,7 @@ export async function rebuildFromMysql(conn, client, names) {
 export function createIndexSync({ db, client, names = indexNames(), pollMs = 2000, reconcileMs = 300000, maxAgeMs = 30000,
   clock = Date.now, log = () => {} }) {
   let position = null, seen = new Set(), checkedAt = null, lastReconcile = null, reconcileAt = 0, lastError = null, updates = 0;
-  let timer, running = null, stopped = false;
+  let timer, running = null, stopped = false, doubts = 0;
 
   async function prepare(conn) {
     // Read the position first: whatever is committed after it is seen again by the poll.
@@ -142,6 +142,7 @@ export function createIndexSync({ db, client, names = indexNames(), pollMs = 200
   }
 
   async function step() {
+    const known = doubts;
     try {
       await readOnly(db, async conn => {
         if (position === null) await prepare(conn);
@@ -149,11 +150,13 @@ export function createIndexSync({ db, client, names = indexNames(), pollMs = 200
         if (clock() >= reconcileAt) {
           const result = await reconcile(conn, client, names.write);
           lastReconcile = { ...result, at: new Date(clock()).toISOString() };
-          reconcileAt = clock() + reconcileMs;
+          if (known === doubts) reconcileAt = clock() + reconcileMs;
           if (result.repaired || result.removed || result.conflicts) log('Product index compared', JSON.stringify(result));
         }
       });
-      checkedAt = clock(); lastError = null;
+      // A doubt that came up during this step needs a comparison that starts after it.
+      if (known === doubts) checkedAt = clock();
+      lastError = null;
     } catch (error) {
       // The driver text can contain data or addresses, so only the kind of failure is kept.
       lastError = error.code ?? error.name ?? 'Error';
@@ -165,6 +168,8 @@ export function createIndexSync({ db, client, names = indexNames(), pollMs = 200
   const run = () => running ??= step().finally(() => { running = null; });
   return {
     run,
+    // Elasticsearch was away and may have come back with other content: not synchronized until all of it was compared.
+    recheck() { doubts++; checkedAt = null; reconcileAt = 0; },
     start() { const loop = async () => { await run(); if (!stopped) { timer = setTimeout(loop, pollMs); timer.unref(); } }; void loop(); },
     async stop() { stopped = true; clearTimeout(timer); await running; },
     status() {
