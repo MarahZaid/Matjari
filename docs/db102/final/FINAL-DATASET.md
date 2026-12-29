@@ -1,30 +1,65 @@
-# Measuring the final 50-million-row dataset
+# The final 50-million-row dataset
 
-> **Superseded for the deployment, 28 December 2026.** The baseline selected a smaller release: a reduced 016, 017 and 018. Follow [RELEASE-50M.md](RELEASE-50M.md). **Do not apply the original 016 or 019 to the shared database.** Steps 2 to 6 below are kept as the earlier plan.
+**Status, 29 December 2026: loaded, released and measured.** The results are in [T01](T01.md#shared-50m-ranking) and [T02](T02.md#shared-database-50-million-orders-and-events).
 
-**Status, 28 December 2026: the dataset is loaded, nothing has been measured on it.** The loader recorded 10,000,000 orders and 40,000,000 events, and its checks passed ([verification](../database-completion/evidence/shared-full-verification.json)). T04 and T05 test correctness on small data and do not need repeating. [COORDINATION.md](COORDINATION.md) explains the order.
+- [What the dataset contains](#what-the-dataset-contains) describes the present data.
+- Everything after it is the **earlier measurement plan, kept as history. Do not follow it**: it applies the original 016. The release that was carried out is in [RELEASE-50M.md](RELEASE-50M.md), and the evidence is in [evidence/final-50m](evidence/final-50m). The folder `evidence/50m` that the plan names was never created.
+
+## What the dataset contains
+
+"50 million" means **orders plus events that the loader generated**. All other rows are additional. Exact counts after the load on 28 December 2026 ([counts](../database-completion/evidence/shared-final-counts.txt), [check of the generated part](../database-completion/evidence/shared-full-verification.json)):
+
+| Table | Generated | In the table | Difference |
+|---|--:|--:|--:|
+| `orders` | 10,000,000 | 10,000,001 | 1 |
+| `events` | 40,000,000 | 40,000,005 | 5 |
+| `order_items` | 14,001,325 | 14,001,326 | 1 |
+| `payments` | 10,000,000 | 10,000,001 | 1 |
+| `products` | 12,000 | 12,002 | 2 |
+| `customers` | 50,000 | 50,001 | 1 |
+
+The other rows existed before the load or come from use of the site. `users` has 150,003 rows: 50,000 generated shoppers, the rest from earlier test data.
+
+**Stores and products: four different numbers.**
+
+| Term | Number | Meaning |
+|---|--:|---|
+| Stores in total | 1,000 | All rows of `stores`, in 200 tenants, active or not. Active before the load: 846 in 181 tenants ([record](../database-completion/shared-load.md)) |
+| **Stores with generated orders** | **200** | The loader chose 200 active stores of active tenants. All generated orders and products belong to them |
+| Products in total | 12,002 | All rows of `products`, active or not. Also the size of the search index |
+| **Publicly visible products** | **12,000** | The product, its store and its tenant are active. Counted by the same rule in [MySQL and Kibana](../bonus/evidence/shared-verification.json) on 29 December, in 200 stores with 60 products each |
+
+A visitor can therefore open stores that have no products, and a search never shows more than 12,000 products. The course asks for about 200 stores with uneven sizes; the 200 stores with orders meet that, not the 1,000.
+
+**Uneven sizes.** The largest store has 350,706 orders and the smallest of the 200 has 6,941 ([parameters](evidence/final-50m/before/parameters.json)). Orders are placed from 1 January to 27 December 2026.
+
+---
+
+# Earlier measurement plan (historical)
+
+Written before the release. Statements such as "pending" describe that time.
 
 | # | Step | Who | Go on only if |
 |--:|---|---|---|
-| 1 | [Prepare](#1-prepare): backup, disk space, statistics | Alaa, Marah | The backup is verified |
-| 2 | [Baseline](#2-baseline) with the old schema | Marah | The result file shows no new index |
-| 3 | [Release the current API code](#3-release-the-current-api-code) | Marah | The site works |
-| 4 | [Apply 016 and 017](#4-apply-016-and-017), measure again | Marah, after Alaa agrees | All indexes exist |
-| 5 | [Apply 018](#5-apply-018-and-decide-on-019), fill, verify, decide on 019 | Marah, after Alaa agrees | `verify` reports no differences |
-| 6 | [Final measurement and ranking](#6-final-measurement-and-ranking) | Marah | |
-| 7 | [Save the evidence](#7-evidence-to-keep) and schedule the refresh | Marah, Alaa | |
+| 1 | [Prepare](#1-prepare): backup, disk space, statistics | Administrator, operator | The backup is verified |
+| 2 | [Baseline](#2-baseline) with the old schema | Operator | The result file shows no new index |
+| 3 | [Release the current API code](#3-release-the-current-api-code) | Operator | The site works |
+| 4 | [Apply 016 and 017](#4-apply-016-and-017), measure again | Operator, with approval | All indexes exist |
+| 5 | [Apply 018](#5-apply-018-and-decide-on-019), fill, verify, decide on 019 | Operator, with approval | `verify` reports no differences |
+| 6 | [Final measurement and ranking](#6-final-measurement-and-ranking) | Operator | |
+| 7 | [Save the evidence](#7-evidence-to-keep) and schedule the refresh | Operator, administrator | |
 
 Keep the site stopped or in `read` mode from step 2 to step 6, and do not run the bulk loader. If a copy of the database is available, rehearse steps 4 and 5 there first.
 
 ## 1. Prepare
 
-**Backup (Alaa).** The backup after the load was still pending when the [storage record](../database-completion/evidence/shared-storage.txt) was written. Take it now, copy it to another computer, and record its size, duration and SHA-256. Every rollback below assumes that it exists.
+**Backup (administrator).** *(Later taken, but its restore is unverified: [record](../database-completion/evidence/shared-post-load-backup.txt).)* The backup after the load was still pending when the [storage record](../database-completion/evidence/shared-storage.txt) was written. Take it now, copy it to another computer, and record its size, duration and SHA-256. Every rollback below assumes that it exists.
 
-**Disk space (Alaa).** 121.7 GiB were free on the Windows drive after the load. Check it again, and check the drive that holds MySQL's `tmpdir`. In proportion to the local runs, 016 needs about 3 GiB for new indexes, plus temporary sort files, and frees about 1.5 GiB. These are estimates.
+**Disk space (administrator).** 121.7 GiB were free on the Windows drive after the load. Check it again, and check the drive that holds MySQL's `tmpdir`. In proportion to the local runs, 016 needs about 3 GiB for new indexes, plus temporary sort files, and frees about 1.5 GiB. These are estimates.
 
-**Account.** Marah's existing account is enough; no new one is needed. `measure-final.mjs` makes every session read only, and before it measures anything it checks on each connection that MySQL refuses a `DELETE`. The [table below](#who-can-do-what) lists what the account can and cannot do.
+**Account.** The operator's existing account is enough; no new one is needed. `measure-final.mjs` makes every session read only, and before it measures anything it checks on each connection that MySQL refuses a `DELETE`. The [table below](#who-can-do-what) lists what the account can and cannot do.
 
-**Connection (Marah).** Use the same computer, network and power supply for every measurement. The values come from `apps/api/.env`; nothing is printed.
+**Connection (operator).** Use the same computer, network and power supply for every measurement. The values come from `apps/api/.env`; nothing is printed.
 
 ```sh
 cd ~/Projects/Matjari
@@ -37,7 +72,7 @@ db -e 'SELECT CURRENT_USER(), @@hostname, VERSION()'  # expect marah@%, alaadere
 
 The scripts send the password only to a server that holds the private key belonging to this public key file. They never ask the server for a key. Without the file they stop with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`.
 
-**Statistics (Marah, after Alaa agrees).** This writes table statistics, so run it once, before the baseline:
+**Statistics (operator, with approval).** This writes table statistics, so run it once, before the baseline:
 
 ```sh
 db -e 'ANALYZE TABLE products, orders, order_items, payments, events, users'
@@ -63,12 +98,12 @@ state before
 export MATJARI_DB102_EVIDENCE="$PWD/docs/db102/final/evidence/50m"
 M=database/experiments/t01-t05/measure-final.mjs
 node $M --approved --label=before-single --runs=5
-node $M --approved --label=before --clients=8        # agree with Alaa first
+node $M --approved --label=before --clients=8        # needs approval
 ```
 
 - The script refuses to start without `--approved`, never reads `apps/api/.env`, and makes every session read only, so MySQL itself rejects writes.
 - It measures 23 pages against their limits and saves times, rows read and plans, but no connection details.
-- **Expect slow event reports.** 90 days are about 10 million events, and with eight clients eight such scans run at once. If one client already needs more than about 10 s, ask Alaa before starting eight, or record only the single run. A `MISS` here is a valid baseline.
+- **Expect slow event reports.** 90 days are about 10 million events, and with eight clients eight such scans run at once. If one client already needs more than about 10 s, ask the administrator before starting eight, or record only the single run. A `MISS` here is a valid baseline.
 - Over Tailscale the network time is included.
 - A line marked `CPU THROTTLED` means that the measuring laptop was overheated. Repeat that run on mains power.
 
@@ -86,7 +121,7 @@ bash apps/api/scripts/run-shared.sh read      # stop it again with Ctrl+C before
 
 > **Do not run this step.** It applies the original 016. Use [RELEASE-50M.md](RELEASE-50M.md#deployment).
 
-Run this from the repository root after Alaa agrees, with no other long query running. If the connection could break during a long build, Alaa runs the same files on the server instead. The timeout stops the build from queueing behind an open transaction and blocking everyone else.
+Run this from the repository root with approval, with no other long query running. If the connection could break during a long build, the administrator runs the same files on the server instead. The timeout stops the build from queueing behind an open transaction and blocking everyone else.
 
 ```sh
 apply() { ( echo 'SET SESSION lock_wait_timeout = 10;'; cat "database/migrations/$1" ) | db; }
@@ -112,7 +147,7 @@ The printed list must contain the seven new indexes of 016 and 017: `ix_products
 time apply 018_proposed_event_daily_counts.sql
 ```
 
-The API must be allowed to read the new tables. With Marah's account it is. If the API has its own account, Alaa runs the first two `GRANT` lines of [derived-data-grants.sql](../../../apps/api/docs/derived-data-grants.sql) with its name.
+The API must be allowed to read the new tables. With the operator's account it is. If the API has its own account, the administrator runs the first two `GRANT` lines of [derived-data-grants.sql](../../../apps/api/docs/derived-data-grants.sql) with its name.
 
 ```sh
 for v in HOST PORT USER PASSWORD NAME SERVER_PUBLIC_KEY_PATH; do n=FINAL_DB_$v; export "DERIVED_DB_$v=${!n}"; done
@@ -136,7 +171,7 @@ state after
 node $M --approved --label=after --clients=8
 ```
 
-**The T01 ranking needs one right from Alaa**, because `marah` may not read statement statistics:
+**The T01 ranking needs one right from the administrator**, because `marah` may not read statement statistics:
 
 ```sql
 GRANT SELECT ON performance_schema.prepared_statements_instances TO 'matjari_monitor'@'localhost';
@@ -178,11 +213,11 @@ Check the files for addresses and names before committing. Compare only runs fro
 | `verify` reports differences | `rebuild --approved events`, then `verify` again. If they remain, drop the two tables of 018: the API then counts from `events` |
 | 018 or 019 must go | Rollback lines at the end of the files. The API works without these tables, only slower |
 
-No step changes orders, products or events, so none of these cases needs the backup. The rollbacks of 016 and 017 work with Marah's account. Dropping the tables of 018 or 019 needs Alaa. Until then, `DELETE FROM event_rollup_state` switches the daily totals off, and the API counts from `events` again.
+No step changes orders, products or events, so none of these cases needs the backup. The rollbacks of 016 and 017 work with the operator's account. Dropping the tables of 018 or 019 needs the administrator. Until then, `DELETE FROM event_rollup_state` switches the daily totals off, and the API counts from `events` again.
 
 ## Who can do what
 
-Tested on a private MySQL 8.0.46 server, with an account that had exactly the rights recorded for `marah` in the [deployment runbook](../../SHARED_DEPLOYMENT_RUNBOOK.md#state-of-the-shared-server). The shared server was not contacted. Being able to do something is not permission: every change still needs Alaa's agreement.
+Tested on a private MySQL 8.0.46 server, with an account that had exactly the rights recorded for `marah` in the [deployment runbook](../../SHARED_DEPLOYMENT_RUNBOOK.md#state-of-the-shared-server). The shared server was not contacted. Technical rights are not permission: every change still needs approval.
 
 | Operation | `marah` | Administrator needed |
 |---|---|---|
@@ -196,7 +231,7 @@ Tested on a private MySQL 8.0.46 server, with an account that had exactly the ri
 | Statement ranking for T01 | No | One `GRANT`, step 6 |
 | Dropping the tables of 018 or 019 | No | DROP |
 | Creating accounts, granting rights | No | Yes |
-| Free disk space, backup schedule | Not visible from MySQL | Access to Alaa's computer |
+| Free disk space, backup schedule | Not visible from MySQL | Access to the server computer |
 
 ## What to expect
 

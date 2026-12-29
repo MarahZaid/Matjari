@@ -1,28 +1,30 @@
 # Shared deployment runbook
 
-How to run the full Matjari website on `matjari_shared`. The website, API and Redis run on Marah's computer. Only MySQL is on Alaa's.
+How to run the full Matjari website on `matjari_shared`. The website, API and Redis run on the operator's computer. Only MySQL runs on the database server, which the database administrator manages.
 
 ## State of the shared server
 
-Read on 2026-12-28 with Marah's account, before the final load. The data row was updated from the [counts taken after the load](db102/database-completion/evidence/shared-final-counts.txt).
+Read on 2026-12-28 with the operator's account, before the final load. The data row comes from the [counts taken after the load](db102/database-completion/evidence/shared-final-counts.txt), and the migrations from the [record after the release](db102/final/evidence/final-50m/release/schema-after.json) of the same evening. The present state was not read again.
 
 | Item | Found |
 | --- | --- |
 | Server | `alaadere`, MySQL 8.0.46, up to 300 connections, clock on EET |
-| Migrations | 001, 002, 003 and 005 to 011 are applied and match the repository files. 004 (two indexes) is missing |
-| Marah's rights on `matjari_shared` | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES |
-| Missing rights of Marah's account | PROCESS, and SELECT on `performance_schema.data_lock_waits`. The separate monitoring account has them, see [For Alaa](#for-alaa) |
-| Data | 150,003 users, 1,000 stores, 200 businesses, 12,002 products, 10,000,001 orders and 40,000,005 events |
+| Migrations | Applied: 001, 002, 003, 005 to 011, 017, [reduced 016](../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018. **Not applied:** 004, the original 016, 019 and proposal 020. See the [ledger](../database/migration-ledger.md) |
+| Daily event totals | Filled up to 2026-12-27. **No daily refresh is scheduled**, see [below](#daily-refresh-of-the-event-totals) |
+| Backup | One after the load, restore **unverified** ([record](db102/database-completion/evidence/shared-post-load-backup.txt)). No schedule recorded |
+| Operator's rights on `matjari_shared` | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES |
+| Missing rights of the operator's account | PROCESS, and SELECT on `performance_schema.data_lock_waits`. The separate monitoring account has them, see [monitoring account](#monitoring-account) |
+| Data | 150,003 users, 1,000 stores, 200 businesses, 12,002 products, 10,000,001 orders and 40,000,005 events. Only 200 stores have generated orders, and 12,000 products are publicly visible ([explanation](db102/final/FINAL-DATASET.md#what-the-dataset-contains)) |
 | Administrators | One active `platform_admin` account |
-| Redis on Alaa's computer | Not reachable, and not needed |
+| Redis on the database server | Not reachable, and not needed |
 
 ## Before the first start with writes
 
-1. **Agree on a time with Shorouq.** The site adds rows to `users`, `orders`, `events` and other tables, which can change the results of a running experiment, measurement or backup. **Keep the site in `read` mode, or stopped, during the [final measurements](db102/final/FINAL-DATASET.md).**
-2. **Have a recent backup** of `matjari_shared`. The backup after the final load was still pending when the [storage record](db102/database-completion/evidence/shared-storage.txt) was written.
+1. **Agree on a time with the team.** The site adds rows to `users`, `orders`, `events` and other tables, which can change the results of a running experiment, measurement or backup. **Keep the site stopped during any repeated [measurement](db102/final/RELEASE-50M.md#after-measurement).**
+2. **Have a recent backup** of `matjari_shared`. The backup after the final load [exists](db102/database-completion/evidence/shared-post-load-backup.txt), but its restore is unverified, and it was recorded before 017, reduced 016 and 018 were applied. Test a restore before you rely on it.
 3. **Know the administrator's password**, or agree with the team which account becomes administrator.
 
-## Start (Marah)
+## Start
 
 Needs Tailscale, podman and Node. Run from the repository root.
 
@@ -70,7 +72,7 @@ tailscale serve --https=8443 off  # stops sharing
 
 Use `serve`, not `funnel`: funnel would publish the site on the internet.
 
-## For Alaa
+## Monitoring account
 
 **Already done, according to the [project README](../README.md#monitoring-and-alerts):** the account `matjari_monitor` exists and the live dashboard uses it. The steps are kept for a new server. One file, about a minute, no restart:
 
@@ -78,19 +80,29 @@ Use `serve`, not `funnel`: funnel would publish the site on the internet.
 sudo mysql < apps/api/docs/monitoring-grants.sql
 ```
 
-It creates a monitoring account and prints its password once. Alaa sends that password to Marah privately. Marah saves it without showing it on screen, then restarts the site:
+It creates a monitoring account and prints its password once. The administrator passes it to the operator privately. The operator saves it without showing it on screen, then restarts the site:
 
 ```bash
 ( umask 077; read -rsp 'Monitoring password: ' p && printf %s "$p" > ~/.config/matjari-shared/monitor-password )
 ```
 
-Without this account, Monitoring shows throughput, connections and lock waits with Marah's account. Deadlocks and the longest transaction stay empty.
+Without this account, Monitoring shows throughput, connections and lock waits with the operator's account. Deadlocks and the longest transaction stay empty.
 
-Later, and not needed for the demonstration: a separate API account with fewer rights than Marah's. The list is `apps/api/docs/runtime-grants.sql`, with the account named `matjari_api` and the search outbox line added.
+Later, and not needed for the demonstration: a separate API account with fewer rights than the operator's. The list is `apps/api/docs/runtime-grants.sql`, with the account named `matjari_api` and the search outbox line added.
+
+## Daily refresh of the event totals
+
+Migration 018 is in use, so the totals need a `refresh` once a day, after 01:00 server time. Without it the admin event reports stay correct but count more days directly from `events` and become slower. Set the `DERIVED_DB_*` variables as in the [release instructions](db102/final/RELEASE-50M.md#deployment), then:
+
+```bash
+node apps/api/scripts/derived-data.mjs refresh --approved events
+```
+
+This writes to the shared database, so it needs approval. No schedule is recorded yet.
 
 ## Migration 004 (optional)
 
-No page needs it. It adds an index to `audit_logs` and one to `stores`. Marah's account can apply it, but it changes what the final measurements compare, so apply it either before the baseline or after the last measurement.
+No page needs it. It adds an index to `audit_logs` and one to `stores`. The operator's account can apply it, but the recorded measurements were made without it. If it is applied, note the date in the [ledger](../database/migration-ledger.md).
 
 ```bash
 mysql -h <address> -u marah -p matjari_shared < database/migrations/004_proposed_db102_query_indexes.sql
@@ -101,13 +113,13 @@ mysql -h <address> -u marah -p matjari_shared < database/migrations/004_proposed
 | What happens | What the site does | What to do |
 | --- | --- | --- |
 | Redis stops | Signed-in pages answer 503, public pages work | `infrastructure/redis/start.sh`. The API reconnects; sessions and sign-outs are kept |
-| MySQL or Tailscale stops | `/api/health` answers 503 | Nothing on Marah's side. The API reconnects when MySQL is back |
+| MySQL or Tailscale stops | `/api/health` answers 503 | Nothing on the operator's side. The API reconnects when MySQL is back |
 | API stops | The site is offline | Start it again. Monitoring history and alerts begin again from empty |
 | Times are one hour off after a clock change | | Restart the API. It reads the EET offset at the start |
 
 **Go back to read-only:** Ctrl+C, then `run-shared.sh read`. Rows already written stay.
 
-**Durability:** the shared server runs with `innodb_flush_log_at_trx_commit = 2`. If Alaa's computer loses power, about the last second of orders can be lost. That is Alaa's and Shorouq's decision.
+**Durability:** the shared server runs with `innodb_flush_log_at_trx_commit = 2`. If the database server loses power, about the last second of orders can be lost. This is a decision of the database owner.
 
 ## Check it without the shared server
 

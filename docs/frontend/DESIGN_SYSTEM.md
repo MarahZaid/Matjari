@@ -35,6 +35,19 @@ Inter is loaded from Google Fonts, with Arial and sans-serif fallbacks. The base
 - **Dialogs:** seller forms and admin details/confirmations use native modal behavior and themed surfaces. Responsive rules constrain dialog height and allow internal scrolling.
 - **Forms:** labels, native inputs/selects/textareas, required fields, validation messages and role alerts support product, stock, contact and checkout actions. Customer fields use explicit length/type constraints.
 
+## Home page and movement
+
+The home page is composed in [Home.jsx](../../apps/web/src/pages/Home.jsx) and `src/pages/home/`, with its layout in [home.css](../../apps/web/src/styles/home.css). Its photos and links are listed in `content.js`: every photo stands for a kind of product and leads to that kind, never to a single listing. The page makes three API requests, plus the preview route when this browser has recently viewed products, plus one cover check for each store shown.
+
+[motion.css](../../apps/web/src/styles/motion.css) holds the movement of the shopping pages; the workspaces do not use it.
+
+- **Scroll reveals:** wrap content in `Reveal`, or give it `group` to reveal its children in turn. Content is visible by default. The script hides only what is still below the fold, so nothing is lost without `IntersectionObserver`. Each element enters once, the last of a row waits 300 ms at most, keyboard focus reveals its target at once, content met or passed in a quick scroll is shown without an entrance, and Back shows a page without entrances.
+- **Presses:** `press.js` pauses whatever moves a link or button while it is pressed, and lets it go on after the click; a click needs the press and the release on the same link. A card that lifts on hover must keep its hit area: the product photo lifts inside its link (`product-frame`), and a lifted store card keeps the strip below it. While a product card enters, its photo link covers the whole card.
+- **Hero:** the headline is two lines of type, “Many Stores.” and “One Marketplace.”, with a drawn line under “One” and no pictures between the words. The photos are dealt out on arrival, lean towards a mouse and drift on scroll. The drift uses CSS scroll-driven animation; browsers without it keep the photos still.
+- **Back:** `scrollMemory.js` returns to the earlier position once the content is long enough, unless the visitor scrolls first.
+- **Pages of results:** each page of a product list is its own history entry. The entry holds the cursors that lead to it (`resultPages.js`), never the address, so Back, Forward and a reload ask for that page in one request, which the API does not record as a visit. When a ranked search has ended, the same products come back through the preview route at their current price, with a button to start the search again. Pass `state: { scrollTo: id }` when a link should show one part of the same page.
+- **Reduced motion:** the rule at the end of `base.css` turns every animation and transition off, and the scripts check the same preference.
+
 ## Responsive rules
 
 These are actual CSS thresholds, not a shared JavaScript breakpoint system:

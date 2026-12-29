@@ -58,7 +58,7 @@ npm run lint --prefix apps/web
 npm test --prefix apps/web
 ```
 
-Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs every `tests/*.test.js` file. Browser scripts `test:browser` and `test:polish` check the demo and require a running frontend and externally supplied Playwright/Chrome. `test:stack` checks the connected site on a private MySQL, Redis and API that it starts and stops itself (`tests/live.stack.sh`). `test:polish` accepts `THEMES` and `WIDTHS` to split its matrix over parallel runs.
+Build writes `apps/web/dist`; preview normally uses port 4173. The Node test command runs every `tests/*.test.js` file. Browser scripts `test:browser` and `test:polish` check the demo and require a running frontend and externally supplied Playwright/Chrome. `test:stack` checks the connected site on a private MySQL, Redis and API that it starts and stops itself (`tests/live.stack.sh`). `test:polish` accepts `THEMES` and `WIDTHS` to split its matrix over parallel runs. `test:shopfront` checks the product page, sign-in and registration; it builds the site itself and answers every API request from the test file, so it needs only Playwright and Chrome. `test:home`, `test:pages` does the same for the home page, scroll reveals and card interactions.
 
 `test:live` checks the connected site. It creates and changes records, so it refuses to start unless both addresses are loopback and `LIVE_DISPOSABLE=yes` is set. Never point it at a shared database:
 

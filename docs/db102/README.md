@@ -1,8 +1,15 @@
 # DB-102: multi-tenancy and administration
 
-- [Final evidence for T01, T02, T04 and T05](final/README.md): start here for these four requirements
+- **[Evidence matrix](final/EVIDENCE-MATRIX.md): start here.** Every requirement and bonus with its evidence, environment, result, limits and open work
+- [Final evidence for T01, T02, T04 and T05](final/README.md), local and on the shared 50M database
+- [What the 50M dataset contains](final/FINAL-DATASET.md#what-the-dataset-contains)
 - [Final dataset, partitioning, recovery and monitoring](database-completion/README.md): T03, T06, T07 and T09
-- [Bonus: Elasticsearch search and Kibana dashboards](bonus/README.md)
+- [Bonus: Elasticsearch search and Kibana dashboards](bonus/README.md), verified on the [shared data](bonus/evidence/shared-verification.json)
+- [Proposal 020: daily order totals](final/evidence/advanced-report-optimization/README.md), tested on private servers, not deployed
+- T06, tenant-based sharding: [PR #26](https://github.com/MarahZaid/Matjari/pull/26), isolated experiment, awaiting review. Its files are not in this branch
+
+**The documents below record earlier phases.** Where they differ from the ones above, the ones above are current.
+
 - [Requirement checklist and exclusions](checklist.md)
 - [Measured queries, loading and cold reads](results.md) with [raw MySQL evidence](evidence/run.json)
 - [Shared-schema ADR](ADR-shared-schema.md)

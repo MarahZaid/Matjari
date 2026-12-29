@@ -1,0 +1,1178 @@
+{
+ "part": "statements",
+ "rounds": 6,
+ "warmupRounds": 1,
+ "clients": 1,
+ "bufferPool": "640M for each of the simultaneous servers",
+ "rejectedRounds": 6,
+ "cpu": [
+  {
+   "medianMHz": 4000,
+   "checkMs": 46.4,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 4100,
+   "checkMs": 47.6,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 4100,
+   "checkMs": 50.5,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 4100,
+   "checkMs": 47,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 4100,
+   "checkMs": 47.2,
+   "slowShare": 0,
+   "throttled": false
+  },
+  {
+   "medianMHz": 2011,
+   "checkMs": 49.9,
+   "slowShare": 0,
+   "throttled": false
+  }
+ ],
+ "storageMB": {
+  "B": {
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_placed_report": 119.8,
+   "orders.ix_orders_store_report": 183,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6
+  },
+  "noplaced": {
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_store_report": 183,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6
+  },
+  "nostore": {
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_placed_report": 119.8,
+   "orders.ix_orders_store_time": 133.8,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6
+  },
+  "triggers": {
+   "order_daily_totals.PRIMARY": 0,
+   "order_daily_totals.ix_order_daily_totals_date": 0,
+   "order_items.PRIMARY": 561,
+   "order_items.ix_order_items_order": 198,
+   "order_items.ix_order_items_product": 253,
+   "order_total_changes.PRIMARY": 0,
+   "order_total_changes.ix_order_total_changes_id": 0,
+   "order_totals_state.PRIMARY": 0,
+   "orders.PRIMARY": 626,
+   "orders.ix_orders_checkout_ref": 164,
+   "orders.ix_orders_customer_time": 154,
+   "orders.ix_orders_placed_report": 119.8,
+   "orders.ix_orders_store_report": 183,
+   "orders.uq_orders_scope_id": 113.8,
+   "payments.PRIMARY": 237.8,
+   "payments.ix_payments_order": 69.6,
+   "product_daily_sales.PRIMARY": 0
+  }
+ },
+ "arms": {
+  "B": {
+   "label": "deployed: 017, reduced 016, 018",
+   "operations": {
+    "insert order": {
+     "count": 900,
+     "medianPerSecond": 797.6,
+     "perSecondByRound": [
+      797.6,
+      885.2,
+      859.4,
+      874.6,
+      746.1,
+      796.5
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.851,
+      "median": 1.13,
+      "p95": 1.669,
+      "max": 6.334
+     },
+     "perOperation": {
+      "redoBytes": 1617.4,
+      "binlogBytes": 510,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert order item": {
+     "count": 900,
+     "medianPerSecond": 880,
+     "perSecondByRound": [
+      849.7,
+      892.5,
+      789.5,
+      918.9,
+      923.4,
+      880
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.842,
+      "median": 1.057,
+      "p95": 1.533,
+      "max": 27.564
+     },
+     "perOperation": {
+      "redoBytes": 1233.4,
+      "binlogBytes": 432,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert payment": {
+     "count": 900,
+     "medianPerSecond": 891.1,
+     "perSecondByRound": [
+      782.2,
+      727.6,
+      1059.1,
+      898.1,
+      923,
+      891.1
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.734,
+      "median": 1.045,
+      "p95": 1.575,
+      "max": 35.055
+     },
+     "perOperation": {
+      "redoBytes": 1099.7,
+      "binlogBytes": 410,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "confirm order": {
+     "count": 900,
+     "medianPerSecond": 850.1,
+     "perSecondByRound": [
+      741.5,
+      867.4,
+      850.1,
+      846.1,
+      854.4,
+      865.9
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.777,
+      "median": 1.108,
+      "p95": 1.648,
+      "max": 7.812
+     },
+     "perOperation": {
+      "redoBytes": 1920,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "cancel order": {
+     "count": 900,
+     "medianPerSecond": 852.6,
+     "perSecondByRound": [
+      833.3,
+      893.3,
+      852.6,
+      774.9,
+      853.6,
+      901.5
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.913,
+      "median": 1.121,
+      "p95": 1.62,
+      "max": 3.869
+     },
+     "perOperation": {
+      "redoBytes": 1793.1,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "update payment": {
+     "count": 900,
+     "medianPerSecond": 894.6,
+     "perSecondByRound": [
+      949.7,
+      940.3,
+      862.2,
+      894.6,
+      888,
+      907.8
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.734,
+      "median": 1.072,
+      "p95": 1.503,
+      "max": 4.167
+     },
+     "perOperation": {
+      "redoBytes": 1282.3,
+      "binlogBytes": 483,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 10195.1,
+     "perSecondByRound": [
+      10195.1,
+      9653.6,
+      9680.8,
+      11287.4,
+      10301.6,
+      11529.7
+     ],
+     "ms": {
+      "n": 6,
+      "min": 173.458,
+      "median": 194.134,
+      "p95": 207.169,
+      "max": 207.169
+     },
+     "perOperation": {
+      "redoBytes": 599,
+      "binlogBytes": 298.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 items in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 14900.3,
+     "perSecondByRound": [
+      15585.8,
+      9385.4,
+      13097.1,
+      14959.8,
+      14900.3,
+      15832.5
+     ],
+     "ms": {
+      "n": 6,
+      "min": 126.316,
+      "median": 133.684,
+      "p95": 213.089,
+      "max": 213.089
+     },
+     "perOperation": {
+      "redoBytes": 317.4,
+      "binlogBytes": 234.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 status changes of older orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 2678.5,
+     "perSecondByRound": [
+      2158.8,
+      2746.4,
+      2573.4,
+      2728.4,
+      2678.5,
+      2682.1
+     ],
+     "ms": {
+      "n": 6,
+      "min": 728.215,
+      "median": 745.664,
+      "p95": 926.427,
+      "max": 926.427
+     },
+     "perOperation": {
+      "redoBytes": 9517.2,
+      "binlogBytes": 473.9,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    }
+   }
+  },
+  "noplaced": {
+   "label": "B without ix_orders_placed_report",
+   "operations": {
+    "insert order": {
+     "count": 900,
+     "medianPerSecond": 827.5,
+     "perSecondByRound": [
+      812.2,
+      806,
+      827.5,
+      879.9,
+      891.9,
+      853.8
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.805,
+      "median": 1.092,
+      "p95": 1.698,
+      "max": 9.02
+     },
+     "perOperation": {
+      "redoBytes": 1489.9,
+      "binlogBytes": 510,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert order item": {
+     "count": 900,
+     "medianPerSecond": 866.5,
+     "perSecondByRound": [
+      904.6,
+      836,
+      837.1,
+      929.1,
+      911.8,
+      866.5
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.718,
+      "median": 1.081,
+      "p95": 1.556,
+      "max": 4.709
+     },
+     "perOperation": {
+      "redoBytes": 1281.1,
+      "binlogBytes": 432,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert payment": {
+     "count": 900,
+     "medianPerSecond": 905.1,
+     "perSecondByRound": [
+      898.9,
+      927.8,
+      880.1,
+      910.4,
+      948.7,
+      905.1
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.829,
+      "median": 1.048,
+      "p95": 1.535,
+      "max": 2.63
+     },
+     "perOperation": {
+      "redoBytes": 1097.4,
+      "binlogBytes": 410,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "confirm order": {
+     "count": 900,
+     "medianPerSecond": 830.7,
+     "perSecondByRound": [
+      843.1,
+      851.9,
+      871.9,
+      505.3,
+      792.4,
+      830.7
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.938,
+      "median": 1.14,
+      "p95": 1.771,
+      "max": 36.494
+     },
+     "perOperation": {
+      "redoBytes": 1650.9,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "cancel order": {
+     "count": 900,
+     "medianPerSecond": 844,
+     "perSecondByRound": [
+      857.4,
+      844,
+      867.2,
+      447.2,
+      845.5,
+      788.5
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.92,
+      "median": 1.145,
+      "p95": 1.741,
+      "max": 9.644
+     },
+     "perOperation": {
+      "redoBytes": 1655.5,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "update payment": {
+     "count": 900,
+     "medianPerSecond": 885.9,
+     "perSecondByRound": [
+      888.9,
+      885.9,
+      884,
+      453,
+      918.7,
+      897.9
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.837,
+      "median": 1.1,
+      "p95": 1.617,
+      "max": 10.189
+     },
+     "perOperation": {
+      "redoBytes": 1284.6,
+      "binlogBytes": 483,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 10353.2,
+     "perSecondByRound": [
+      11811.7,
+      11681.6,
+      10353.2,
+      8997.7,
+      11045.6,
+      8962.1
+     ],
+     "ms": {
+      "n": 6,
+      "min": 169.315,
+      "median": 181.061,
+      "p95": 223.154,
+      "max": 223.154
+     },
+     "perOperation": {
+      "redoBytes": 530.1,
+      "binlogBytes": 298.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 items in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 12805.6,
+     "perSecondByRound": [
+      15762,
+      13678.3,
+      11553.9,
+      12805.6,
+      14412.7,
+      12688.3
+     ],
+     "ms": {
+      "n": 6,
+      "min": 126.881,
+      "median": 146.21,
+      "p95": 173.096,
+      "max": 173.096
+     },
+     "perOperation": {
+      "redoBytes": 314,
+      "binlogBytes": 234.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 status changes of older orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 3097.9,
+     "perSecondByRound": [
+      2636.8,
+      3097.9,
+      3556.9,
+      3166.6,
+      3604.9,
+      2920.8
+     ],
+     "ms": {
+      "n": 6,
+      "min": 554.793,
+      "median": 631.591,
+      "p95": 758.48,
+      "max": 758.48
+     },
+     "perOperation": {
+      "redoBytes": 4354.6,
+      "binlogBytes": 473.9,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    }
+   }
+  },
+  "nostore": {
+   "label": "B with ix_orders_store_time instead of ix_orders_store_report",
+   "operations": {
+    "insert order": {
+     "count": 900,
+     "medianPerSecond": 881.6,
+     "perSecondByRound": [
+      916.9,
+      893.2,
+      915.6,
+      881.6,
+      870,
+      800.3
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.739,
+      "median": 1.091,
+      "p95": 1.55,
+      "max": 6.813
+     },
+     "perOperation": {
+      "redoBytes": 1571.3,
+      "binlogBytes": 510,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert order item": {
+     "count": 900,
+     "medianPerSecond": 851.5,
+     "perSecondByRound": [
+      846.6,
+      851.5,
+      853.3,
+      876.7,
+      793.1,
+      890.2
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.788,
+      "median": 1.095,
+      "p95": 1.745,
+      "max": 3.383
+     },
+     "perOperation": {
+      "redoBytes": 1249.8,
+      "binlogBytes": 432,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert payment": {
+     "count": 900,
+     "medianPerSecond": 918.7,
+     "perSecondByRound": [
+      945.7,
+      918.7,
+      950.9,
+      900.8,
+      796.8,
+      969.8
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.844,
+      "median": 1.021,
+      "p95": 1.56,
+      "max": 28.806
+     },
+     "perOperation": {
+      "redoBytes": 1085.4,
+      "binlogBytes": 410,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "confirm order": {
+     "count": 900,
+     "medianPerSecond": 863.5,
+     "perSecondByRound": [
+      887.7,
+      883.2,
+      898.2,
+      847.4,
+      863.5,
+      862.3
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.785,
+      "median": 1.085,
+      "p95": 1.565,
+      "max": 9.071
+     },
+     "perOperation": {
+      "redoBytes": 1485.9,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "cancel order": {
+     "count": 900,
+     "medianPerSecond": 865.2,
+     "perSecondByRound": [
+      906.9,
+      853,
+      888.7,
+      808.6,
+      871,
+      865.2
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.741,
+      "median": 1.114,
+      "p95": 1.568,
+      "max": 3.077
+     },
+     "perOperation": {
+      "redoBytes": 1463.8,
+      "binlogBytes": 679,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "update payment": {
+     "count": 900,
+     "medianPerSecond": 895,
+     "perSecondByRound": [
+      919.1,
+      918.9,
+      895,
+      923.1,
+      856.9,
+      824.5
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.771,
+      "median": 1.079,
+      "p95": 1.55,
+      "max": 3.003
+     },
+     "perOperation": {
+      "redoBytes": 1302.8,
+      "binlogBytes": 483,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 11106.1,
+     "perSecondByRound": [
+      11474.7,
+      10435.2,
+      12332.7,
+      11106.1,
+      10366,
+      11846.3
+     ],
+     "ms": {
+      "n": 6,
+      "min": 162.162,
+      "median": 174.29,
+      "p95": 192.929,
+      "max": 192.929
+     },
+     "perOperation": {
+      "redoBytes": 557.7,
+      "binlogBytes": 298.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 items in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 13228.2,
+     "perSecondByRound": [
+      14004.6,
+      10938.5,
+      12572.6,
+      13595.6,
+      13228.2,
+      14121.4
+     ],
+     "ms": {
+      "n": 6,
+      "min": 141.621,
+      "median": 147.101,
+      "p95": 182.833,
+      "max": 182.833
+     },
+     "perOperation": {
+      "redoBytes": 316.6,
+      "binlogBytes": 234.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 status changes of older orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 3949.1,
+     "perSecondByRound": [
+      5868.3,
+      3559,
+      3949.1,
+      3434.7,
+      4313.5,
+      4282.6
+     ],
+     "ms": {
+      "n": 6,
+      "min": 340.803,
+      "median": 467,
+      "p95": 582.28,
+      "max": 582.28
+     },
+     "perOperation": {
+      "redoBytes": 5504.4,
+      "binlogBytes": 473.9,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    }
+   }
+  },
+  "triggers": {
+   "label": "B with the tables and triggers of the proposal only",
+   "operations": {
+    "insert order": {
+     "count": 900,
+     "medianPerSecond": 775.8,
+     "perSecondByRound": [
+      716,
+      804.1,
+      451.6,
+      829,
+      994.9,
+      775.8
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.722,
+      "median": 1.196,
+      "p95": 1.824,
+      "max": 18.607
+     },
+     "perOperation": {
+      "redoBytes": 1896.7,
+      "binlogBytes": 698,
+      "rowsInserted": 2,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert order item": {
+     "count": 900,
+     "medianPerSecond": 854.2,
+     "perSecondByRound": [
+      854.2,
+      907.1,
+      331.5,
+      992.2,
+      856.7,
+      846.6
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.693,
+      "median": 1.095,
+      "p95": 1.815,
+      "max": 13.02
+     },
+     "perOperation": {
+      "redoBytes": 1288,
+      "binlogBytes": 432,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "insert payment": {
+     "count": 900,
+     "medianPerSecond": 901,
+     "perSecondByRound": [
+      921.9,
+      901,
+      414,
+      936.7,
+      793.2,
+      908.6
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.842,
+      "median": 1.093,
+      "p95": 1.648,
+      "max": 10.416
+     },
+     "perOperation": {
+      "redoBytes": 1183.9,
+      "binlogBytes": 410,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "confirm order": {
+     "count": 900,
+     "medianPerSecond": 650.8,
+     "perSecondByRound": [
+      649.7,
+      716.6,
+      361.2,
+      662.3,
+      722.9,
+      650.8
+     ],
+     "ms": {
+      "n": 900,
+      "min": 1.103,
+      "median": 1.412,
+      "p95": 2.151,
+      "max": 10.738
+     },
+     "perOperation": {
+      "redoBytes": 2648.7,
+      "binlogBytes": 918,
+      "rowsInserted": 2,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "cancel order": {
+     "count": 900,
+     "medianPerSecond": 722.7,
+     "perSecondByRound": [
+      748.9,
+      746.7,
+      286.8,
+      712.5,
+      752.4,
+      722.7
+     ],
+     "ms": {
+      "n": 900,
+      "min": 1.009,
+      "median": 1.339,
+      "p95": 1.977,
+      "max": 18.406
+     },
+     "perOperation": {
+      "redoBytes": 2512.8,
+      "binlogBytes": 918,
+      "rowsInserted": 2,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "update payment": {
+     "count": 900,
+     "medianPerSecond": 899.4,
+     "perSecondByRound": [
+      927.6,
+      874.2,
+      261.1,
+      921.4,
+      906,
+      899.4
+     ],
+     "ms": {
+      "n": 900,
+      "min": 0.771,
+      "median": 1.073,
+      "p95": 1.763,
+      "max": 24.29
+     },
+     "perOperation": {
+      "redoBytes": 1241.9,
+      "binlogBytes": 483,
+      "rowsInserted": 0,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 8651.5,
+     "perSecondByRound": [
+      9078.9,
+      8885.5,
+      8228.6,
+      8623.1,
+      8651.5,
+      9353.3
+     ],
+     "ms": {
+      "n": 6,
+      "min": 213.821,
+      "median": 225.078,
+      "p95": 243.048,
+      "max": 243.048
+     },
+     "perOperation": {
+      "redoBytes": 794.6,
+      "binlogBytes": 486.1,
+      "rowsInserted": 2,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 items in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 13791.9,
+     "perSecondByRound": [
+      14355.2,
+      12226.1,
+      14390.1,
+      15832.7,
+      12442.9,
+      13791.9
+     ],
+     "ms": {
+      "n": 6,
+      "min": 126.314,
+      "median": 139.315,
+      "p95": 163.574,
+      "max": 163.574
+     },
+     "perOperation": {
+      "redoBytes": 316.7,
+      "binlogBytes": 234.1,
+      "rowsInserted": 1,
+      "rowsUpdated": 0,
+      "rowsRead": 0
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    },
+    "2,000 status changes of older orders in one transaction": {
+     "count": 12000,
+     "medianPerSecond": 2173.7,
+     "perSecondByRound": [
+      1890.3,
+      2173.7,
+      2150.5,
+      2476.2,
+      2521.4,
+      2212.7
+     ],
+     "ms": {
+      "n": 6,
+      "min": 793.212,
+      "median": 903.877,
+      "p95": 1058.006,
+      "max": 1058.006
+     },
+     "perOperation": {
+      "redoBytes": 9993,
+      "binlogBytes": 712.9,
+      "rowsInserted": 2,
+      "rowsUpdated": 1,
+      "rowsRead": 1
+     },
+     "rowLockWaits": 0,
+     "rowLockWaitMs": 0,
+     "deadlocks": 0
+    }
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-29T17:02:41.103Z",
+  "cpuCheckMs": {
+   "start": 80,
+   "end": 50.2
+  }
+ }
+}

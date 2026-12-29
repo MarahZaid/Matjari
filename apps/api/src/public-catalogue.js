@@ -24,6 +24,9 @@ const productFields = `p.id, p.tenant_id, p.store_id, p.name, p.price, p.currenc
   s.slug AS storeSlug, s.name AS storeName,
   CAST(c.id AS CHAR) AS categoryId, c.slug AS categorySlug, c.name AS categoryName,
   ${availability} AS availability`;
+const pageColumns = `CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
+    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
+    page.availability`;
 const mediaScope = alias => `m.tenant_id = ${alias}.tenant_id AND m.store_id = ${alias}.store_id AND m.product_id = ${alias}.id`;
 const unsigned = 'CAST(? AS UNSIGNED)';
 const validId = value => typeof value === 'string' && /^[1-9][0-9]{0,19}$/.test(value)
@@ -252,9 +255,7 @@ function productsPage(slug, options, { retry = false, found = null } = {}) {
     ${source} ${categoryJoin} ${inventoryJoin}
     WHERE ${filters.join(' AND ')} ORDER BY ${orderBy('p', order)} LIMIT ?
   )
-  SELECT ${q && !scoped && !retry ? `/*+ MAX_EXECUTION_TIME(${searchTime}) */ ` : ''}CAST(page.id AS CHAR) AS id, page.name, CAST(page.price AS CHAR) AS price,
-    page.currency, page.storeSlug, page.storeName, page.categoryId, page.categorySlug, page.categoryName,
-    page.availability, ${sortValue} AS sortValue,
+  SELECT ${q && !scoped && !retry ? `/*+ MAX_EXECUTION_TIME(${searchTime}) */ ` : ''}${pageColumns}, ${sortValue} AS sortValue,
     ${primaryImageColumn('page')}
   FROM ${scoped ? 'eligible_store LEFT JOIN page ON TRUE' : 'page'} ORDER BY ${orderBy('page', order)}`, params];
 }
@@ -399,6 +400,53 @@ function pageResponse(db, categories = false, engine = null, event = null, onSea
   };
 }
 
+// Cards that one page shows inside another: what a shopper saw before, or more to look at beside a product. Showing a
+// card is no visit, so these routes are never given the event recorder. They take no search text, sorting or paging and
+// return neither descriptions nor galleries; pages that are visited keep using the routes that record it.
+const previewLimit = { ids: 8, store: 5, category: 100 };
+
+function previewIds(value) {
+  const ids = typeof value === 'string' ? value.split(',') : [];
+  return ids.length && ids.length <= previewLimit.ids && ids.every(validId) ? [...new Set(ids)] : null;
+}
+
+async function previewById(db, ids) {
+  const [rows] = await db.execute(`WITH page AS (
+    SELECT ${productFields} ${productFrom} ${categoryJoin} ${inventoryJoin}
+    WHERE p.active = 1 AND p.id IN (${ids.map(() => unsigned).join(', ')})
+  )
+  SELECT ${pageColumns}, ${primaryImageColumn('page')} FROM page`, ids);
+  const found = new Map(rows.map(row => [row.id, row]));
+  return ids.filter(id => found.has(id)).map(id => card(found.get(id)));
+}
+
+async function previewNewest(db, slug, query) {
+  const options = pageOptions(query, slug, false, null);
+  const [rows] = await db.execute(...productsPage(slug, options));
+  if (slug !== null && !rows.length) return null;
+  return rows.filter(row => row.id !== null).slice(0, options.limit).map(row => card(row));
+}
+
+function registerPreviews(app, db, noStore) {
+  const invalid = res => res.status(400).json({ error: 'Invalid preview parameters' });
+  app.get('/api/product-previews', noStore, async (req, res) => {
+    const { ids, storeCategoryId } = req.query;
+    if (Object.keys(req.query).length !== 1) return invalid(res);
+    if (ids !== undefined) {
+      const wanted = previewIds(ids);
+      return wanted ? res.json({ products: await previewById(db, wanted) }) : invalid(res);
+    }
+    if (!validId(storeCategoryId)) return invalid(res);
+    res.json({ products: await previewNewest(db, null, { storeCategoryId, availability: 'IN_STOCK', limit: String(previewLimit.category) }) });
+  });
+  app.get('/api/stores/:slug/product-previews', noStore, async (req, res) => {
+    if (Object.keys(req.query).length || !validText(req.params.slug, 190)) return invalid(res);
+    const products = await previewNewest(db, req.params.slug, { limit: String(previewLimit.store) });
+    if (!products) return res.status(404).json({ error: 'Store not found' });
+    res.json({ products });
+  });
+}
+
 export function registerPublicCatalogue(app, db, engine, event = null, onSearch = null) {
   const noStore = (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -407,6 +455,7 @@ export function registerPublicCatalogue(app, db, engine, event = null, onSearch 
   app.get('/api/products', noStore, pageResponse(db, false, engine, event, onSearch));
   app.get('/api/stores/:slug/products', noStore, pageResponse(db, false, engine, event, onSearch));
   app.get('/api/stores/:slug/product-categories', noStore, pageResponse(db, true));
+  registerPreviews(app, db, noStore);
   app.get('/api/products/:productId', noStore, async (req, res) => {
     const { productId } = req.params;
     if (!validId(productId)) return res.status(400).json({ error: 'Invalid product ID' });

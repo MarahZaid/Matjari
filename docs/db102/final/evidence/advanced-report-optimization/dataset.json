@@ -1,0 +1,153 @@
+{
+ "purpose": "The last days of the final dataset at full density. NOT the 50M dataset: older orders and all events are missing.",
+ "mysql": "8.0.46",
+ "generator": "database/completion/generate.py, unchanged",
+ "seed": 28102,
+ "totalOrdersOfGenerator": 10000000,
+ "orderIds": [
+  6675901,
+  10000000
+ ],
+ "since": "2026-08-30",
+ "window": {
+  "first": "2026-08-30 00:00:00.550",
+  "last": "2026-12-27 23:59:59.000"
+ },
+ "migrations": [
+  "001_create_matjari.sql",
+  "002_proposed_store_media.sql",
+  "003_proposed_store_categories.sql",
+  "004_proposed_db102_query_indexes.sql",
+  "005_proposed_product_media.sql",
+  "006_proposed_inventory_movement_delta.sql",
+  "007_proposed_product_constraints.sql",
+  "008_proposed_inventory_adjustment_requests.sql",
+  "009_proposed_product_search_outbox.sql",
+  "010_proposed_products_store_newest_index.sql",
+  "011_proposed_checkout_requests.sql"
+ ],
+ "loadSeconds": 258.6,
+ "rows": {
+  "audit_logs": 0,
+  "cart_items": 0,
+  "carts": 0,
+  "categories": 200,
+  "checkout_requests": 0,
+  "customer_addresses": 50000,
+  "customers": 50000,
+  "events": 0,
+  "inventory": 12000,
+  "inventory_adjustment_requests": 0,
+  "inventory_movements": 0,
+  "order_items": 4655306,
+  "orders": 3324100,
+  "payments": 3324100,
+  "product_media": 0,
+  "product_search_outbox": 0,
+  "products": 12000,
+  "store_categories": 9,
+  "store_media": 0,
+  "stores": 200,
+  "tenant_memberships": 200,
+  "tenants": 200,
+  "users": 50201
+ },
+ "integrity": {
+  "itemsWithoutOrder": 0,
+  "itemsWithoutProduct": 0,
+  "ordersWithoutStoreOrCustomer": 0,
+  "ordersWithoutPayment": 0
+ },
+ "status": [
+  {
+   "status": "pending",
+   "paymentStatus": "unpaid",
+   "orders": "133459"
+  },
+  {
+   "status": "confirmed",
+   "paymentStatus": "paid",
+   "orders": "200080"
+  },
+  {
+   "status": "processing",
+   "paymentStatus": "paid",
+   "orders": "232006"
+  },
+  {
+   "status": "shipped",
+   "paymentStatus": "paid",
+   "orders": "299360"
+  },
+  {
+   "status": "delivered",
+   "paymentStatus": "paid",
+   "orders": "2325840"
+  },
+  {
+   "status": "cancelled",
+   "paymentStatus": "failed",
+   "orders": "133355"
+  }
+ ],
+ "largestStore": {
+  "tenant": "18",
+  "store": "18",
+  "orders": "117083"
+ },
+ "smallestStore": {
+  "tenant": "76",
+  "store": "76",
+  "orders": "2241"
+ },
+ "storesWithOrders": 200,
+ "sizes": [
+  {
+   "name": "orders",
+   "dataBytes": "656408576",
+   "indexBytes": "599523328"
+  },
+  {
+   "name": "order_items",
+   "dataBytes": "588251136",
+   "indexBytes": "472891392"
+  },
+  {
+   "name": "payments",
+   "dataBytes": "249348096",
+   "indexBytes": "73023488"
+  },
+  {
+   "name": "users",
+   "dataBytes": "6832128",
+   "indexBytes": "4734976"
+  },
+  {
+   "name": "customer_addresses",
+   "dataBytes": "5783552",
+   "indexBytes": "1589248"
+  },
+  {
+   "name": "customers",
+   "dataBytes": "2637824",
+   "indexBytes": "1589248"
+  },
+  {
+   "name": "products",
+   "dataBytes": "2637824",
+   "indexBytes": "3342336"
+  },
+  {
+   "name": "inventory",
+   "dataBytes": "1589248",
+   "indexBytes": "393216"
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T15:44:13.734Z",
+  "cpuCheckMs": {
+   "start": 143.3,
+   "end": 74
+  }
+ }
+}

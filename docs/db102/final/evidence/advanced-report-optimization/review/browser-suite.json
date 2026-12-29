@@ -1,0 +1,132 @@
+{
+ "date": "2026-12-29",
+ "purpose": "Why two groups of apps/web/tests/live.browser.mjs sometimes fail. All frontend and test files are identical in both versions; the steps were instrumented and repeated in disposable copies.",
+ "versions": {
+  "unchanged": "commit b268c58",
+  "new": "working tree with proposal 020"
+ },
+ "faults": {
+  "cause": "The test waits for the first replaced image and then requires at once that no broken image is left. Each image is replaced in its own update.",
+  "stepRepeated": {
+   "unchanged": {
+    "runs": 25,
+    "brokenImagesAtThatMoment": 8,
+    "stillBrokenLater": 0,
+    "longestMs": 6
+   },
+   "new": {
+    "runs": 25,
+    "brokenImagesAtThatMoment": 7,
+    "stillBrokenLater": 0,
+    "longestMs": 8
+   }
+  },
+  "groupWithCorrectedWait": {
+   "unchanged": {
+    "runs": 12,
+    "failed": 0
+   },
+   "new": {
+    "runs": 12,
+    "failed": 0
+   }
+  }
+ },
+ "guest": {
+  "cause": "The product card moves up by 7 to 12 px between pressing and releasing the mouse. The press hits the link and the release hits the card, so the browser sends no click to the link and the page stays.",
+  "groupInThreeLanes": [
+   {
+    "version": "unchanged",
+    "schema": "001-011",
+    "runs": 30,
+    "clickLost": 4
+   },
+   {
+    "version": "unchanged",
+    "schema": "001-011",
+    "runs": 30,
+    "clickLost": 2
+   },
+   {
+    "version": "unchanged",
+    "schema": "001-011",
+    "runs": 30,
+    "clickLost": 2
+   },
+   {
+    "version": "unchanged",
+    "schema": "001-011 and 016-019",
+    "runs": 30,
+    "clickLost": 1,
+    "otherTimeouts": 2
+   },
+   {
+    "version": "new",
+    "schema": "001-011, 016-019 and 020 in use",
+    "runs": 30,
+    "clickLost": 0
+   }
+  ],
+  "afterWaitingForNetworkIdle": {
+   "version": "unchanged",
+   "runs": 30,
+   "clickLost": 1
+  },
+  "recordedEvents": [
+   [
+    "mousedown",
+    "link, top at 860 px",
+    "mouse at 871 px"
+   ],
+   [
+    "mouseup",
+    "card body, link top at 848 px",
+    "mouse at 871 px"
+   ],
+   [
+    "click",
+    "card body"
+   ]
+  ]
+ },
+ "completeSuiteOnFinalCode": [
+  {
+   "schema": "001-011",
+   "passed": 46,
+   "failedGroups": []
+  },
+  {
+   "schema": "001-011, 016-019 and 020 in use",
+   "passed": 43,
+   "failedGroups": [
+    "guest"
+   ]
+  }
+ ],
+ "completeSuiteRepeated": [
+  {
+   "version": "unchanged",
+   "schema": "016-019",
+   "runs": 2,
+   "failedGroups": [
+    "faults"
+   ]
+  },
+  {
+   "version": "new",
+   "schema": "020 in use",
+   "runs": 2,
+   "failedGroups": [
+    "faults"
+   ]
+  },
+  {
+   "version": "new",
+   "schema": "001-011",
+   "runs": 2,
+   "failedGroups": [
+    "faults"
+   ]
+  }
+ ]
+}

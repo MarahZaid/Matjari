@@ -6,7 +6,7 @@ let request;
 const load = () => (request ??= api.storeCategories().then(result => result.categories).catch(error => { request = undefined; throw error; }));
 
 export function useStoreCategories() {
-  const [state, setState] = useState({ categories: [], error: '' });
+  const [state, setState] = useState({ categories: [], error: '', loading: apiMode });
   useEffect(() => {
     if (!apiMode) return;
     let live = true;

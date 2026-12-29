@@ -1,0 +1,36 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 4,
+ "failed": 0,
+ "comparedAnswers": 240,
+ "results": [
+  {
+   "name": "release.sh: preflight, refusal without approval, apply, second apply refused",
+   "passed": true,
+   "ms": 1351
+  },
+  {
+   "name": "derived-data.mjs rebuild, refresh, verify and invalidate through the documented commands, with exactly the documented rights",
+   "passed": true,
+   "ms": 4556
+  },
+  {
+   "name": "Rollback, and cleaning up after an apply that stopped half way",
+   "passed": true,
+   "ms": 11610
+  },
+  {
+   "name": "An account without administrator rights is stopped by preflight",
+   "passed": true,
+   "ms": 374
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T18:00:28.035Z",
+  "cpuCheckMs": {
+   "start": 100.5,
+   "end": 65.9
+  }
+ }
+}

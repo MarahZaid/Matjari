@@ -16,6 +16,7 @@ export default function LiveCartProvider({ children }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState(null);
+    const [failure, setFailure] = useState(''); // stays until the next attempt, for a message beside the control
 
     const lock = useRef(false);
     const revision = useRef(0);
@@ -55,6 +56,7 @@ export default function LiveCartProvider({ children }) {
         if (lock.current) return false;
         lock.current = true;
         setBusy(true);
+        setFailure('');
         try {
             await operation();
             await refresh();
@@ -62,6 +64,7 @@ export default function LiveCartProvider({ children }) {
             return true;
         } catch (e) {
             setNotice({ text: e.message, problem: true });
+            setFailure(e.message);
             return false;
         } finally {
             lock.current = false;
@@ -76,6 +79,7 @@ export default function LiveCartProvider({ children }) {
         }
         if (!customer) {
             setNotice({ text: 'Sign in with a customer account to shop.', problem: true });
+            setFailure('Sign in with a customer account to shop.');
             return false;
         }
         return mutate(() => shoppingApi.addItem(token, id, amount), `${units(amount)} added to your cart`);
@@ -92,7 +96,7 @@ export default function LiveCartProvider({ children }) {
     }
 
     return (
-        <CartContext.Provider value={{ cart, items, quantity, add, update, refresh, loading, busy, error }}>
+        <CartContext.Provider value={{ cart, items, quantity, add, update, refresh, loading, busy, error, failure }}>
             {children}
             <div className={`toast ${notice ? 'visible' : ''} ${notice?.problem ? 'problem' : ''}`} role="status">
                 {notice?.text}

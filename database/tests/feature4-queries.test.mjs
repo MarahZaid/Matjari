@@ -13,8 +13,8 @@ async function capture(path, query = {}) {
   const calls = [];
   const db = {
     async execute(sql, params) {
-      // Without migration 018 the handlers count events, as in this experiment.
-      if (sql.includes('FROM event_rollup_state')) throw Object.assign(new Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
+      // Without migrations 018 and 020 the handlers read events and orders, as in this experiment.
+      if (/FROM (event_rollup|order_totals)_state/.test(sql)) throw Object.assign(new Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
       calls.push({ sql: sql.replace(/\s+/g, ' ').trim(), params });
       return sql.includes('AS totalCustomers') ? [[{ totalCustomers: 0 }]] : [[]];
     }
@@ -40,7 +40,12 @@ test('twelve variants match live analytics handlers and recorded T01 customer SQ
   }
   [expected['Q1-all']] = await capture('/api/admin/analytics/events');
   [expected.Q3] = await capture('/api/admin/analytics/overview', { from: '2026-01-01', to: '2026-01-15' });
-  [, expected.Q4, expected.Q5] = await capture('/api/admin/analytics/overview', { from: '2026-06-01', to });
+  // Q4 and Q5 measured the two overview statements of that time. One statement later replaced both, so that orders are read
+  // once; database/experiments/advanced-report-optimization/correctness.mjs compares the answers.
+  const overview = await capture('/api/admin/analytics/overview', { from: '2026-06-01', to });
+  assert.equal(overview.length, 2);
+  assert.equal(overview[1].sql, "WITH cells AS (SELECT status, currency, status + 0 AS position, COUNT(*) AS n, SUM(total_amount) AS amount FROM orders WHERE placed_at >= ? AND placed_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY status, currency) SELECT 'status' AS part, position, status AS name, SUM(n) AS n, NULL AS amount FROM cells GROUP BY position, status UNION ALL SELECT 'currency', 99, currency, NULL, CAST(SUM(amount) AS CHAR) FROM cells WHERE status <> 'cancelled' GROUP BY currency ORDER BY position, name");
+  assert.deepEqual(overview[1].params, ['2026-06-01', to]);
   // Q2 measured the trends statement of that time. T02 later replaced DATE_FORMAT per event by DATE per event; the
   // new statement returns the same rows (database/experiments/t01-t05/indexes.mjs compares both on 2.5 million events).
   const [trend] = await capture('/api/admin/analytics/trends', { from: '2026-04-02', to });
@@ -58,7 +63,7 @@ test('twelve variants match live analytics handlers and recorded T01 customer SQ
     assert.deepEqual(params, ['42']);
     expected[id] = { sql, params };
   }
-  for (const id of ['Q2-7', 'Q2-30', 'Q2-90']) {
+  for (const id of ['Q2-7', 'Q2-30', 'Q2-90', 'Q4', 'Q5']) {
     const [{ sql, params }] = baseline.variants.filter(row => row.id === id);
     expected[id] = { sql, params };
   }

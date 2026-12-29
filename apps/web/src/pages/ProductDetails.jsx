@@ -4,10 +4,12 @@ import { Link, useParams } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { Breadcrumb } from "../ui/kit";
 import { Monogram } from "../components/StoreBrand";
+import ProductGallery from "../components/ProductGallery";
+import ShareProduct from "../components/ShareProduct";
+import { photo } from "../data/marketplace";
 import { money, getRelatedProducts } from "../services/catalog";
 import { useCart } from "../context/CartContext";
 import {
-  Image,
   StockBadge,
   Quantity,
   EmptyState,
@@ -45,16 +47,14 @@ function Details({ product: p }) {
     <div className="container page">
       <Breadcrumb items={[["Products", "/products"], [p.category, `/products?category=${encodeURIComponent(p.category)}`], [p.name]]} />
       <div className="product-detail">
-        <div className="detail-image">
-          <Image eager id={p.image} alt={p.name} category={p.category} />
-        </div>
+        <ProductGallery photos={p.image ? [{ key: p.image, src: photo(p.image, 1200), alt: p.name }] : []} name={p.name} category={p.category} />
         <div className="detail-copy">
+          <div className="detail-top"><Link className="detail-store" to={`/stores/${store.slug}`}>{store.name}</Link><ShareProduct name={p.name} path={`/products/${p.id}`} /></div>
           <h1>{p.name}</h1>
-          <div className="detail-price">
-            {money(p.price, p.currency)} <small>{p.currency}</small>
+          <div className="detail-offer">
+            <p className="detail-price">{money(p.price, p.currency)} <small>{p.currency}</small></p>
+            <StockBadge product={p} />
           </div>
-          <StockBadge product={p} />
-          <p className="description">{p.description}</p>
           <div className="purchase-row">
             <Quantity
               value={count}
@@ -84,10 +84,11 @@ function Details({ product: p }) {
               ? `${p.stock} available · ${quantity(p.id)} already in your cart`
               : "This product is currently unavailable."}
           </p>
+          <section className="detail-section"><h2>About this product</h2><p className="description">{p.description}</p></section>
           <div className="store-callout">
             <Monogram store={store} className="monogram" />
             <div><strong>{store.name}</strong><p>Sold by this store</p></div>
-            <Link className="button secondary" style={{ marginLeft: "auto" }} to={`/stores/${store.slug}`}>Visit store</Link>
+            <Link className="button secondary" to={`/stores/${store.slug}`}>Visit store</Link>
           </div>
         </div>
       </div>

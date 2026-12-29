@@ -3,6 +3,7 @@
 // LIVE_DISPOSABLE=yes must be set. tests/live.stack.sh starts such a stack and runs this file. The API needs MySQL, Redis and a monitoring account. LIVE_GROUPS=guest,admin limits the run.
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { missingImagesReplaced } from './missing-images.mjs';
 
 const { WEB_URL: web = 'http://127.0.0.1:5180', API_URL: api, LIVE_PASSWORD: password } = process.env;
 const email = role => process.env[`LIVE_${role.toUpperCase()}_EMAIL`] || `${role}@example.test`;
@@ -575,10 +576,9 @@ async function faults() {
   await page.route('**/media/*', route => route.fulfill({ status: 404, headers: cors, body: '' }));
   await page.visit('/products');
   await page.getByText('Unable to load the latest data.').waitFor();
-  broken = false; await page.button('Retry').click();
-  await page.locator('.product-card').first().waitFor();
-  await page.waitForFunction(() => document.querySelector('.product-card .image-fallback'));
-  assert.equal(await page.locator('.product-card img').evaluateAll(list => list.filter(img => img.complete && !img.naturalWidth).length), 0);
+  broken = false; const answered = page.waitForResponse(response => new URL(response.url()).pathname === '/api/products' && response.ok());
+  await page.button('Retry').click();
+  await missingImagesReplaced(page, (await (await answered).json()).products);
   await finish(page);
   const signed = await open({ role: 'customer' });
   await signed.route('**/api/auth/me', route => route.fulfill({ status: 401, headers: cors, json: { message: 'Expired' } }));
@@ -708,9 +708,71 @@ async function layout(width, theme) {
   pass(`layout ${width}px ${theme}: 26 pages, no overflow, no repeated requests`);
 }
 
+// Runs alone, because it compares the exact number of recorded events before and after each step.
+async function previews() {
+  const counts = async () => Object.fromEntries((await call('/admin/analytics/events', tokens.admin)).eventsByType.map(entry => [entry.eventType, Number(entry.count)]));
+  let before = await counts();
+  const recorded = async (expected, text) => {
+    const now = await counts(), change = Object.fromEntries(Object.entries(now).map(([type, count]) => [type, count - (before[type] || 0)]).filter(([, count]) => count));
+    assert.deepEqual(change, expected, text); before = now;
+  };
+  const batch = async ids => (await call(`/product-previews?ids=${ids.join()}`)).products;
+  const { products } = await call('/products?limit=100');
+  const seller = await call('/auth/me', tokens.merchant), owned = (await Promise.all(seller.memberships.filter(entry => entry.status === 'active').map(async ({ id }) => (await call(`/tenants/${id}/stores`, tokens.merchant)).stores.map(store => ({ ...store, tenantId: id }))))).flat();
+  // A product on sale in a store the merchant owns, which sells something else too.
+  const shelves = await Promise.all(owned.map(async store => ({ store, items: (await send('GET', `/stores/${store.slug}/products`)).body?.products ?? [] })));
+  const { store, items } = shelves.find(entry => entry.items.length > 1 && entry.items.some(item => item.availability === 'IN_STOCK')), main = items.find(item => item.availability === 'IN_STOCK');
+  const seen = products.filter(entry => entry.id !== main.id).slice(0, 4);
+  before = await counts();
+
+  const cards = await batch([...seen.map(entry => entry.id), main.id]);
+  assert.deepEqual(cards, [...seen, main], 'the batch shows what the catalogue shows: price, stock, store and first photo, in the requested order');
+  const { store: shown } = await call(`/stores/${store.slug}/preview`);
+  assert.deepEqual(Object.keys(shown).sort(), ['category', 'categoryId', 'description', 'id', 'name', 'slug']);
+  assert.ok((await call(`/stores/${store.slug}/product-previews`)).products.every(entry => entry.store.slug === store.slug));
+  const similar = (await call(`/product-previews?storeCategoryId=${shown.categoryId}`)).products;
+  assert.ok(similar.length && similar.every(entry => entry.availability === 'IN_STOCK'));
+  await recorded({}, 'previews record nothing');
+  await call(`/products/${main.id}?preview=1`); await recorded({ product_view: 1 }, 'a parameter does not hide a visit');
+
+  const page = await open();
+  await page.addInitScript(ids => { if (!localStorage.getItem('matjari-recently-viewed')) localStorage.setItem('matjari-recently-viewed', JSON.stringify(ids)); }, seen.map(entry => entry.id));
+  await page.visit(`/products/${main.id}`);
+  const recent = page.locator('section.section').filter({ has: page.getByRole('heading', { name: 'Recently viewed', exact: true }) });
+  for (let i = 0; i < 40 && !await recent.count(); i++) { await page.mouse.wheel(0, 700); await sleep(100); }
+  await recent.waitFor(); await page.waitForLoadState('networkidle');
+  assert.deepEqual(await recent.locator('.product-name').allTextContents(), seen.map(entry => entry.name));
+  await page.getByRole('heading', { name: `More from ${main.store.name}` }).waitFor();
+  assert.equal(page.calls.filter(entry => entry.includes('ids=')).length, 1, 'one request for all of them');
+  assert.deepEqual(page.calls.filter(entry => /^\/api\/(products|stores)/.test(entry) && !/preview/.test(entry)), [`/api/products/${main.id}`]);
+  await recorded({ product_view: 1 }, 'opening a product is one product view, whatever is shown around it');
+  await recent.locator('.product-name').first().click(); await page.heading(seen[0].name); await page.waitForLoadState('networkidle');
+  await recorded({ product_view: 1 }, 'opening a preview is a visit');
+  // The server answers after it has recorded the event, so the counts are read once both answers are here.
+  const visited = `/api/stores/${seen[0].store.slug}`, answers = [visited, `${visited}/products`].map(end => page.waitForResponse(response => new URL(response.url()).pathname === end));
+  await page.locator('.store-callout').getByRole('link', { name: 'Visit store' }).click(); await Promise.all(answers); await page.heading(seen[0].store.name);
+  await recorded({ page_view: 2 }, 'visiting a store still counts: the store and its product list');
+  await finish(page);
+
+  const path = `/tenants/${store.tenantId}/stores/${store.id}/products/${main.id}`;
+  assert.equal((await send('PATCH', path, tokens.merchant, { active: false })).status, 200);
+  assert.deepEqual((await batch([main.id, seen[0].id])).map(entry => entry.id), [seen[0].id], 'a withdrawn product is not previewed');
+  assert.ok(!(await call(`/stores/${store.slug}/product-previews`)).products.some(entry => entry.id === main.id));
+  assert.equal((await send('PATCH', path, tokens.merchant, { active: true })).status, 200);
+  const status = async value => assert.equal((await send('PATCH', `/admin/stores/${store.id}/status`, tokens.admin, { status: value })).status, 200);
+  await status('suspended');
+  try {
+    assert.deepEqual(await batch([main.id]), [], 'nor one from a suspended store');
+    for (const end of ['preview', 'product-previews']) assert.equal((await send('GET', `/stores/${store.slug}/${end}`)).status, 404);
+    assert.ok(!(await call(`/product-previews?storeCategoryId=${shown.categoryId}`)).products.some(entry => entry.store.slug === store.slug));
+  } finally { await status('active'); }
+  await recorded({}, 'none of these checks was a visit');
+  pass('previews: no events, one batch, only visible products; product and store visits are still counted');
+}
+
 const matrix = [[320, 'light'], [390, 'dark'], [768, 'light'], [1024, 'dark'], [1280, 'light'], [1440, 'dark'], [1920, 'light'], [1920, 'dark']];
 const groups = { guest, register, customer, merchant, images, orderImages, admin, faults, layout: () => Promise.all([0, 1].map(async lane => { for (const [width, theme] of matrix.filter((_, i) => i % 2 === lane)) await layout(width, theme); })) };
-const chosen = process.env.LIVE_GROUPS ? process.env.LIVE_GROUPS.split(',') : Object.keys(groups);
+const chosen = process.env.LIVE_GROUPS ? process.env.LIVE_GROUPS.split(',') : [...Object.keys(groups), 'previews'];
 let failed = 0;
 try {
   for (const role of ['customer', 'merchant', 'admin']) {
@@ -723,14 +785,14 @@ try {
   }
   pass('sign-in form for the three roles');
   // Layout reads only; the workflows use separate records, so groups can overlap.
-  const queue = [...chosen];
+  const queue = chosen.filter(name => name !== 'previews');
   await Promise.all([1, 2, 3].map(async () => {
     while (queue.length) {
       const name = queue.shift();
       try { await groups[name](); } catch (error) { failed++; console.error(`FAIL ${name}: ${error.stack}`); }
     }
   }));
-  const last = [...(['register', 'customer', 'merchant', 'admin'].every(name => chosen.includes(name)) ? [audit] : []), ...(chosen.includes('customer') ? [signOut] : [])];
+  const last = [...(chosen.includes('previews') ? [previews] : []), ...(['register', 'customer', 'merchant', 'admin'].every(name => chosen.includes(name)) ? [audit] : []), ...(chosen.includes('customer') ? [signOut] : [])];
   for (const check of last) try { await check(); } catch (error) { failed++; console.error(`FAIL ${check.name}: ${error.stack}`); }
 } finally { await browser.close(); }
 console.log(`${passed} live checks passed, ${failed} groups failed`);

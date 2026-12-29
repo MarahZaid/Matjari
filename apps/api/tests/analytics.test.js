@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 const jwtSecret = 'a'.repeat(40);
 const token = jwt.sign({}, jwtSecret, { subject: '1', expiresIn: '1h' });
 
-async function analytics(t, endpoint, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '', sealed = null }) {
+async function analytics(t, endpoint, { authorization, platformRole = 'platform_admin', status = 'active', results = [], query = '', sealed = null, totals = [] }) {
   const queries = [];
   const steps = [];
   const db = {
@@ -19,6 +19,12 @@ async function analytics(t, endpoint, { authorization, platformRole = 'platform_
         steps.push('state');
         if (sealed instanceof Error) throw sealed;
         return [sealed ? [{ sealed }] : []];
+      }
+      if (sql.includes('FROM order_totals_state')) {
+        steps.push('totals');
+        const state = totals[Math.min(steps.filter(step => step === 'totals').length, totals.length) - 1];
+        if (state instanceof Error) throw state;
+        return [state ? [{ id: 1 }] : []];
       }
       queries.push({ sql: sql.replace(/\s+/g, ' '), params });
       return [results[queries.length - 1]];
@@ -137,6 +143,10 @@ test('events returns zero and an empty list when no events match', async t => {
   assert.deepEqual(body, { totalEvents: 0, eventsByType: [] });
 });
 
+// The rows of the overview's order statement.
+const orderRows = (statuses, sales) => [...statuses.map(([name, n]) => ({ part: 'status', name, n, amount: null })),
+  ...sales.map(({ currency, totalSales }) => ({ part: 'currency', name: currency, n: null, amount: totalSales }))];
+
 test('admin overview counts all orders and separates non-cancelled sales by currency', async t => {
   const sales = [
     { currency: 'ILS', totalSales: '9007199254740993.01' },
@@ -146,8 +156,7 @@ test('admin overview counts all orders and separates non-cancelled sales by curr
     authorization: `Bearer ${token}`,
     results: [
       [{ totalCustomers: '3' }],
-      [{ status: 'pending', count: '4' }, { status: 'cancelled', count: '2' }],
-      sales
+      orderRows([['pending', '4'], ['cancelled', '2']], sales)
     ]
   });
   assert.equal(status, 200);
@@ -157,17 +166,18 @@ test('admin overview counts all orders and separates non-cancelled sales by curr
     ordersByStatus: [{ status: 'pending', count: 4 }, { status: 'cancelled', count: 2 }],
     salesByCurrency: sales
   });
-  assert.equal(queries.length, 3);
+  assert.equal(queries.length, 2);
   assert.match(queries[0].sql, /^SELECT COUNT\(\*\) AS totalCustomers FROM customers$/i);
-  assert.match(queries[1].sql, /^SELECT status, COUNT\(\*\) AS count FROM orders GROUP BY status/i);
-  assert.match(queries[2].sql, /^SELECT currency, CAST\(SUM\(total_amount\) AS CHAR\) AS totalSales FROM orders WHERE status <> \? GROUP BY currency/i);
-  assert.deepEqual(queries[2].params, ['cancelled']);
+  // One scan of orders answers both parts; only the sales leave out cancelled orders.
+  assert.match(queries[1].sql, /^WITH cells AS \(SELECT status, currency, status \+ 0 AS position, COUNT\(\*\) AS n, SUM\(total_amount\) AS amount FROM orders GROUP BY status, currency\) SELECT 'status' AS part/);
+  assert.match(queries[1].sql, /CAST\(SUM\(amount\) AS CHAR\) FROM cells WHERE status <> 'cancelled' GROUP BY currency ORDER BY position, name$/);
+  assert.deepEqual(queries[1].params, []);
 });
 
 test('admin overview returns zero counts and empty groups for an empty dataset', async t => {
   const { status, body } = await analytics(t, 'overview', {
     authorization: `Bearer ${token}`,
-    results: [[{ totalCustomers: 0 }], [], []]
+    results: [[{ totalCustomers: 0 }], []]
   });
   assert.equal(status, 200);
   assert.deepEqual(body, { totalCustomers: 0, totalOrders: 0, ordersByStatus: [], salesByCurrency: [] });
@@ -200,16 +210,16 @@ for (const [query, params] of [
     const { status, body, queries } = await analytics(t, 'overview', {
       authorization: `Bearer ${token}`,
       query,
-      results: [[{ totalCustomers: 1 }], [{ status: 'pending', count: 2 }], sales]
+      results: [[{ totalCustomers: 1 }], orderRows([['pending', '2']], sales)]
     });
     assert.equal(status, 200);
     assert.deepEqual(body, {
       totalCustomers: 1, totalOrders: 2,
       ordersByStatus: [{ status: 'pending', count: 2 }], salesByCurrency: sales
     });
-    assert.deepEqual(queries.map(q => q.params), [params, params, ['cancelled', ...params]]);
-    for (const [index, column] of ['created_at', 'placed_at', 'placed_at'].entries()) {
-      const conditions = index === 2 ? ['status <> ?'] : [];
+    assert.deepEqual(queries.map(q => q.params), [params, params]);
+    for (const [index, column] of ['created_at', 'placed_at'].entries()) {
+      const conditions = [];
       if (query.includes('from=')) conditions.push(`${column} >= ?`);
       if (query.includes('to=') && params.length) conditions.push(`${column} < DATE_ADD(?, INTERVAL 1 DAY)`);
       const where = queries[index].sql.split(' GROUP BY ')[0].split(' WHERE ')[1];
@@ -278,4 +288,30 @@ test('event reports count from events while the daily totals are missing or not 
   }
   const other = await analytics(t, 'events', { authorization: `Bearer ${token}`, results: [[]], sealed: failure('ER_UNKNOWN') });
   assert.equal(other.status, 500); assert.deepEqual(other.steps, ['state']); assert.deepEqual(other.queries, []);
+});
+
+test('overview reads the daily order totals and their pending changes in one statement of one snapshot', async t => {
+  const results = [[{ totalCustomers: '1' }], orderRows([['delivered', '7']], [{ currency: 'USD', totalSales: '9007199254740993.01' }])];
+  const run = (query, totals = [true]) => analytics(t, 'overview', { authorization: `Bearer ${token}`, query, results, totals });
+  const { status, body, queries, steps } = await run('from=2026-01-01&to=2026-04-02');
+  assert.equal(status, 200);
+  assert.deepEqual(body, { totalCustomers: 1, totalOrders: 7, ordersByStatus: [{ status: 'delivered', count: 7 }],
+    salesByCurrency: [{ currency: 'USD', totalSales: '9007199254740993.01' }] });
+  assert.equal(queries.length, 2);
+  assert.match(queries[1].sql, /FROM order_daily_totals WHERE order_date >= \? AND order_date <= \? .*UNION ALL .*FROM order_total_changes WHERE order_date >= \? AND order_date <= \?/);
+  assert.doesNotMatch(queries[1].sql, /FROM orders/);
+  assert.deepEqual(queries[1].params, ['2026-01-01', '2026-04-02', '2026-01-01', '2026-04-02']);
+  assert.deepEqual(steps, ['totals', 'begin', 'totals', 'commit', 'release']);
+  assert.deepEqual((await run('')).queries[1].params, []);
+  // Switched off between the check and the read.
+  assert.match((await run('', [true, false])).queries[1].sql, /FROM orders GROUP BY/);
+});
+
+test('overview reads orders while the daily order totals are missing or not readable', async t => {
+  for (const code of ['ER_NO_SUCH_TABLE', 'ER_TABLEACCESS_DENIED_ERROR']) {
+    const { status, queries, steps } = await analytics(t, 'overview', { authorization: `Bearer ${token}`, results: [[{ totalCustomers: 0 }], []], totals: [failure(code)] });
+    assert.equal(status, 200); assert.match(queries[1].sql, /FROM orders GROUP BY/); assert.deepEqual(steps, ['totals']);
+  }
+  const other = await analytics(t, 'overview', { authorization: `Bearer ${token}`, results: [[{ totalCustomers: 0 }]], totals: [failure('ER_UNKNOWN')] });
+  assert.equal(other.status, 500);
 });

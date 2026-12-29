@@ -42,11 +42,12 @@ export default function CartProvider({ children }) {
     });
   }
   function add(id, amount = 1) {
-    if (!authorize(id)) return;
+    if (!authorize(id)) return false;
     const p = products.find(p => p.id === id);
-    if (!p?.stock || !Number.isSafeInteger(amount) || amount < 1 || quantity(id) >= p.stock) return;
+    if (!p?.stock || !Number.isSafeInteger(amount) || amount < 1 || quantity(id) >= p.stock) return false;
     change(id, amount, true);
     setNotice(`${p.name} added to your cart`);
+    return true;
   }
   return <CartContext.Provider value={{ items, quantity, update: (id, amount) => change(id, amount, false), add }}>{children}<div className={`toast ${notice && sessionFor(data)?.role === 'customer' ? 'visible' : ''}`} role="status">{sessionFor(data)?.role === 'customer' ? notice : ''}</div></CartContext.Provider>;
 }

@@ -1,0 +1,50 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 4,
+ "failed": 0,
+ "comparedAnswers": 510,
+ "results": [
+  {
+   "name": "An older order that commits after a refresh is not lost",
+   "passed": true,
+   "ms": 2051
+  },
+  {
+   "name": "New orders do not wait for an open refresh, nor for an open order of the same store and day",
+   "passed": true,
+   "ms": 195,
+   "evidence": {
+    "writeDuringOpenRefreshMs": 14
+   }
+  },
+  {
+   "name": "Only one refresh runs at a time",
+   "passed": true,
+   "ms": 3
+  },
+  {
+   "name": "Real checkouts, status changes and cancellations by 12 clients, during refreshes, rebuilds and reports: every snapshot is exact",
+   "passed": true,
+   "ms": 16796,
+   "evidence": {
+    "checkouts": 244,
+    "statusChanges": 882,
+    "cancellations": 190,
+    "refreshes": 238,
+    "rebuilds": 34,
+    "snapshots": 3114,
+    "completeComparisons": 450,
+    "reports": 914,
+    "businessInvariants": 10
+   }
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T18:00:29.152Z",
+  "cpuCheckMs": {
+   "start": 91.6,
+   "end": 63.3
+  }
+ }
+}

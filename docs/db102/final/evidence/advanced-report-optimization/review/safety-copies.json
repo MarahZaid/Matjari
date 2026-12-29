@@ -1,0 +1,47 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 5,
+ "failed": 0,
+ "comparedAnswers": 210,
+ "results": [
+  {
+   "name": "Restored backup, with and without triggers and function: reports read orders until a rebuild",
+   "passed": true,
+   "ms": 8292
+  },
+  {
+   "name": "Triggers installed by sending the whole file at once would make a backup that cannot be restored, so rebuild refuses them",
+   "passed": true,
+   "ms": 2956
+  },
+  {
+   "name": "Two shards, split by tenant, each with its own 020: every merchant report equals the undivided one, and the overviews add up",
+   "passed": true,
+   "ms": 5168,
+   "evidence": {
+    "tenants": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "name": "Every row and every read of a store carries the tenant; the triggers write only to the tenant of the order",
+   "passed": true,
+   "ms": 4
+  },
+  {
+   "name": "The schema tools refuse 020 inside the migrations folder with a clear message, and work without it",
+   "passed": true,
+   "ms": 325
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T17:59:45.905Z",
+  "cpuCheckMs": {
+   "start": 108.3,
+   "end": 68.4
+  }
+ }
+}

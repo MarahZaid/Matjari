@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { orderTotals, orderTotalsReady, productSales } from './order-totals.js';
 import { withTransaction } from './transaction.js';
 
 const validId = value => typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
@@ -21,6 +22,36 @@ export function salesRange(query, now = Date.now()) {
   return date(from) && days >= 1 && days <= 366 ? { from, to } : null;
 }
 
+// The three order figures of the sales report, counted from the orders themselves.
+async function salesFromOrders(conn, where, params) {
+  const [totals] = await conn.execute(`SELECT o.currency, COUNT(*) AS orders,
+    SUM(o.status='cancelled') AS cancelledOrders,
+    CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
+    CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
+    CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+    FROM orders o WHERE ${where} GROUP BY o.currency ORDER BY o.currency`, params);
+  const [ordersByStatus] = await conn.execute(`SELECT o.status, COUNT(*) AS count FROM orders o
+    WHERE ${where} GROUP BY o.status ORDER BY o.status`, params);
+  const [daily] = await conn.execute(`SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
+    COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
+    FROM orders o WHERE ${where} GROUP BY date,o.currency ORDER BY date,o.currency`, params);
+  return { totals, ordersByStatus, daily };
+}
+
+// The same figures from the daily order totals: a few hundred rows instead of every order.
+async function salesFromTotals(conn, source) {
+  const sold = "SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END)";
+  const [totals] = await conn.execute(`SELECT currency, SUM(n) AS orders,
+    SUM(CASE WHEN status='cancelled' THEN n ELSE 0 END) AS cancelledOrders, CAST(${sold} AS CHAR) AS grossSales,
+    CAST(SUM(CASE WHEN payment_status='paid' THEN amount ELSE 0 END) AS CHAR) AS paidSales,
+    CAST(CAST(SUM(CASE WHEN status <> 'cancelled' THEN amount END)/SUM(CASE WHEN status <> 'cancelled' THEN n END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
+    FROM (${source.sql}) cells GROUP BY currency ORDER BY currency`, source.params);
+  const [ordersByStatus] = await conn.execute(`SELECT status, SUM(n) AS count FROM (${source.sql}) cells GROUP BY position, status ORDER BY position`, source.params);
+  const [daily] = await conn.execute(`SELECT DATE_FORMAT(order_date,'%Y-%m-%d') AS date, currency, SUM(n) AS orders, CAST(${sold} AS CHAR) AS grossSales
+    FROM (${source.sql}) cells GROUP BY order_date, currency ORDER BY order_date, currency`, source.params);
+  return { totals, ordersByStatus, daily };
+}
+
 export function registerMerchant(app, db, auth) {
   app.get('/api/tenants/:tenantId/stores/:storeId/analytics/sales', auth, async (req, res) => {
     const { tenantId, storeId } = req.params;
@@ -41,29 +72,21 @@ export function registerMerchant(app, db, auth) {
       const where = `o.tenant_id=CAST(? AS UNSIGNED) AND o.store_id=CAST(? AS UNSIGNED)
         AND o.placed_at >= ?${to === '9999-12-31' ? '' : ' AND o.placed_at < DATE_ADD(?, INTERVAL 1 DAY)'}`;
       const params = [tenantId, storeId, from, ...(to === '9999-12-31' ? [] : [to])];
-      const [totals] = await conn.execute(`SELECT o.currency, COUNT(*) AS orders,
-        SUM(o.status='cancelled') AS cancelledOrders,
-        CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales,
-        CAST(SUM(CASE WHEN o.payment_status='paid' THEN o.total_amount ELSE 0 END) AS CHAR) AS paidSales,
-        CAST(CAST(AVG(CASE WHEN o.status <> 'cancelled' THEN o.total_amount END) AS DECIMAL(25,2)) AS CHAR) AS averageOrder
-        FROM orders o WHERE ${where} GROUP BY o.currency ORDER BY o.currency`, params);
-      const [ordersByStatus] = await conn.execute(`SELECT o.status, COUNT(*) AS count FROM orders o
-        WHERE ${where} GROUP BY o.status ORDER BY o.status`, params);
-      const [daily] = await conn.execute(`SELECT DATE_FORMAT(o.placed_at,'%Y-%m-%d') AS date, o.currency,
-        COUNT(*) AS orders, CAST(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END) AS CHAR) AS grossSales
-        FROM orders o WHERE ${where} GROUP BY date,o.currency ORDER BY date,o.currency`, params);
+      const scope = { tenant: tenantId, store: storeId, from, to }, ready = await orderTotalsReady(conn);
+      const { totals, ordersByStatus, daily } = ready ? await salesFromTotals(conn, orderTotals(scope)) : await salesFromOrders(conn, where, params);
+      const sold = ready ? productSales(scope) : { sql: `SELECT i.product_id, i.currency, SUM(i.quantity) AS n, SUM(i.line_total) AS amount
+          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
+          WHERE ${where} AND o.status <> 'cancelled'
+          GROUP BY i.product_id,i.currency`, params };
       // Rank by units (not by money across unrelated currencies). Current product name avoids
       // splitting one product into several groups when its name changes.
       // Names are joined after the ten rows are chosen; joining first made MySQL start from every
       // product and read the store's whole order history.
       const [topProducts] = await conn.execute(`SELECT CAST(top.product_id AS CHAR) AS productId, p.name, top.currency,
-        top.units, CAST(top.gross AS CHAR) AS grossSales
-        FROM (SELECT i.product_id, i.currency, SUM(i.quantity) AS units, SUM(i.line_total) AS gross
-          FROM orders o JOIN order_items i ON i.tenant_id=o.tenant_id AND i.store_id=o.store_id AND i.order_id=o.id
-          WHERE ${where} AND o.status <> 'cancelled'
-          GROUP BY i.product_id,i.currency ORDER BY units DESC,i.product_id,i.currency LIMIT 10) top
+        top.n AS units, CAST(top.amount AS CHAR) AS grossSales
+        FROM (${sold.sql} ORDER BY n DESC,product_id,currency LIMIT 10) top
         JOIN products p ON p.tenant_id=CAST(? AS UNSIGNED) AND p.store_id=CAST(? AS UNSIGNED) AND p.id=top.product_id
-        ORDER BY top.units DESC,top.product_id,top.currency`, [...params, tenantId, storeId]);
+        ORDER BY top.n DESC,top.product_id,top.currency`, [...sold.params, tenantId, storeId]);
       return { from, to, totals: count(totals, ['orders','cancelledOrders']), ordersByStatus: count(ordersByStatus, ['count']),
         daily: count(daily, ['orders']), topProducts: count(topProducts, ['units']) };
     });
