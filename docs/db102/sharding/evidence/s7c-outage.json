@@ -1,0 +1,2013 @@
+{
+ "automatic_failover": false,
+ "checkpoint": "S7C",
+ "cycles": [
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 2
+   },
+   "cycle": 1,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 160504882,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4699837,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4392510,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 87470044,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 9576266,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 9667965,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 9520565,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 9432175,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 96682737,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 8763397,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 8844585,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 91388583,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 57567200,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 5169210,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 6073861,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 7813348,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 131963771,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 5147933,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 5948016,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 68267468,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 12017093,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 16341402,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 20053882,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 19559734,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 19551451,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 19519813,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 19586982,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 20597821,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 19751997,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 20120802,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 20171397,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 19950065,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 21541786,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 19733397,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "graceful",
+   "outage_observed_ns": 1120100828,
+   "recovery_ns": {
+    "all_34_cases_verified": 5756570451,
+    "all_rows_verified": 3572389952,
+    "first_odd_answer": 1086790679,
+    "listener_accepting": 808473561,
+    "session_verified": 880734037
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 0,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 3861864931
+   }
+  },
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 2
+   },
+   "cycle": 2,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 102302160,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4315414,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3943821,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 50839283,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4465708,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4678434,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 5028852,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 4442512,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 50578360,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 4669152,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 4769007,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 41435292,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 39629238,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 4742105,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 4218961,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3789332,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 73382054,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 5005833,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 4035375,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 42901304,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 8699922,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 9080805,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 9662816,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 9225710,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 10435614,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 10510623,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 9840403,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 9805404,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 9722520,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 9525311,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 9324903,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 9224869,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 9961541,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 10264516,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "graceful",
+   "outage_observed_ns": 625062770,
+   "recovery_ns": {
+    "all_34_cases_verified": 3626335772,
+    "all_rows_verified": 2269516489,
+    "first_odd_answer": 771637729,
+    "listener_accepting": 602910003,
+    "session_verified": 631804646
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 0,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 3346313345
+   }
+  },
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 2
+   },
+   "cycle": 3,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 89727818,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3431142,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3423523,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 37002730,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3857455,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 4264351,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3884585,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3555479,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 34518702,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3782426,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3425299,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 32185052,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 32669241,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 3819612,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 3449560,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3639626,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 60126035,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3727986,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 3482305,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 33360193,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7182437,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7370096,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 7877755,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 7748214,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7388095,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 7207205,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7392561,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7510369,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7356992,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7507189,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7465795,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7353183,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7321528,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7528806,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "graceful",
+   "outage_observed_ns": 500686591,
+   "recovery_ns": {
+    "all_34_cases_verified": 3647174277,
+    "all_rows_verified": 2284672031,
+    "first_odd_answer": 769159288,
+    "listener_accepting": 578993812,
+    "session_verified": 619664236
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 0,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 3092880341
+   }
+  },
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 111
+   },
+   "cycle": 4,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 91184044,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3483715,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3466655,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 37259982,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3802145,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3649690,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3808209,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 4790441,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 42815457,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3537487,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3507723,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 33463101,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 33568238,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 3823217,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 3400501,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3580910,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 63370862,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3892390,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 3459230,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 33729945,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7220699,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7627343,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 7466109,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 7576856,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7347704,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 7363252,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7507290,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 8126265,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7667666,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7228394,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7630512,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7441801,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7675600,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7455333,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "crash",
+   "outage_observed_ns": 516896503,
+   "recovery_ns": {
+    "all_34_cases_verified": 4269249628,
+    "all_rows_verified": 2914210227,
+    "first_odd_answer": 1368154996,
+    "listener_accepting": 1199620762,
+    "session_verified": 1226605508
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 137,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 219442584
+   }
+  },
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 111
+   },
+   "cycle": 5,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 93755440,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3378211,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3580669,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 37858220,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3827529,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3579465,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3693130,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 4225632,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 39547907,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3988760,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3971710,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 38475193,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 38107592,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 4351480,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 3689757,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3441252,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 70813666,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 4117961,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 4027014,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 35640309,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7375450,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7564515,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 7735217,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 7630668,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7484316,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 7548332,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7436829,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7288461,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7511012,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7574945,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7877205,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 8015179,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7960922,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7507150,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "crash",
+   "outage_observed_ns": 539717693,
+   "recovery_ns": {
+    "all_34_cases_verified": 4344481327,
+    "all_rows_verified": 2916979291,
+    "first_odd_answer": 1388890828,
+    "listener_accepting": 1212077565,
+    "session_verified": 1240203538
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 137,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 207311129
+   }
+  },
+  {
+   "connection_attempt": {
+    "client_error": 2002,
+    "errno": 111
+   },
+   "cycle": 6,
+   "data_digest_unchanged": true,
+   "data_directory_unchanged": true,
+   "degraded": {
+    "even/match": 6,
+    "global/unavailable": 14,
+    "odd/unavailable": 14
+   },
+   "degraded_cases": [
+    {
+     "contract": "merchantHistory",
+     "ns": 96079444,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-first",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3693544,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-next",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3621868,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-end",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 38226983,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-cancelled",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3874484,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "same-parity",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3854914,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "second-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantHistory",
+     "ns": 3655739,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-store",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3394203,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 35077806,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-sales",
+     "scope": "even"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3775812,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "single-day",
+     "scope": "odd"
+    },
+    {
+     "contract": "merchantSales",
+     "ns": 3746234,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-sales",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 33972300,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-first",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 32026020,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "inventory-next",
+     "scope": "even"
+    },
+    {
+     "contract": "products",
+     "ns": 3787896,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "inventory-one",
+     "scope": "odd"
+    },
+    {
+     "contract": "products",
+     "ns": 3319908,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-product",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3478610,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "two-lines",
+     "scope": "odd"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 61314019,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "unpaid",
+     "scope": "even"
+    },
+    {
+     "contract": "orderDetail",
+     "ns": 3653889,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "foreign-order",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 3346681,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "odd-events",
+     "scope": "odd"
+    },
+    {
+     "contract": "tenantEvents",
+     "ns": 36160787,
+     "outcome": "match",
+     "rows_discarded": 0,
+     "scenario": "even-events",
+     "scope": "even"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7719996,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "orderCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7708180,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "revenue-year",
+     "scope": "global"
+    },
+    {
+     "contract": "daily",
+     "ns": 7945735,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "daily-year",
+     "scope": "global"
+    },
+    {
+     "contract": "distinctBuyers",
+     "ns": 7629951,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "distinctBuyers-year",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7766286,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "averageOrder-year",
+     "scope": "global"
+    },
+    {
+     "contract": "eventCounts",
+     "ns": 7885144,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "eventCounts-year",
+     "scope": "global"
+    },
+    {
+     "contract": "orderCounts",
+     "ns": 7363004,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "one-day-count",
+     "scope": "global"
+    },
+    {
+     "contract": "revenue",
+     "ns": 7324686,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-revenue",
+     "scope": "global"
+    },
+    {
+     "contract": "averageOrder",
+     "ns": 7447885,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "empty-average",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7572974,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-first",
+     "scope": "global"
+    },
+    {
+     "contract": "topProducts",
+     "ns": 7944172,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "rank-next",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7715875,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-first",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7451268,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-last",
+     "scope": "global"
+    },
+    {
+     "contract": "customerHistory",
+     "ns": 7539378,
+     "outcome": "unavailable",
+     "rows_discarded": 0,
+     "scenario": "customer-pending",
+     "scope": "global"
+    }
+   ],
+   "healthy_after": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "healthy_before": {
+    "even/match": 6,
+    "global/match": 14,
+    "odd/denied": 3,
+    "odd/match": 11
+   },
+   "mode": "crash",
+   "outage_observed_ns": 516181833,
+   "recovery_ns": {
+    "all_34_cases_verified": 4426484524,
+    "all_rows_verified": 3028652306,
+    "first_odd_answer": 1363881430,
+    "listener_accepting": 1191762488,
+    "session_verified": 1218972647
+   },
+   "same_container_new_process": true,
+   "server_uuid_unchanged": true,
+   "shard0_process_unchanged": true,
+   "stop": {
+    "established_connection_lost": true,
+    "exit_code": 137,
+    "shard0_rows_already_read": 6,
+    "stop_ns": 227008096
+   }
+  }
+ ],
+ "environment": {
+  "available_bytes": 7596830720,
+  "cpu_affinity_count": 8,
+  "cpu_limit": null,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "disk_free": 11221622784,
+  "disk_total": 37253808128,
+  "filesystem": "xfs",
+  "load_average": [
+   0.76416015625,
+   1.0244140625,
+   1.14013671875
+  ],
+  "mysql": "8.0.46",
+  "python": "3.12.16",
+  "rotational_hint": "0"
+ },
+ "image": "6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39",
+ "inherited_limits": {
+  "cpus": null,
+  "levels": 5,
+  "memory_headroom": null
+ },
+ "isolation": {
+  "shard0": {
+   "capabilities": 0,
+   "container": "1f68b234e806e9b27ecbadb31a965424b5ec0ee68b73c9ba708ca399e555d62f",
+   "cpu_quota": 2,
+   "distinct_selinux_categories": true,
+   "host_user_namespace": false,
+   "memory_max_bytes": 1073741824,
+   "network_devices": [
+    "lo"
+   ],
+   "no_new_privileges": true,
+   "pids_max": 512,
+   "private_namespaces": [
+    "net",
+    "pid",
+    "mnt",
+    "ipc",
+    "uts",
+    "cgroup"
+   ],
+   "read_only_root": true,
+   "role": "shard0",
+   "routes": 0,
+   "seccomp_filter": true,
+   "selinux_type": "container_t",
+   "swap_max_bytes": 0,
+   "writable_host_mounts": 1
+  },
+  "shard1": {
+   "capabilities": 0,
+   "container": "8122910886e5c9973a7af0690db2cc70393b45bc1569851ac99e9770bfc394ab",
+   "cpu_quota": 2,
+   "distinct_selinux_categories": true,
+   "host_user_namespace": false,
+   "memory_max_bytes": 1073741824,
+   "network_devices": [
+    "lo"
+   ],
+   "no_new_privileges": true,
+   "pids_max": 512,
+   "private_namespaces": [
+    "net",
+    "pid",
+    "mnt",
+    "ipc",
+    "uts",
+    "cgroup"
+   ],
+   "read_only_root": true,
+   "role": "shard1",
+   "routes": 0,
+   "seccomp_filter": true,
+   "selinux_type": "container_t",
+   "swap_max_bytes": 0,
+   "writable_host_mounts": 1
+  }
+ },
+ "logical_sha256": "5306cf5b16e6299560d19ae48649859c6d7666b06c3cf4ae0ce8c4076e99797b",
+ "mysql": "8.0.46",
+ "protected_services": {
+  "containers": 4,
+  "listeners": 5,
+  "processes": 2,
+  "unchanged": true,
+  "unverifiable": 1
+ },
+ "recovery_initiated_by": "experiment controller",
+ "reference_sha256": "77c2e4789a501ad4bdf775d3b2c642b704aa6c776ad1b30f0b15341bc9284243",
+ "runtime_removed": true,
+ "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+ "shard_sha256": {
+  "shard0": "061f69b098435cf7ef135def1cf1b995cc86ef47c73fd25a9a16daddcd768767",
+  "shard1": "fd53ab50831610e5406adb979955c9b7ba1999f183cd96bff3d7e63c59707dff"
+ },
+ "status": "PASSED"
+}

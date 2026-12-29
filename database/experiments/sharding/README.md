@@ -4,17 +4,19 @@
 [Evidence and limitations](../../../docs/db102/sharding/delivery.md)
 
 **Never run migration 001. It targets `matjari_shared`.**
-Live execution is blocked. The historical S3 and S4 scripts do not enforce
+Starting MySQL directly on the host is blocked. Use the [isolated container lab](../../../docs/db102/sharding/isolated-lab.md)
+for the equivalence, benchmark and outage experiments, and the
+[fair benchmark](../../../docs/db102/sharding/fair-benchmark.md) for the equal-cost comparison. The historical S3 and S4 scripts do not enforce
 the later benchmark visibility gate. See [live prerequisites](../../../docs/db102/sharding/delivery.md#live-prerequisites)
 before considering any separately authorized replay.
 
 ## Offline smoke tests
 
-From this directory, run the following with Node.js 26 and Python 3.12.
+From this directory, run the following with Node.js 22 or later and Python 3.12.
 No installation, database or external data is required.
 
 ```sh
-node --test --test-isolation=none tests/*.test.mjs
+node --test tests/*.test.mjs
 python3 -B -m unittest discover -s tests
 ```
 
@@ -24,7 +26,8 @@ See [fixture design](../../../docs/db102/sharding/fixtures.md).
 
 ## S3C.1 disposable baseline replay
 
-Only run with explicit runtime approval on the verified Linux host, from the repository root.
+Historical direct-host command, blocked on the assessed machine. Prefer the container lab.
+Elsewhere, run only with explicit approval on a verified Linux host, from the repository root.
 The command requires Node.js, Python 3.12, MySQL 8.0.46 client and server binaries, a
 non-root account and readable procfs. It starts one fresh private baseline, commits
 the smoke dataset, verifies it and removes the instance. It prints a sanitized JSON
@@ -39,8 +42,7 @@ python3 -E -s -B baseline.py --s3c1-baseline-only
 
 ## S3C.2 two-shard smoke replay
 
-Only with separate runtime approval, from the repository root under the same host
-prerequisites as S3C.1, run the following. No baseline is started.
+Historical direct-host command with the same restriction and prerequisites as S3C.1. No baseline is started.
 
 ```sh
 cd database/experiments/sharding

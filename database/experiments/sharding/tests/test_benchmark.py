@@ -119,10 +119,15 @@ class Benchmark(unittest.TestCase):
         files = {
             "/proc/meminfo": "MemAvailable: 8388608 kB",
             "/proc/cpuinfo": "model name: fixture",
-            "/sys/fs/cgroup/memory.max": "max",
-            "/sys/fs/cgroup/cpu.max": "max 100000",
+            "/proc/self/cgroup": "0::/fixture",
+            "/proc/self/mountinfo": "1 0 0:1 / /sys/fs/cgroup rw - cgroup2 cgroup2 rw",
+            "/sys/fs/cgroup/cgroup.subtree_control": "cpu memory",
+            "/sys/fs/cgroup/fixture/cgroup.controllers": "cpu memory",
+            "/sys/fs/cgroup/fixture/memory.max": "max",
+            "/sys/fs/cgroup/fixture/memory.high": "max",
+            "/sys/fs/cgroup/fixture/cpu.max": "max 100000",
         }
-        files.update({"/sys/fs/cgroup/" + key.replace("_", "."): value
+        files.update({"/sys/fs/cgroup/fixture/" + key.replace("_", "."): value
                       for key, value in overrides.items()})
 
         def read(path):
@@ -134,6 +139,7 @@ class Benchmark(unittest.TestCase):
         with (patch.object(live.Path, "read_text", autospec=True, side_effect=read),
               patch.object(live.Path, "resolve", autospec=True, side_effect=lambda p: p),
               patch.object(live.Path, "is_file", return_value=False),
+              patch.object(live.resources.os.path, "lexists", return_value=False),
               patch.object(live, "os") as host,
               patch.object(live.shutil, "disk_usage", return_value=Mock(free=free, total=16 * live.GIB)),
               patch.object(live.subprocess, "check_output", return_value="fixturefs"),
@@ -167,7 +173,7 @@ class Benchmark(unittest.TestCase):
             for error in (FileNotFoundError, PermissionError, ValueError):
                 limits = dict(memory_max=str(6 * live.GIB), memory_current="0")
                 limits[field] = "invalid" if error is ValueError else error()
-                with self.subTest(field=field, error=error), self.assertRaises(error):
+                with self.subTest(field=field, error=error), self.assertRaises(live.lab.Unsafe):
                     self.budget_fixture(**limits)
 
     def test_persistent_reader_with_fake_restricted_sessions(self):

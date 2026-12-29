@@ -1,0 +1,1393 @@
+{
+ "baseline_matches_pinned_reference": true,
+ "baseline_scenarios": 34,
+ "checkpoint": "S7A",
+ "environment": {
+  "available_bytes": 7564201984,
+  "cpu_affinity_count": 8,
+  "cpu_limit": null,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "disk_free": 11213553664,
+  "disk_total": 37253808128,
+  "filesystem": "xfs",
+  "load_average": [
+   0.986328125,
+   1.06591796875,
+   1.16162109375
+  ],
+  "mysql": "8.0.46",
+  "python": "3.12.16",
+  "rotational_hint": "0"
+ },
+ "image": "6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39",
+ "inherited_limits": {
+  "cpus": null,
+  "levels": 5,
+  "memory_headroom": null
+ },
+ "mysql": "8.0.46",
+ "protected_services": {
+  "containers": 4,
+  "listeners": 5,
+  "processes": 2,
+  "unchanged": true,
+  "unverifiable": 1
+ },
+ "routed": {
+  "baseline_started": false,
+  "cases": [
+   {
+    "actual_sha256": "8893fd121994a9c8be0bedb40d5a0f02a19469bcb04e94270cdf6a1e4a9dedfc",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "8893fd121994a9c8be0bedb40d5a0f02a19469bcb04e94270cdf6a1e4a9dedfc",
+    "scenario": "odd-first"
+   },
+   {
+    "actual_sha256": "78b5b264328ed7e78658cfbda2fb284f3ccf914fadc594fd67e3c29bcc069a24",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "78b5b264328ed7e78658cfbda2fb284f3ccf914fadc594fd67e3c29bcc069a24",
+    "scenario": "odd-next"
+   },
+   {
+    "actual_sha256": "158ee3aee35d71a6c5993400c195ca1d065d0fc563fc021755e66e1c7d5e5d74",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "158ee3aee35d71a6c5993400c195ca1d065d0fc563fc021755e66e1c7d5e5d74",
+    "scenario": "odd-end"
+   },
+   {
+    "actual_sha256": "3bfdb01f8adea5c9eeed704cf817446566b4665519b275e35283bdd4b43c979d",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "3bfdb01f8adea5c9eeed704cf817446566b4665519b275e35283bdd4b43c979d",
+    "scenario": "even-cancelled"
+   },
+   {
+    "actual_sha256": "905c6fd5b65d4753ba4591dcd86afcc80477df93aa792f3c559303e1cd850478",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "905c6fd5b65d4753ba4591dcd86afcc80477df93aa792f3c559303e1cd850478",
+    "scenario": "same-parity"
+   },
+   {
+    "actual_sha256": "c28c78375680acafea8209cab3d73ae2647e5722cc970f50853ac1595ab6d314",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantHistory",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "c28c78375680acafea8209cab3d73ae2647e5722cc970f50853ac1595ab6d314",
+    "scenario": "second-store"
+   },
+   {
+    "actual_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantHistory",
+    "denial_enforced": true,
+    "expected_denial": true,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": null,
+    "reference_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "scenario": "foreign-store"
+   },
+   {
+    "actual_sha256": "4b59d4c9a314566d2c28f8a2de9bb753a02c3eef0b73c3bf43e8eed2a6813b17",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 6,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantSales",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 6,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "4b59d4c9a314566d2c28f8a2de9bb753a02c3eef0b73c3bf43e8eed2a6813b17",
+    "scenario": "odd-sales"
+   },
+   {
+    "actual_sha256": "8621de03b219cfbd05dc8f0cc67327d73b135264452d3c187890c786ed81d5d3",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "merchantSales",
+      "rows": 6,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "merchantSales",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "merchantSales",
+      "rows": 6,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "8621de03b219cfbd05dc8f0cc67327d73b135264452d3c187890c786ed81d5d3",
+    "scenario": "even-sales"
+   },
+   {
+    "actual_sha256": "4446ae443033da89d6cf69d10045243ed9216b369f59af7556932acf02c0879a",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantSales",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "4446ae443033da89d6cf69d10045243ed9216b369f59af7556932acf02c0879a",
+    "scenario": "single-day"
+   },
+   {
+    "actual_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "merchantSales",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "merchantSales",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "scenario": "empty-sales"
+   },
+   {
+    "actual_sha256": "773b7ea1c704ecfa37928e3c47b4c986be3acabbc98f4a55722567fb271ff58b",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "products",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "products",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "products",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "773b7ea1c704ecfa37928e3c47b4c986be3acabbc98f4a55722567fb271ff58b",
+    "scenario": "inventory-first"
+   },
+   {
+    "actual_sha256": "feee74fd930a161bb13f335c7754d0f1f763e83b9b5e2cef9e842c4c213c0033",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "products",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "products",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "products",
+      "rows": 4,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "feee74fd930a161bb13f335c7754d0f1f763e83b9b5e2cef9e842c4c213c0033",
+    "scenario": "inventory-next"
+   },
+   {
+    "actual_sha256": "a28dd971ae5ec21b9314c0990dea5e525b38a32899521975954717fce3e98d64",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "products",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "products",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "products",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "a28dd971ae5ec21b9314c0990dea5e525b38a32899521975954717fce3e98d64",
+    "scenario": "inventory-one"
+   },
+   {
+    "actual_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "products",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "products",
+    "denial_enforced": true,
+    "expected_denial": true,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": null,
+    "reference_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "scenario": "foreign-product"
+   },
+   {
+    "actual_sha256": "b0372f297c6b62471fcffedd198ee71b696aa5a211d48ecab690e68246838732",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "orderDetail",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "items",
+      "rows": 2,
+      "shard": 1
+     },
+     {
+      "key": "payments",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "orderDetail",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "orderDetail",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "items",
+      "rows": 2,
+      "shard": 1
+     },
+     {
+      "key": "payments",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "b0372f297c6b62471fcffedd198ee71b696aa5a211d48ecab690e68246838732",
+    "scenario": "two-lines"
+   },
+   {
+    "actual_sha256": "adb27fe2be5d114ec84eea95fab24b4b3ee189da5cccfbe966262154ff4d4ae3",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "orderDetail",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "items",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "payments",
+      "rows": 1,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "orderDetail",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "orderDetail",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "items",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "payments",
+      "rows": 1,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "adb27fe2be5d114ec84eea95fab24b4b3ee189da5cccfbe966262154ff4d4ae3",
+    "scenario": "unpaid"
+   },
+   {
+    "actual_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "orderDetail",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "orderDetail",
+    "denial_enforced": true,
+    "expected_denial": true,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": null,
+    "reference_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+    "scenario": "foreign-order"
+   },
+   {
+    "actual_sha256": "c179678a2d47c2e402274110c95421d81071ec5913661127ed32aaa76ceea6d8",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "tenantEvents",
+      "rows": 5,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "tenantEvents",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 1
+     },
+     {
+      "key": "tenantEvents",
+      "rows": 5,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "c179678a2d47c2e402274110c95421d81071ec5913661127ed32aaa76ceea6d8",
+    "scenario": "odd-events"
+   },
+   {
+    "actual_sha256": "3a0d950afa3c69ada1a4e7d5ae9db2523a0686cb0efb46f16be69a8bc7e11589",
+    "bridge_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "tenantEvents",
+      "rows": 5,
+      "shard": 0
+     }
+    ],
+    "complete": true,
+    "contract": "tenantEvents",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "scope",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "tenantEvents",
+      "rows": 5,
+      "shard": 0
+     }
+    ],
+    "reference_sha256": "3a0d950afa3c69ada1a4e7d5ae9db2523a0686cb0efb46f16be69a8bc7e11589",
+    "scenario": "even-events"
+   },
+   {
+    "actual_sha256": "a2b4ee75c8a5ef133846a4dbb9f61b1047fd663e2ef5b05ee4a1ee82bd3d6b79",
+    "bridge_trace": [
+     {
+      "key": "orderCounts",
+      "rows": 6,
+      "shard": 0
+     },
+     {
+      "key": "orderCounts",
+      "rows": 6,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "orderCounts",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "orderCounts",
+      "rows": 6,
+      "shard": 0
+     },
+     {
+      "key": "orderCounts",
+      "rows": 6,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "a2b4ee75c8a5ef133846a4dbb9f61b1047fd663e2ef5b05ee4a1ee82bd3d6b79",
+    "scenario": "orderCounts-year"
+   },
+   {
+    "actual_sha256": "ffe114744049146866401d5ebfbf229a2fc38a738887755b216b341806b79743",
+    "bridge_trace": [
+     {
+      "key": "revenue",
+      "rows": 3,
+      "shard": 0
+     },
+     {
+      "key": "revenue",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "revenue",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "revenue",
+      "rows": 3,
+      "shard": 0
+     },
+     {
+      "key": "revenue",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "ffe114744049146866401d5ebfbf229a2fc38a738887755b216b341806b79743",
+    "scenario": "revenue-year"
+   },
+   {
+    "actual_sha256": "0b9d7d4bdcfa60bb94451ebd0a04ce40e2084e0c6fcffda886c519ab63ab186d",
+    "bridge_trace": [
+     {
+      "key": "daily",
+      "rows": 372,
+      "shard": 0
+     },
+     {
+      "key": "daily",
+      "rows": 393,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "daily",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "daily",
+      "rows": 372,
+      "shard": 0
+     },
+     {
+      "key": "daily",
+      "rows": 393,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "0b9d7d4bdcfa60bb94451ebd0a04ce40e2084e0c6fcffda886c519ab63ab186d",
+    "scenario": "daily-year"
+   },
+   {
+    "actual_sha256": "225cd18a9cdd02f865ed134d97fe199e6ca679beeb11fbc3e7fbba2b4572c625",
+    "bridge_trace": [
+     {
+      "key": "distinctBuyers",
+      "rows": 217,
+      "shard": 0
+     },
+     {
+      "key": "distinctBuyers",
+      "rows": 215,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "distinctBuyers",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "distinctBuyers",
+      "rows": 217,
+      "shard": 0
+     },
+     {
+      "key": "distinctBuyers",
+      "rows": 215,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "225cd18a9cdd02f865ed134d97fe199e6ca679beeb11fbc3e7fbba2b4572c625",
+    "scenario": "distinctBuyers-year"
+   },
+   {
+    "actual_sha256": "f5660acde4b0016589ceff2b65c7d0c04bd72a36262a7bd58a027cac7d1bd174",
+    "bridge_trace": [
+     {
+      "key": "averageOrder",
+      "rows": 3,
+      "shard": 0
+     },
+     {
+      "key": "averageOrder",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "averageOrder",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "averageOrder",
+      "rows": 3,
+      "shard": 0
+     },
+     {
+      "key": "averageOrder",
+      "rows": 3,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "f5660acde4b0016589ceff2b65c7d0c04bd72a36262a7bd58a027cac7d1bd174",
+    "scenario": "averageOrder-year"
+   },
+   {
+    "actual_sha256": "f641e6cb1497e544a8e08b0dc5b20b1ee6ed78a9d33a9eafd4d95bf1d846f589",
+    "bridge_trace": [
+     {
+      "key": "eventCounts",
+      "rows": 6,
+      "shard": 0
+     },
+     {
+      "key": "eventCounts",
+      "rows": 5,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "eventCounts",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "eventCounts",
+      "rows": 6,
+      "shard": 0
+     },
+     {
+      "key": "eventCounts",
+      "rows": 5,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "f641e6cb1497e544a8e08b0dc5b20b1ee6ed78a9d33a9eafd4d95bf1d846f589",
+    "scenario": "eventCounts-year"
+   },
+   {
+    "actual_sha256": "1fece127df4e381de10e73a98f11539356d9cbfbacf50e010671321da5d3e1dc",
+    "bridge_trace": [
+     {
+      "key": "orderCounts",
+      "rows": 2,
+      "shard": 0
+     },
+     {
+      "key": "orderCounts",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "orderCounts",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "orderCounts",
+      "rows": 2,
+      "shard": 0
+     },
+     {
+      "key": "orderCounts",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "1fece127df4e381de10e73a98f11539356d9cbfbacf50e010671321da5d3e1dc",
+    "scenario": "one-day-count"
+   },
+   {
+    "actual_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bridge_trace": [
+     {
+      "key": "revenue",
+      "rows": 0,
+      "shard": 0
+     },
+     {
+      "key": "revenue",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "revenue",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "revenue",
+      "rows": 0,
+      "shard": 0
+     },
+     {
+      "key": "revenue",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "scenario": "empty-revenue"
+   },
+   {
+    "actual_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bridge_trace": [
+     {
+      "key": "averageOrder",
+      "rows": 0,
+      "shard": 0
+     },
+     {
+      "key": "averageOrder",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "averageOrder",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "averageOrder",
+      "rows": 0,
+      "shard": 0
+     },
+     {
+      "key": "averageOrder",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "scenario": "empty-average"
+   },
+   {
+    "actual_sha256": "43dece46e9ca76901452ec93674bf2fde9964758ad9592f6b72b13e53e6be219",
+    "bridge_trace": [
+     {
+      "key": "topProducts",
+      "rows": 10,
+      "shard": 0
+     },
+     {
+      "key": "topProducts",
+      "rows": 10,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "topProducts",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "topProducts",
+      "rows": 10,
+      "shard": 0
+     },
+     {
+      "key": "topProducts",
+      "rows": 10,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "43dece46e9ca76901452ec93674bf2fde9964758ad9592f6b72b13e53e6be219",
+    "scenario": "rank-first"
+   },
+   {
+    "actual_sha256": "94595b56631fb68ca7eb1968b5bd024ea53bcd02a508cc4e1d91c36ee6e419ba",
+    "bridge_trace": [
+     {
+      "key": "topProducts",
+      "rows": 13,
+      "shard": 0
+     },
+     {
+      "key": "topProducts",
+      "rows": 13,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "topProducts",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "topProducts",
+      "rows": 13,
+      "shard": 0
+     },
+     {
+      "key": "topProducts",
+      "rows": 13,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "94595b56631fb68ca7eb1968b5bd024ea53bcd02a508cc4e1d91c36ee6e419ba",
+    "scenario": "rank-next"
+   },
+   {
+    "actual_sha256": "b6f15c2db1803cf14c75b7a61864178886a167ed94ff44b87f47aac4d7ec7a27",
+    "bridge_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 2,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 2,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "customerHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 2,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 2,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "b6f15c2db1803cf14c75b7a61864178886a167ed94ff44b87f47aac4d7ec7a27",
+    "scenario": "customer-first"
+   },
+   {
+    "actual_sha256": "1a2aa9de92a53d273fb4d010791a6a81f44eab902cf3d03a6085eed068deb649",
+    "bridge_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "customerHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "1a2aa9de92a53d273fb4d010791a6a81f44eab902cf3d03a6085eed068deb649",
+    "scenario": "customer-last"
+   },
+   {
+    "actual_sha256": "94b9c958121b066cb8e6f16cd987a9a4d6c82eee2461a2c64d4814f9ead816e5",
+    "bridge_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "complete": true,
+    "contract": "customerHistory",
+    "denial_enforced": false,
+    "expected_denial": false,
+    "expected_shards": [
+     0,
+     1
+    ],
+    "match": true,
+    "reader_trace": [
+     {
+      "key": "customerHistory",
+      "rows": 1,
+      "shard": 0
+     },
+     {
+      "key": "customerHistory",
+      "rows": 0,
+      "shard": 1
+     }
+    ],
+    "reference_sha256": "94b9c958121b066cb8e6f16cd987a9a4d6c82eee2461a2c64d4814f9ead816e5",
+    "scenario": "customer-pending"
+   }
+  ],
+  "checkpoint": "S4B.2",
+  "contracts": {
+   "averageOrder": {
+    "failed": 0,
+    "passed": 2
+   },
+   "customerHistory": {
+    "failed": 0,
+    "passed": 3
+   },
+   "daily": {
+    "failed": 0,
+    "passed": 1
+   },
+   "distinctBuyers": {
+    "failed": 0,
+    "passed": 1
+   },
+   "eventCounts": {
+    "failed": 0,
+    "passed": 1
+   },
+   "merchantHistory": {
+    "failed": 0,
+    "passed": 7
+   },
+   "merchantSales": {
+    "failed": 0,
+    "passed": 4
+   },
+   "orderCounts": {
+    "failed": 0,
+    "passed": 2
+   },
+   "orderDetail": {
+    "failed": 0,
+    "passed": 3
+   },
+   "products": {
+    "failed": 0,
+    "passed": 4
+   },
+   "revenue": {
+    "failed": 0,
+    "passed": 2
+   },
+   "tenantEvents": {
+    "failed": 0,
+    "passed": 2
+   },
+   "topProducts": {
+    "failed": 0,
+    "passed": 2
+   }
+  },
+  "discrepancies": 0,
+  "extra_shared": 774,
+  "incomplete_results": 0,
+  "listeners_unchanged": true,
+  "logical": 8785,
+  "logical_sha256": "5306cf5b16e6299560d19ae48649859c6d7666b06c3cf4ae0ce8c4076e99797b",
+  "mysql": "8.0.46",
+  "ordered_reference_sha256": "d5e2b25b8188840d667948cb29073e6688dd98bfa59e8f5ad70f1d5df04e1627",
+  "passed": 34,
+  "physical": 9559,
+  "private_sessions_verified": true,
+  "read_only_repeatable_read": true,
+  "reference_sha256": "77c2e4789a501ad4bdf775d3b2c642b704aa6c776ad1b30f0b15341bc9284243",
+  "rows_by_shard": {
+   "shard0": 4658,
+   "shard1": 4901
+  },
+  "runtime_removed": true,
+  "s3c2_sha256": "94abd6340e052155bbca756cf932f8eddfcc34f308d74ce3ad5480113ca6825d",
+  "s3c2_verified": true,
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "wrong_routes": 0
+ },
+ "status": "PASSED"
+}

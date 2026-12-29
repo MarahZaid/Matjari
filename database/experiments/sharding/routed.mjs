@@ -7,7 +7,7 @@ const databases = ['t06_lab_even', 't06_lab_odd'];
 const nonnegative = /^(0|[1-9]\d*)$/;
 const validMoney = /^(0|[1-9]\d*)\.\d{2}$/;
 
-function validateRow(row, statement, plan, shard) {
+export function validateRow(row, statement, plan, shard) {
   const {args, name} = plan;
   ensure(row && typeof row === 'object' && Object.keys(row).length === statement.columns.length,
     'Incomplete row');

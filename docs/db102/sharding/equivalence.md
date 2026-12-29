@@ -66,7 +66,8 @@ completed with the revised checks. It does not bound future descriptor churn.
 
 ## Historical replay procedure
 
-**Blocked in the current environment.** Require the [live safety prerequisites](delivery.md#live-prerequisites)
+**Direct host only, and blocked there.** The same 34 cases passed again in the
+[container lab](isolated-lab.md), which is the supported way to repeat them. A direct run would require the [live safety prerequisites](delivery.md#live-prerequisites)
 and separate approval for each run. From the experiment directory,
 `reference.py --s4b1-baseline-only` uses [the independent baseline procedure](reference.md#reproduction).
 Verify its ordered scenario and answer hashes against the pinned artifact.

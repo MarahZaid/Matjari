@@ -62,7 +62,9 @@ cd database/experiments/sharding
 python3 -B -m unittest discover -s tests -p test_reference.py
 ```
 
-Only with separate runtime approval, the following command from that directory
+The next command starts MySQL directly on the host, which is blocked on the assessed machine.
+Use the [container lab](isolated-lab.md#reproduce) equivalence run instead. Elsewhere, and only with
+separate approval, the command from that directory
 creates one private baseline, prints the verified reference on success and cleans
 up. It takes no external SQL, credentials, target or workload parameters.
 

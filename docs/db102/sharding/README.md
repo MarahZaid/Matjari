@@ -2,8 +2,13 @@
 
 This isolated proof of concept routes marketplace reads by tenant parity.
 On two disposable MySQL instances, 34 of 34 smoke scenarios matched the
-independent baseline. The benchmark failed final host verification. Recovery
-has only been simulated. No production integration or team dataset was used.
+independent baseline. The first benchmark (S5B) failed final host verification.
+The [S7 isolated container lab](isolated-lab.md) later completed the equivalence
+check (34/34), a benchmark and six real shard outages with recovery. No production integration or team
+dataset was used.
+
+The [S8 fair benchmark](fair-benchmark.md) separates harness cost from sharding cost. It measured
+56,544 calls on 8,785 and 1,481,176 logical rows, with mixed results, and includes a [short explanation for examiners](fair-benchmark.md#for-examiners-in-two-minutes).
 
 Start with the [evidence matrix and delivery audit](delivery.md) or the
 [PR draft](pr-draft.md). The reviewed base is
@@ -11,11 +16,12 @@ Start with the [evidence matrix and delivery audit](delivery.md) or the
 
 **Never execute original migration 001. It targets `matjari_shared`.**
 The lab uses only its standalone schema. Never point these tools at an
-existing database or change a team service. Live runs are currently blocked.
+existing database or change a team service. Direct host runs remain blocked.
+Use only the container lab for live experiments.
 
 ## Offline review
 
-Use Linux, Python 3.12 and Node.js 26 with a trusted PATH. The repository
+Use Linux, Python 3.12 and Node.js 22 or later with a trusted PATH. The repository
 must include the checked-in schema references linked below. Use a writable
 checkout for temporary journal tests. No package installation or MySQL server
 is required. From the repository root run the following.
@@ -23,13 +29,16 @@ is required. From the repository root run the following.
 ```sh
 cd database/experiments/sharding
 python3 -E -s -B -m unittest discover -s tests -v
-node --test --test-isolation=none tests/*.test.mjs
+node --test tests/*.test.mjs
 python3 -E -s -B -c 'import bench_smoke as t; assert len(t.evidence()) == 34'
 ```
 
+These are 177 Python and 42 Node.js tests, 219 in total. Node.js 22 rejects the stable `--test-isolation` flag used by earlier notes.
+The default isolation works on every supported version.
+
 The suites use in-memory fixtures, simulated processes and temporary files.
-The final command checks the ten pinned JSON artifacts and ordered reference
-cases. No historical evidence needs regeneration.
+The final command checks the ten pinned S3 to S5 artifacts and ordered reference
+cases. The Python suite also checks the S7 and S8 evidence. No historical evidence needs regeneration.
 
 ## Schema review
 
@@ -126,8 +135,9 @@ merge rules, failure handling and the session verification boundary.
 [S4B.2 live bridge](equivalence.md) covers the initial abort. The
 [successful retry](evidence/s4b2.json) matched all 34 baseline scenarios.
 
-[Benchmark status](benchmark.md) records the failed attempt and host visibility
-blocker. No performance comparison is available.
+[Historical benchmark design](benchmark.md) records the failed direct-host attempt and its
+visibility blocker. Valid results are in [S7](isolated-lab.md#s7b-benchmark-results) and [S8](fair-benchmark.md).
 
 [S6A failure simulation and delivery checklist](failure.md) covers offline
-routing, simulated recovery and the blocked live demonstration plan.
+routing, simulated recovery and the unused direct-host plan. The
+[real outage](isolated-lab.md#s7c-outage-and-recovery) is documented in S7.

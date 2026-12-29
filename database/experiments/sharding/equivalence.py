@@ -99,14 +99,17 @@ class Session:
         self.runtime, self.role, self.client = runtime, role, client
         self.connection = None
         self.closed = False
-        shards.guard(runtime, role, client)
+        self.guard()
         b.exchange(client, "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;\n"
                    "START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY;")
         self.verify()
 
+    def guard(self):
+        shards.guard(self.runtime, self.role, self.client)
+
     def verify(self):
         require(not self.closed and self.client.poll() is None, "Expired session")
-        shards.guard(self.runtime, self.role, self.client)
+        self.guard()
         state = smoke.probe(self.client, b"SELECT DATABASE(),CONNECTION_ID(),@@session.transaction_read_only,"
                             b"@@session.transaction_isolation;\n").split("\t")
         require(len(state) == 4 and state[0] == shards.DB[self.role] and state[1].isdecimal()
@@ -213,12 +216,12 @@ def replay(sessions, cases, payload, plans):
     return results
 
 
-def run():
+def run(factory=None, preflight=None):
     cases, payload, plans = inputs()
     shards.preflight_data()
-    smoke.preflight()
+    (preflight or smoke.preflight)()
     initial = smoke.listeners()
-    with lab.Lab(shards_only=True) as runtime:
+    with (factory or lab.Lab)(shards_only=True) as runtime:
         root = runtime._root
         with runtime.phase(ROLES):
             pids = [runtime._children[r].pid for r in ROLES]

@@ -21,9 +21,24 @@ def sync_dir(path):
 
 
 class Journal:
+    PREFIX = "s5b-"
+
+    # Boundary policy. Replaced only by the container lab's own inventory.
+    def observe(self):
+        return host.inventory()
+
+    def difference(self, before, after):
+        return host.changes(before, after)
+
+    def complete(self, snapshot):
+        return host.complete(snapshot)
+
+    def blocked(self, delta):
+        return host.blocked(delta)
+
     def __init__(self):
         m.check(ROOT.resolve(strict=True) == ROOT)
-        self.folder = ROOT / ("s5b-" + secrets.token_hex(12))
+        self.folder = ROOT / (self.PREFIX + secrets.token_hex(12))
         self.folder.mkdir(mode=0o700)
         self.key = lab.private(self.folder)
         sync_dir(ROOT)
@@ -58,11 +73,11 @@ class Journal:
     def boundary(self, stage):
         expected = ("preflight", "baseline", "shards", "final")
         m.check(stage == expected[len(self.verified)])
-        current = host.inventory()
-        diff = host.changes(self.snapshots.get("preflight", current), current)
+        current = self.observe()
+        diff = self.difference(self.snapshots.get("preflight", current), current)
         residual = any(Path("/tmp").glob(lab.PREFIX + "*"))
         self.invalid(stage=stage, inventory=current, delta=diff, residual_root=residual)
-        if not host.complete(current) or host.blocked(diff) or residual:
+        if not self.complete(current) or self.blocked(diff) or residual:
             self.closed = True
             raise lab.Unsafe("Host identity or cleanup unverified at " + stage)
         self.snapshots[stage] = current
@@ -71,7 +86,7 @@ class Journal:
     def require_visibility(self, name):
         expected = {"baseline": ["preflight"], "shards": ["preflight", "baseline"]}
         if (self.closed or name not in expected or self.verified != expected[name]
-                or not all(host.complete(self.snapshots.get(stage, {})) for stage in self.verified)):
+                or not all(self.complete(self.snapshots.get(stage, {})) for stage in self.verified)):
             raise lab.Unsafe("Missing verified host scope before phase")
 
     def checkpoint(self, name, runs, plans, environment):
@@ -112,7 +127,7 @@ class Journal:
         if not self.closed:
             diagnostics = {}
             if "preflight" in self.snapshots:
-                current = host.inventory()
-                diagnostics = dict(inventory=current, delta=host.changes(self.snapshots["preflight"], current))
+                current = self.observe()
+                diagnostics = dict(inventory=current, delta=self.difference(self.snapshots["preflight"], current))
             self.invalid(stage="FAILED", completed=self.completed, **diagnostics)
             self.closed = True

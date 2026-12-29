@@ -12,7 +12,8 @@ async function receive() {
 }
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
 const mode = process.argv[2];
-ensure(['--plans', '--read', '--bench'].includes(mode) && process.argv.length === 3, 'Invalid bridge mode');
+const UNAVAILABLE = 'Shard unavailable';
+ensure(['--plans', '--read', '--bench', '--outage'].includes(mode) && process.argv.length === 3, 'Invalid bridge mode');
 const inputs = await receive();
 const plans = inputs.map(({contract, input}) => queryPlan(contract, input));
 if (mode === '--plans') {
@@ -25,7 +26,7 @@ if (mode === '--plans') {
     const id = ++serial;
     ensure(sessions.get(handle.shard) === handle && !signal.aborted, 'Expired handle');
     const reply = new Promise((resolve, reject) => {
-      pending.set(id, resolve);
+      pending.set(id, {resolve, reject});
       signal.addEventListener('abort', () => {
         pending.delete(id);
         reject(new Error('Bridge expired'));
@@ -59,10 +60,14 @@ if (mode === '--plans') {
         ensure(!pending.size, 'Outstanding SQL requests');
         return;
       }
-      const resolve = pending.get(message.id);
-      ensure(resolve, 'Unexpected bridge response');
+      const waiting = pending.get(message.id);
+      ensure(waiting, 'Unexpected bridge response');
       pending.delete(message.id);
-      resolve(message.value);
+      if (mode === '--outage' && message.unavailable) {
+        waiting.reject(new Error(UNAVAILABLE));
+      } else {
+        waiting.resolve(message.value);
+      }
     }
   }
   const serving = serve();
@@ -88,6 +93,11 @@ if (mode === '--plans') {
       const {result, trace} = await read(contract, input);
       send({scenario, destinations, result, trace});
     } catch (error) {
+      if (mode === '--outage' && error.message === UNAVAILABLE) {
+        // Explicit failure without a result member. Rows already read are discarded.
+        send({scenario, destinations, unavailable: true, error: error.message});
+        continue;
+      }
       if (error.message !== 'Missing or foreign resource') throw error;
       send({scenario, destinations, denied: true, result: {error: 'missing-or-foreign-resource'}});
     }
