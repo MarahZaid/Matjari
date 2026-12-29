@@ -1,0 +1,33 @@
+{
+  "checkpoint": "S5B",
+  "status": "FAILED",
+  "attempts": 1,
+  "profile": "smoke",
+  "mysql": "8.0.46",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "fixture_manifest_sha256": "47d950c1fcea0dda62776ef2f881ea3f28fb046e9b40906e30803fb4022330cc",
+  "reference_sha256": "77c2e4789a501ad4bdf775d3b2c642b704aa6c776ad1b30f0b15341bc9284243",
+  "equivalence_sha256": "6708276a3badaa5062ec2a5de172f2b31d6067fa31e4752395f485975783e34e",
+  "preflight": {"logical_cpus":12,"available_bytes":15915659264,"disk_free_bytes":947228196864,"filesystem":"ext4"},
+  "workload": {
+    "clients":[1,4,8],"rounds":3,"contracts":13,"validation_cases":34,"expected_denials":3,
+    "timed_cases":31,"warmups_per_case_per_cell":5,"measurements_per_case_per_cell":30,
+    "measured_calls_per_phase":8370,"logical_rows":8785,"shard_rows":[4658,4901]
+  },
+  "baseline": {"phase_returned":true,"verified_pool_bytes":[1073741824],"cleanup_barrier_passed":true},
+  "shards": {"phase_returned":true,"verified_pool_bytes":[536870912,536870912],"owned_cleanup_passed":true},
+  "failure": {
+    "stage":"independent host identity assertion after shard teardown, before comparison and report serialization",
+    "service_and_socket_sha256_before":"3b66d96bd2fe223b4867def34fcf7e7f489f273e88da095e8f17854cd68acd9f",
+    "service_and_socket_sha256_after_baseline":"3b66d96bd2fe223b4867def34fcf7e7f489f273e88da095e8f17854cd68acd9f",
+    "service_and_socket_sha256_after_shards":"4edd45fa7f4c5f2e907f0ff26a3165c25ca57e942658aef079fd65e3506ac892",
+    "independent_recheck_confirmed_difference":true,
+    "monitored_listener_sha256_all_boundaries":"a422fd8921401be1c12901d1f75e8949c353ff3a167f215967234e034d363ca3",
+    "observation":"A different-user mysqld start time fell within the run. The exact prior process or socket change cannot be reconstructed from the aggregate hash."
+  },
+  "cleanup":{"lab_servers":0,"lab_clients":0,"lab_sockets":0,"runtime_roots":0,"owned_pid_files_and_datadirs_removed":true},
+  "query_or_timeout_failure_reported":false,
+  "timing_samples_retained":false,
+  "explain_rows_retained":false,
+  "comparison":null
+}

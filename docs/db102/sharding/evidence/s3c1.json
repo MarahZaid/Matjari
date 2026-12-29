@@ -1,0 +1,147 @@
+{
+  "checkpoint": "S3C.1",
+  "mysql": "8.0.46",
+  "database": "t06_lab_baseline",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "s3b_sha256": "47d950c1fcea0dda62776ef2f881ea3f28fb046e9b40906e30803fb4022330cc",
+  "batch_limit": 128,
+  "shards_started": false,
+  "socket_identity_verified": true,
+  "strict_fk_unique_checks": true,
+  "baseline_removed": true,
+  "existing_listeners_unchanged": true,
+  "schema_before_load": {
+    "tables": 25,
+    "primary_keys": 25,
+    "foreign_keys": 29,
+    "composite_foreign_keys": 13,
+    "checks": 22,
+    "innodb": 25,
+    "nonempty_tables": 0
+  },
+  "indexes": {
+    "users.ix_users_platform_role": "platform_role,id",
+    "orders.ix_orders_placed_report": "placed_at,status,currency,total_amount",
+    "orders.ix_orders_store_report": "tenant_id,store_id,placed_at,status,payment_status,currency,total_amount"
+  },
+  "inserted": 8785,
+  "stored": {
+    "tables": {
+      "users": {
+        "rows": 270,
+        "sha256": "c249a3a7fca6bf1cb68bffe935b274089616da56bdd249663d0324ea3f18534c"
+      },
+      "tenants": {
+        "rows": 20,
+        "sha256": "243c60408e7bf351629648f426f675799cd63f15b16d7089c9e5854dc7de8b2f"
+      },
+      "product_search_outbox": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "store_categories": {
+        "rows": 4,
+        "sha256": "1b3f790bf07446b01dd7643f8146e6ca6b3f27c333fd2f28cb447cbce462a934"
+      },
+      "customers": {
+        "rows": 250,
+        "sha256": "51386dfba8126fcf16004d557567d5ba779655b317799740bd7dd230e838265c"
+      },
+      "audit_logs": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tenant_memberships": {
+        "rows": 22,
+        "sha256": "08cf633ad3af1e97654f9a9edd2a47c9f3be0a317e6d2a6833202013af31ad99"
+      },
+      "stores": {
+        "rows": 21,
+        "sha256": "d89110f35ca116c59eb66e7a6c168b2a5f9c95bb718d5fc8b0045fa0c9e8a21c"
+      },
+      "carts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checkout_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "customer_addresses": {
+        "rows": 250,
+        "sha256": "a6fb07b80ff280c325f74281edd167956c0b74c10e173cf2dae368aed96f3239"
+      },
+      "categories": {
+        "rows": 42,
+        "sha256": "7b39db98290c62e1bc68256bbf7ba99c190ae5b9ba26d6bc8288e41f963cbd68"
+      },
+      "events": {
+        "rows": 4000,
+        "sha256": "280dda0aa07911b45f509e70d88a54d18e8affa0c76cbddf8ab674f1d0bf5e74"
+      },
+      "orders": {
+        "rows": 1000,
+        "sha256": "ba65b5e039d56f4422f156a4450720fea9bac1ad569c0de2e1da7a47707f9ce1"
+      },
+      "store_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "products": {
+        "rows": 252,
+        "sha256": "8aecf7daf272c3fa6d66b1b911ec9e8de4f52b050e99c5b4bd6176813d30c542"
+      },
+      "payments": {
+        "rows": 1000,
+        "sha256": "0429b49b89c51926069aab9fa957ef33e3a2e443af61c75fcf1ecc58be3b5e3f"
+      },
+      "cart_items": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory": {
+        "rows": 252,
+        "sha256": "4f2897c59e852b547b1d1e7e12a273b822eb6290408b4261c6629548b00ef2d4"
+      },
+      "inventory_adjustment_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory_movements": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "order_items": {
+        "rows": 1402,
+        "sha256": "657285889823c68d0cd27926127f7080062ff6d733be1c47c44ea26f33bfb2ee"
+      },
+      "product_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_daily_counts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_rollup_state": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "sha256": "5306cf5b16e6299560d19ae48649859c6d7666b06c3cf4ae0ce8c4076e99797b",
+    "rows": 8785,
+    "bigint_fields_above_safe_integer": 32271,
+    "decimal_fields": 7056
+  },
+  "foreign_keys_checked": 29,
+  "orphans": 0,
+  "duplicate_keys": 0,
+  "monetary_checks_passed": true,
+  "pre_and_post_commit_match": true,
+  "independent_cleanup": {
+    "lab_servers": 0,
+    "lab_sockets": 0,
+    "runtime_roots": 0,
+    "existing_process_and_socket_fingerprint_unchanged": true
+  }
+}

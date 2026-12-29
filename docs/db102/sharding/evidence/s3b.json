@@ -1,0 +1,356 @@
+{
+  "seed": 20261229,
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "globalEventsOnShard0": 10,
+  "crossShardCustomers": 192,
+  "multiShardUsers": 1,
+  "ordersByTenant": {
+    "9007199254740993": 366,
+    "9007199254740994": 336,
+    "9007199254740995": 57,
+    "9007199254740996": 51,
+    "9007199254740997": 37,
+    "9007199254740998": 46,
+    "9007199254740999": 9,
+    "9007199254741000": 7,
+    "9007199254741001": 8,
+    "9007199254741002": 7,
+    "9007199254741003": 8,
+    "9007199254741004": 12,
+    "9007199254741005": 9,
+    "9007199254741006": 6,
+    "9007199254741007": 7,
+    "9007199254741008": 5,
+    "9007199254741009": 9,
+    "9007199254741010": 7,
+    "9007199254741011": 5,
+    "9007199254741012": 8
+  },
+  "sharedTables": [
+    "users",
+    "customers",
+    "customer_addresses",
+    "store_categories"
+  ],
+  "sharedRows": 774,
+  "singleOwnerRows": 8011,
+  "physicalShardRows": 9559,
+  "baseline": {
+    "rows": 8785,
+    "sha256": "5306cf5b16e6299560d19ae48649859c6d7666b06c3cf4ae0ce8c4076e99797b",
+    "tables": {
+      "users": {
+        "rows": 270,
+        "sha256": "c249a3a7fca6bf1cb68bffe935b274089616da56bdd249663d0324ea3f18534c"
+      },
+      "tenants": {
+        "rows": 20,
+        "sha256": "243c60408e7bf351629648f426f675799cd63f15b16d7089c9e5854dc7de8b2f"
+      },
+      "product_search_outbox": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "store_categories": {
+        "rows": 4,
+        "sha256": "1b3f790bf07446b01dd7643f8146e6ca6b3f27c333fd2f28cb447cbce462a934"
+      },
+      "customers": {
+        "rows": 250,
+        "sha256": "51386dfba8126fcf16004d557567d5ba779655b317799740bd7dd230e838265c"
+      },
+      "audit_logs": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tenant_memberships": {
+        "rows": 22,
+        "sha256": "08cf633ad3af1e97654f9a9edd2a47c9f3be0a317e6d2a6833202013af31ad99"
+      },
+      "stores": {
+        "rows": 21,
+        "sha256": "d89110f35ca116c59eb66e7a6c168b2a5f9c95bb718d5fc8b0045fa0c9e8a21c"
+      },
+      "carts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checkout_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "customer_addresses": {
+        "rows": 250,
+        "sha256": "a6fb07b80ff280c325f74281edd167956c0b74c10e173cf2dae368aed96f3239"
+      },
+      "categories": {
+        "rows": 42,
+        "sha256": "7b39db98290c62e1bc68256bbf7ba99c190ae5b9ba26d6bc8288e41f963cbd68"
+      },
+      "events": {
+        "rows": 4000,
+        "sha256": "280dda0aa07911b45f509e70d88a54d18e8affa0c76cbddf8ab674f1d0bf5e74"
+      },
+      "orders": {
+        "rows": 1000,
+        "sha256": "ba65b5e039d56f4422f156a4450720fea9bac1ad569c0de2e1da7a47707f9ce1"
+      },
+      "store_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "products": {
+        "rows": 252,
+        "sha256": "8aecf7daf272c3fa6d66b1b911ec9e8de4f52b050e99c5b4bd6176813d30c542"
+      },
+      "payments": {
+        "rows": 1000,
+        "sha256": "0429b49b89c51926069aab9fa957ef33e3a2e443af61c75fcf1ecc58be3b5e3f"
+      },
+      "cart_items": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory": {
+        "rows": 252,
+        "sha256": "4f2897c59e852b547b1d1e7e12a273b822eb6290408b4261c6629548b00ef2d4"
+      },
+      "inventory_adjustment_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory_movements": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "order_items": {
+        "rows": 1402,
+        "sha256": "657285889823c68d0cd27926127f7080062ff6d733be1c47c44ea26f33bfb2ee"
+      },
+      "product_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_daily_counts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_rollup_state": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "shard0": {
+    "rows": 4658,
+    "sha256": "061f69b098435cf7ef135def1cf1b995cc86ef47c73fd25a9a16daddcd768767",
+    "tables": {
+      "users": {
+        "rows": 270,
+        "sha256": "c249a3a7fca6bf1cb68bffe935b274089616da56bdd249663d0324ea3f18534c"
+      },
+      "tenants": {
+        "rows": 10,
+        "sha256": "486a267f1f92e803a8655483987312fdec8cfd94e6d5c46acadcf3c697d445c1"
+      },
+      "product_search_outbox": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "store_categories": {
+        "rows": 4,
+        "sha256": "1b3f790bf07446b01dd7643f8146e6ca6b3f27c333fd2f28cb447cbce462a934"
+      },
+      "customers": {
+        "rows": 250,
+        "sha256": "51386dfba8126fcf16004d557567d5ba779655b317799740bd7dd230e838265c"
+      },
+      "audit_logs": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tenant_memberships": {
+        "rows": 11,
+        "sha256": "3257dccfd048b6bcb4cd5635aed36b8d3495dd8ebe3b327fcef616cfefc2c43e"
+      },
+      "stores": {
+        "rows": 10,
+        "sha256": "f5ad1141f2b048b777a313af3ee3801b2dcb1f3064f15f399fcca80acad315d4"
+      },
+      "carts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checkout_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "customer_addresses": {
+        "rows": 250,
+        "sha256": "a6fb07b80ff280c325f74281edd167956c0b74c10e173cf2dae368aed96f3239"
+      },
+      "categories": {
+        "rows": 20,
+        "sha256": "9397cee8c03b0f9b5f3c6147c5b55130060c877815c13a6d1c92b9193ff9511f"
+      },
+      "events": {
+        "rows": 1945,
+        "sha256": "42538847fb6a40b7ec391fd25a060f9ba901f4fc4cc6ce692555fa2c893b6019"
+      },
+      "orders": {
+        "rows": 485,
+        "sha256": "fa2dbab41a7e4340c90e5f3351e5650eb16210af634b78464dc5a002bc48ead2"
+      },
+      "store_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "products": {
+        "rows": 120,
+        "sha256": "c244b5f3a6ddd8b46a98ad1d9e310541254b6be24020a1388b7f1e091a183d6c"
+      },
+      "payments": {
+        "rows": 485,
+        "sha256": "dd22fbfe97c6fdedd7dc72696642897578702b1d0dabdab0291f064121e01d29"
+      },
+      "cart_items": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory": {
+        "rows": 120,
+        "sha256": "31a7208adde4ffd60d349fbe367e1c03a1b74fee0e1791273b1a2f6cacf34be4"
+      },
+      "inventory_adjustment_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory_movements": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "order_items": {
+        "rows": 678,
+        "sha256": "c3c86bb8f2ef0b4fbc9f876ba49abf16a79aff6997a0492dee735a3eae85986e"
+      },
+      "product_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_daily_counts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_rollup_state": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "shard1": {
+    "rows": 4901,
+    "sha256": "fd53ab50831610e5406adb979955c9b7ba1999f183cd96bff3d7e63c59707dff",
+    "tables": {
+      "users": {
+        "rows": 270,
+        "sha256": "c249a3a7fca6bf1cb68bffe935b274089616da56bdd249663d0324ea3f18534c"
+      },
+      "tenants": {
+        "rows": 10,
+        "sha256": "35705ba4fd78dc81d7c279b778e246acfb2cb6d1b070142e4733488ea6e5e465"
+      },
+      "product_search_outbox": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "store_categories": {
+        "rows": 4,
+        "sha256": "1b3f790bf07446b01dd7643f8146e6ca6b3f27c333fd2f28cb447cbce462a934"
+      },
+      "customers": {
+        "rows": 250,
+        "sha256": "51386dfba8126fcf16004d557567d5ba779655b317799740bd7dd230e838265c"
+      },
+      "audit_logs": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tenant_memberships": {
+        "rows": 11,
+        "sha256": "17858207db7a4905b4185ea1d11d7a8d814905927d2ffb3944a5453f3a882f44"
+      },
+      "stores": {
+        "rows": 11,
+        "sha256": "4f4494f281dedcb8e98f63a06da25dac842a6357e12d24234286369a99e97f71"
+      },
+      "carts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checkout_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "customer_addresses": {
+        "rows": 250,
+        "sha256": "a6fb07b80ff280c325f74281edd167956c0b74c10e173cf2dae368aed96f3239"
+      },
+      "categories": {
+        "rows": 22,
+        "sha256": "62b93c1532886bc5e5c786ecedf60210f0ee43c354d511192d86c7eed15f40e0"
+      },
+      "events": {
+        "rows": 2055,
+        "sha256": "db4872ee408aa52db72b0ac48778fdd075ce3615afd3bde0afacd52a5b726780"
+      },
+      "orders": {
+        "rows": 515,
+        "sha256": "68040529a08622293c99f056ef988d212d0769e926bcb49771e3bd7f7828fb58"
+      },
+      "store_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "products": {
+        "rows": 132,
+        "sha256": "6f6fc3c8b3f5745a0b89cf52c30cabfadf12a33f9243e0d11eb9ad793107ee31"
+      },
+      "payments": {
+        "rows": 515,
+        "sha256": "7edea6cb0c175b0e80115592426919dda9ac59828471803b594fa577165484c2"
+      },
+      "cart_items": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory": {
+        "rows": 132,
+        "sha256": "14c0087d2b7234d96fec3c3aa4107361f17931a66cb627bcf94c591e1661b738"
+      },
+      "inventory_adjustment_requests": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory_movements": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "order_items": {
+        "rows": 724,
+        "sha256": "c5db64657662fed14787c71d7d4bab0b7b8edd91554b6e7743c9c96bfcf23fe2"
+      },
+      "product_media": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_daily_counts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "event_rollup_state": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  }
+}
