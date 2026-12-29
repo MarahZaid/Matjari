@@ -165,7 +165,7 @@ const bounds = ' >= ? AND ';
 const range = column => column + bounds + column + ' < DATE_ADD(?, INTERVAL 1 DAY)';
 // Migrations 018 and 020 are not part of this schema: the API asks for the daily totals and then reads events and orders.
 const dailyTotals = "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id = 1";
-const orderTotals = "SELECT id FROM order_totals_state WHERE id = 1";
+const orderTotals = "SELECT id FROM order_totals_state WHERE id = 1 AND fingerprint = order_totals_guard()";
 const reads = new Set([
   'SELECT id, full_name AS fullName, email, password_hash AS passwordHash, platform_role AS platformRole, status FROM users WHERE email = ?',
   'SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users WHERE id = ?',

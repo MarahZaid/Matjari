@@ -2,6 +2,7 @@
 
 **Result.** In an isolated MySQL 8.0.46 test, daily order totals (proposal 020) reduced the 90-day admin overview from 7.8 s to 0.24 s and the sales report of the largest store from 1.5 s to 0.03 s, with 8 clients. The answers are identical. Each order write becomes slightly more expensive.
 **Status.** 020 is a proposal. It is not applied to `matjari_shared`, and its effect there has not been measured.
+**Safety review.** A review before merging found and corrected seven defects, two of them serious: see [Safety review](#safety-review). The times and storage in this report were measured before it. The review added about 0.2 ms per check of the triggers and did not change how the daily rows are read; the large experiments were not repeated.
 
 ## Three kinds of evidence
 
@@ -84,7 +85,8 @@ Redis caching was not considered a solution: it hides the cost and returns old n
 - Three triggers on `orders` append each change to `order_total_changes`, in the transaction that makes the change.
 - A report reads the daily rows **plus** the pending changes in one statement. The answer is therefore exact at every commit, also for today and for old orders that change.
 - `derived-data.mjs refresh` moves pending changes into the daily rows. It affects speed, never correctness.
-- Without the tables, the rights or the first fill, the API reads `orders` as before. The API contract is unchanged.
+- The daily rows are used only while all triggers have existed without a break since the last `rebuild`. Each report checks this.
+- Without the tables, the rights, a trigger or the first fill, the API reads `orders` as before. The API contract is unchanged.
 
 Code: [order-totals.js](../../../../../apps/api/src/order-totals.js). Schema: [020](../../../../../database/releases/advanced-report-optimization/020_order_report_totals.sql).
 
@@ -182,34 +184,96 @@ No deadlock occurred in any write experiment. Afterwards, all totals in C equall
 
 First fill: 65 s. Complete verification: 28 s, 895,911 rows, no difference ([refresh.json](refresh.json)). The changes were spread over all days, the worst case: a refresh then waits mainly for order items that are not in memory. An earlier version of the refresh needed 71 s for 100,000 changes, because the driver sent IDs as text; this was found here and corrected.
 
+## Safety review
+
+The defects were first reproduced with the earlier version, and each has a test now.
+
+| Found | Corrected |
+|---|---|
+| **`rollback` deleted a table of someone else**, with its rows, because it had a name of 020 | An object must also carry the mark of 020. Otherwise nothing is removed |
+| **A trigger that was missing for a while and came back left wrong totals in use, unnoticed.** Even `refresh` reported success | A function returns the identity of the triggers, including their creation time. Every report compares it, in its own snapshot, with the value stored by `rebuild` |
+| Deleting an order left its units in the product sales. The foreign keys demand that its items are deleted first, so the change of the order no longer finds them | Two triggers on `order_items` switch the totals off in the same transaction |
+| `apply`, called directly, ignored blocking findings such as a missing index | `apply` runs all checks itself |
+| `verify` could switch the totals off | `verify` is read only. `rebuild` is the only repair, `invalidate` the only switch |
+| Rollback without the right to see triggers could have dropped the tables under them, which would stop all orders | The rights are checked first, for this database and not for any |
+| Triggers installed by sending the whole file at once led to a backup that could not be restored | `rebuild` refuses them; `release.sh` does not create them |
+
+**Why a function.** The API account cannot see triggers, and the `TRIGGER` right would also let it drop them. A view with the rights of its creator still showed none; a function does. It returns only a hash.
+
+**Cost** ([guard-cost.json](review/guard-cost.json)), medians:
+
+| | Before | After |
+|---|--:|--:|
+| Readiness check, 1 client | 0.04 ms | 0.21 ms |
+| Readiness check, 8 clients | 0.18 ms | 0.40 ms |
+| Insert of one order item, without and with the two new triggers | 1.77 ms | 1.77 ms |
+
+The merchant report runs the check once, the overview twice.
+
+**Every way to write order items:**
+
+| Path | Items |
+|---|---|
+| Checkout | Inserted in the transaction of the order. The only place in the API |
+| Status change, cancellation | Not touched: only `orders`, `payments`, stock and logs change |
+| Refund | The API has none. A change to `refunded` concerns only the order row and is counted |
+| Deletion of an order | The API has none, and its documented rights do not allow it. By hand: switches the totals off |
+| Loader `shared-seed.mjs` | Inserted in the transaction of the order |
+| Foreign keys | None changes or deletes orders or items by itself |
+
+A unit test fails if the API gets another statement that writes `orders` or `order_items`.
+
 ## Correctness
 
-Every answer is compared as complete JSON with the API of commit `b268c58`.
+Every answer is compared as complete JSON with the API of commit `b268c58`. These runs used the code after the review. The files `correctness-*.json` in this folder are the earlier runs, before the review.
 
 | Part | Passed | Covers |
 |---|--:|---|
-| [Reports](correctness-reports.json) | 10 / 10 | Empty data, 3 currencies, all statuses, 600 random changes, rollbacks, tenant isolation, access rights |
-| [Maintenance](correctness-maintenance.json) | 9 / 9 | Missing rights, interrupted refresh, `SIGKILL` of the server, manipulated totals, missing trigger, rollback |
-| [Concurrency](correctness-concurrency.json) | 4 / 4 | Late commits, no waiting between orders and refresh, 12 clients with refreshes and rebuilds |
-| [Release script](correctness-release.json) | 4 / 4 | Preflight, apply, documented rights, rollback, half-finished apply |
+| [Reports](review/correctness-reports.json) | 10 / 10 | Empty data, 3 currencies, all statuses, 600 random changes, rollbacks, tenant isolation, access rights |
+| [Maintenance](review/correctness-maintenance.json) | 9 / 9 | Missing rights, interrupted refresh, `SIGKILL` of the server, manipulated totals, rollback |
+| [Concurrency](review/correctness-concurrency.json) | 4 / 4 | Late commits, no waiting between orders and refresh, 12 clients with refreshes and rebuilds |
+| [Release script](review/correctness-release.json) | 4 / 4 | Preflight, apply, documented rights, rollback, half-finished apply |
+| [Triggers](review/safety-guard.json) | 8 / 8 | Each trigger missing, replaced or restored; 46 replacements during orders and reports: all 4,505 snapshots that used the totals were exact; `verify` changes nothing |
+| [Order items](review/safety-items.json) | 8 / 8 | The paths above; deletion before and during a rebuild |
+| [Interrupted release](review/safety-interrupted.json) | 7 / 7 | A stop after each of the 11 statements of `apply` and the 7 of `rollback`; 8 blocking findings; 8 cases of foreign objects; client killed; two releases at once |
+| [Replication](review/safety-replication.json) | 5 / 5 | Two servers, ROW format: identical tables, right reports on the replica, promotion |
+| [Copies](review/safety-copies.json) | 5 / 5 | Restored backups, two shards by tenant, a tenant that moves, the schema tools |
 
-| Regression suite | Result |
+Two of these tests, marked `LIMIT`, prove that a case is **not** noticed: see Limitations.
+
+| Regression suite, on the code after the review | Result |
 |---|---|
-| API unit tests / web unit tests, lint, build | 443 / 443; 115 / 115; no error |
-| Database tests: feature 4, Python, migration selection | 89 / 89; all passed; 6 / 6 |
+| API unit tests | 450 / 450 |
+| Database tests of feature 4 | 89 / 89 |
+| Schema tools: `build.mjs --check` | Generated files unchanged and up to date |
 | Final backend and shared entry point (sessions, Redis, monitoring), each with and without 020 | All passed |
-| T04 ACID and crash, T05 races and deadlocks, T02 event totals, with the triggers of 020 active | All passed; the crash test on the local MySQL 8.4, because its `SIGKILL` does not reach a server in a container |
-| Browser test of the analytics dashboard | Passed |
-| Browser test of the complete site | See below |
+| T04 ACID and crash, T05 races and deadlocks, T02 event totals, with the triggers of 020 active | All passed; on the local MySQL 8.4 |
+| Browser test of the complete site, without / with 020 | 46 / 46; one group failed with 020: see below |
 
-Two feature 4 tests first failed, because they contain the exact text of the two old overview statements. They now contain the text of the new statement, and the old statements are compared with the recorded experiment, as was done before for T02.
+Two feature 4 tests contain the exact text of the old overview statements. They now contain the text of the new statement, and the old ones are compared with the recorded experiment, as was done before for T02.
 
-**Browser test of the complete site.** With 020 the first run had one failure (a guest page did not open within 12 s) and the second passed all 46 checks. One run of the new code without 020 failed in the group `faults`. Repeated three times for each version, `faults` failed 1 of 3 times with the new code and 2 of 3 times with the unchanged commit, so it is unstable independently of this work. The guest failure did not occur again in 5 further runs. It concerns product pages, which this work does not change, but its cause is not known.
+**Unstable browser test.** Two groups fail now and then. **Both also fail with the unchanged commit `b268c58`**, so they are not regressions. Data: [browser-suite.json](review/browser-suite.json).
+
+| Group | Unchanged commit | New code | Cause |
+|---|---|---|---|
+| `faults` | Situation in 8 of 25 runs | 7 of 25 | Test: it checks all images as soon as the first one is replaced. The others follow within 8 ms |
+| `guest` | Click lost in 9 of 120 runs | 0 of 30, but 1 of 3 runs of the complete suite with 020 | The product card moves while the mouse button is down, so the click misses its link |
+
+For `faults`, this wait instead of the two present lines gave no failure in 12 runs with each version. It was tested only in a copy, because frontend files were not to be changed:
+
+```js
+await page.waitForFunction(() => document.querySelector('.product-card .image-fallback') && ![...document.querySelectorAll('.product-card img')].some(img => img.complete && !img.naturalWidth));
+```
+
+The lost click could also happen to a visitor who clicks while the cards still move. This belongs to the frontend and is open.
 
 **Not run:** `feature4-environment.mjs --dashboard-check`, which needs the Chromium of Playwright, and `test-analytics-mysql.mjs`, which has a fixed database target. The list of permitted statements in both was updated.
 
 ## Limitations
 
+- **Two changes are not noticed and make the totals wrong until a `rebuild`:** `TRUNCATE` of `orders` or `order_items`, and an item added later to an existing order. `verify` finds both. The application does neither. A trigger for each inserted item would close the second gap, but would slow every checkout.
+- The rights of the account that the shared API really uses were not checked.
+- Replication was tested with two local servers, ROW format and GTID. The real replication setup is unknown. Filters, several sources and other formats were not tested. Shards were tested as databases on one server.
 - **Not measured at 50M.** Reports read only their 90 days, but the daily tables, the first fill and the verification cover the complete history, which is longer on the shared database.
 - Response times here are over loopback. On the shared server each statement adds a network round trip, and the new code sends a few more statements.
 - One laptop with changing processor speed. Rows read, plans and equal answers are stronger evidence than times.
@@ -220,8 +284,8 @@ Two feature 4 tests first failed, because they contain the exact text of the two
 ## Risks
 
 - If the account that created the triggers is deleted, **no order can be written**.
-- If a trigger is dropped by hand, totals are wrong until the next maintenance command, which detects it and switches them off.
-- After editing `order_items` by hand, `rebuild` is necessary. The application never edits them.
+- Any change to the triggers, or to items by hand, makes both reports slow until someone runs `rebuild`. Nothing repairs itself, so the exit code of `refresh` must be watched.
+- The schema tools do not support triggers and functions yet. Until then, the generated DDL and ERD would not contain 020.
 - Without a regular refresh, reports stay exact but become slower.
 
 ## Recommendation

@@ -5,12 +5,23 @@
 // today and for old orders whose status changes. A refresh only moves changes into the daily rows; it never decides
 // whether an answer is right, only how many rows a report reads.
 //
-// The products of a changed order come from order_items, which are written with the order and never change afterwards.
-// After editing order_items by hand, run rebuild.
+// The products of a changed order come from order_items, which are written with the order and never change afterwards. If
+// items are updated or deleted by hand, triggers switch the totals off in the same transaction.
+//
+// The daily rows are used only while the fingerprint stored with them equals order_totals_guard(), the identity of the
+// triggers. So a trigger that disappears, or was missing for a while, sends the very next report back to orders.
+//   refresh, rebuild and invalidate write. verify never does. Only rebuild brings totals back into use.
 import { inTransaction, notDeployed, oneAtATime } from './derived.js';
 
 const lockName = 'matjari_order_totals';
-const triggers = ['orders_totals_delete', 'orders_totals_insert', 'orders_totals_update'];
+// The triggers of 020: table, event, and SHA-256 of the body. tests/order-totals.test.js compares them with the SQL file.
+export const triggers = {
+  orders_totals_insert: ['orders', 'INSERT', '1b9e1c5c8ba2ce2ec710a5d534daadacd5a56511ec85ce50db663197907be733'],
+  orders_totals_update: ['orders', 'UPDATE', '7138847250399a711a60d08aef8f967828c269cbc54979658fac945eb9fa346a'],
+  orders_totals_delete: ['orders', 'DELETE', 'ff5288a99bc1a4829b5826d45b1ceb3f93c3e97d3409b732fa380b38ec9e58bc'],
+  order_items_totals_update: ['order_items', 'UPDATE', '0bced3f2855c4b1d03a81b57df19694fa55e7f0060fcaae625891850f39c6c24'],
+  order_items_totals_delete: ['order_items', 'DELETE', '7eb50bfa117832752d86eb1f6811af96c777b3db789af8179cea703cc1911d40'],
+};
 const cell = 'tenant_id, store_id, order_date, status, payment_status, currency';
 const day = column => `DATE_FORMAT(${column}, '%Y-%m-%d')`;
 
@@ -29,15 +40,27 @@ const soldUnits = 'SUM(c.order_count * CAST(i.quantity AS SIGNED))', soldAmount 
 // Always from the few changes to their items: the statistics of a table that fills and empties may suggest the opposite.
 const itemsOfChange = 'STRAIGHT_JOIN order_items i ON i.tenant_id = c.tenant_id AND i.store_id = c.store_id AND i.order_id = c.order_id';
 
-// Without the triggers the totals would silently become wrong, so every maintenance command checks them first.
-// They are only visible with the TRIGGER right on orders.
-async function checkTriggers(conn) {
-  const [found] = await conn.query("SELECT trigger_name AS name FROM information_schema.triggers WHERE event_object_schema = DATABASE() AND event_object_table = 'orders'");
-  const names = new Set(found.map(row => row.name)), missing = triggers.filter(name => !names.has(name));
-  if (!missing.length) return;
-  await conn.query('DELETE FROM order_totals_state');
-  throw new Error(`Daily order totals are switched off: ${missing.join(', ')} missing, or this account has no TRIGGER right on orders`);
+// What is wrong with the triggers, or null. They are only visible with the TRIGGER right on orders and order_items.
+// The body must be exactly the released one. A program that sends the whole SQL file at once leaves a semicolon at the end of
+// each trigger, and mysqldump then writes a backup that cannot be restored; release.sh does not.
+async function triggerProblem(conn) {
+  const [found] = await conn.query(`SELECT trigger_name AS name, event_object_table AS tableName, event_manipulation AS event, action_timing AS timing,
+    SHA2(action_statement, 256) AS body FROM information_schema.triggers WHERE trigger_schema = DATABASE()`);
+  const rows = new Map(found.map(row => [row.name, row])), names = Object.keys(triggers);
+  const absent = names.filter(name => !rows.has(name));
+  if (absent.length) return `${absent.join(', ')} missing, or this account has no TRIGGER right on orders and order_items`;
+  const changed = names.filter(name => { const row = rows.get(name), [table, event, body] = triggers[name]; return row.tableName !== table || row.event !== event || row.timing !== 'AFTER' || row.body !== body; });
+  return changed.length ? `${changed.join(', ')} differs from 020_order_report_totals.sql` : null;
 }
+
+// Why the API does not use the totals, or null if it does. Reads only.
+async function unusedBecause(conn) {
+  const [[state]] = await conn.query('SELECT fingerprint, rebuilt_at AS rebuiltAt, order_totals_guard() AS guard FROM order_totals_state WHERE id = 1');
+  if (!state || (!state.fingerprint && !state.rebuiltAt)) return 'not built yet';
+  if (!state.fingerprint) return 'switched off, by invalidate or because order_items were updated or deleted';
+  return state.fingerprint === state.guard ? null : 'a trigger was dropped or created again since the last rebuild';
+}
+const notInUse = reason => new Error(`Daily order totals are not in use, reports read orders: ${reason}. Nothing was changed.`);
 
 // IDs as plain numbers. The driver would send them as quoted strings, and MySQL then compares every row with every ID.
 const listOf = rows => rows.map(row => BigInt(row.id)).join(',');
@@ -52,12 +75,11 @@ async function removeChanges(conn, rows) {
 }
 
 // Moves the changes into the daily rows, in short transactions. Each one leaves every answer unchanged, so it is safe to
-// repeat, to interrupt, and to run during orders and reports. Builds the daily rows first if they do not exist.
+// repeat, to interrupt, and to run during orders and reports. It never repairs: totals that are not in use need a rebuild.
 export async function refreshOrderTotals(conn, { batch = 5000, afterBatch = async () => {} } = {}) {
   return oneAtATime(conn, lockName, async () => {
-    await checkTriggers(conn);
-    const [state] = await conn.query('SELECT id FROM order_totals_state');
-    if (!state.length) return build(conn);
+    const reason = await triggerProblem(conn) ?? await unusedBecause(conn);
+    if (reason) throw notInUse(`${reason}; run rebuild when the triggers are in place`);
     let moved = 0;
     for (let size = batch; size === batch;) {
       // READ COMMITTED: INSERT ... SELECT then takes no gap locks that new orders would have to wait for.
@@ -87,16 +109,31 @@ async function moveChanges(conn, batch) {
   return rows.length;
 }
 
-// Counts all orders again. Readers keep the old daily rows, or orders itself, until the commit.
+// Counts all orders again and brings the totals into use: the first fill, and the only repair. Readers keep the old daily
+// rows, or orders itself, until the commit.
 export async function rebuildOrderTotals(conn) {
-  return oneAtATime(conn, lockName, async () => { await checkTriggers(conn); return build(conn); });
+  return oneAtATime(conn, lockName, async () => {
+    // Read before the snapshot: if a trigger changes from here on, the fingerprint no longer fits and the result is not used.
+    const [[{ guard }]] = await conn.query('SELECT order_totals_guard() AS guard'), problem = await triggerProblem(conn);
+    if (problem || !guard) throw notInUse(problem ?? 'order_totals_guard() does not see all triggers');
+    return build(conn, guard);
+  });
+}
+
+// Switches the totals off. Reports read orders until the next rebuild. Works with missing triggers, too.
+export async function invalidateOrderTotals(conn) {
+  const [result] = await conn.query('UPDATE order_totals_state SET fingerprint = NULL WHERE id = 1 AND fingerprint IS NOT NULL');
+  return { invalidated: result.affectedRows === 1 };
 }
 
 // One snapshot contains the orders and exactly the changes that are already part of them. Plain reads take no locks on orders.
-async function build(conn) {
-  const result = await snapshot(conn, async () => {
+async function build(conn, guard) {
+  const result = await snapshot(conn, '', async () => {
+    // Locks the state row before the snapshot begins, at the first plain read below. A transaction that changed order_items has
+    // locked it, too: either it is already committed and part of the snapshot, or it waits and switches the new totals off.
+    await conn.query('INSERT INTO order_totals_state (id) VALUES (1) ON DUPLICATE KEY UPDATE fingerprint = NULL');
     const [changes] = await conn.query('SELECT CAST(id AS CHAR) AS id FROM order_total_changes');
-    for (const table of ['order_totals_state', 'order_daily_totals', 'product_daily_sales']) await conn.query(`DELETE FROM ${table}`);
+    for (const table of ['order_daily_totals', 'product_daily_sales']) await conn.query(`DELETE FROM ${table}`);
     const insert = async (table, columns, rows) => {
       for (let at = 0; at < rows.length; at += 2000) await conn.query(`INSERT INTO ${table} (${columns}) VALUES ?`, [rows.slice(at, at + 2000)]);
       return rows.length;
@@ -110,7 +147,7 @@ async function build(conn) {
         sales.map(row => [tenant, store, row.date, row.product_id, row.currency, row.n, row.amount]));
     }
     await removeChanges(conn, changes);
-    await conn.query('INSERT INTO order_totals_state (id, rebuilt_at, refreshed_at) VALUES (1, NOW(3), NOW(3))');
+    await conn.query('UPDATE order_totals_state SET fingerprint = ?, rebuilt_at = NOW(3), refreshed_at = NOW(3) WHERE id = 1', [guard]);
     return { rebuilt: true, totalRows, salesRows, movedChanges: changes.length };
   });
   // Until now the statistics describe empty tables, which made MySQL choose the wrong index.
@@ -120,12 +157,13 @@ async function build(conn) {
 
 const allStores = async conn => (await conn.query('SELECT CAST(tenant_id AS CHAR) AS tenant, CAST(id AS CHAR) AS store FROM stores ORDER BY tenant_id, id'))[0];
 
-// Compares every daily row with orders and order_items, in one snapshot. Reads both tables completely.
+// Compares every daily row with orders and order_items, in one snapshot. Reads both tables completely. It changes nothing:
+// the server refuses writes in this transaction. ready: the API uses the totals. reason: why not, or what else is wrong.
 export async function verifyOrderTotals(conn) {
-  await checkTriggers(conn);
-  return snapshot(conn, async () => {
-    const [state] = await conn.query('SELECT id FROM order_totals_state');
-    if (!state.length) return { ready: false, comparedRows: 0, differences: [] };
+  const problem = await triggerProblem(conn);
+  return snapshot(conn, 'WITH CONSISTENT SNAPSHOT, READ ONLY', async () => {
+    const unused = await unusedBecause(conn), ready = !unused, reason = problem ?? unused;
+    if (unused === 'not built yet') return { ready, reason, comparedRows: 0, differences: [] };
     const differences = []; let comparedRows = 0;
     const compare = async (label, columns, current, live, scope) => {
       const read = async (sql, params) => new Map((await conn.execute(sql, params))[0].map(row =>
@@ -139,22 +177,24 @@ export async function verifyOrderTotals(conn) {
       await compare(`${tenant}/${store}`, ['date', 'status', 'payment_status', 'currency'], orderTotals({ tenant, store }), liveTotals, [tenant, store]);
       await compare(`${tenant}/${store} product`, ['date', 'product_id', 'currency'], productSales({ tenant, store }, { daily: true }), liveSales, [tenant, store]);
     }
-    return { ready: true, comparedRows, differences: differences.slice(0, 20) };
+    return { ready, reason, comparedRows, differences: differences.slice(0, 20) };
   });
 }
 
-async function snapshot(conn, work) {
+async function snapshot(conn, options, work) {
   await conn.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-  await conn.query('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+  await conn.query(`START TRANSACTION ${options}`);
   try { const result = await work(); await conn.commit(); return result; } catch (error) { await conn.rollback(); throw error; }
 }
 
-// False while the tables are missing, not readable, or not complete. Reports then read orders.
+// True only if the daily rows and the triggers belong together. False also while 020 is missing or this account has no rights
+// on it: reports then read orders. The function reads the data dictionary as of the snapshot of the transaction.
+const unavailable = new Set(['ER_SP_DOES_NOT_EXIST', 'ER_PROCACCESS_DENIED_ERROR', 'ER_NO_SUCH_USER']);
 export async function orderTotalsReady(conn) {
   try {
-    return (await conn.execute('SELECT id FROM order_totals_state WHERE id = 1'))[0].length === 1;
+    return (await conn.execute('SELECT id FROM order_totals_state WHERE id = 1 AND fingerprint = order_totals_guard()'))[0].length === 1;
   } catch (error) {
-    if (notDeployed(error)) return false;
+    if (notDeployed(error) || unavailable.has(error.code)) return false;
     throw error;
   }
 }

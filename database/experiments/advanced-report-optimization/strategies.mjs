@@ -7,15 +7,15 @@
 // spends elsewhere after its order was inserted, as the checkout does with its other statements over the network.
 import { needSpace } from './env.mjs';
 import { applyFile, copyInstance, removeInstance, round, saveJson, sleep, stats, watchCpu } from '../t01-t05/lab.mjs';
-import { ensureB, experiment, proposal, start } from './arms.mjs';
+import { applyProposal, ensureB, experiment, start } from './arms.mjs';
 
 await ensureB(); needSpace(1.5e9); copyInstance('arm-b', 'strategies'); const server = await start('strategies'), pool = server.pool(9), out = {};
-const drop = async () => { for (const t of ['insert', 'update', 'delete']) await pool.query(`DROP TRIGGER IF EXISTS orders_totals_${t}`); };
-const strategies = { none: drop, append: async () => { await drop(); await pool.query('DROP TABLE IF EXISTS order_daily_totals, order_total_changes, order_totals_state, product_daily_sales'); for (const f of proposal) await applyFile(server, f); },
+const drop = async () => { for (const t of ['orders_totals_insert', 'orders_totals_update', 'orders_totals_delete', 'order_items_totals_update', 'order_items_totals_delete']) await pool.query(`DROP TRIGGER IF EXISTS ${t}`); await pool.query('DROP FUNCTION IF EXISTS order_totals_guard'); };
+const strategies = { none: drop, append: async () => { await drop(); await pool.query('DROP TABLE IF EXISTS order_daily_totals, order_total_changes, order_totals_state, product_daily_sales'); await applyProposal(server); },
   counter: async () => { await drop(); await applyFile(server, experiment('counter-triggers')); }, dirty: async () => { await drop(); await pool.query('DROP TABLE IF EXISTS order_dirty_days'); await applyFile(server, experiment('dirty-day-triggers')); } };
 const waits = async () => Object.fromEntries((await pool.query("SHOW GLOBAL STATUS WHERE Variable_name IN ('Innodb_row_lock_waits','Innodb_row_lock_time')"))[0].map(x => [x.Variable_name, Number(x.Value)]));
 try {
-  await applyFile(server, proposal[0]); const stop = watchCpu();
+  await applyProposal(server); const stop = watchCpu();
   for (let n = 0; n < 4; n++) for (const name of n % 2 ? Object.keys(strategies).reverse() : Object.keys(strategies)) { await strategies[name](); for (const pause of [0, 10]) {
     const before = await waits(), ms = [], errors = {}, end = performance.now() + 1500;
     await Promise.all(Array.from({ length: 8 }, async (_, k) => { const c = await pool.getConnection(); while (performance.now() < end) { const t = performance.now(); try { await c.beginTransaction();

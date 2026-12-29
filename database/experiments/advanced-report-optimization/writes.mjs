@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { applyFile, copyInstance, evidenceDir, removeInstance, round, saveJson, sleep, sourceAt, startApp, startServer, stats, watchCpu } from '../t01-t05/lab.mjs';
 import { random } from '../t01-t05/workload.mjs';
 import { fillCart } from '../t01-t05/fixtures.mjs';
-import { ensureB, ensureC, experiment, proposal } from './arms.mjs';
+import { applyProposal, ensureB, ensureC, experiment, proposal } from './arms.mjs';
 import { refreshOrderTotals, verifyOrderTotals } from '../../../apps/api/src/order-totals.js';
 
 const opt = Object.fromEntries(process.argv.slice(2).map(a => /^--([a-z]+)=(.+)$/.exec(a).slice(1))), rounds = Number(opt.rounds ?? 6), part = opt.part; assert(['statements', 'api', 'mixed'].includes(part));
@@ -22,7 +22,7 @@ const names = (opt.arms ?? 'A,B,C').split(','), arms = {}, largest = JSON.parse(
 await ensureB(); await ensureC(); needSpace(2e9);
 for (const name of names) { const [label, from, changes, source] = definitions[name]; copyInstance(from, `write-${name.toLowerCase()}`);
   const server = await startServer(`write-${name.toLowerCase()}`, { options: [...sharedSettings, '--innodb-buffer-pool-size=640M'] }), pool = server.pool(24); arms[name] = { label, server, pool, app: await startApp(pool, { source }), ops: {} };
-  for (const c of changes) if (c.endsWith('.sql')) await applyFile(server, c); else await pool.query(c); }
+  for (const c of changes) if (proposal.includes(c)) await applyProposal(server); else if (c.endsWith('.sql')) await applyFile(server, c); else await pool.query(c); }
 const counters = async a => { const [s] = await a.pool.query("SHOW GLOBAL STATUS WHERE Variable_name IN ('Innodb_os_log_written','Innodb_row_lock_waits','Innodb_row_lock_time','Innodb_rows_inserted','Innodb_rows_updated','Innodb_rows_read','Innodb_data_written')"), [[m]] = await a.pool.query("SELECT count AS n FROM information_schema.innodb_metrics WHERE name='lock_deadlocks'"), [logs] = await a.pool.query('SHOW BINARY LOGS');
   return { ...Object.fromEntries(s.map(x => [x.Variable_name, Number(x.Value)])), deadlocks: Number(m.n), binlogBytes: logs.reduce((n, l) => n + Number(l.File_size), 0) }; };
 // Runs one operation many times. work(i) must be the same in every arm.

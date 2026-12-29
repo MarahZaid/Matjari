@@ -1,0 +1,76 @@
+{
+ "mysql": "8.0.46",
+ "order": "alternating, three runs of each kind",
+ "result": {
+  "readiness query, 1 client": {
+   "beforeMs": {
+    "n": 12000,
+    "min": 0.031,
+    "median": 0.038,
+    "p95": 0.078,
+    "max": 0.712
+   },
+   "afterMs": {
+    "n": 12000,
+    "min": 0.182,
+    "median": 0.211,
+    "p95": 0.272,
+    "max": 1.832
+   },
+   "cpu": {
+    "medianMHz": 4361,
+    "checkMs": 47.8,
+    "rejected": 0
+   }
+  },
+  "readiness query, 8 clients": {
+   "beforeMs": {
+    "n": 12000,
+    "min": 0.112,
+    "median": 0.18,
+    "p95": 0.367,
+    "max": 1.058
+   },
+   "afterMs": {
+    "n": 12000,
+    "min": 0.247,
+    "median": 0.398,
+    "p95": 0.833,
+    "max": 2.884
+   },
+   "cpu": {
+    "medianMHz": 3700,
+    "checkMs": 47.7,
+    "rejected": 0
+   }
+  },
+  "insert one order item, 1 client": {
+   "withoutTriggersMs": {
+    "n": 4500,
+    "min": 1.257,
+    "median": 1.768,
+    "p95": 2.778,
+    "max": 36.453
+   },
+   "withTriggersMs": {
+    "n": 4500,
+    "min": 1.306,
+    "median": 1.774,
+    "p95": 2.765,
+    "max": 34.655
+   },
+   "cpu": {
+    "medianMHz": null,
+    "checkMs": 46.6,
+    "rejected": 0
+   }
+  }
+ },
+ "recorded": {
+  "at": "2026-12-29T17:52:25.625Z",
+  "cpuCheckMs": {
+   "start": 73.7,
+   "end": 47
+  }
+ }
+}

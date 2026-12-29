@@ -1,0 +1,64 @@
+{
+ "authority": "API at commit b268c58",
+ "mysql": "8.0.46",
+ "passed": 8,
+ "failed": 0,
+ "comparedAnswers": 780,
+ "results": [
+  {
+   "name": "Checkout, every status up to delivered, and cancellation never change an item; product sales stay exact",
+   "passed": true,
+   "ms": 4361,
+   "evidence": {
+    "delivered": 22,
+    "cancelled": 21
+   }
+  },
+  {
+   "name": "A refund, which the API does not offer yet, only changes the order row and is counted",
+   "passed": true,
+   "ms": 576,
+   "evidence": {
+    "refunded": 10
+   }
+  },
+  {
+   "name": "With the documented rights the API account cannot update or delete items, nor delete orders",
+   "passed": true,
+   "ms": 23
+  },
+  {
+   "name": "No foreign key can change orders or items by itself, which would fire no trigger",
+   "passed": true,
+   "ms": 2,
+   "evidence": 4
+  },
+  {
+   "name": "A whole order is deleted by hand, items first as the foreign key demands: totals off in the same transaction; a rollback leaves them on",
+   "passed": true,
+   "ms": 1325
+  },
+  {
+   "name": "An item is changed by hand: totals off if a counted column changed, on if not",
+   "passed": true,
+   "ms": 730
+  },
+  {
+   "name": "An item deletion that overlaps a rebuild, begun before or during it, is never lost",
+   "passed": true,
+   "ms": 1189
+  },
+  {
+   "name": "LIMIT: an item added later to an order that is already in the daily rows is not noticed; verify finds it",
+   "passed": true,
+   "ms": 84
+  }
+ ],
+ "recorded": {
+  "at": "2026-12-29T17:59:38.581Z",
+  "cpuCheckMs": {
+   "start": 80,
+   "end": 72.6
+  }
+ }
+}

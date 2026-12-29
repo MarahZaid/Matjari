@@ -3,66 +3,17 @@
 // the same requests on the same small private MySQL 8.0.46 server, and the complete JSON answers are compared.
 //   node database/experiments/advanced-report-optimization/correctness.mjs [--part=reports|maintenance|concurrency|release]
 import { repository } from './env.mjs';
-import { releaseB, proposal } from './arms.mjs';
+import { applyProposal } from './arms.mjs';
+import { addOrder, addWhole, answers, authority, change, compared, correct, pending, pick, r, ranges, rollback, same, world } from './world.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { applyFile, applyMigrations, saveJson, sleep, sourceAt, startApp, startServer } from '../t01-t05/lab.mjs';
-import { checkout, fillCart, reconcile, reporter, seed } from '../t01-t05/fixtures.mjs';
+import { applyFile, saveJson, sleep, startApp, startServer } from '../t01-t05/lab.mjs';
+import { checkout, fillCart, reconcile, reporter } from '../t01-t05/fixtures.mjs';
 import { random } from '../t01-t05/workload.mjs';
 import { orderTotals, orderTotalsReady, rebuildOrderTotals, refreshOrderTotals, verifyOrderTotals } from '../../../apps/api/src/order-totals.js';
 
 const part = /^--part=(reports|maintenance|concurrency|release)$/.exec(process.argv[2] ?? '')?.[1]; assert(part || process.argv.length === 2);
-const authority = sourceAt('b268c58'), statuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], payments = ['unpaid', 'paid', 'failed', 'refunded'];
-const rollback = 'database/releases/advanced-report-optimization/020_rollback.sql', r = random(20261229), pick = list => list[Math.floor(r() * list.length)];
-
-async function world(name, { deploy = true } = {}) {
-  let server = await startServer(name, { fresh: true }); await applyMigrations(server, 11); for (const f of releaseB) await applyFile(server, f);
-  if (deploy) for (const f of proposal) await applyFile(server, f);
-  const w = { server, pool: server.pool(24) }; w.data = await seed(w.pool, { tenants: 3, storesPerTenant: 3, productsPerStore: 6, customers: 16 });
-  await w.pool.query("UPDATE stores SET currency=ELT(1+id%3,'USD','ILS','JOD')"); await w.pool.query("UPDATE products p JOIN stores s ON s.id=p.store_id SET p.currency=IF(p.id%5=0,'USD',s.currency)");
-  await w.pool.query('INSERT INTO users (id,full_name,email,password_hash) VALUES (9001,\'Seller\',\'seller@lab.invalid\',\'x\'),(9002,\'Removed\',\'removed@lab.invalid\',\'x\')');
-  await w.pool.query("INSERT INTO tenant_memberships (tenant_id,user_id,role) VALUES (?,9001,'seller')", [w.data.tenants[0].id]);
-  w.old = await startApp(w.pool, { source: authority }); w.app = await startApp(w.pool); w.conn = await server.connect();
-  w.close = async () => { await w.old.close(); await w.app.close(); await w.conn.end().catch(() => {}); await w.pool.end(); await server.stop(); };
-  return w;
-}
-// An order as any program could write it, with any state the schema allows.
-const moments = ['2026-01-31 23:59:59.999', '2026-02-01 00:00:00.000', '2026-02-28 23:59:59.999', '2026-03-01 00:00:00.000', '2025-12-31 23:59:59.999', '2026-01-01 00:00:00.000', '2024-02-29 12:00:00.000'];
-const moment = () => r() < .3 ? pick(moments) : `2026-0${1 + Math.floor(r() * 4)}-${String(1 + Math.floor(r() * 28)).padStart(2, '0')} ${String(Math.floor(r() * 24)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}:00.${String(Math.floor(r() * 1000)).padStart(3, '0')}`;
-async function addOrder(db, w, given = {}) {
-  const store = given.store ?? pick(w.data.stores), amount = () => (r() * (r() < .05 ? 9e12 : 900)).toFixed(2);
-  const [{ insertId }] = await db.query('INSERT INTO orders (checkout_reference,tenant_id,store_id,customer_id,status,payment_status,currency,subtotal,total_amount,placed_at) VALUES (UUID(),?,?,?,?,?,?,?,?,?)',
-    [store.tenantId, store.id, pick(w.data.customers).customerId, pick(statuses), pick(payments), pick(['USD', 'ILS', 'JOD']), '1.00', amount(), given.at ?? moment()]);
-  for (let i = Math.floor(r() * 4); i > 0; i--) await db.query("INSERT INTO order_items (order_id,tenant_id,store_id,product_id,product_name_snapshot,sku_snapshot,unit_price,currency,quantity,line_total) VALUES (?,?,?,?,'n','s',1,?,?,?)",
-    [insertId, store.tenantId, store.id, pick(store.products), pick(['USD', 'ILS']), 1 + Math.floor(r() * 5), amount()]);
-  return insertId;
-}
-async function change(db, w) {
-  const [[row]] = await db.query('SELECT id FROM orders WHERE id>=? ORDER BY id LIMIT 1', [1 + Math.floor(r() * w.data.last)]); if (!row) return;
-  const kind = r();
-  if (kind < .5) await db.query('UPDATE orders SET status=?, payment_status=? WHERE id=?', [pick(statuses), pick(payments), row.id]);
-  else if (kind < .6) await db.query('UPDATE orders SET total_amount=total_amount+? WHERE id=?', ['0.01', row.id]);
-  else if (kind < .7) await db.query('UPDATE orders SET placed_at=? WHERE id=?', [moment(), row.id]);
-  else if (kind < .75) await db.query('UPDATE orders SET currency=? WHERE id=?', [pick(['USD', 'ILS', 'JOD']), row.id]);
-  else if (kind < .8) await db.query("UPDATE orders SET shipping_name='unchanged totals' WHERE id=?", [row.id]);
-  else if (kind < .9) { const [[{ items }]] = await db.query('SELECT COUNT(*) AS items FROM order_items WHERE order_id=?', [row.id]); if (!Number(items)) await db.query('DELETE FROM orders WHERE id=?', [row.id]); }
-  else w.data.last = await addOrder(db, w);
-}
-// The application writes an order and its items in one transaction.
-async function addWhole(w, given) { const c = await w.pool.getConnection(); try { await c.beginTransaction(); const id = await addOrder(c, w, given); await c.commit(); return id; } finally { c.release(); } }
-const ranges = ['', 'from=2026-02-01&to=2026-02-28', 'from=2026-01-31&to=2026-01-31', 'from=2026-02-01&to=2026-02-01', 'from=2025-12-31&to=2026-01-01', 'from=2026-03-01', 'to=2026-02-28', 'from=2024-02-29&to=2024-02-29', 'from=2030-01-01&to=2030-01-31', 'from=9999-12-31&to=9999-12-31', 'to=9999-12-31', 'from=2025-12-31&to=2026-12-31'];
-let compared = 0; const digest = createHash('sha256');
-async function same(w, list = ranges) {
-  const ask = [['/api/admin/analytics/overview', w.data.admins[0]], ...w.data.stores.map(s => [`/api/tenants/${s.tenantId}/stores/${s.id}/analytics/sales`, w.data.tenants.find(t => t.id === s.tenantId).owners[0]])];
-  await Promise.all(ask.map(async ([path, user]) => { for (const q of list) {
-    const [a, b] = await Promise.all([w.old, w.app].map(app => app.request(`${path}?${q}`, { user })));
-    assert.equal(b.status, a.status, `${path}?${q}`); assert.deepEqual(b.body, a.body, `${path}?${q}`); compared++; } }));
-}
-const answers = async w => { const all = []; for (const s of [null, ...w.data.stores]) for (const q of ranges) all.push((await w.app.request(s ? `/api/tenants/${s.tenantId}/stores/${s.id}/analytics/sales?${q}` : `/api/admin/analytics/overview?${q}`, { user: s ? w.data.tenants.find(t => t.id === s.tenantId).owners[0] : w.data.admins[0] })).body); return createHash('sha256').update(JSON.stringify(all)).digest('hex'); };
-const correct = async w => { const v = await verifyOrderTotals(w.conn); assert.equal(v.ready, true); assert.deepEqual(v.differences, []); return v.comparedRows; };
-const pending = async w => Number((await w.conn.query('SELECT COUNT(*) AS n FROM order_total_changes'))[0][0].n);
 const T = reporter('Daily order totals: equivalence with the committed API');
 
 const parts = {
@@ -100,8 +51,8 @@ const parts = {
     try {
       for (let i = 0; i < 150; i++) w.data.last = await addWhole(w);
       await T.test('Before the proposal is applied: same answers, orders work', async () => { assert.equal(await orderTotalsReady(w.conn), false); await same(w); });
-      await T.test('Tables and triggers without a first fill: reports still read orders', async () => { for (const f of proposal) await applyFile(w.server, f); w.data.last = await addWhole(w); assert.equal(await orderTotalsReady(w.conn), false); await same(w, ranges.slice(0, 4)); });
-      await T.test('The first refresh fills the totals, although changes were already recorded', async () => { for (let i = 0; i < 20; i++) await change(w.pool, w); const result = await refreshOrderTotals(w.conn); assert.equal(result.rebuilt, true); assert.equal(await pending(w), 0); await same(w); await correct(w); return result; });
+      await T.test('Tables and triggers without a first fill: reports still read orders', async () => { await applyProposal(w.server); w.data.last = await addWhole(w); assert.equal(await orderTotalsReady(w.conn), false); await same(w, ranges.slice(0, 4)); });
+      await T.test('The first rebuild fills the totals, although changes were already recorded; refresh never does it by itself', async () => { for (let i = 0; i < 20; i++) await change(w.pool, w); await assert.rejects(refreshOrderTotals(w.conn), /not built yet; run rebuild/); assert.equal(await orderTotalsReady(w.conn), false); const result = await rebuildOrderTotals(w.conn); assert.equal(result.rebuilt, true); assert.equal(await pending(w), 0); await same(w); await correct(w); return result; });
       await T.test('An account without rights on the totals still creates and changes orders, and its reports read orders', async () => {
         await w.pool.query("CREATE USER basic@localhost IDENTIFIED BY ''"); const [[{ db }]] = await w.pool.query('SELECT DATABASE() AS db');
         for (const t of ['orders', 'order_items', 'products', 'stores', 'tenants', 'users', 'customers', 'tenant_memberships']) await w.pool.query(`GRANT SELECT, INSERT, UPDATE ON ${db}.${t} TO basic@localhost`);
@@ -124,14 +75,15 @@ const parts = {
           assert.equal(await answers(w), before); await same(w, ranges.slice(0, 3)); seen.push(await pending(w)); await correct(w); }
         await refreshOrderTotals(w.conn); assert.equal(await answers(w), before); return { pendingAfterEachCrash: seen }; });
       await T.test('A total that was changed by hand is found by verify and repaired by rebuild', async () => { await w.pool.query('UPDATE order_daily_totals SET order_count=order_count+1 LIMIT 1'); assert.equal((await verifyOrderTotals(w.conn)).differences.length, 1); await rebuildOrderTotals(w.conn); await correct(w); await same(w, ranges.slice(0, 3)); });
-      await T.test('A missing trigger: maintenance refuses and switches the totals off, so that reports read orders', async () => {
-        const [[t]] = await w.pool.query('SHOW CREATE TRIGGER orders_totals_update'); await w.pool.query('DROP TRIGGER orders_totals_update'); for (let i = 0; i < 10; i++) await change(w.pool, w);
-        for (const work of [refreshOrderTotals, rebuildOrderTotals, verifyOrderTotals]) await assert.rejects(work(w.conn), /switched off: orders_totals_update missing/); assert.equal(await orderTotalsReady(w.conn), false); await same(w);
-        await w.pool.query(t['SQL Original Statement']); await refreshOrderTotals(w.conn); assert.equal(await orderTotalsReady(w.conn), true); await same(w, ranges.slice(0, 4)); await correct(w); });
+      await T.test('A missing trigger: the next report reads orders, and maintenance refuses without changing anything (more in safety.mjs)', async () => {
+        const [[t]] = await w.pool.query('SHOW CREATE TRIGGER orders_totals_update'), state = async () => JSON.stringify((await w.pool.query('SELECT * FROM order_totals_state'))[0]), before = await state();
+        await w.pool.query('DROP TRIGGER orders_totals_update'); assert.equal(await orderTotalsReady(w.conn), false); for (let i = 0; i < 10; i++) await change(w.pool, w); await same(w);
+        for (const work of [refreshOrderTotals, rebuildOrderTotals]) await assert.rejects(work(w.conn), /not in use, reports read orders: orders_totals_update missing/); assert.match((await verifyOrderTotals(w.conn)).reason, /orders_totals_update missing/); assert.equal(await state(), before);
+        await w.pool.query(t['SQL Original Statement']); await assert.rejects(refreshOrderTotals(w.conn), /dropped or created again/); await same(w, ranges.slice(0, 4)); await rebuildOrderTotals(w.conn); assert.equal(await orderTotalsReady(w.conn), true); await same(w, ranges.slice(0, 4)); await correct(w); });
       await T.test('Rollback: tables and triggers disappear, orders are untouched, both versions still agree, and it can be applied again', async () => {
         const f = async () => (await w.pool.query('CHECKSUM TABLE orders, order_items, payments'))[0], before = await f(), shown = await answers(w); await applyFile(w.server, rollback); assert.deepEqual(await f(), before);
-        const [left] = await w.pool.query("SELECT table_name AS n FROM information_schema.tables WHERE table_schema=DATABASE() AND (table_name LIKE 'order\\_%total%' OR table_name='product_daily_sales') UNION ALL SELECT trigger_name FROM information_schema.triggers WHERE trigger_schema=DATABASE()"); assert.deepEqual(left, []);
-        assert.equal(await answers(w), shown); for (let i = 0; i < 20; i++) await change(w.pool, w); await same(w); for (const x of proposal) await applyFile(w.server, x); await refreshOrderTotals(w.conn); await same(w); await correct(w); });
+        const [left] = await w.pool.query("SELECT table_name AS n FROM information_schema.tables WHERE table_schema=DATABASE() AND (table_name LIKE 'order\\_%total%' OR table_name='product_daily_sales') UNION ALL SELECT trigger_name FROM information_schema.triggers WHERE trigger_schema=DATABASE() UNION ALL SELECT routine_name FROM information_schema.routines WHERE routine_schema=DATABASE()"); assert.deepEqual(left, []);
+        assert.equal(await answers(w), shown); for (let i = 0; i < 20; i++) await change(w.pool, w); await same(w); await applyProposal(w.server); await rebuildOrderTotals(w.conn); await same(w); await correct(w); });
     } finally { await w.close(); }
   },
   async concurrency() {
@@ -168,12 +120,14 @@ const parts = {
     const ok = r => { assert.equal(r.code, 0, r.text); return r.text; };
     try {
       for (let i = 0; i < 60; i++) w.data.last = await addWhole(w);
-      await T.test('release.sh: preflight, refusal without approval, apply, second apply refused', async () => { assert.match(ok(release('preflight')), /020: absent[^]*No blocking finding/); assert.equal(release('apply').code, 2); assert.match(ok(release('apply', '--approved')), /020: applied[^]*totals NOT in use/); assert.match(release('apply', '--approved').text, /STOPPED, nothing was changed: 020 is applied/); assert.equal(release('preflight').code, 1); await same(w, ranges.slice(0, 3)); });
-      await T.test('derived-data.mjs refresh and verify through the documented commands, with exactly the documented rights', async () => {
+      await T.test('release.sh: preflight, refusal without approval, apply, second apply refused', async () => { assert.match(ok(release('preflight')), /020: absent[^]*No blocking finding/); assert.equal(release('apply').code, 2); assert.match(ok(release('apply', '--approved')), /020: applied[^]*totals NOT in use/); assert.match(release('apply', '--approved').text, /BLOCKING: 020 is applied[^]*STOPPED, nothing was changed/); assert.equal(release('preflight').code, 1); await same(w, ranges.slice(0, 3)); });
+      await T.test('derived-data.mjs rebuild, refresh, verify and invalidate through the documented commands, with exactly the documented rights', async () => {
         await w.pool.query("CREATE USER app@localhost, keeper@localhost"); const grants = readFileSync(`${folder}/020_grants.sql`, 'utf8').replaceAll("'matjari_app'", "'app'").split('\n').filter(l => l.startsWith('GRANT')); for (const g of grants) { await w.pool.query(g); await w.pool.query(g.replace("'app'", "'keeper'")); }
         for (const t of ['orders', 'order_items', 'stores']) await w.pool.query(`GRANT SELECT ON ${t} TO keeper@localhost`); for (const t of ['order_daily_totals', 'product_daily_sales', 'order_total_changes', 'order_totals_state']) await w.pool.query(`GRANT INSERT, UPDATE, DELETE ON ${t} TO keeper@localhost`);
-        assert.match(derived('refresh', 'keeper').text, /switched off/); await w.pool.query('GRANT TRIGGER ON orders TO keeper@localhost');
-        assert.match(ok(derived('refresh', 'keeper')), /"rebuilt":true/); assert.match(ok(derived('verify', 'keeper')), /"ready":true.*"differences":\[\]/); assert.match(ok(derived('refresh', 'keeper')), /"movedChanges":0/); assert.match(ok(release('status')), /totals in use/); await same(w); });
+        assert.match(derived('rebuild', 'keeper').text, /no TRIGGER right on orders and order_items/); for (const t of ['orders', 'order_items']) await w.pool.query(`GRANT TRIGGER ON ${t} TO keeper@localhost`);
+        const early = derived('verify', 'keeper'); assert.equal(early.code, 1); assert.match(early.text, /"ready":false,"reason":"not built yet"/); assert.equal(derived('refresh', 'keeper').code, 1);
+        assert.match(ok(derived('rebuild', 'keeper')), /"rebuilt":true/); assert.match(ok(derived('verify', 'keeper')), /"ready":true.*"differences":\[\]/); assert.match(ok(derived('refresh', 'keeper')), /"movedChanges":0/); assert.match(ok(release('status')), /totals in use/); await same(w);
+        assert.match(ok(derived('invalidate', 'keeper')), /"invalidated":true/); assert.match(ok(release('status')), /totals NOT in use/); await same(w, ranges.slice(0, 3)); assert.match(derived('refresh', 'keeper').text, /switched off/); ok(derived('rebuild', 'keeper')); assert.match(ok(release('status')), /totals in use/); });
       await T.test('Rollback, and cleaning up after an apply that stopped half way', async () => { assert.match(ok(release('rollback', '--approved')), /020: absent/); await same(w, ranges.slice(0, 3));
         const blocker = await w.server.connect(); await blocker.beginTransaction(); await blocker.query('SELECT 1 FROM orders LIMIT 1'); const stopped = await new Promise(done => { const p = spawn(`${folder}/release.sh`, ['apply', '--approved'], { env: { ...base, FINAL_DB_SOCKET: socket, FINAL_DB_USER: 'root', FINAL_DB_NAME: db } }); let text = ''; p.stderr.on('data', d => text += d); p.on('exit', code => done({ code, text })); }); await blocker.end();
         assert.equal(stopped.code, 1); assert.match(stopped.text, /Lock wait timeout/); assert.match(ok(release('status')), /020: partial/); await addWhole(w); await same(w, ranges.slice(0, 3)); assert.match(ok(release('rollback', '--approved')), /020: absent/); assert.match(ok(release('apply', '--approved')), /020: applied/); });

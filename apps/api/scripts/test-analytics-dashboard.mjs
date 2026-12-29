@@ -91,7 +91,7 @@ const fixtureReads = new Map([
 ]);
 // Migrations 018 and 020 are not part of this schema: the API asks for the daily totals and then reads events and orders.
 const dailyTotals = "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id = 1";
-const orderTotals = "SELECT id FROM order_totals_state WHERE id = 1";
+const orderTotals = "SELECT id FROM order_totals_state WHERE id = 1 AND fingerprint = order_totals_guard()";
 const reads = new Set([
   ...adminOverviewReads,
   ...fixtureReads.keys(),
