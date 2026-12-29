@@ -1,105 +1,175 @@
 {
-  "note": "Written by database/schema/tools/build.mjs. All servers were disposable and had no network.",
+  "note": "Written by database/schema/tools/build.mjs. All servers were disposable and had no network. The shared server was not contacted.",
   "schema": {
-    "current": {
-      "fingerprint": "b9ea5a5c0d6a",
-      "tables": 23,
-      "columns": 182,
-      "foreignKeys": 29,
-      "tenantForeignKeys": 16,
-      "primaryKeys": 23,
-      "uniqueConstraints": 15,
-      "otherIndexes": 32,
-      "checks": 21,
-      "partitionedTables": 0
-    },
-    "withProposals": {
-      "fingerprint": "c7f64da8e901",
-      "tables": 28,
-      "columns": 200,
-      "foreignKeys": 29,
-      "tenantForeignKeys": 16,
-      "primaryKeys": 28,
-      "uniqueConstraints": 16,
-      "otherIndexes": 38,
-      "checks": 23,
-      "partitionedTables": 0
-    }
+    "fingerprint": "3a4bf56883f4",
+    "tables": 26,
+    "columns": 197,
+    "generatedColumns": 0,
+    "foreignKeys": 29,
+    "compositeForeignKeys": 13,
+    "tenantForeignKeys": 16,
+    "primaryKeys": 26,
+    "compositePrimaryKeys": 5,
+    "uniqueConstraints": 15,
+    "otherIndexes": 32,
+    "indexes": 73,
+    "checks": 22,
+    "partitionedTables": 0
   },
-  "logicalReferences": [
-    "product_search_outbox (tenant_id, store_id, product_id) -> products",
-    "search_word_products (word_id) -> search_words",
-    "search_word_products (product_id) -> products"
-  ],
-  "migrations": [
+  "steps": [
     {
-      "file": "001_create_matjari.sql",
-      "layer": "current"
+      "id": "001",
+      "file": "database/migrations/001_create_matjari.sql",
+      "sha256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f"
     },
     {
-      "file": "002_proposed_store_media.sql",
-      "layer": "current"
+      "id": "002",
+      "file": "database/migrations/002_proposed_store_media.sql",
+      "sha256": "31931cf3634b54d1b3a3e432fa4157413cb0a8476a0105aac49344526343d991"
     },
     {
-      "file": "003_proposed_store_categories.sql",
-      "layer": "current"
+      "id": "003",
+      "file": "database/migrations/003_proposed_store_categories.sql",
+      "sha256": "edb074d3357a8ff34732fcc197c5726d2a06277fc08194e4a7092662ea8bcf31"
     },
     {
-      "file": "004_proposed_db102_query_indexes.sql",
-      "layer": "current"
+      "id": "005",
+      "file": "database/migrations/005_proposed_product_media.sql",
+      "sha256": "dd33e3833ab16f736c2983b468be28cb123de2c5a58e99bcb6a4c5ae34b0a43e"
     },
     {
-      "file": "005_proposed_product_media.sql",
-      "layer": "current"
+      "id": "006",
+      "file": "database/migrations/006_proposed_inventory_movement_delta.sql",
+      "sha256": "eb47a2ed1d0b0e149c0ea4fb4d7ec94253979bbacdf39489a477eb1230249f39"
     },
     {
-      "file": "006_proposed_inventory_movement_delta.sql",
-      "layer": "current"
+      "id": "007",
+      "file": "database/migrations/007_proposed_product_constraints.sql",
+      "sha256": "49844ce83d1edb429b403c84e40606342fcb85f26e7d0d0209c9dfc509636758"
     },
     {
-      "file": "007_proposed_product_constraints.sql",
-      "layer": "current"
+      "id": "008",
+      "file": "database/migrations/008_proposed_inventory_adjustment_requests.sql",
+      "sha256": "ac61c0685fdfaa4c48466693f4d8c380f745d5d9c6495b08d205fbc63c5e0adb"
     },
     {
-      "file": "008_proposed_inventory_adjustment_requests.sql",
-      "layer": "current"
+      "id": "009",
+      "file": "database/migrations/009_proposed_product_search_outbox.sql",
+      "sha256": "4736800dd4260ec785d548e8b1db79ce093f13d8749b672a7b983f051553071d"
     },
     {
-      "file": "009_proposed_product_search_outbox.sql",
-      "layer": "current"
+      "id": "010",
+      "file": "database/migrations/010_proposed_products_store_newest_index.sql",
+      "sha256": "4cf771789a6e05b61eab943580574538e4e7091b5c663a9cf830f8fc53c4ffc3"
     },
     {
-      "file": "010_proposed_products_store_newest_index.sql",
-      "layer": "current"
+      "id": "011",
+      "file": "database/migrations/011_proposed_checkout_requests.sql",
+      "sha256": "fb9fcebb45e05d1231ceb55f4c74801e0042f3a90931dc55a734f4b4efd1c0e0"
     },
     {
-      "file": "011_proposed_checkout_requests.sql",
-      "layer": "current"
+      "id": "SEED",
+      "file": "database/schema/support/db102_shared_seed_runs.sql",
+      "sha256": "f21a8a1146a4ba874e1a9ce99835e4bd4fe0b6bc5d4d85175a847f8bc08e762c"
     },
     {
-      "file": "016_proposed_t02_workload_indexes.sql",
-      "layer": "proposed"
+      "id": "017",
+      "file": "database/migrations/017_proposed_users_role_lock_index.sql",
+      "sha256": "3f0fd9e5af366b3a46aa48a4e06da17e869c9dfd7fba5787e0988d0d37c96420"
     },
     {
-      "file": "017_proposed_users_role_lock_index.sql",
-      "layer": "proposed"
+      "id": "016-reduced",
+      "file": "database/releases/final-50m/016_reduced_orders_report_indexes.sql",
+      "sha256": "a0ea45496bb3eb6d8419134b6516a29c747a4c28ef5d8af4c5178fdc68209e8a"
     },
     {
-      "file": "018_proposed_event_daily_counts.sql",
-      "layer": "proposed"
-    },
-    {
-      "file": "019_proposed_product_search_words.sql",
-      "layer": "proposed"
+      "id": "018",
+      "file": "database/migrations/018_proposed_event_daily_counts.sql",
+      "sha256": "9135a83c96c81a609d9653681f777dd3ea6eb872d3a57f5942f669907989e116"
     }
+  ],
+  "excluded": [
+    "004",
+    "012-015",
+    "016-original",
+    "019",
+    "020",
+    "T06-partitioning",
+    "T06-sharding"
   ],
   "runs": [
     {
       "server": "MySQL 8.4.13",
-      "layer": "current",
-      "tables": 23,
-      "objects": 325,
-      "redundant": [
+      "recordedStates": [
+        {
+          "after": "003",
+          "what": "Definitions in a restored backup of the shared database, 12 December 2026",
+          "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+          "compared": {
+            "definitions": 19
+          },
+          "result": "same"
+        },
+        {
+          "after": "010",
+          "what": "The same restored backup after 005 to 010",
+          "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+          "compared": {
+            "definitions": 22
+          },
+          "result": "same"
+        },
+        {
+          "after": "010",
+          "what": "Counts the operator verified on the shared server after 010",
+          "file": "docs/db102/product-schema-deployment.md",
+          "compared": {
+            "tables": 22,
+            "primaryKeys": 22,
+            "foreignKeys": 28,
+            "uniqueConstraints": 15,
+            "checks": 21
+          },
+          "result": "same"
+        },
+        {
+          "after": "SEED",
+          "what": "Tables and indexes read from the shared server before the release",
+          "file": "docs/db102/final/evidence/final-50m/before/server-state.json",
+          "compared": {
+            "tables": 24,
+            "indexes": 69
+          },
+          "result": "same"
+        },
+        {
+          "after": "018",
+          "what": "Tables and indexes read from the shared server after the release",
+          "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+          "compared": {
+            "tables": 26,
+            "indexes": 73
+          },
+          "result": "same"
+        },
+        {
+          "after": "018",
+          "what": "Definitions of the four tables changed or created by the release, read from the shared server",
+          "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+          "compared": {
+            "definitions": 4
+          },
+          "result": "same"
+        }
+      ],
+      "ddl": {
+        "objectsCompared": 347,
+        "differences": 0,
+        "showCreateTable": "same",
+        "referenceRows": "same",
+        "secondRun": "stops, changes nothing"
+      },
+      "redundantIndexes": [
         {
           "by": "ix_products_store_active_newest",
           "index": "ix_products_store_active",
@@ -161,212 +231,12 @@
           "result": "rejected, error 3819"
         },
         {
-          "what": "Event with a store of another tenant",
-          "result": "rejected, error 1452"
+          "what": "A second row of the event rollup state",
+          "result": "rejected, error 3819"
         },
         {
-          "what": "Event of a tenant that does not exist, without a store",
-          "result": "accepted, not enforced by the database (D1)"
-        },
-        {
-          "what": "Order whose total is not subtotal plus shipping",
-          "result": "accepted, not enforced by the database (D2)"
-        },
-        {
-          "what": "Order line whose total is not price times quantity",
-          "result": "accepted, not enforced by the database (D2)"
-        },
-        {
-          "what": "Order line in another currency than its order",
-          "result": "accepted, not enforced by the database (D3)"
-        },
-        {
-          "what": "Payment in another currency and amount than its order",
-          "result": "accepted, not enforced by the database (D3)"
-        },
-        {
-          "what": "Two default addresses for one customer",
-          "result": "accepted, not enforced by the database (D4)"
-        },
-        {
-          "what": "Two orders for the same store and currency in one checkout",
-          "result": "accepted, not enforced by the database (D5)"
-        },
-        {
-          "what": "Currency code that is not a currency",
-          "result": "accepted, not enforced by the database (D6)"
-        }
-      ]
-    },
-    {
-      "server": "MySQL 8.4.13",
-      "layer": "proposed",
-      "tables": 28,
-      "objects": 362,
-      "redundant": [
-        {
-          "by": "ix_products_store_active_newest",
-          "index": "ix_products_store_active",
-          "table": "products",
-          "columns": "tenant_id,store_id,active"
-        }
-      ],
-      "probes": [
-        {
-          "what": "Product placed in a store of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Product linked to a category of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Cart item that names the wrong tenant for a product",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Order line with a product of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Stock row that names the wrong tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Deleting a store that has orders",
-          "result": "rejected, error 1451"
-        },
-        {
-          "what": "Two stores with the same slug",
+          "what": "Two totals for the same day and event type",
           "result": "rejected, error 1062"
-        },
-        {
-          "what": "The same SKU twice in one store",
-          "result": "rejected, error 1062"
-        },
-        {
-          "what": "A second cart for one customer",
-          "result": "rejected, error 1062"
-        },
-        {
-          "what": "Negative price",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "More stock reserved than on hand",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "Lower-case SKU",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "Event with a store but no tenant",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "Event with a store of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Event of a tenant that does not exist, without a store",
-          "result": "accepted, not enforced by the database (D1)"
-        },
-        {
-          "what": "Order whose total is not subtotal plus shipping",
-          "result": "accepted, not enforced by the database (D2)"
-        },
-        {
-          "what": "Order line whose total is not price times quantity",
-          "result": "accepted, not enforced by the database (D2)"
-        },
-        {
-          "what": "Order line in another currency than its order",
-          "result": "accepted, not enforced by the database (D3)"
-        },
-        {
-          "what": "Payment in another currency and amount than its order",
-          "result": "accepted, not enforced by the database (D3)"
-        },
-        {
-          "what": "Two default addresses for one customer",
-          "result": "accepted, not enforced by the database (D4)"
-        },
-        {
-          "what": "Two orders for the same store and currency in one checkout",
-          "result": "accepted, not enforced by the database (D5)"
-        },
-        {
-          "what": "Currency code that is not a currency",
-          "result": "accepted, not enforced by the database (D6)"
-        }
-      ]
-    },
-    {
-      "server": "MySQL 8.0.46",
-      "layer": "current",
-      "tables": 23,
-      "objects": 325,
-      "redundant": [
-        {
-          "by": "ix_products_store_active_newest",
-          "index": "ix_products_store_active",
-          "table": "products",
-          "columns": "tenant_id,store_id,active"
-        }
-      ],
-      "probes": [
-        {
-          "what": "Product placed in a store of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Product linked to a category of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Cart item that names the wrong tenant for a product",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Order line with a product of another tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Stock row that names the wrong tenant",
-          "result": "rejected, error 1452"
-        },
-        {
-          "what": "Deleting a store that has orders",
-          "result": "rejected, error 1451"
-        },
-        {
-          "what": "Two stores with the same slug",
-          "result": "rejected, error 1062"
-        },
-        {
-          "what": "The same SKU twice in one store",
-          "result": "rejected, error 1062"
-        },
-        {
-          "what": "A second cart for one customer",
-          "result": "rejected, error 1062"
-        },
-        {
-          "what": "Negative price",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "More stock reserved than on hand",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "Lower-case SKU",
-          "result": "rejected, error 3819"
-        },
-        {
-          "what": "Event with a store but no tenant",
-          "result": "rejected, error 3819"
         },
         {
           "what": "Event with a store of another tenant",
@@ -408,10 +278,76 @@
     },
     {
       "server": "MySQL 8.0.46",
-      "layer": "proposed",
-      "tables": 28,
-      "objects": 362,
-      "redundant": [
+      "recordedStates": [
+        {
+          "after": "003",
+          "what": "Definitions in a restored backup of the shared database, 12 December 2026",
+          "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+          "compared": {
+            "definitions": 19
+          },
+          "result": "same"
+        },
+        {
+          "after": "010",
+          "what": "The same restored backup after 005 to 010",
+          "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+          "compared": {
+            "definitions": 22
+          },
+          "result": "same"
+        },
+        {
+          "after": "010",
+          "what": "Counts the operator verified on the shared server after 010",
+          "file": "docs/db102/product-schema-deployment.md",
+          "compared": {
+            "tables": 22,
+            "primaryKeys": 22,
+            "foreignKeys": 28,
+            "uniqueConstraints": 15,
+            "checks": 21
+          },
+          "result": "same"
+        },
+        {
+          "after": "SEED",
+          "what": "Tables and indexes read from the shared server before the release",
+          "file": "docs/db102/final/evidence/final-50m/before/server-state.json",
+          "compared": {
+            "tables": 24,
+            "indexes": 69
+          },
+          "result": "same"
+        },
+        {
+          "after": "018",
+          "what": "Tables and indexes read from the shared server after the release",
+          "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+          "compared": {
+            "tables": 26,
+            "indexes": 73
+          },
+          "result": "same"
+        },
+        {
+          "after": "018",
+          "what": "Definitions of the four tables changed or created by the release, read from the shared server",
+          "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+          "compared": {
+            "definitions": 4
+          },
+          "result": "same"
+        }
+      ],
+      "ddl": {
+        "objectsCompared": 347,
+        "differences": 0,
+        "showCreateTable": "same",
+        "referenceRows": "same",
+        "secondRun": "stops, changes nothing"
+      },
+      "redundantIndexes": [
         {
           "by": "ix_products_store_active_newest",
           "index": "ix_products_store_active",
@@ -473,6 +409,14 @@
           "result": "rejected, error 3819"
         },
         {
+          "what": "A second row of the event rollup state",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Two totals for the same day and event type",
+          "result": "rejected, error 1062"
+        },
+        {
           "what": "Event with a store of another tenant",
           "result": "rejected, error 1452"
         },
@@ -509,6 +453,116 @@
           "result": "accepted, not enforced by the database (D6)"
         }
       ]
+    }
+  ],
+  "diagrams": [
+    {
+      "page": "01-conceptual-overview",
+      "tables": 26,
+      "columns": 0,
+      "foreignKeys": 29,
+      "logicalReferences": 3,
+      "derivations": 1,
+      "paper": "A4",
+      "crossings": 1,
+      "layoutViolations": 0,
+      "nameTextPt": 8.3
+    },
+    {
+      "page": "02-physical-erd",
+      "tables": 26,
+      "columns": 197,
+      "foreignKeys": 29,
+      "logicalReferences": 3,
+      "derivations": 1,
+      "paper": "A1",
+      "crossings": 3,
+      "layoutViolations": 0,
+      "nameTextPt": 11.1
+    },
+    {
+      "page": "03-tenant-isolation",
+      "tables": 17,
+      "columns": 65,
+      "foreignKeys": 17,
+      "logicalReferences": 1,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 1,
+      "layoutViolations": 0,
+      "nameTextPt": 7.8
+    },
+    {
+      "page": "04-identity",
+      "tables": 5,
+      "columns": 33,
+      "foreignKeys": 4,
+      "logicalReferences": 0,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 10.9
+    },
+    {
+      "page": "05-catalogue",
+      "tables": 8,
+      "columns": 63,
+      "foreignKeys": 7,
+      "logicalReferences": 1,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 8.5
+    },
+    {
+      "page": "06-inventory",
+      "tables": 5,
+      "columns": 27,
+      "foreignKeys": 5,
+      "logicalReferences": 0,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 9.6
+    },
+    {
+      "page": "07-carts",
+      "tables": 5,
+      "columns": 19,
+      "foreignKeys": 4,
+      "logicalReferences": 0,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 11.4
+    },
+    {
+      "page": "08-orders",
+      "tables": 6,
+      "columns": 40,
+      "foreignKeys": 5,
+      "logicalReferences": 0,
+      "derivations": 0,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 9.3
+    },
+    {
+      "page": "09-operations",
+      "tables": 9,
+      "columns": 35,
+      "foreignKeys": 4,
+      "logicalReferences": 2,
+      "derivations": 1,
+      "paper": "A3",
+      "crossings": 0,
+      "layoutViolations": 0,
+      "nameTextPt": 11.1
     }
   ],
   "apiSuite": {

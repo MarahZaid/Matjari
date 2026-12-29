@@ -25,7 +25,7 @@ DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
 > [!NOTE]
-> **Project status, 29 December 2026.** All work through pull request #28 is merged, and so is the extended validation of the sharding experiment. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. Open: the restore test and schedule of the backup, the final ERD and DDL, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
+> **Project status, 29 December 2026.** All work through pull request #28 is merged, and so is the extended validation of the sharding experiment. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. Open: the restore test and schedule of the backup, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
 
 ## Table of Contents
 
@@ -233,7 +233,7 @@ Use a private MySQL server, never the shared one.
 <details>
 <summary><strong>1. Create the database</strong></summary>
 
-The consolidated DDL contains migrations 001 to 011. That is enough to run the application; it lacks the later additions of the [shared schema](#deployed-and-proposed-schema). It creates a database named `matjari` and stops if one already exists.
+The consolidated DDL contains the [deployed schema](#deployed-and-proposed-schema). It creates a database named `matjari` and stops if one already exists.
 
 ```bash
 mysql -u root -p < database/schema/ddl/matjari-schema.sql
@@ -251,7 +251,7 @@ Then give it only the rights that the API needs:
 mysql -u root -p matjari < apps/api/docs/runtime-grants.sql
 ```
 
-The only rows in the new database are nine store categories.
+The only rows in the new database are nine store categories. The daily event totals start empty, and these rights do not cover them; until both change, the API counts events directly.
 
 </details>
 
@@ -382,17 +382,18 @@ bash apps/api/scripts/verify-shared-deployment.sh
 
 ## Database Design
 
-[![Overview of the Matjari schema: 23 tables and 29 foreign keys](database/schema/erd/01-overview.svg)](database/schema/erd/matjari-erd.pdf)
+[![Conceptual overview of the Matjari schema: 26 tables in six domains and 29 foreign keys](database/schema/erd/01-conceptual-overview.svg)](database/schema/erd/matjari-erd.pdf)
 
-> [!WARNING]
-> **The generated ERD and DDL are historical.** They show migrations 001 to 011, not the schema that is deployed now, and must be generated again before the submission. See [what is missing](database/schema/README.md#differences-from-the-deployed-schema).
+> [!NOTE]
+> The ERD and DDL show the deployed schema of 28 December 2026. They were reconstructed from the deployment records and then compared, read only, with the live shared server: 347 of 347 objects are equal. Triggers, routines and scheduled events were not visible to the account used. See the [live verification](database/schema/README.md#live-verification).
 
 | File | Content |
 |---|---|
-| [Full ERD (PDF)](database/schema/erd/matjari-erd.pdf) | All diagrams: overview, complete physical model, tenant isolation, one page per domain |
+| [Full ERD (PDF)](database/schema/erd/matjari-erd.pdf) | Nine diagrams: conceptual overview, complete physical model, tenant isolation, one page per domain |
 | [Editable ERD (draw.io)](database/schema/erd/matjari-erd.drawio) | The same diagrams for diagrams.net |
-| [Consolidated DDL](database/schema/ddl/matjari-schema.sql) | Migrations 001 to 011 |
-| [DDL with proposals](database/schema/ddl/matjari-schema-with-proposals.sql) | 001 to 011 plus the original 016 to 019. This combination was never deployed |
+| [Consolidated DDL](database/schema/ddl/matjari-schema.sql) | The deployed schema: 26 tables, 197 columns |
+| [Migration manifest](database/schema/deployed-manifest.json) | The deployed migrations in order, with hashes and evidence |
+| [Historical files](database/schema/historical/README.md) | Earlier diagrams and DDL of 001 to 011, and with proposals that were never deployed |
 | [Schema guide](database/schema/README.md) · [Design review](database/schema/DESIGN-REVIEW.md) · [Validation](database/schema/validation.json) | Notation, known weaknesses, recorded checks |
 
 ### Tenant isolation in the keys
@@ -477,7 +478,7 @@ The proposal is [events-partition-proposal.sql](database/completion/events-parti
 |---|---|---|---|---|
 | **T01** Query Processing | Ten most expensive queries of a mixed workload, with a root cause for each | Ranked from `performance_schema`: a read and write mix locally, a read-only mix on the shared 50M data before and after the release | [T01](docs/db102/final/T01.md) | Complete, local and shared. No writes were ranked at 50M |
 | **T02** Indexing and Optimization | New indexes, daily event totals, query changes | Before and after on the same data at 5.55 and 16 million rows locally, and at 50 million on the shared server; equal answers; write cost on private servers | [T02](docs/db102/final/T02.md) | Complete, local and shared. **Two reports still miss 2 s** |
-| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL of 001–011 checked against the migrations; 14 forbidden statements rejected; integrity checks after each load | [Schema](database/schema/README.md), [dataset](docs/db102/final/FINAL-DATASET.md#what-the-dataset-contains), [load check](docs/db102/database-completion/evidence/shared-full-verification.json), [bulk loading](docs/db102/feature4/bulk-loading.md) | Data complete on the shared server. ERD and DDL must be generated again |
+| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL and ERD rebuilt from the deployed migrations and compared with six recorded states and with the live server (347 of 347 objects equal); 16 forbidden statements rejected; integrity checks after each load | [Schema](database/schema/README.md), [dataset](docs/db102/final/FINAL-DATASET.md#what-the-dataset-contains), [load check](docs/db102/database-completion/evidence/shared-full-verification.json), [bulk loading](docs/db102/feature4/bulk-loading.md) | Completed — live schema verified; triggers, routines and scheduled events not visible |
 | **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
 | **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local). 017 is deployed; its effect was not measured on the shared server |
 | **T06** Partitioning and Sharding | Range partitions on isolated copies of products and events. Separately, tenant-based horizontal sharding over two isolated database servers | `EXPLAIN` shows only the needed partitions, with equal results. For sharding: 34/34 query cases equal to one server, six real outage and recovery cycles, and a fair benchmark of 56,544 calls with mixed results | [Products](docs/db102/p17/README.md#t06--show-the-partitions-column), [800,000 events](docs/db102/database-completion/evidence/t06-partition.json), [sharding](docs/db102/sharding/README.md) | Isolated experiments. Partitioning: complete locally, [not used by the application](#proposed-event-partitioning). [Sharding](#tenant-based-sharding): complete in a container lab, **not deployed** |
@@ -733,8 +734,8 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Deliverable | Location | Status |
 |---|---|---|
 | Source code, scripts and tests | This repository | Available; database work merged on 28 December 2026 |
-| ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | **Historical**, migrations 001–011. Final version pending |
-| DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | **Historical**, migrations 001–011. Final version pending |
+| ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio), [overview for the report](database/schema/erd/01-conceptual-overview.pdf) | Final, deployed schema of 28 December 2026 |
+| DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | Final, deployed schema of 28 December 2026 |
 | Experiments and evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [T06 sharding](docs/db102/sharding/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available: local experiments, and load, T01 and T02 on the shared dataset |
 | Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
 | Demonstration video (at most 15 minutes) | Not linked yet | Pending |
@@ -745,7 +746,7 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Open item | Depends on | Effect |
 |---|---|---|
 | Restore test of the post-load backup, backup schedule (T07) | A separate server with enough disk space | The restore is **unverified**: the backup is not proven to be usable, and restore time at full size is unknown |
-| Final ERD and DDL | Team | The generated files lack 017, reduced 016 and 018 |
+| Triggers, routines and scheduled events on the shared server | An account that may see them | The [live verification](database/schema/README.md#live-verification) found no differences, but could not confirm that there are none of these |
 | Admin overview and sales of the largest store | Decision on [020](docs/db102/final/evidence/advanced-report-optimization/README.md#recommendation), after a rehearsal on a restored backup | Both miss 2 s at 50 million rows |
 | Daily refresh of the event totals | Database owner and operator | Without a schedule, event reports slow down day by day |
 | Partitioned analytics copy of `events` (T06) | Instructor | Recommended to stay experimental. If it must be used by the application, the schema gains a table |

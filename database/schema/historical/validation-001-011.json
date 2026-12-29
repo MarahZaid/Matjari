@@ -1,0 +1,519 @@
+{
+  "note": "Written by database/schema/tools/build.mjs. All servers were disposable and had no network.",
+  "schema": {
+    "current": {
+      "fingerprint": "b9ea5a5c0d6a",
+      "tables": 23,
+      "columns": 182,
+      "foreignKeys": 29,
+      "tenantForeignKeys": 16,
+      "primaryKeys": 23,
+      "uniqueConstraints": 15,
+      "otherIndexes": 32,
+      "checks": 21,
+      "partitionedTables": 0
+    },
+    "withProposals": {
+      "fingerprint": "c7f64da8e901",
+      "tables": 28,
+      "columns": 200,
+      "foreignKeys": 29,
+      "tenantForeignKeys": 16,
+      "primaryKeys": 28,
+      "uniqueConstraints": 16,
+      "otherIndexes": 38,
+      "checks": 23,
+      "partitionedTables": 0
+    }
+  },
+  "logicalReferences": [
+    "product_search_outbox (tenant_id, store_id, product_id) -> products",
+    "search_word_products (word_id) -> search_words",
+    "search_word_products (product_id) -> products"
+  ],
+  "migrations": [
+    {
+      "file": "001_create_matjari.sql",
+      "layer": "current"
+    },
+    {
+      "file": "002_proposed_store_media.sql",
+      "layer": "current"
+    },
+    {
+      "file": "003_proposed_store_categories.sql",
+      "layer": "current"
+    },
+    {
+      "file": "004_proposed_db102_query_indexes.sql",
+      "layer": "current"
+    },
+    {
+      "file": "005_proposed_product_media.sql",
+      "layer": "current"
+    },
+    {
+      "file": "006_proposed_inventory_movement_delta.sql",
+      "layer": "current"
+    },
+    {
+      "file": "007_proposed_product_constraints.sql",
+      "layer": "current"
+    },
+    {
+      "file": "008_proposed_inventory_adjustment_requests.sql",
+      "layer": "current"
+    },
+    {
+      "file": "009_proposed_product_search_outbox.sql",
+      "layer": "current"
+    },
+    {
+      "file": "010_proposed_products_store_newest_index.sql",
+      "layer": "current"
+    },
+    {
+      "file": "011_proposed_checkout_requests.sql",
+      "layer": "current"
+    },
+    {
+      "file": "016_proposed_t02_workload_indexes.sql",
+      "layer": "proposed"
+    },
+    {
+      "file": "017_proposed_users_role_lock_index.sql",
+      "layer": "proposed"
+    },
+    {
+      "file": "018_proposed_event_daily_counts.sql",
+      "layer": "proposed"
+    },
+    {
+      "file": "019_proposed_product_search_words.sql",
+      "layer": "proposed"
+    }
+  ],
+  "runs": [
+    {
+      "server": "MySQL 8.4.13",
+      "layer": "current",
+      "tables": 23,
+      "objects": 325,
+      "redundant": [
+        {
+          "by": "ix_products_store_active_newest",
+          "index": "ix_products_store_active",
+          "table": "products",
+          "columns": "tenant_id,store_id,active"
+        }
+      ],
+      "probes": [
+        {
+          "what": "Product placed in a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Product linked to a category of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Cart item that names the wrong tenant for a product",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Order line with a product of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Stock row that names the wrong tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Deleting a store that has orders",
+          "result": "rejected, error 1451"
+        },
+        {
+          "what": "Two stores with the same slug",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "The same SKU twice in one store",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "A second cart for one customer",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "Negative price",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "More stock reserved than on hand",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Lower-case SKU",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store but no tenant",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Event of a tenant that does not exist, without a store",
+          "result": "accepted, not enforced by the database (D1)"
+        },
+        {
+          "what": "Order whose total is not subtotal plus shipping",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line whose total is not price times quantity",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line in another currency than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Payment in another currency and amount than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Two default addresses for one customer",
+          "result": "accepted, not enforced by the database (D4)"
+        },
+        {
+          "what": "Two orders for the same store and currency in one checkout",
+          "result": "accepted, not enforced by the database (D5)"
+        },
+        {
+          "what": "Currency code that is not a currency",
+          "result": "accepted, not enforced by the database (D6)"
+        }
+      ]
+    },
+    {
+      "server": "MySQL 8.4.13",
+      "layer": "proposed",
+      "tables": 28,
+      "objects": 362,
+      "redundant": [
+        {
+          "by": "ix_products_store_active_newest",
+          "index": "ix_products_store_active",
+          "table": "products",
+          "columns": "tenant_id,store_id,active"
+        }
+      ],
+      "probes": [
+        {
+          "what": "Product placed in a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Product linked to a category of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Cart item that names the wrong tenant for a product",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Order line with a product of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Stock row that names the wrong tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Deleting a store that has orders",
+          "result": "rejected, error 1451"
+        },
+        {
+          "what": "Two stores with the same slug",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "The same SKU twice in one store",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "A second cart for one customer",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "Negative price",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "More stock reserved than on hand",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Lower-case SKU",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store but no tenant",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Event of a tenant that does not exist, without a store",
+          "result": "accepted, not enforced by the database (D1)"
+        },
+        {
+          "what": "Order whose total is not subtotal plus shipping",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line whose total is not price times quantity",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line in another currency than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Payment in another currency and amount than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Two default addresses for one customer",
+          "result": "accepted, not enforced by the database (D4)"
+        },
+        {
+          "what": "Two orders for the same store and currency in one checkout",
+          "result": "accepted, not enforced by the database (D5)"
+        },
+        {
+          "what": "Currency code that is not a currency",
+          "result": "accepted, not enforced by the database (D6)"
+        }
+      ]
+    },
+    {
+      "server": "MySQL 8.0.46",
+      "layer": "current",
+      "tables": 23,
+      "objects": 325,
+      "redundant": [
+        {
+          "by": "ix_products_store_active_newest",
+          "index": "ix_products_store_active",
+          "table": "products",
+          "columns": "tenant_id,store_id,active"
+        }
+      ],
+      "probes": [
+        {
+          "what": "Product placed in a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Product linked to a category of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Cart item that names the wrong tenant for a product",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Order line with a product of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Stock row that names the wrong tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Deleting a store that has orders",
+          "result": "rejected, error 1451"
+        },
+        {
+          "what": "Two stores with the same slug",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "The same SKU twice in one store",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "A second cart for one customer",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "Negative price",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "More stock reserved than on hand",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Lower-case SKU",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store but no tenant",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Event of a tenant that does not exist, without a store",
+          "result": "accepted, not enforced by the database (D1)"
+        },
+        {
+          "what": "Order whose total is not subtotal plus shipping",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line whose total is not price times quantity",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line in another currency than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Payment in another currency and amount than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Two default addresses for one customer",
+          "result": "accepted, not enforced by the database (D4)"
+        },
+        {
+          "what": "Two orders for the same store and currency in one checkout",
+          "result": "accepted, not enforced by the database (D5)"
+        },
+        {
+          "what": "Currency code that is not a currency",
+          "result": "accepted, not enforced by the database (D6)"
+        }
+      ]
+    },
+    {
+      "server": "MySQL 8.0.46",
+      "layer": "proposed",
+      "tables": 28,
+      "objects": 362,
+      "redundant": [
+        {
+          "by": "ix_products_store_active_newest",
+          "index": "ix_products_store_active",
+          "table": "products",
+          "columns": "tenant_id,store_id,active"
+        }
+      ],
+      "probes": [
+        {
+          "what": "Product placed in a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Product linked to a category of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Cart item that names the wrong tenant for a product",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Order line with a product of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Stock row that names the wrong tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Deleting a store that has orders",
+          "result": "rejected, error 1451"
+        },
+        {
+          "what": "Two stores with the same slug",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "The same SKU twice in one store",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "A second cart for one customer",
+          "result": "rejected, error 1062"
+        },
+        {
+          "what": "Negative price",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "More stock reserved than on hand",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Lower-case SKU",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store but no tenant",
+          "result": "rejected, error 3819"
+        },
+        {
+          "what": "Event with a store of another tenant",
+          "result": "rejected, error 1452"
+        },
+        {
+          "what": "Event of a tenant that does not exist, without a store",
+          "result": "accepted, not enforced by the database (D1)"
+        },
+        {
+          "what": "Order whose total is not subtotal plus shipping",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line whose total is not price times quantity",
+          "result": "accepted, not enforced by the database (D2)"
+        },
+        {
+          "what": "Order line in another currency than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Payment in another currency and amount than its order",
+          "result": "accepted, not enforced by the database (D3)"
+        },
+        {
+          "what": "Two default addresses for one customer",
+          "result": "accepted, not enforced by the database (D4)"
+        },
+        {
+          "what": "Two orders for the same store and currency in one checkout",
+          "result": "accepted, not enforced by the database (D5)"
+        },
+        {
+          "what": "Currency code that is not a currency",
+          "result": "accepted, not enforced by the database (D6)"
+        }
+      ]
+    }
+  ],
+  "apiSuite": {
+    "database": "created from ddl/matjari-schema.sql",
+    "server": "MySQL 8.4.13",
+    "checksPassed": 7
+  }
+}

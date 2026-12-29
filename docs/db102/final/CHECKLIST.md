@@ -34,6 +34,16 @@ Reused earlier evidence: [orders and transactions](../orders-transactions.md), [
 
 T03, T06, T07 and T09: see [database completion](../database-completion/README.md).
 
+T03, final ERD and DDL ([schema guide](../../../database/schema/README.md)). **Completed — live schema verified; triggers, routines and scheduled events not visible.**
+
+| Requirement | Now | Status | Still missing |
+|---|---|---|---|
+| **T03** List of deployed migrations | [Manifest](../../../database/schema/deployed-manifest.json) of 14 steps with hashes and evidence; the result equals 6 of 6 recorded states | Complete | |
+| T03 Final DDL | [One file](../../../database/schema/ddl/matjari-schema.sql): 26 tables, 197 columns, 29 foreign keys. Executed on MySQL 8.0.46 and 8.4.13 without differences | Complete | |
+| T03 Final ERD | [Nine pages](../../../database/schema/erd/matjari-erd.pdf): conceptual, physical, tenant isolation, six domains. Equal to the executed DDL | Complete | |
+| T03 Integrity and tenant rules in the database | 16 of 16 forbidden statements rejected | Complete | [Rules that only the API enforces](../../../database/schema/DESIGN-REVIEW.md#missing-rules) |
+| T03 Direct comparison with the shared server | [Read-only comparison](../../../database/schema/live-verification.json) on 30 December, approved by the owner: 347 of 347 objects equal, 0 differences | Complete, as far as visible | Triggers, routines and scheduled events: not visible to the account, so [not confirmed](../../../database/schema/README.md#live-verification) |
+
 T06 has two separate isolated experiments, neither used by the application:
 
 | Requirement | Now | Status | Limits |

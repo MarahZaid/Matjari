@@ -1,0 +1,263 @@
+{
+  "note": "The deployed schema of matjari_shared as an ordered list of files, from recorded evidence. Read by tools/build.mjs. This is a reconstruction; the server was not contacted.",
+  "recordedState": {
+    "database": "matjari_shared",
+    "server": "MySQL 8.0.46",
+    "recordedAt": "2026-12-28T21:03:52Z",
+    "file": "docs/db102/final/evidence/final-50m/release/schema-after.json"
+  },
+  "steps": [
+    {
+      "id": "001",
+      "file": "database/migrations/001_create_matjari.sql",
+      "sha256": "15e4d86d70de9c5242f141298b4e654dc8c7e4d5a9951c3887bf858bc9c3941f",
+      "adds": "17 base tables",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/SHARED_DEPLOYMENT_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "002",
+      "file": "database/migrations/002_proposed_store_media.sql",
+      "sha256": "31931cf3634b54d1b3a3e432fa4157413cb0a8476a0105aac49344526343d991",
+      "adds": "store_media",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/SHARED_DEPLOYMENT_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "003",
+      "file": "database/migrations/003_proposed_store_categories.sql",
+      "sha256": "edb074d3357a8ff34732fcc197c5726d2a06277fc08194e4a7092662ea8bcf31",
+      "adds": "store_categories with nine reference rows; stores.store_category_id",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/SHARED_DEPLOYMENT_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "005",
+      "file": "database/migrations/005_proposed_product_media.sql",
+      "sha256": "dd33e3833ab16f736c2983b468be28cb123de2c5a58e99bcb6a4c5ae34b0a43e",
+      "adds": "product_media",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "006",
+      "file": "database/migrations/006_proposed_inventory_movement_delta.sql",
+      "sha256": "eb47a2ed1d0b0e149c0ea4fb4d7ec94253979bbacdf39489a477eb1230249f39",
+      "adds": "inventory_movements.quantity_delta widened to BIGINT",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "007",
+      "file": "database/migrations/007_proposed_product_constraints.sql",
+      "sha256": "49844ce83d1edb429b403c84e40606342fcb85f26e7d0d0209c9dfc509636758",
+      "adds": "Two CHECK constraints on products",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "008",
+      "file": "database/migrations/008_proposed_inventory_adjustment_requests.sql",
+      "sha256": "ac61c0685fdfaa4c48466693f4d8c380f745d5d9c6495b08d205fbc63c5e0adb",
+      "adds": "inventory_adjustment_requests",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "009",
+      "file": "database/migrations/009_proposed_product_search_outbox.sql",
+      "sha256": "4736800dd4260ec785d548e8b1db79ce093f13d8749b672a7b983f051553071d",
+      "adds": "product_search_outbox; products.search_revision",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "010",
+      "file": "database/migrations/010_proposed_products_store_newest_index.sql",
+      "sha256": "4cf771789a6e05b61eab943580574538e4e7091b5c663a9cf830f8fc53c4ffc3",
+      "adds": "ix_products_store_active_newest",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/product-schema-deployment.md"
+      ]
+    },
+    {
+      "id": "011",
+      "file": "database/migrations/011_proposed_checkout_requests.sql",
+      "sha256": "fb9fcebb45e05d1231ceb55f4c74801e0042f3a90931dc55a734f4b4efd1c0e0",
+      "adds": "checkout_requests",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/SHARED_DEPLOYMENT_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "SEED",
+      "file": "database/schema/support/db102_shared_seed_runs.sql",
+      "sha256": "f21a8a1146a4ba874e1a9ce99835e4bd4fe0b6bc5d4d85175a847f8bc08e762c",
+      "adds": "db102_shared_seed_runs, created by the bulk loader",
+      "evidence": [
+        "docs/db102/database-completion/evidence/shared-final-counts.txt",
+        "docs/db102/final/evidence/final-50m/before/server-state.json"
+      ]
+    },
+    {
+      "id": "017",
+      "file": "database/migrations/017_proposed_users_role_lock_index.sql",
+      "sha256": "3f0fd9e5af366b3a46aa48a4e06da17e869c9dfd7fba5787e0988d0d37c96420",
+      "adds": "ix_users_platform_role",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/final/evidence/final-50m/release/apply.txt"
+      ]
+    },
+    {
+      "id": "016-reduced",
+      "file": "database/releases/final-50m/016_reduced_orders_report_indexes.sql",
+      "sha256": "a0ea45496bb3eb6d8419134b6516a29c747a4c28ef5d8af4c5178fdc68209e8a",
+      "adds": "ix_orders_placed_report and ix_orders_store_report; drops ix_orders_store_time",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/final/evidence/final-50m/release/apply.txt"
+      ]
+    },
+    {
+      "id": "018",
+      "file": "database/migrations/018_proposed_event_daily_counts.sql",
+      "sha256": "9135a83c96c81a609d9653681f777dd3ea6eb872d3a57f5942f669907989e116",
+      "adds": "event_daily_counts and event_rollup_state",
+      "evidence": [
+        "database/migration-ledger.md",
+        "docs/db102/final/evidence/final-50m/release/apply.txt"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "id": "004",
+      "file": "database/migrations/004_proposed_db102_query_indexes.sql",
+      "reason": "Not applied. Both indexes are absent from the recorded index list.",
+      "absent": [
+        "audit_logs index ix_audit_time_id",
+        "stores index ix_stores_status_name_id"
+      ]
+    },
+    {
+      "id": "012-015",
+      "reason": "Numbers never used. No files exist.",
+      "absent": []
+    },
+    {
+      "id": "016-original",
+      "file": "database/migrations/016_proposed_t02_workload_indexes.sql",
+      "reason": "Not applied. The reduced variant was applied instead; the two exclude each other.",
+      "absent": [
+        "products index ix_products_active_newest",
+        "products index ix_products_active_price",
+        "orders index ix_orders_store_status",
+        "events index ix_events_time_type"
+      ]
+    },
+    {
+      "id": "019",
+      "file": "database/migrations/019_proposed_product_search_words.sql",
+      "reason": "Not applied. Deferred.",
+      "absent": [
+        "search_words",
+        "search_word_products",
+        "search_word_state",
+        "products index ix_products_updated"
+      ]
+    },
+    {
+      "id": "020",
+      "file": "database/releases/advanced-report-optimization/020_order_report_totals.sql",
+      "reason": "Not applied. Optional proposal, tested on private servers.",
+      "absent": [
+        "order_daily_totals",
+        "product_daily_sales",
+        "order_total_changes",
+        "order_totals_state"
+      ]
+    },
+    {
+      "id": "T06-partitioning",
+      "file": "database/completion/events-partition-proposal.sql",
+      "reason": "Isolated experiment.",
+      "absent": [
+        "events_analytics_projection"
+      ]
+    },
+    {
+      "id": "T06-sharding",
+      "file": "docs/db102/sharding/README.md",
+      "reason": "Isolated experiment on separate servers with its own lab schema.",
+      "absent": []
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": "003",
+      "kind": "createTables",
+      "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+      "path": "stages.restored.schema",
+      "what": "Definitions in a restored backup of the shared database, 12 December 2026"
+    },
+    {
+      "after": "010",
+      "kind": "createTables",
+      "file": "docs/db102/evidence/p132-20261212-rehearsal.json",
+      "path": "stages.migrated.schema",
+      "what": "The same restored backup after 005 to 010"
+    },
+    {
+      "after": "010",
+      "kind": "counts",
+      "file": "docs/db102/product-schema-deployment.md",
+      "expect": {
+        "tables": 22,
+        "primaryKeys": 22,
+        "foreignKeys": 28,
+        "uniqueConstraints": 15,
+        "checks": 21
+      },
+      "what": "Counts the operator verified on the shared server after 010"
+    },
+    {
+      "after": "SEED",
+      "kind": "indexes",
+      "file": "docs/db102/final/evidence/final-50m/before/server-state.json",
+      "what": "Tables and indexes read from the shared server before the release"
+    },
+    {
+      "after": "018",
+      "kind": "indexes",
+      "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+      "what": "Tables and indexes read from the shared server after the release"
+    },
+    {
+      "after": "018",
+      "kind": "createTables",
+      "file": "docs/db102/final/evidence/final-50m/release/schema-after.json",
+      "path": "create",
+      "partial": true,
+      "what": "Definitions of the four tables changed or created by the release, read from the shared server"
+    }
+  ]
+}

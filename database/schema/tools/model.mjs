@@ -39,7 +39,7 @@ export function readModel(server, database) {
     const ixGroups = group((indexes.get(t.name) ?? []).map(strip), 'index');
     model[t.name] = {
       ...t,
-      columns: columns.get(t.name).map(strip),
+      columns: (columns.get(t.name) ?? []).map(strip),
       indexes: [...ixGroups].map(([name, parts]) => ({ name, unique: !!parts[0].unique, type: parts[0].type, visible: parts[0].visible,
         columns: parts.map(p => ({ name: p.column ?? p.expression, desc: !!p.desc, prefix: p.prefix })) })),
       fks: [...fkGroups].map(([name, parts]) => ({ name, ref: parts[0].ref, refSchema: parts[0].refSchema, onDelete: parts[0].onDelete,
@@ -105,3 +105,26 @@ export function dependencyOrder(model, preferred) {
   }
   return done;
 }
+
+// Numbers a table's foreign keys and unique keys, so that a diagram can show which columns form one composite key.
+// A table with a single key of a kind gets no number.
+const label = keys => {
+  const names = {}, columns = {};
+  keys.forEach(({ name, columns: list }, i) => { names[name] = keys.length > 1 ? String(i + 1) : ''; for (const c of list) (columns[c] ??= []).push(names[name]); });
+  return { names, columns };
+};
+export const foreignKeyLabels = t => label(t.fks.map(f => ({ name: f.name, columns: f.columns })));
+export const uniqueKeyLabels = t => label(t.indexes.filter(i => i.unique && i.name !== 'PRIMARY').map(i => ({ name: i.name, columns: i.columns.map(c => c.name) })));
+
+export function counts(model) {
+  const t = Object.values(model.tables), sum = f => t.reduce((n, x) => n + f(x), 0);
+  return { tables: t.length, columns: sum(x => x.columns.length), generatedColumns: sum(x => x.columns.filter(c => c.generated).length),
+    foreignKeys: sum(x => x.fks.length), compositeForeignKeys: sum(x => x.fks.filter(f => f.columns.length > 1).length), tenantForeignKeys: sum(x => x.fks.filter(f => f.columns.includes('tenant_id')).length),
+    primaryKeys: sum(x => (primaryKey(x).length ? 1 : 0)), compositePrimaryKeys: sum(x => (primaryKey(x).length > 1 ? 1 : 0)),
+    uniqueConstraints: sum(x => x.indexes.filter(i => i.unique && i.name !== 'PRIMARY').length), otherIndexes: sum(x => x.indexes.filter(i => !i.unique).length), indexes: sum(x => x.indexes.length),
+    checks: sum(x => x.checks.length), partitionedTables: t.filter(x => x.partitions.length).length };
+}
+
+// The same CHECK is stored with the character set of the client that created it: 'x', _utf8mb4'x' or _latin1'x'.
+// For these ASCII literals the difference has no effect. Used only when a schema is compared with another server.
+export const withoutCharsetLabels = text => text.replace(/_(utf8mb4|utf8mb3|latin1|ascii)(?=\\*')/g, '');

@@ -1,6 +1,6 @@
 # Design review of the Matjari schema
 
-Findings on migrations 001 to 011, and on 016 to 019 where stated. **Nothing was changed.** Each fix needs a new migration and the team's approval.
+Findings on the [deployed schema](README.md), and on proposals where stated. **Nothing was changed.** Each fix needs a new migration and the team's approval.
 
 "Tested" means that the statement was run on private MySQL 8.4.13 and 8.0.46 servers; the results are in [validation.json](validation.json).
 
@@ -45,7 +45,7 @@ WHERE e.store_id IS NOT NULL AND s.id IS NULL;   -- must be 0
 
 | # | Priority | Finding | Suggestion |
 |---|---|---|---|
-| I1 | Medium | **`ix_products_store_active` is redundant.** `ix_products_store_active_newest` (migration 010) starts with the same columns. It is the only redundant index MySQL's `sys` schema reports, with or without 016 to 019 | Drop it after measuring |
+| I1 | Medium | **`ix_products_store_active` is redundant.** `ix_products_store_active_newest` (migration 010) starts with the same columns. It is the only redundant index MySQL's `sys` schema reports | Drop it after measuring |
 | I2 | Medium | On `events`, no API query filters by tenant, store or customer. `ix_events_tenant_time` is unused by the API; `ix_events_store_time` and `ix_events_customer_time` are needed only by the foreign keys | They were in place during the bulk load. Measure their size at 40 million events before deciding |
 | I3 | Low | `ix_movements_scope_time` serves no API query | Drop it, or keep it for a planned report |
 | I4 | Low | Customer order history sorts by `id`, but its index is `(customer_id, placed_at)`, so MySQL sorts the customer's orders each time (seen in the plan) | No action while customers have few orders |
@@ -60,7 +60,6 @@ I2 and I3 consider the API only. Check reports and experiments before dropping a
 
 ## Inconsistent documents
 
-- The headers of the generated DDL files and `schema.config.json` say that no partitioning DDL exists. Correct both at the next build.
 - Files 002 to 011 are still named "proposed", although all except 004 are on the shared server. Do not rename them now, because scripts use the names.
 - [README_TEAM.md](../README_TEAM.md) describes the first 17 tables and says that the schema was never executed.
-- The generated ERD and DDL stop at 011. The shared database also has 017, a reduced 016 and 018 ([differences](README.md#differences-from-the-deployed-schema)).
+- The [historical DDL files](historical/README.md) say that no partitioning DDL exists. A [proposal](../completion/events-partition-proposal.sql) was added later.
