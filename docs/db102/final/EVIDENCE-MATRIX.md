@@ -15,7 +15,7 @@ Every result belongs to one environment. **Never compare times across environmen
 | Category | Meaning | Items |
 |---|---|---|
 | **Completed requirement** | Implemented, executed and recorded. The environment is named in each row | T01, T02 (with two missed targets), T04, T05, T09; workflows, tenant isolation, no overselling, dataset size; Elasticsearch and Kibana |
-| **Partly completed requirement** | A required part is missing | T03 (final ERD and DDL), T07 (restore and schedule), response-time targets |
+| **Partly completed requirement** | A required part is missing | T03 (final ERD and DDL), T07 (additional restored-data integrity checks and schedule), response-time targets |
 | **Isolated experiment** | Shown on private servers, not used by the application | T06 event partitioning; T06 tenant-based sharding, in review and not merged |
 | **Optional proposal** | Tested on private servers, not deployed, not required | 020; the original 016 and 019 |
 | **Not evidenced** | Nothing recorded in this repository | T08, optional |
@@ -31,7 +31,7 @@ Every result belongs to one environment. **Never compare times across environmen
 | **T05** Concurrency | Completed (local) | Row locks, guarded updates, deadlock retry, 017 | **Local:** last 100 units never oversold in 5 rounds; deadlocks from 160 to 0 with a fixed order; 150 cross-tenant attempts refused | [T05](T05.md), [races](evidence/t05-races.json), [deadlocks](evidence/t05-deadlocks.json) |
 | **T06** Partitioning | Isolated experiment | Monthly partitioned copy of events | **Isolated,** 800,000 events: only the needed partitions are read, equal results, no speedup for date ranges | [Result](../database-completion/evidence/t06-partition.json), [recommendation](../database-completion/README.md#recommendation-keep-the-projection-experimental) |
 | **T06** Tenant-based horizontal sharding | Isolated experiment, **in review** | [PR #26](https://github.com/MarahZaid/Matjari/pull/26): tenants with even and odd IDs on two separate database servers | **Isolated, author-reported:** 34 of 34 queries equal to one database; 149 of 149 tests; simulated shard failure and recovery passed. **Independent offline review:** 147 of 149 passed, two environment-dependent errors ([details](#offline-review-of-pr-26)). Two private server processes on one computer, 8,785 logical rows, reads only | Only in the pull request, `docs/db102/sharding` |
-| **T07** Backup and recovery | Partial | Timed dumps, point-in-time recovery | **Local,** 5,000 orders and events: both good commits recovered, 0 lost, 36.0 s. **Shared:** backup of about 1.7 GiB, gzip check passed, **restore unverified** | [Drill](../database-completion/evidence/t07-recovery.json), [backup record](../database-completion/evidence/shared-post-load-backup.txt), [runbook](../database-completion/recovery-runbook.md) |
+| **T07** Backup and recovery | Partial | Timed dumps, point-in-time recovery | **Local,** 5,000 orders and events: both good commits recovered, 0 lost, 36.0 s. **Shared:** backup of about 1.7 GiB, gzip check passed, **restore completed; all 24 table counts matched** | [Drill](../database-completion/evidence/t07-recovery.json), [backup record](../database-completion/evidence/shared-post-load-backup.txt), [runbook](../database-completion/recovery-runbook.md) |
 | **T08** Replication *(optional)* | Not evidenced | – | – | None. The replication test of 020 checks that proposal only |
 | **T09** Monitoring | Completed | Live metrics, six alert rules, admin page | **Local:** lock-wait, deadlock and Redis alerts fired and cleared. **Shared:** live samples of connections, lock waits and deadlocks | [Drill](../database-completion/evidence/t09-monitor.json), [shared dashboard](../bonus/screenshots/matjari-system.png) |
 
@@ -48,7 +48,7 @@ Commands run from the repository root and start their own private servers, unles
 | T05 | At most 16 clients. 5 deadlocks remained in the mixed load, all retried. 017 not measured on the shared server | – | `node database/experiments/t01-t05/t05.mjs races`<br>`node database/experiments/t01-t05/t05.mjs deadlocks` |
 | T06 partitioning | Not used by the application | Ask the instructor whether a lab copy is enough | `python3 database/completion/lab.py partition --lab "$HOME/db102-one-million"` |
 | T06 sharding | Shard failure only simulated. Two offline tests need files that not every computer has. The benchmark was tried and has no valid result. No checkout across shards. Shared 50M data untouched; not deployed | Portable rerun of the offline tests; independent review and merge; real shard outage; final benchmark | In a checkout of the pull request: "Offline review" in `docs/db102/sharding/README.md` |
-| T07 | **The restore of the shared backup is unverified.** The backup was recorded before 017, reduced 016 and 018 | Full restore with its duration; backup schedule | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
+| T07 | **Full restore completed and all 24 table counts matched.** [Restore evidence](../database-completion/evidence/t07-full-restore.md). The backup was recorded before 017, reduced 016 and 018 | Additional restored-data integrity checks; backup schedule | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
 | T08 | – | Provide evidence, or leave this optional topic out | – |
 | T09 | No alert was provoked on the shared server. History is lost when the API restarts | – | `python3 database/completion/lab.py monitor --lab "$HOME/db102-one-million"` |
 
@@ -79,7 +79,7 @@ Commands run from the repository root and start their own private servers, unles
 | The `orders` size recorded [after the release](evidence/final-50m/release/schema-after.json) is identical to the one [before](evidence/final-50m/before/server-state.json) | Probably a cached value. It says nothing about the size of the new indexes |
 | The search times observed on the shared server ([bonus](../bonus/README.md#speed)) have no archived raw data | Informal observation, not reproducible evidence. The archived benchmark ran on a private copy |
 | The results of PR #26 are author-reported. The [offline review](#offline-review-of-pr-26) has no archived log | Review observation only, not reproducible evidence. A portable rerun is pending |
-| No record of a restore, a backup schedule, a refresh schedule or any T08 work | These remain open |
+| No final backup schedule, refresh schedule or T08 evidence in this record | These remain open |
 | Final report, video and contribution table | Not in the repository |
 
 ## Offline review of PR #26
