@@ -27,11 +27,12 @@ The API has its own tests, which use no database: `npm test --prefix apps/api`. 
 | `rbac.test.js` | Access matrix, sessions, safe redirects, protected cart and tenant/customer isolation |
 | `theme.test.js` | Default preference, persistence, blocked storage and independence from demo reset |
 | `api.test.js` | Bearer credentials, errors, filters, registration, tenant scope and cover upload |
-| `live-products.test.js` | Exact IDs and decimals, cursors, aborted requests, stock adjustments and retries |
+| `live-products.test.js` | Exact IDs and decimals, cursors, remembered result pages, aborted requests, stock adjustments and retries |
 | `customer-account.test.js` | Profile, addresses, defaults, authorization errors and superseded sessions |
 | `analytics.test.js` | Date ranges, isolated failures, late results and rendering |
 | `audit-details.test.js` | Only allowlisted audit details are shown |
 | `cover-file.test.js`, `store-cover.test.js`, `store-brand.test.js` | Cover limits, default gallery and store initials |
+| `home.test.js` | Home page photos, credits and links, grid layouts, reveal delays and scroll memory |
 | `ui-labels.test.js` | Reporting periods, missing days and status texts |
 
 The first six files test the browser demo; most of the others test the connected site with a simulated API. No coverage percentage is measured.
@@ -45,6 +46,14 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:stack --pr
 ```
 
 `test:live` runs the same checks against a stack that is already running. It changes records, so it accepts only loopback addresses and `LIVE_DISPOSABLE=yes`. See the [frontend developer guide](../../apps/web/README.md#build-lint-and-tests).
+
+## Browser suites without a server
+
+`test:shopfront` checks the product page, sign-in and registration. `test:home` checks the home page, scroll reveals, Back, card interactions, request counts and layout shift. `test:pages` checks the return to a page of results: filters, scroll position, Back, Forward, reload, ended searches and quick scrolling. All three build the site into a temporary folder and answer every API request themselves. `GROUPS_ONLY=back,cards` runs selected groups.
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:home --prefix apps/web
+```
 
 ## Optional browser suites for the demo
 
@@ -79,6 +88,8 @@ The RBAC suite checks guest redirects, explicit cart confirmation, right/wrong-r
 Use both themes at widths **320, 375, 430, 768, 1024, 1440 and 1920px**, plus portrait/landscape tablet sizes. Check page overflow, table-region scrolling, mobile menus, dialog bounds, visible focus, Escape/focus return and readable status text. See [user flows](USER_FLOWS.md).
 
 ## Latest results
+
+On December 29, 2026, after the home page redesign and its refinements, all with invented data on private servers: 115 frontend unit tests, lint, `test:home` (8 groups), `test:pages` (8 groups, with ranked cursors simulated), `test:shopfront` (11 groups), `test:stack` (46 checks), `test:browser` (31 checks) and `test:polish` (both themes, seven widths) passed. Screenshots and a recording are in [homepage-redesign](homepage-redesign/).
 
 On December 28, 2026, with Node 22.23.5: all 88 frontend tests and all 411 API tests passed, and lint and the build were clean. The browser suites were not run again on that day as part of this update.
 

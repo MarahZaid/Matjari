@@ -12,6 +12,8 @@
     "test:browser": "node tests/rbac.browser.mjs",
     "test:polish": "node tests/polish.browser.mjs",
     "test:shopfront": "node tests/shopfront.browser.mjs",
+    "test:home": "node tests/home.browser.mjs",
+    "test:pages": "node tests/pages.browser.mjs",
     "test:live": "node tests/live.browser.mjs",
     "test:stack": "bash tests/live.stack.sh"
   },
