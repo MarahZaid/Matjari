@@ -5,10 +5,11 @@ import { CategoryIcon } from '../ui/categoryIcons.js';
 import { defaultProductPhoto } from './productGallery.js';
 import { mediaUrl } from './productPhotos.js';
 
-export function CursorPager({ previous, next, pending, onPrevious, onNext }) {
+export function CursorPager({ page, previous, next, pending, onPrevious, onNext }) {
   if (!previous && !next) return null;
   return <nav className="seller-pager" aria-label="Result pages">
     <button disabled={!previous || pending} onClick={onPrevious}>Previous</button>
+    {page && <span>Page {page}</span>}
     <button disabled={!next || pending} onClick={onNext}>Next</button>
   </nav>;
 }

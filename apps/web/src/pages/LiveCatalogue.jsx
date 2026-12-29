@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
 import { apiRequest } from '../services/api.js';
 import { catalogueQuery, loadCurrent, publicProduct, publicStore, withQuery } from '../services/products.js';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useDebounced } from '../services/useDebounced.js';
-import { useCursor } from '../services/useCursor.js';
+import { useResultPages, useSavedProducts } from '../services/useResultPages.js';
+import { rememberPage } from '../services/resultPages.js';
 import { useStoreCategories } from '../services/useStoreCategories.js';
 import { CursorPager, PublicProductImage, RequestStatus } from '../components/ProductControls.jsx';
 import FilterPanel, { Chips } from '../components/FilterPanel.jsx';
+import AddButton from '../components/AddButton.jsx';
+import { gridLayout } from '../components/gridLayout.js';
+import Reveal from '../components/Reveal.jsx';
 import { EmptyState, ProductSkeletons, SearchBar } from '../components/Marketplace.jsx';
 import { Price } from '../ui/kit.jsx';
 import { useCart } from '../context/CartContext.js';
@@ -23,12 +26,12 @@ export function Availability({ value }) {
   return <span className={`stock ${value === 'IN_STOCK' ? '' : value === 'UNKNOWN' ? 'unknown' : 'unavailable'}`}>{availability[value]}</span>;
 }
 
-function Card({ product, inStore }) {
+function Card({ product, inStore, large }) {
   const { add, busy } = useCart();
   const buyable = product.availability === 'IN_STOCK';
   return <article className="product-card">
     <Link className="product-image" to={publicProduct(product.id)} tabIndex={-1} aria-hidden="true">
-      <PublicProductImage path={product.primaryImage?.url} product={product} alt={product.name} sizes="(max-width: 600px) 100vw, (max-width: 1023px) 50vw, 25vw" />
+      <PublicProductImage path={product.primaryImage?.url} product={product} alt={product.name} sizes={large ? '(max-width: 1023px) 100vw, 42vw' : '(max-width: 359px) 100vw, (max-width: 1023px) 50vw, 25vw'} />
       {!buyable && <span className="image-label">{availability[product.availability]}</span>}
     </Link>
     <div className="product-body">
@@ -36,18 +39,21 @@ function Card({ product, inStore }) {
       <Link className="product-name" dir="auto" to={publicProduct(product.id)}>{product.name}</Link>
       <div className="product-bottom">
         <strong><Price value={product.price} currency={product.currency} /></strong>
-        {buyable && <button className="add-button" disabled={busy} aria-label={`Add ${product.name} to cart`} onClick={() => add(product.id)}><Plus size={16} aria-hidden="true" />Add</button>}
+        {buyable && <AddButton name={product.name} disabled={busy} onAdd={() => add(product.id)} />}
       </div>
     </div>
   </article>;
 }
-export const ProductGrid = ({ products, inStore, wide }) => <div className={`product-grid ${products.length < 3 ? 'sparse' : wide ? 'by-four' : ''}`}>{products.map(product => <Card key={product.id} product={product} inStore={inStore} />)}</div>;
+export function ProductGrid({ products, inStore, wide, showcase }) {
+  const layout = gridLayout(products.length, { wide, showcase });
+  return <Reveal group enter className={`product-grid ${layout}`}>{products.map((product, i) => <Card key={product.id} product={product} inStore={inStore} large={layout === 'sparse' || (layout === 'showcase' && !i)} />)}</Reveal>;
+}
 
-function ProductResults({ result, retry, canContinue, inStore, wide, filtered, children }) {
+function ProductResults({ result, retry, canContinue, inStore, filtered, children }) {
   if (result.loading) return <ProductSkeletons />;
   return <>
     <RequestStatus result={result} onRetry={retry} unavailable="This store is no longer available." />
-    {result.data && (result.data.products.length ? <ProductGrid products={result.data.products} inStore={inStore} wide={wide} />
+    {result.data && (result.data.products.length ? <ProductGrid products={result.data.products} inStore={inStore} />
       : filtered || canContinue ? <EmptyState title="No products found" message={canContinue ? 'Continue to the next page to check more matches.' : 'Try a different search or remove a filter.'}>{children}</EmptyState>
         : <EmptyState title={inStore ? 'This store has no products yet' : 'No products yet'} message={inStore ? 'It is open, but nothing is on sale. Check back later or visit another store.' : 'Products appear here as soon as a store lists them.'}>{inStore && <Link className="button secondary" to="/stores">Browse other stores</Link>}</EmptyState>)}
   </>;
@@ -56,7 +62,9 @@ function ProductResults({ result, retry, canContinue, inStore, wide, filtered, c
 export function NewestProducts() {
   const [revision, setRevision] = useState(0);
   const result = useProductRequest('/products?sort=newest&limit=8', undefined, revision);
-  return <ProductResults wide result={result} retry={() => setRevision(value => value + 1)} />;
+  const products = result.data?.products;
+  if (result.loading) return <ProductSkeletons count={7} layout="showcase" />;
+  return products?.length ? <ProductGrid products={products.slice(0, products.length >= 7 ? 7 : 4)} showcase /> : <ProductResults result={result} retry={() => setRevision(value => value + 1)} />;
 }
 
 async function loadCategories(path, signal) {
@@ -98,16 +106,20 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
   const typed = JSON.stringify([filters.q, filters.minPrice, filters.maxPrice]);
   const settled = useDebounced(typed);
   const waiting = !error && settled !== typed;
-  const page = useCursor(queryKey);
-  const result = useProductRequest(waiting || error ? null : withQuery(path, { ...filters, cursor: page.cursor }), undefined, revision);
+  const page = useResultPages(queryKey);
+  const answer = useProductRequest(waiting || error ? null : withQuery(path, { ...filters, cursor: page.cursor }), undefined, revision);
   const categories = useCategories(slug ? `${publicStore(slug)}/product-categories` : null, revision);
   const storeCategories = useStoreCategories();
   const retry = () => setRevision(value => value + 1);
+  // A later page whose search has ended shows the products it had. Without them the shopper is asked to start again.
+  const later = page.number > 1, ended = !waiting && !error && later && [400, 410, 503].includes(answer.error?.status);
+  const saved = useSavedProducts(ended ? page.products() : null);
+  const recovered = ended && (saved.loading || saved.data?.length > 0);
+  const result = recovered ? { loading: saved.loading, data: saved.data && { products: saved.data, nextCursor: null } } : answer;
+  const found = later && !waiting && !error ? answer.data?.products.map(product => product.id).join() : '';
+  useEffect(() => { if (found) rememberPage(page.key, found.split(',')); }, [found, page.key]);
   // Only the first page brings the total; the pages after it show the same one.
-  const [counted, setCounted] = useState({});
-  const firstPage = !page.previous && result.data;
-  if (firstPage && (counted.key !== queryKey || counted.total !== firstPage.total)) setCounted({ key: queryKey, total: firstPage.total });
-  const total = counted.key === queryKey ? counted.total : undefined;
+  const total = later ? page.total : result.data?.total;
   function update(changes, replace = false) {
     const next = new URLSearchParams(params);
     for (const [name, value] of Object.entries(changes)) {
@@ -123,11 +135,9 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
         if (next.get('sort')?.startsWith('price-')) next.delete('sort');
       }
     }
-    page.reset();
     setParams(next, { replace });
   }
-  const move = (direction, cursor) => { page.move(direction, cursor); document.getElementById('results')?.scrollIntoView(); };
-  const clear = () => { page.reset(); setParams({}); };
+  const clear = () => setParams({});
   const priced = Boolean(storeCurrency) || /^[A-Z]{3}$/.test(filters.currency);
   const priceCurrency = storeCurrency || filters.currency;
   const categoryName = filters.categoryId === 'none' ? 'Uncategorized' : categories.data?.find(c => String(c.id) === filters.categoryId)?.name || 'Category';
@@ -184,18 +194,22 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
           </select></label>
         </div>
         <Chips items={chips} />
-        {!error && !waiting && result.data?.products.length > 0 && <p className="results-count" role="status"><span>{total !== undefined || (!page.previous && !result.data.nextCursor)
+        {!error && !waiting && result.data?.products.length > 0 && <p className="results-count" role="status"><span>{total !== undefined || (!later && !result.data.nextCursor)
           ? <><strong>{(total ?? result.data.products.length).toLocaleString()}</strong> {(total ?? result.data.products.length) === 1 ? 'product' : 'products'}</>
           : <>Showing <strong>{result.data.products.length}</strong> products on this page</>}</span></p>}
         {relevanceEnabled && filters.q && !waiting && matchingNotes[result.data?.matching] && result.data.products.length > 0 && <p className="filter-note">{matchingNotes[result.data.matching]}</p>}
         {error ? <p role="alert" className="alert">{error}</p>
-          : filters.q && [410, 503].includes(result.error?.status)
-            ? <div className="alert"><p role="alert">{result.error.message}</p>
-              <button onClick={() => { page.reset(); retry(); }}>Restart search</button>
+          : (ended && !recovered) || (filters.q && [410, 503].includes(result.error?.status))
+            ? <div className="alert"><p role="alert">{filters.q ? answer.error.message : 'This page of results is no longer available.'}</p>
+              <button onClick={later ? page.restart : retry}>{filters.q ? 'Restart search' : 'Go to the first page'}</button>
             </div>
-            : <ProductResults result={waiting ? { loading: true } : result} retry={retry} canContinue={Boolean(result.data?.nextCursor)} inStore={Boolean(slug)} filtered={chips.length > 0}>{chips.length > 0 && <button onClick={clear}>Clear all filters</button>}</ProductResults>}
-        <div className="shop-pager"><CursorPager previous={!error && page.previous} next={result.data?.nextCursor} pending={waiting || result.loading}
-          onPrevious={() => move('previous')} onNext={() => move('next', result.data.nextCursor)} /></div>
+            : later && result.data && !result.data.products.length && !result.data.nextCursor
+              ? <EmptyState title="Nothing left on this page" message="The products that were here have changed since you opened it."><button onClick={page.restart}>Go to the first page</button></EmptyState>
+              : <ProductResults result={waiting ? { loading: true } : result} retry={retry} canContinue={Boolean(result.data?.nextCursor)} inStore={Boolean(slug)} filtered={chips.length > 0}>{chips.length > 0 && <button onClick={clear}>Clear all filters</button>}</ProductResults>}
+        {recovered && saved.data && <div className="results-ended"><p role="status">These are the products you were looking at. To see more, start the results again.</p>
+          <button onClick={page.restart}>{filters.q ? 'Restart search' : 'Go to the first page'}</button></div>}
+        <div className="shop-pager"><CursorPager page={page.number} previous={!error && later} next={result.data?.nextCursor} pending={waiting || result.loading}
+          onPrevious={() => page.previous(total)} onNext={() => page.next(result.data.nextCursor, result.data.products.map(product => product.id), total)} /></div>
       </section>
     </div>
   </div>;

@@ -6,10 +6,11 @@ import { publicProduct, publicStore, withQuery } from '../services/products.js';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useNearView } from '../services/useNearView.js';
 import { remembered } from '../services/remembered.js';
-import { clearRecent, forgetProduct, readRecent, rememberProduct } from '../services/recentlyViewed.js';
+import { forgetProduct, readRecent, rememberProduct } from '../services/recentlyViewed.js';
 import { pickRelated } from '../services/relatedProducts.js';
 import { RequestStatus } from '../components/ProductControls.jsx';
 import ProductGallery from '../components/ProductGallery.jsx';
+import RecentlyViewed from '../components/RecentlyViewed.jsx';
 import ShareProduct from '../components/ShareProduct.jsx';
 import { productPhotos } from '../components/productPhotos.js';
 import { productDescription } from '../components/productCopy.js';
@@ -68,7 +69,7 @@ function Details({ product }) {
     </div>
     <MoreFromStore product={product} />
     <Related product={product} store={store} />
-    <RecentlyViewed ids={recent} />
+    <RecentlyViewed ids={recent} grid={ProductGrid} />
   </>;
 }
 
@@ -157,17 +158,4 @@ function Related({ product, store }) {
   const { data } = useProductRequest(near && category ? withQuery('/product-previews', { storeCategoryId: category }) : null);
   const products = data ? pickRelated(product, data.products, shown) : [];
   return <div ref={ref}>{products.length > 0 && <section className="section discovery"><SectionHeading title="Similar products from other stores" to={withQuery('/products', { storeCategoryId: category })} action={`All ${store.category}`} /><ProductGrid products={products} wide /></section>}</div>;
-}
-
-// The browser knows only IDs. One request returns those still on show, with the current price and stock; the rest are forgotten.
-function RecentlyViewed({ ids }) {
-  const [ref, near] = useNearView(), [cleared, setCleared] = useState(false);
-  const wanted = ids.slice(0, shown).join();
-  const { data } = useProductRequest(near && wanted ? `/product-previews?ids=${wanted}` : null);
-  useEffect(() => {
-    if (data) for (const id of wanted.split(',')) if (!data.products.some(product => product.id === id)) forgetProduct(id);
-  }, [data, wanted]);
-  const products = cleared ? [] : data?.products ?? [];
-  return <div ref={ref}>{products.length > 0 && <section className="section discovery"><div className="section-heading"><h2>Recently viewed</h2>
-    <button type="button" className="plain-button" onClick={() => { clearRecent(); setCleared(true); }}>Clear</button></div><ProductGrid products={products} wide /></section>}</div>;
 }

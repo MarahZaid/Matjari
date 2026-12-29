@@ -112,8 +112,8 @@ input[type=file]::file-selector-button { font: 550 15px var(--font-text); color:
 .toast.visible { opacity: 1; translate: -50% 0; }
 .toast.problem { background: var(--error-text); color: var(--surface); }
 
-.skeleton { border-radius: var(--radius); background: var(--sunken); animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .5; } }
+.skeleton { border-radius: var(--radius); background: var(--sunken) linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 65%, transparent) 50%, transparent 70%) 150% 0 / 220% 100% no-repeat; animation: shimmer 1.5s ease-in-out infinite; }
+@keyframes shimmer { to { background-position: -80% 0; } }
 .empty-state, .seller-empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: clamp(32px, 4vw, 56px) 24px; }
 .empty-state h1 { font-size: clamp(28px, 24px + .6vw, 36px); }
 .empty-state h2 { font-size: 24px; }

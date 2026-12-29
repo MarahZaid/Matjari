@@ -39,7 +39,7 @@ export default function Catalog({ store }) {
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== "page") next.delete("page");
-    setParams(next, { replace: true });
+    setParams(next, { replace: key !== "page" });
   }
   const categoryOptions = [...new Set([...categories, ...products.map(p => p.category)])];
   const storeCategories = store

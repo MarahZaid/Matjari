@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Link, useLocation, Outlet, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigationType, Outlet, Navigate } from "react-router-dom";
 import { usePlatform } from './platform/context';
 import PlatformProvider from "./platform/Provider";
 import DemoControls from "./platform/DemoControls";
@@ -10,6 +10,9 @@ import CartProvider from "./context/CartProvider";
 import LiveCartProvider from './context/LiveCartProvider.jsx';
 import { Header, Footer, EmptyState, LoadingSkeleton } from "./components/Marketplace";
 import PageError from './components/PageError.jsx';
+import BackToTop from './components/BackToTop.jsx';
+import { setReturning } from './services/reveal.js';
+import { createScrollMemory, pageId, restoreScroll } from './services/scrollMemory.js';
 import { apiMode } from './services/api';
 
 // Each area loads on demand: a shopper never downloads the merchant or administrator code.
@@ -50,11 +53,40 @@ function NotFound() {
     </EmptyState>
   </div>;
 }
-// After navigation: start at the top, name the tab after the page, and move focus to its heading.
+// A new page starts at the top; Back, Forward and a reload return to where the page was left. Changing filters on the
+// same page moves nothing, unless the link names the part to show, as the page buttons under a list do.
+const memory = createScrollMemory();
+function ScrollPosition() {
+  const location = useLocation(), type = useNavigationType(), last = useRef(null);
+  const id = pageId(location), { pathname, hash } = location, target = location.state?.scrollTo;
+  useLayoutEffect(() => {
+    const first = last.current === null, samePage = last.current === pathname;
+    last.current = pathname;
+    const reloaded = first && ['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
+    const back = !hash && (first ? reloaded : type === 'POP');
+    setReturning(back);
+    document.documentElement.classList.toggle('arriving', !first && !back && !samePage);
+    let stop;
+    if (back) stop = restoreScroll(memory.get(id));
+    else if (!first && !samePage) window.scrollTo(0, 0);
+    else if (!first && target) { const part = document.getElementById(target); if (part) part.scrollIntoView(); else window.scrollTo(0, 0); }
+    if (!back) memory.set(id, window.scrollY);
+    const record = () => memory.set(id, window.scrollY);
+    window.addEventListener('scroll', record, { passive: true });
+    window.addEventListener('pagehide', leave);
+    function leave() { record(); memory.save(); }
+    return () => { stop?.(); window.removeEventListener('scroll', record); window.removeEventListener('pagehide', leave); };
+  }, [id, pathname, hash, type, target]);
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = 'auto'; };
+  }, []);
+  return null;
+}
+// After navigation: name the tab after the page, and move focus to its heading.
 function PageChange() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
     let focused = false;
     const update = () => {
       const heading = document.querySelector('h1');
@@ -76,9 +108,9 @@ function PageChange() {
 }
 function ShopLayout() {
   const { pathname } = useLocation();
-  const content = <Suspense fallback={<div className="container page" role="status"><span className="sr-only">Loading page…</span></div>}><Outlet /></Suspense>;
+  const content = <Suspense fallback={<div className="container page page-pending" role="status"><span className="sr-only">Loading page…</span></div>}><Outlet /></Suspense>;
   if (apiMode && ['/login', '/register'].includes(pathname)) return <main id="main">{content}</main>;
-  return <><Header /><main id="main">{content}</main><Footer /></>;
+  return <><Header /><main id="main">{content}</main><Footer /><BackToTop /></>;
 }
 function DemoSession() {
   return apiMode ? null : <DemoControls />;
@@ -93,7 +125,7 @@ function SessionCart({ children }) {
 export default function App() {
   return <BrowserRouter>
     <PlatformProvider><AuthProvider><SessionCart>
-      <PageChange /><DemoSession />
+      <ScrollPosition /><PageChange /><DemoSession />
       <a className="skip-link" href="#main">Skip to content</a>
       <PageError><Suspense fallback={<LoadingSkeleton />}>
         <Routes>

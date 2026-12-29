@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useStoreCategories } from '../services/useStoreCategories.js';
 import { useDebounced } from '../services/useDebounced.js';
 import { withQuery } from '../services/products.js';
-import { EmptyState, SearchBar, StoreCard } from '../components/Marketplace';
+import { EmptyState, SearchBar, StoreGrid, StoreSkeletons } from '../components/Marketplace';
 import { RequestStatus } from '../components/ProductControls.jsx';
 
 const pageSize = 12;
@@ -23,9 +23,9 @@ export default function ApiStoreDirectory() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
     if (key !== 'page') next.delete('page');
-    setParams(next, { replace: key === 'search' });
+    setParams(next, { replace: key === 'search', state: key === 'page' ? { scrollTo: 'top' } : null });
   }
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
+  const turn = to => set('page', String(to));
   const clear = () => setParams({}, { replace: true });
   const name = categories.find(c => String(c.id) === category)?.name;
   return <div className="container page">
@@ -37,13 +37,13 @@ export default function ApiStoreDirectory() {
         <label className="sort-label">Sort by<select aria-label="Sort stores" value={sort} onChange={e => set('sort', e.target.value)}><option value="name">Name A–Z</option><option value="newest">Newest</option></select></label>
         {(search || category || sort !== 'name') && <button className="directory-clear" onClick={clear}>Clear filters</button>}
       </div>
-      {loading && <div className="store-grid" role="status"><span className="sr-only">Loading stores…</span>{Array.from({ length: 8 }, (_, i) => <div className="skeleton" style={{ height: 380 }} key={i} />)}</div>}
+      {loading && <StoreSkeletons />}
       {!loading && <RequestStatus result={result} onRetry={() => setRevision(n => n + 1)} />}
       {data && <>
         <p className="results-count"><span role="status"><strong>{total.toLocaleString()}</strong> {total === 1 ? 'store' : 'stores'}{(search || category) && ' match'}</span>{data.stores.length > 0 && pages > 1 && <span>Showing {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + data.stores.length}</span>}</p>
-        {data.stores.length ? <div className="store-grid">{data.stores.map(store => <StoreCard key={store.id} store={store} />)}</div>
+        {data.stores.length ? <StoreGrid stores={data.stores} />
           : <EmptyState title={search || category ? 'No stores match' : 'No stores have opened yet'} message={search || category ? 'Try another search or category.' : 'New stores will appear here as they open.'}>{(search || category) && <button onClick={clear}>Show all stores</button>}</EmptyState>}
-        {pages > 1 && <nav className="directory-pagination" aria-label="Pagination"><button disabled={page <= 1} onClick={() => set('page', String(page - 1))}><ChevronLeft size={17} />Previous</button><span>Page {page} of {pages}</span><button disabled={page >= pages} onClick={() => set('page', String(page + 1))}>Next<ChevronRight size={17} /></button></nav>}
+        {pages > 1 && <nav className="directory-pagination" aria-label="Pagination"><button disabled={page <= 1} onClick={() => turn(page - 1)}><ChevronLeft size={17} />Previous</button><span>Page {page} of {pages}</span><button disabled={page >= pages} onClick={() => turn(page + 1)}>Next<ChevronRight size={17} /></button></nav>}
       </>}
     </section>
   </div>;

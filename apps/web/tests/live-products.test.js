@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apiRequest, ApiError } from '../src/services/api.js';
 import { catalogueQuery, cursorHistory, loadCurrent, priceLabel, publicStore, sellerProduct, storeScope, withQuery } from '../src/services/products.js';
+import { firstPage, idGroups, nextPages, pageProducts, previousPages, readPages, rememberPage } from '../src/services/resultPages.js';
 import { adjustmentPayload, clearAdjustmentRecovery, readAdjustment, sendAdjustment, submitAdjustment } from '../src/seller/adjustment-intent.js';
 
 const maxId = '18446744073709551615';
@@ -208,4 +209,25 @@ test('a new adjustment attempt clears the previous success before a rejection', 
   } }), /stock bounds/);
   assert.equal(notice, '');
   assert.equal(readAdjustment(options.storage, scope), null);
+});
+
+test('result pages are read back only for the same search, and never from a damaged entry', () => {
+  const scope = '/products?q=lamp', trail = [{ cursor: '', ids: ['1'] }, { cursor: 'opaque' }];
+  assert.deepEqual(readPages({ scope, trail, total: 60 }, scope), { trail, total: 60 });
+  for (const saved of [undefined, null, 'x', { scope: '/products?q=bag', trail }, { scope, trail: [] }, { scope, trail: [{ cursor: 'a' }] },
+    { scope, trail: [{ cursor: '' }, {}] }, { scope, trail: [{ cursor: '' }, { cursor: '' }] }, { scope, trail: [{ cursor: '' }, null] }]) assert.deepEqual(readPages(saved, scope), firstPage);
+  const third = nextPages({ trail }, 'more', ['2', '3']);
+  assert.deepEqual(third, [{ cursor: '', ids: ['1'] }, { cursor: 'opaque', ids: ['2', '3'] }, { cursor: 'more' }]);
+  assert.deepEqual(previousPages({ trail: third }), third.slice(0, 2)); assert.equal(previousPages(firstPage), firstPage.trail);
+});
+
+test('the products of a page are remembered by history entry, fifty at most, and asked for in groups of eight', () => {
+  const kept = new Map(), store = { getItem: key => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  for (let i = 0; i < 60; i++) rememberPage(`k${i}`, [String(i)], store);
+  assert.equal(pageProducts('k9', store), undefined); assert.deepEqual(pageProducts('k59', store), ['59']);
+  rememberPage('k59', ['7'], store); assert.deepEqual(pageProducts('k59', store), ['7']);
+  store.setItem('matjari-result-pages', '{broken'); assert.equal(pageProducts('k59', store), undefined);
+  assert.doesNotThrow(() => rememberPage('k', ['1'], { getItem: () => null, setItem: () => { throw new Error('full'); } }));
+  assert.deepEqual(idGroups(['1', '2', '2', '0', 'x', 3, ...Array.from({ length: 8 }, (_, i) => String(i + 10))]), ['1,2,10,11,12,13,14,15', '16,17']);
+  assert.deepEqual(idGroups(undefined), []);
 });

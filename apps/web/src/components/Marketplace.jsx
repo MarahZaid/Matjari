@@ -26,6 +26,9 @@ import StoreBrand from './StoreBrand';
 import SessionControls from '../auth/SessionControls';
 import AccountMenu from '../auth/AccountMenu';
 import ThemeToggle from '../theme/ThemeToggle';
+import AddButton from './AddButton.jsx';
+import Reveal from './Reveal.jsx';
+import { gridLayout } from './gridLayout.js';
 import { storeMonogram } from './storeBrand';
 import { useCart } from "../context/CartContext";
 export function Brand() {
@@ -87,14 +90,16 @@ function CartLink() {
   const { items } = useCart();
   const count = items.reduce((n, i) => n + i.quantity, 0);
   return <Link className="cart-link" to="/cart" aria-label={`Shopping cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
-    <ShoppingBag size={20} aria-hidden="true" /><span className="word">Cart</span><span className={`count ${count ? '' : 'zero'}`}>{count}</span>
+    <ShoppingBag size={20} aria-hidden="true" /><span className="word">Cart</span><span key={count} className={`count ${count ? '' : 'zero'}`}>{count}</span>
   </Link>;
 }
 function CategoryRail() {
-  const { categories } = useStoreCategories();
+  const { categories, loading } = useStoreCategories();
   const { pathname, search } = useLocation();
   const params = new URLSearchParams(search);
   const entries = apiMode ? categories.map(c => [String(c.id), c.name]) : demoCategories.map(name => [name, name]);
+  // The rail keeps its height while the names load, so the page below does not move.
+  if (loading) return <div className="category-rail" aria-hidden="true"><div className="container"><a>&nbsp;</a></div></div>;
   if (!entries.length) return null;
   const selected = pathname === '/stores' ? params.get('category') || '' : null;
   return <nav className="category-rail" aria-label="Store categories"><div className="container">
@@ -175,33 +180,34 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-top">
-        <div>
+        <div className="footer-story">
           <Brand />
-          <p>Many stores. One marketplace. Every order goes straight to the store that sells it.</p>
+          <p className="footer-line">Many stores. <span>One marketplace.</span></p>
+          <p>Every order goes straight to the store that sells it.</p>
         </div>
-        <div>
+        <nav aria-label="Shop">
           <h2>Shop</h2>
           <ul>
             <li><Link to="/products">All products</Link></li>
             <li><Link to="/stores">All stores</Link></li>
             <li><Link to="/stores?sort=newest">New stores</Link></li>
           </ul>
-        </div>
-        <div>
+        </nav>
+        <nav aria-label="Your account">
           <h2>Your account</h2>
           <ul>
             <li><Link to="/account/orders">Orders</Link></li>
             <li><Link to="/account">Profile and addresses</Link></li>
             <li><Link to="/cart">Cart</Link></li>
           </ul>
-        </div>
-        <div>
+        </nav>
+        <nav aria-label="For merchants">
           <h2>For merchants</h2>
           <ul>
             <li><Link to="/sell">Sell on Matjari</Link></li>
             <li><Link to="/register">Create an account</Link></li>
           </ul>
-        </div>
+        </nav>
       </div>
       <div className="container footer-credits">
         <p>Designed &amp; developed by <strong>Alaa Dere, Hiba Burhan, Marah Zaid, Shorouq Derieh</strong></p>
@@ -212,7 +218,7 @@ export function Footer() {
 }
 export function SectionHeading({ title, subtitle, to, action }) {
   return (
-    <div className="section-heading">
+    <Reveal className="section-heading">
       <div>
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}
@@ -220,10 +226,10 @@ export function SectionHeading({ title, subtitle, to, action }) {
       {to && (
         <Link className="text-link" to={to}>
           {action || "View all"}
-          <ArrowRight size={17} />
+          <ArrowRight size={17} aria-hidden="true" />
         </Link>
       )}
-    </div>
+    </Reveal>
   );
 }
 export function StockBadge({ product }) {
@@ -260,27 +266,19 @@ export function ProductCard({ product: p }) {
           <strong>
             {money(p.price, p.currency)} <small>{p.currency}</small>
           </strong>
-          <button
-            className="add-button"
-            disabled={!p.active || !p.stock || quantity(p.id) >= p.stock}
-            onClick={() => add(p.id)}
-            aria-label={`Add ${p.name} to cart`}
-          >
-            <Plus size={17} />
-            <span>Add</span>
-          </button>
+          <AddButton name={p.name} disabled={!p.active || !p.stock || quantity(p.id) >= p.stock} onAdd={() => add(p.id)} />
         </div>
       </div>
     </article>
   );
 }
-export function ProductGrid({ products, beside }) {
+export function ProductGrid({ products, beside, showcase }) {
   return (
-    <div className={`product-grid ${products.length < 3 ? 'sparse' : beside ? '' : 'by-four'}`}>
+    <Reveal group enter className={`product-grid ${gridLayout(products.length, { wide: !beside, showcase })}`}>
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}
-    </div>
+    </Reveal>
   );
 }
 export function StoreCard({ store: s }) {
@@ -362,8 +360,19 @@ export function Pagination({ page, pages, onChange }) {
     )
   );
 }
-export function ProductSkeletons({ count = 8, label = 'Loading products…' }) {
-  return <div className="product-grid" role="status"><span className="sr-only">{label}</span>{Array.from({ length: count }, (_, i) => <div key={i} className="skeleton product-tile-skeleton" />)}</div>;
+// Placeholders have the shape of the cards they stand for, so the page keeps its height when these arrive.
+export function ProductSkeletons({ count = 8, label = 'Loading products…', layout = '' }) {
+  return <div className={`product-grid ${layout}`} role="status"><span className="sr-only">{label}</span>{Array.from({ length: count }, (_, i) => <div key={i} className="product-card" aria-hidden="true">
+    <div className="product-image skeleton" /><div className="product-body"><i className="skeleton line short" /><i className="skeleton line" /><div className="product-bottom"><i className="skeleton line price-line" /><i className="skeleton button-line" /></div></div>
+  </div>)}</div>;
+}
+export function StoreGrid({ stores, className = '' }) {
+  return <Reveal group enter className={`store-grid ${className}`}>{stores.map(store => <StoreCard key={store.id} store={store} />)}</Reveal>;
+}
+export function StoreSkeletons({ count = 8, className = '' }) {
+  return <div className={`store-grid ${className}`} role="status"><span className="sr-only">Loading stores…</span>{Array.from({ length: count }, (_, i) => <div key={i} className="store-card" aria-hidden="true">
+    <div className="store-image skeleton" /><div className="store-body"><span className="store-brand__monogram skeleton" /><i className="skeleton line" /><i className="skeleton line" /><span className="category-label"><i className="skeleton line short" /></span></div>
+  </div>)}</div>;
 }
 export function LoadingSkeleton() {
   return <main id="main" className="container page"><ProductSkeletons count={4} label="Loading page…" /></main>;

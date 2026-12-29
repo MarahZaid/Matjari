@@ -37,7 +37,7 @@ const accounts = { customer: ['customer', []], merchant: ['customer', [{ id: '1'
 
 async function open({ role, width = 1366, height = 900, theme = 'light', touch = false, options = {}, before } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, ...options });
-  await context.addInitScript(([token, value]) => { if (token) sessionStorage.setItem('matjari-token', token); localStorage.setItem('matjari-theme', value); }, [role ? `t-${role}` : '', theme]);
+  await context.addInitScript(([token, value]) => { if (location.protocol === 'about:') return; if (token) sessionStorage.setItem('matjari-token', token); localStorage.setItem('matjari-theme', value); }, [role ? `t-${role}` : '', theme]);
   if (before) await context.addInitScript(before);
   const page = await context.newPage(), state = { calls: [], sent: [], cart: [], answers: {} };
   page.setDefaultTimeout(8000);
