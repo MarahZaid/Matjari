@@ -20,7 +20,7 @@ const Home = page(() => import("./pages/Home"));
 const Stores = page(() => import("./pages/Stores"));
 const Storefront = page(() => import("./pages/Storefront"));
 const Products = live(page(() => import("./pages/LiveCatalogue.jsx")), page(() => import("./pages/Catalog")));
-const ProductDetails = live(page(() => import("./pages/LiveCatalogue.jsx"), 'LiveProductDetails'), page(() => import("./pages/ProductDetails")));
+const ProductDetails = live(page(() => import("./pages/LiveProduct.jsx")), page(() => import("./pages/ProductDetails")));
 const Sell = page(() => import("./pages/Sell"));
 const Login = live(page(() => import('./auth/ApiLogin')), page(() => import("./customer/Pages"), 'Auth'));
 

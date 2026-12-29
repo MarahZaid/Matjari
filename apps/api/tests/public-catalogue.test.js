@@ -363,3 +363,51 @@ test('lock timeouts and exhausted deadlock retries return a retryable 503 withou
     assert.deepEqual(await request(list, Object.assign(new Error('internal lock detail'), { errno }), 503), { error: 'The service is busy. Please try again.' });
   }
 }));
+
+const byId = ids => `/api/product-previews?ids=${ids}`;
+const categoryRow = { id: '7', tenantId: '3', name: 'Demo', slug: 'demo', description: 'Text', currency: 'USD', status: 'active', createdAt: date, categoryId: '4', category: 'Books', categorySlug: 'books' };
+
+test('previews record no event, while visits to the same product and store still do', () => withApi(async ({ calls, events, request }) => {
+  for (const [path, rows, body] of [
+    [byId(id), [row], { products: [expectedCard] }],
+    ['/api/product-previews?storeCategoryId=4', [row], { products: [expectedCard] }],
+    ['/api/stores/demo/product-previews', [row], { products: [expectedCard] }],
+    ['/api/stores/demo/preview', [categoryRow], { store: { id: '7', name: 'Demo', slug: 'demo', description: 'Text', categoryId: '4', category: 'Books' } }],
+  ]) {
+    calls.length = 0;
+    assert.deepEqual(await request(path, rows), body, path);
+    assert.equal(calls.length, 1, `${path} is one query`);
+    assert.deepEqual(events, [], path);
+  }
+  await request(detail, [{ ...row, publicId: id, eventTenantId: '3', eventStoreId: '7', mediaKey: null }]);
+  assert.deepEqual(events.splice(0), [['3', '7', 'product_view', JSON.stringify({ productId: id })]]);
+  await request('/api/stores/demo', [categoryRow]);
+  assert.deepEqual(events.splice(0), [['3', '7', 'page_view', null]]);
+  await request(list, [row]); await request(scoped, [row]);
+  assert.deepEqual(events.splice(0).map(event => event[2]), ['page_view', 'page_view']);
+  // Nothing a client adds to the visited page's request keeps it out of the analytics.
+  for (const extra of ['?preview=1', '?ids=1', '?analytics=false']) await request(detail + extra, [{ ...row, publicId: id, eventTenantId: '3', eventStoreId: '7', mediaKey: null }]);
+  assert.equal(events.length, 3);
+}));
+
+test('a batch of previews is one bound query with every visibility and tenant condition, in the requested order', () => withApi(async ({ calls, request }) => {
+  const other = { ...row, id: '5', primaryImageKey: null }, answer = await request(byId(`5,${previous},${id},5`), [row, other]);
+  assert.deepEqual(answer.products.map(product => product.id), ['5', id], 'one hidden product is left out');
+  assert.deepEqual(Object.keys(answer.products[0]), Object.keys(expectedCard));
+  const [[sql, params]] = calls;
+  assert.equal(calls.length, 1); eligible(sql); scopedJoins(sql);
+  assert.match(sql, /p.id IN \(CAST\(\? AS UNSIGNED\), CAST\(\? AS UNSIGNED\), CAST\(\? AS UNSIGNED\)\)/);
+  assert.match(sql, /m.tenant_id = page.tenant_id AND m.store_id = page.store_id AND m.product_id = page.id ORDER BY m.position LIMIT 1/);
+  assert.deepEqual(params, ['5', previous, id]);
+  assert.deepEqual(await request(byId('9'), []), { products: [] });
+  await request('/api/product-previews?storeCategoryId=4', []); eligible(calls.at(-1)[0]); assert.deepEqual(calls.at(-1)[1], ['4', 'IN_STOCK', 101]);
+  await request('/api/stores/demo/product-previews', [{ id: null }]); eligible(calls.at(-1)[0]); assert.deepEqual(calls.at(-1)[1], ['demo', 6]);
+}));
+
+test('previews refuse anything that would make them a catalogue without analytics', () => withApi(async ({ calls, request }) => {
+  const nine = Array.from({ length: 9 }, (_, i) => i + 1).join();
+  for (const query of ['', '?ids=', '?ids=0', '?ids=1,,2', '?ids=x', '?ids=18446744073709551616', `?ids=${nine}`, '?ids=1&ids=2', '?ids=1&storeCategoryId=4', '?storeCategoryId=0', '?storeCategoryId=4&cursor=x', '?storeCategoryId=4&q=lamp', '?q=lamp', '?storeCategoryId=4&limit=5']) assert.deepEqual(await request(`/api/product-previews${query}`, [], 400), { error: 'Invalid preview parameters' }, query);
+  for (const query of ['?q=lamp', '?limit=100', '?cursor=x']) await request(`/api/stores/demo/product-previews${query}`, [], 400);
+  assert.equal(calls.length, 0);
+  for (const path of ['/api/stores/absent/product-previews', '/api/stores/absent/preview']) assert.deepEqual(await request(path, [], 404), { error: 'Store not found' });
+}));
