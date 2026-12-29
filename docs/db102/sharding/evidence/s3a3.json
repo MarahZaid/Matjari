@@ -1,0 +1,75 @@
+{
+  "checkpoint": "S3A.3",
+  "status": "passed",
+  "baseline_started": false,
+  "mode": "shards-only",
+  "distinct_uuid_pid_paths_socket_and_listener_inodes": true,
+  "exact_show_create_match": true,
+  "mysql": "8.0.46",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "instances": {
+    "shard0": {
+      "counts": {
+        "tables": 25,
+        "primary_keys": 25,
+        "foreign_keys": 29,
+        "composite_foreign_keys": 13,
+        "checks": 22,
+        "innodb": 25,
+        "nonempty_tables": 0
+      },
+      "identity_verified": true,
+      "database_verified": "t06_lab_even",
+      "only_local_lab_visible": true,
+      "indexes_verified": {
+        "users.ix_users_platform_role": "platform_role,id",
+        "orders.ix_orders_placed_report": "placed_at,status,currency,total_amount",
+        "orders.ix_orders_store_report": "tenant_id,store_id,placed_at,status,payment_status,currency,total_amount"
+      },
+      "superseded_order_index_absent": true,
+      "manifest_sha256": "dab897560e93035a3d02060e3e96d5cecdd13b3ebbdf72604ff1fdadf10d188d",
+      "clean_exit": true
+    },
+    "shard1": {
+      "counts": {
+        "tables": 25,
+        "primary_keys": 25,
+        "foreign_keys": 29,
+        "composite_foreign_keys": 13,
+        "checks": 22,
+        "innodb": 25,
+        "nonempty_tables": 0
+      },
+      "identity_verified": true,
+      "database_verified": "t06_lab_odd",
+      "only_local_lab_visible": true,
+      "indexes_verified": {
+        "users.ix_users_platform_role": "platform_role,id",
+        "orders.ix_orders_placed_report": "placed_at,status,currency,total_amount",
+        "orders.ix_orders_store_report": "tenant_id,store_id,placed_at,status,payment_status,currency,total_amount"
+      },
+      "superseded_order_index_absent": true,
+      "manifest_sha256": "dab897560e93035a3d02060e3e96d5cecdd13b3ebbdf72604ff1fdadf10d188d",
+      "clean_exit": true
+    }
+  },
+  "distinct_shard_sockets_and_datadirs": true,
+  "existing_mysql_listeners_unchanged": true,
+  "runtime_removed": true,
+  "socket_only": true,
+  "x_protocol": false,
+  "binary_log": false,
+  "persisted_globals": false,
+  "replica_start": false,
+  "replication_channels": 0,
+  "manifest_method": "Exact byte comparison of SHOW CREATE TABLE output for all 25 tables sorted by name",
+  "isolation_probe": "After both databases existed, each session reported its own database as the only visible lab database.",
+  "existing_mysql_process_and_socket_fingerprint_unchanged": true,
+  "existing_datadirs": "Excluded from inspection. Both servers used verified private datadirs.",
+  "cleanup": {
+    "pid_files_removed": true,
+    "remaining_lab_servers": 0,
+    "remaining_lab_sockets": 0,
+    "remaining_runtime_roots": 0
+  }
+}

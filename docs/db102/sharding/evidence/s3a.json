@@ -1,0 +1,26 @@
+{
+  "checkpoint": "S3A",
+  "status": "aborted_before_client",
+  "base": "38b1591c983112adf0dd81a9d496e6c75812bd47",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "server_and_client_version": "8.0.46",
+  "binary_ownership_verified": true,
+  "baseline": {
+    "initialization_completed": true,
+    "foreground_child_started": true,
+    "process_owner_executable_and_arguments_verified": true,
+    "failure": "Wrong process datadir",
+    "check": "The process working directory did not match the expected private data directory during startup.",
+    "server_identity_verified": false,
+    "client_opened": false,
+    "schema_applied": false,
+    "observed_schema_counts": null
+  },
+  "shards_started": false,
+  "cleanup": {
+    "remaining_lab_servers": 0,
+    "remaining_lab_sockets": 0,
+    "remaining_lab_directories": 0,
+    "existing_mysql_tcp_ports_still_listening": true
+  }
+}
