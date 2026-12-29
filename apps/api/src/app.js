@@ -180,11 +180,19 @@ export function createApp({ db, jwtSecret, corsOrigin = false, productSearch = n
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.name, s.id`);
     res.json({ stores: rows });
   });
+  const visibleStore = async slug => (await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.slug = ? AND s.status = 'active' AND t.status = 'active'`, [slug]))[0][0];
   app.get('/api/stores/:slug', async (req, res) => {
-    const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s JOIN tenants t ON t.id = s.tenant_id /* category join */ WHERE s.slug = ? AND s.status = 'active' AND t.status = 'active'`, [req.params.slug]);
-    if (!rows[0]) return fail(res, 404, 'Store not found');
-    if (req.method === 'GET') await recordPublicEvent?.('page_view', {tenantId:rows[0].tenantId,storeId:rows[0].id});
-    res.json({ store: rows[0] });
+    const store = await visibleStore(req.params.slug);
+    if (!store) return fail(res, 404, 'Store not found');
+    if (req.method === 'GET') await recordPublicEvent?.('page_view', {tenantId:store.tenantId,storeId:store.id});
+    res.json({ store });
+  });
+  // The seller's details inside a product page. The shopper has not visited the store, so no event is recorded.
+  app.get('/api/stores/:slug/preview', async (req, res) => {
+    const store = await visibleStore(req.params.slug);
+    if (!store) return fail(res, 404, 'Store not found');
+    const { id, name, slug, description, categoryId, category } = store;
+    res.json({ store: { id, name, slug, description, categoryId, category } });
   });
   app.get('/api/tenants/:tenantId/stores', auth, membership, async (req, res) => {
     const [rows] = await storesWithCategories(db, `SELECT ${fields} /* category columns */ FROM stores s /* category join */ WHERE s.tenant_id = ? ORDER BY s.name, s.id`, [req.params.tenantId]);

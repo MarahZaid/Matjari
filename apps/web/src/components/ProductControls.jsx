@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { apiRequest, base } from '../services/api.js';
+import { apiRequest } from '../services/api.js';
 import { CategoryIcon } from '../ui/categoryIcons.js';
 import { defaultProductPhoto } from './productGallery.js';
+import { mediaUrl } from './productPhotos.js';
 
 export function CursorPager({ previous, next, pending, onPrevious, onNext }) {
   if (!previous && !next) return null;
@@ -49,7 +50,7 @@ export function DefaultProductImage({ photo, alt, eager, compact, label = !compa
 export function PublicProductImage({ path, product, alt, eager, compact, sizes }) {
   const photo = path ? null : defaultProductPhoto(product);
   if (photo) return <DefaultProductImage key={photo.src} photo={photo} alt={alt} eager={eager} compact={compact} sizes={sizes} />;
-  const src = /^\/api\/products\/\d+\/media\/\d+(?:\?v=\d+)?$/.test(path || '') ? `${base}${path}` : '';
+  const src = mediaUrl(path);
   return <Image key={src} src={src} alt={alt} eager={eager} compact={compact} />;
 }
 

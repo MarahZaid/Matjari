@@ -17,10 +17,17 @@ const baseUrl = import.meta.env?.BASE_URL || '/';
 // listing, and showing a stock photo for it could mislead a shopper.
 const generatedName = /^(.+) \/ Model \d+$/;
 
-export function defaultProductPhoto(product) {
+// The generated product's type ("Headphones") and its key here, or null for every other product.
+export function generatedProduct(product) {
   const type = generatedName.exec(product?.name ?? '')?.[1];
   const slug = type?.toLowerCase().replaceAll(' ', '-');
-  if (!slug || product.id == null || !Object.hasOwn(productPhotoCounts, slug)) return null;
+  return slug && Object.hasOwn(productPhotoCounts, slug) ? { type, slug } : null;
+}
+
+export function defaultProductPhoto(product) {
+  const generated = generatedProduct(product);
+  if (!generated || product.id == null) return null;
+  const { type, slug } = generated;
   // Neighbouring products should differ. This constant gave the fewest repeats on the pages shoppers see (home, stores,
   // categories and searches, in every sort order). Changing it, or a count, reassigns the default photos.
   const number = Math.floor((Math.imul(Number(product.id), 2336576667) >>> 0) / 2 ** 32 * productPhotoCounts[slug]) + 1;

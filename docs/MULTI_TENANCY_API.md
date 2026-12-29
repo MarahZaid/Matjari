@@ -265,6 +265,16 @@ Product images use `Cache-Control: public, max-age=300`.
 | `GET /api/products/:productId` | `{ product }` |
 | `GET /api/stores/:slug/product-categories` | `{ categories, nextCursor }` |
 | `GET /api/products/:productId/media/:mediaId` | WebP bytes with `Content-Type: image/webp` and `X-Content-Type-Options: nosniff` |
+| `GET /api/product-previews?ids=…` | `{ products }`: up to 8 comma-separated IDs, in the requested order; products that are not visible are left out |
+| `GET /api/product-previews?storeCategoryId=…` | `{ products }`: up to 100 newest products in stock in a marketplace category |
+| `GET /api/stores/:slug/product-previews` | `{ products }`: the 5 newest products of a store |
+| `GET /api/stores/:slug/preview` | `{ store }` with `id`, `name`, `slug`, `description`, `categoryId` and `category` |
+
+The four preview routes serve cards and seller details shown inside another
+page, such as "Recently viewed". They record no analytics event, apply the
+same visibility rules, and refuse any other parameter with `400`. Visits stay
+recorded by `GET /api/products/:productId`, `GET /api/stores/:slug` and the
+product lists, and no parameter turns that off.
 
 Product cards expose exactly `id`, `name`, `price`, `currency`,
 `store: { slug, name }`, `category: { id, slug, name } | null`, `availability`
