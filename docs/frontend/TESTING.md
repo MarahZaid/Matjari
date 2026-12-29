@@ -51,6 +51,8 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:stack --pr
 
 `test:shopfront` checks the product page, sign-in and registration. `test:home` checks the home page, scroll reveals, Back, card interactions, request counts and layout shift. `test:pages` checks the return to a page of results: filters, scroll position, Back, Forward, reload, ended searches and quick scrolling. All three build the site into a temporary folder and answer every API request themselves. `GROUPS_ONLY=back,cards` runs selected groups.
 
+In `test:home`, `press` presses cards at a fixed moment of their entrance, `edges` presses the strip that a lifting card leaves, `images` reproduces photos that are replaced one after another, and `clicks` presses product cards during reveals, loading, hover and quick scrolling, on desktop, phone, in both themes and with reduced motion. `CLICK_ROUNDS=12` repeats `clicks` to 240 presses; the default is 40. For the connected site, `LIVE_GROUPS=faults,faults,faults` repeats a group.
+
 ```bash
 PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:home --prefix apps/web
 ```
@@ -88,6 +90,8 @@ The RBAC suite checks guest redirects, explicit cart confirmation, right/wrong-r
 Use both themes at widths **320, 375, 430, 768, 1024, 1440 and 1920px**, plus portrait/landscape tablet sizes. Check page overflow, table-region scrolling, mobile menus, dialog bounds, visible focus, Escape/focus return and readable status text. See [user flows](USER_FLOWS.md).
 
 ## Latest results
+
+On December 29, 2026, after the fix for lost clicks, on private servers: 115 unit tests, lint, the demo and connected builds, `test:home` (12 groups), `test:pages` (8), `test:shopfront` (11), `test:stack` (46 checks), `test:browser` (31 checks) and `test:polish` (19 groups) passed. Repeated: 240 of 240 product card presses opened the product (80 of 120 before the fix), `faults` passed 25 of 25 (20 of 25 before) and `guest` 30 of 30 (29 of 30 before).
 
 On December 29, 2026, after the home page redesign and its refinements, all with invented data on private servers: 115 frontend unit tests, lint, `test:home` (8 groups), `test:pages` (8 groups, with ranked cursors simulated), `test:shopfront` (11 groups), `test:stack` (46 checks), `test:browser` (31 checks) and `test:polish` (both themes, seven widths) passed. Screenshots and a recording are in [homepage-redesign](homepage-redesign/).
 

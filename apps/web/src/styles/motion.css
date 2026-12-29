@@ -12,6 +12,11 @@
 @keyframes rise-little { from { opacity: 0; translate: 0 14px; } }
 @keyframes slide-in { from { opacity: .4; translate: 0 12px; } }
 @keyframes focus-in { from { scale: 1.08; } }
+/* An entering card moves a little between aiming and pressing. Until it is in place its image link lies under the whole
+   card, so a press just beside the name still opens the product, and the Add button reaches a little further down. */
+.product-card[data-reveal] .product-image::after { content: ""; position: absolute; inset: 0; }
+.product-card[data-reveal] :is(.product-store, .product-name) { position: relative; }
+.product-card[data-reveal] .add-button::after { content: ""; position: absolute; inset: -2px -1px -14px; }
 @media print { [data-reveal=wait] { opacity: 1; } }
 
 /* The next page fades in after a link is followed; the first page and Back do not wait for it. */
@@ -32,18 +37,19 @@
 .main-nav a { transition: color .15s, background .15s; }
 
 /* Cards */
-.product-image { transition: box-shadow .3s, translate .3s var(--ease); }
+.product-frame { transition: box-shadow .3s, translate .3s var(--ease); }
 .product-image img, .store-image img, .recent-photo img { transition: scale .6s var(--ease); }
 .store-card { transition: border-color .2s, box-shadow .3s, translate .3s var(--ease); }
 .recent-card { transition: border-color .2s, box-shadow .3s; }
 .product-name, .product-store, .store-card h3 { transition: color .15s; }
 @media (hover: hover) {
-  .product-card:hover .product-image { translate: 0 -4px; box-shadow: 0 18px 32px -16px #102a5659; }
+  .product-card:hover .product-frame { translate: 0 -4px; box-shadow: 0 18px 32px -16px #102a5659; }
   .product-card:hover .product-image img, .store-card:hover .store-image img, .recent-card:hover img { scale: 1.045; }
   .store-card:hover { translate: 0 -4px; border-color: var(--border-strong); box-shadow: var(--shadow-pop); }
+  .store-card:hover h3 a::after { bottom: -5px; } /* the strip below a lifted card still belongs to it */
   .recent-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-pop); }
 }
-:root[data-theme=dark] .product-card:hover .product-image { box-shadow: 0 18px 32px -14px #000b; }
+:root[data-theme=dark] .product-card:hover .product-frame { box-shadow: 0 18px 32px -14px #000b; }
 
 /* Buttons and the cart */
 .button svg:last-child { transition: translate .25s var(--ease); }
@@ -51,6 +57,9 @@
 .text-link svg { transition: translate .25s var(--ease); }
 .text-link:hover svg { translate: 3px 0; }
 .add-button { min-width: 102px; transition: background .2s, border-color .2s, color .2s; }
+/* A pressed button sinks by one pixel; its top edge must not leave the pointer. */
+.add-button { position: relative; }
+.add-button:active::after { content: ""; position: absolute; inset: -2px -1px -1px; }
 .add-button.added, .add-button.added:hover:not(:disabled) { background: var(--success-text); border-color: var(--success-text); color: var(--surface); opacity: 1; }
 .add-button.added svg { animation: settle .3s cubic-bezier(.2, .8, .3, 1.3); }
 .cart-link .count:not(.zero) { animation: count-up .4s cubic-bezier(.2, .8, .3, 1.4); }
@@ -66,8 +75,8 @@
 .product-body .line.short { width: 42%; height: 14px; }
 .product-body .price-line { width: 38%; height: 22px; }
 .button-line { width: 102px; height: 42px; }
-.store-card .store-image.skeleton, .product-image.skeleton { border-radius: 0; }
-.product-image.skeleton { border-radius: 14px; }
+.store-card .store-image.skeleton { border-radius: 13px 13px 0 0; }
+.product-frame.skeleton { border-radius: 14px; }
 .store-body .line { height: 16px; margin-block: 4px; } .store-body .line + .line { width: 70%; } .category-label .line { width: 45%; }
 
 /* Empty states: a small shopfront with its awning out and nothing in the window yet. */

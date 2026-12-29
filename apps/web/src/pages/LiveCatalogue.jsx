@@ -31,8 +31,10 @@ function Card({ product, inStore, large }) {
   const buyable = product.availability === 'IN_STOCK';
   return <article className="product-card">
     <Link className="product-image" to={publicProduct(product.id)} tabIndex={-1} aria-hidden="true">
-      <PublicProductImage path={product.primaryImage?.url} product={product} alt={product.name} sizes={large ? '(max-width: 1023px) 100vw, 42vw' : '(max-width: 359px) 100vw, (max-width: 1023px) 50vw, 25vw'} />
-      {!buyable && <span className="image-label">{availability[product.availability]}</span>}
+      <span className="product-frame">
+        <PublicProductImage path={product.primaryImage?.url} product={product} alt={product.name} sizes={large ? '(max-width: 1023px) 100vw, 42vw' : '(max-width: 359px) 100vw, (max-width: 1023px) 50vw, 25vw'} />
+        {!buyable && <span className="image-label">{availability[product.availability]}</span>}
+      </span>
     </Link>
     <div className="product-body">
       {!inStore && <Link className="product-store" to={publicStore(product.store.slug)}>{product.store.name}</Link>}

@@ -9,6 +9,9 @@ import './styles/home.css'
 import './styles/motion.css'
 import './styles/workspace.css'
 import App from './App.jsx'
+import { watchPresses } from './services/press.js'
+
+watchPresses();
 
 // A tab left open during a deployment may ask for a file that no longer exists. Reload once to get the new version.
 window.addEventListener('vite:preloadError', event => {

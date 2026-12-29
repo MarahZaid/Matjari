@@ -3,6 +3,7 @@
 // LIVE_DISPOSABLE=yes must be set. tests/live.stack.sh starts such a stack and runs this file. The API needs MySQL, Redis and a monitoring account. LIVE_GROUPS=guest,admin limits the run.
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { missingImagesReplaced } from './missing-images.mjs';
 
 const { WEB_URL: web = 'http://127.0.0.1:5180', API_URL: api, LIVE_PASSWORD: password } = process.env;
 const email = role => process.env[`LIVE_${role.toUpperCase()}_EMAIL`] || `${role}@example.test`;
@@ -575,10 +576,9 @@ async function faults() {
   await page.route('**/media/*', route => route.fulfill({ status: 404, headers: cors, body: '' }));
   await page.visit('/products');
   await page.getByText('Unable to load the latest data.').waitFor();
-  broken = false; await page.button('Retry').click();
-  await page.locator('.product-card').first().waitFor();
-  await page.waitForFunction(() => document.querySelector('.product-card .image-fallback'));
-  assert.equal(await page.locator('.product-card img').evaluateAll(list => list.filter(img => img.complete && !img.naturalWidth).length), 0);
+  broken = false; const answered = page.waitForResponse(response => new URL(response.url()).pathname === '/api/products' && response.ok());
+  await page.button('Retry').click();
+  await missingImagesReplaced(page, (await (await answered).json()).products);
   await finish(page);
   const signed = await open({ role: 'customer' });
   await signed.route('**/api/auth/me', route => route.fulfill({ status: 401, headers: cors, json: { message: 'Expired' } }));

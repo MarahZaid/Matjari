@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
+import { missingImagesReplaced } from './missing-images.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), outDir = await mkdtemp(join(tmpdir(), 'matjari-home-'));
 for (const name of Object.keys(process.env)) if (name.startsWith('VITE_')) delete process.env[name];
@@ -54,6 +55,54 @@ async function open({ customer, width = 1366, height = 768, theme = 'light', rec
 }
 const until = async (check, text) => { for (let i = 0; i < 80; i++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 50)); } assert.fail(text); };
 const views = state => state.calls.filter(call => !call.endsWith('/cover'));
+
+// Presses. Each one is what a hand does: move, press, hold, let go. Nothing is forced and nothing is tried again.
+// The page notes which link every event reached and where that link was, so a lost click explains itself.
+const held = 90;
+const recorder = () => {
+  window.events = [];
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, event => {
+    const link = event.target.closest?.('a, button'); window.events.push({ type, link: link?.getAttribute('href') ?? link?.ariaLabel ?? null, top: link && link.getBoundingClientRect().top, scroll: window.scrollY });
+  }, true);
+};
+const tail = page => page.evaluate(() => window.events.splice(0));
+async function press(page, { x, y }, touch) {
+  if (!touch) { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(held); return page.mouse.up(); }
+  touch.session ||= await page.context().newCDPSession(page);
+  await touch.session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(held);
+  await touch.session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+// A wheel turn arrives some frames later. Aiming before the page has come to rest would test the aim, not the page.
+async function turn(page, ...steps) {
+  const from = await page.evaluate(() => window.scrollY); for (const step of steps) await page.mouse.wheel(0, step);
+  await page.evaluate(([start, distance]) => new Promise(resolve => {
+    const goal = Math.min(start + distance, document.documentElement.scrollHeight - innerHeight);
+    const look = () => Math.abs(window.scrollY - goal) < 1 ? resolve() : requestAnimationFrame(look); look();
+  }), [from, steps.reduce((sum, step) => sum + step, 0)]);
+}
+// A point at `height` of a product name that is on the screen and, if `moving`, still entering.
+const nameOnScreen = (page, moving, timeout = 8000, height = .5) => page.waitForFunction(([want, part]) => {
+  for (const node of document.querySelectorAll('.product-card .product-name')) {
+    const box = node.getBoundingClientRect(), y = box.top + box.height * part, card = node.closest('.product-card');
+    if (box.top < 0 || y > innerHeight || !node.contains(document.elementFromPoint(box.left + 12, y))) continue;
+    const shift = parseFloat(getComputedStyle(card).translate.split(' ')[1]) || 0;
+    if (!want || (card.dataset.reveal && shift > 3 && shift < 24)) return { x: box.left + 12, y, href: node.getAttribute('href'), shift };
+  }
+  return null;
+}, [moving, height], { polling: 'raf', timeout }).then(handle => handle.jsonValue());
+// Stops the entrance of a card at an exact moment, so the same press meets the same movement on every run.
+const holdEntrance = (page, selector, timeout = 8000) => page.waitForFunction(wanted => {
+  for (const node of document.querySelectorAll(wanted)) {
+    const entrance = node.closest('[data-reveal=in], [data-reveal=enter]')?.getAnimations().find(item => item.animationName); if (!entrance) continue;
+    entrance.pause(); entrance.currentTime = entrance.effect.getTiming().delay + 90;
+    const box = node.getBoundingClientRect(), x = box.left + Math.min(12, box.width / 2), y = box.bottom - 3;
+    if (box.top > 0 && node.contains(document.elementFromPoint(x, y))) { window.entrance = entrance; return { x, y, name: node.getAttribute('href') ?? node.ariaLabel }; }
+    entrance.play();
+  }
+  return null;
+}, selector, { polling: 'raf', timeout }).then(handle => handle.jsonValue());
+async function scrollTo(find) { for (let i = 0; i < 40; i++) { const point = await find().catch(error => { if (error.name !== 'TimeoutError') throw error; }); if (point) return point; } assert.fail('nothing to press came into view'); }
+const reach = (page, find) => scrollTo(async () => { await turn(page, 150); return find(page); });
 
 const groups = {
   async requests() {
@@ -105,6 +154,9 @@ const groups = {
       const state = await page.evaluate(() => { const node = document.activeElement; let opacity = 1; for (let at = node; at; at = at.parentElement) if (at.dataset?.reveal === 'wait') opacity = 0; return [opacity, node.textContent.slice(0, 40)]; });
       assert.equal(state[0], 1, `focus on hidden content: ${state[1]}`);
     }
+    // Enter follows a card that the keyboard has just revealed.
+    const link = page.locator('.product-card .product-name').last(); await link.focus(); assert.equal(await link.evaluate(node => node.closest('[data-reveal]')), null, 'the focused card is in place at once');
+    const href = await link.getAttribute('href'); await page.keyboard.press('Enter'); await page.waitForURL(origin + href);
     await done();
   },
   async fallbacks() {
@@ -140,6 +192,87 @@ const groups = {
     await page.evaluate(() => window.scrollTo(0, 1600)); await top.waitFor(); await top.click(); await until(async () => await page.evaluate(() => scrollY) === 0, 'scrolls up');
     assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1'); await top.waitFor({ state: 'hidden' });
     await done();
+  },
+  // The movement is stopped at one moment, resumed and pressed at once: the press itself must not move the card.
+  async press() {
+    for (const [path, selector, touch] of [['/', '.product-name'], ['/', '.product-image'], ['/products', '.product-name'], ['/', '.product-name', {}], ['/', '.store-card h3 a']]) {
+      const { page, visit, done } = await open({ options: touch ? { hasTouch: true, isMobile: true } : {}, width: touch ? 390 : 1366, before: recorder }), label = `${path} ${selector}${touch ? ' touch' : ''}`;
+      if (path === '/') await visit(path); else await page.goto(origin + path);
+      const point = path === '/' ? await reach(page, () => holdEntrance(page, selector, 250)) : await holdEntrance(page, selector);
+      await page.evaluate(() => window.entrance.play());
+      await press(page, point, touch);
+      await page.waitForURL(origin + point.name, { timeout: 1500 }).catch(() => {});
+      const events = await tail(page), down = events.find(item => item.type === 'pointerdown'), up = events.find(item => item.type === 'pointerup');
+      assert.equal(down.link, point.name, `${label}: the press meets the link`);
+      assert.ok(up.link && Math.abs(up.top - down.top) < .5, `${label}: the link moved during the press ${JSON.stringify(events)}`);
+      assert.equal(new URL(page.url()).pathname, point.name, `${label}: the click is not lost ${JSON.stringify(events)}`);
+      await done();
+    }
+    // A press that stays on the page, or turns into something else, lets the entrance finish.
+    const { page, state, visit, done } = await open({ customer: true, before: recorder }); await visit();
+    let point = await reach(page, () => holdEntrance(page, '.add-button:enabled', 250)); await page.evaluate(() => window.entrance.play());
+    await press(page, point); await page.locator('.add-button.added').waitFor(); assert.equal(state.cart.length, 1);
+    await until(async () => await page.locator('[data-reveal=in]').count() === 0, 'the entrance ends after the press');
+    point = await reach(page, () => holdEntrance(page, '.store-card h3 a', 250)); await page.evaluate(() => window.entrance.play());
+    await page.mouse.move(point.x, point.y); await page.mouse.down(); await page.mouse.move(4, 300, { steps: 4 }); await page.mouse.up();
+    await until(async () => await page.locator('[data-reveal=in]').count() === 0, 'so it does after a drag'); assert.equal(new URL(page.url()).pathname, '/');
+    await done();
+  },
+  // Cards lift under a mouse. The strip they leave must still belong to them.
+  async edges() {
+    for (const theme of ['light', 'dark']) {
+      const { page, visit, done } = await open({ theme, before: recorder });
+      for (const [path, selector, link] of [['/products', '.product-image', '.product-image'], ['/stores', '.store-card', '.store-card h3 a']]) for (const settled of [false, true]) {
+        await visit(path); await until(async () => await page.locator('[data-reveal]').evaluateAll(all => all.filter(node => node.dataset.reveal !== 'wait').length) === 0, 'entrances end');
+        const box = await page.locator(selector).first().boundingBox(), href = await page.locator(link).first().getAttribute('href');
+        const point = { x: box.x + box.width / 2, y: box.y + box.height - 1.5 }, still = async () => page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href') ?? null, point);
+        await page.mouse.move(2, 300);
+        if (settled) { await page.mouse.move(point.x, point.y); await page.waitForFunction(name => document.querySelector(name).closest('.product-card, .store-card').getAnimations({ subtree: true }).every(item => item.playState === 'finished'), selector); assert.equal(await still(), href, `${path}: the lifted card keeps its edge`); }
+        await press(page, point); await page.waitForURL(origin + href, { timeout: 1500 }).catch(() => {});
+        assert.equal(new URL(page.url()).pathname, href, `${path} ${theme} ${settled ? 'lifted' : 'lifting'}: ${JSON.stringify(await tail(page))}`);
+      }
+      await done();
+    }
+  },
+  // Several missing photos, the last one replaced later: the moment that made the faults group of live.browser.mjs fail.
+  async images() {
+    const uploaded = products.slice(0, 8).map((product, i) => ({ ...product, primaryImage: i % 2 ? null : { url: `/api/products/${product.id}/media/1` } }));
+    const late = () => window.addEventListener('error', event => {
+      if (!event.target.src?.endsWith('/products/7/media/1') || window.delivered) return;
+      event.stopImmediatePropagation(); window.deliver = () => { window.delivered = true; event.target.dispatchEvent(new Event('error')); };
+    }, true);
+    const { page, done } = await open({ before: late });
+    await page.route('**/api/products?*', route => route.fulfill({ json: { products: uploaded, total: 8, nextCursor: null } })); await page.route('**/media/*', route => route.fulfill({ status: 404, body: '' }));
+    await page.goto(`${origin}/products`);
+    await page.waitForFunction(() => document.querySelector('.product-card .image-fallback') && window.deliver);
+    assert.equal(await page.locator('.product-card img').evaluateAll(all => all.filter(img => img.complete && !img.naturalWidth).length), 1, 'one photo is replaced while another is still broken');
+    await assert.rejects(missingImagesReplaced(page, uploaded, { timeout: 400 }), { name: 'TimeoutError' }, 'a photo that stays broken is a failure');
+    const replaced = missingImagesReplaced(page, uploaded); await page.evaluate(() => window.deliver()); assert.equal(await replaced, 4);
+    await done();
+  },
+  // The same situations as a visitor meets them, without stopping anything. CLICK_ROUNDS repeats them.
+  async clicks() {
+    const phone = { hasTouch: true, isMobile: true }, modes = { light: {}, dark: { theme: 'dark' }, 'phone light': { width: 390, height: 844, options: phone }, 'phone dark': { width: 390, height: 844, theme: 'dark', options: phone }, calm: { options: { reducedMotion: 'reduce' } } };
+    const jobs = Array.from({ length: Number(process.env.CLICK_ROUNDS) || 2 }, (_, round) => Object.keys(modes).flatMap(mode => ['reveal', 'loading', 'hover', 'rapid'].map(scene => [mode, scene, [.7, .5, .3][round % 3]]))).flat();
+    const results = {}, lost = [];
+    await Promise.all([1, 2, 3].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const [mode, scene, height] = job, { page, visit, done } = await open({ ...modes[mode], before: recorder, delay: scene === 'loading' ? 60 : 0 }), moving = mode !== 'calm';
+      let point;
+      if (scene === 'loading') { await page.goto(`${origin}/products`, { waitUntil: 'commit' }); point = await nameOnScreen(page, false, 8000, height); }
+      else await visit(scene === 'hover' ? '/products' : '/');
+      if (scene === 'reveal') point = await reach(page, () => nameOnScreen(page, moving, 250, height));
+      if (scene === 'hover') { await nameOnScreen(page); const box = await page.locator('.product-image').nth(1).boundingBox(); point = { x: box.x + box.width / 2, y: box.y + box.height - 2, href: await page.locator('.product-image').nth(1).getAttribute('href') }; }
+      if (scene === 'rapid') { await turn(page, 450, 450, 450, 450); point = await nameOnScreen(page, false, 8000, height); }
+      await press(page, point, mode.startsWith('phone') ? {} : null);
+      await page.waitForURL(/\/products\/\d+$/, { timeout: 1500 }).catch(() => {});
+      const events = await tail(page), down = events.find(item => item.type === 'pointerdown'), key = `${mode} / ${scene}`, went = new URL(page.url()).pathname;
+      const tally = results[key] ||= { pressed: 0, opened: 0 }; tally.pressed++;
+      if (/^\/products\/\d+$/.test(went) && went === down?.link) tally.opened++; else lost.push({ key, point, went, events });
+      await done();
+    } }));
+    const total = Object.values(results).reduce((sum, item) => [sum[0] + item.opened, sum[1] + item.pressed], [0, 0]);
+    console.log(`clicks: ${total[0]} of ${total[1]} presses opened the product under the pointer`); if (process.env.CLICK_ROUNDS) console.table(results);
+    assert.deepEqual(lost.map(item => JSON.stringify(item)), [], 'no click is lost');
   },
   async layouts() {
     const jobs = [320, 390, 768, 1366, 1920].flatMap(width => ['light', 'dark'].map(theme => [width, theme]));

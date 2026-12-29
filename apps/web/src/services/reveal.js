@@ -1,3 +1,5 @@
+import { pressing } from './press.js';
+
 // Scroll reveals. Content is visible by default: only this script marks what is still below the fold as waiting, so
 // nothing stays hidden when it does not run. Each element is considered once and never animates again.
 export const step = 60, most = 5;
@@ -37,8 +39,9 @@ function watch() {
     arrived.filter(late).forEach(entry => settle(entry.target));
     arrived.filter(entry => !late(entry)).forEach((entry, order) => play(entry.target, 'in', order));
   }, { rootMargin: '0px 0px -6% 0px' });
-  // Keyboard focus must never land on something invisible.
+  // Keyboard focus must never land on something invisible. A press also moves the focus, but it must not move the card.
   document.addEventListener('focusin', event => {
+    if (pressing()) return;
     for (let node = event.target.closest?.('[data-reveal]'); node; node = node.parentElement?.closest('[data-reveal]')) settle(node);
   });
 }

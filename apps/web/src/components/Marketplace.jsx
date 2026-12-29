@@ -252,8 +252,10 @@ export function ProductCard({ product: p }) {
   return (
     <article className="product-card">
       <Link className="product-image" to={`/products/${p.id}`}>
-        <Image id={p.image} alt={p.name} category={p.category} />
-        {!p.stock && <span className="image-label">Out of stock</span>}
+        <span className="product-frame">
+          <Image id={p.image} alt={p.name} category={p.category} />
+          {!p.stock && <span className="image-label">Out of stock</span>}
+        </span>
       </Link>
       <div className="product-body">
         <Link className="product-store" to={`/stores/${store.slug}`}>
@@ -363,7 +365,7 @@ export function Pagination({ page, pages, onChange }) {
 // Placeholders have the shape of the cards they stand for, so the page keeps its height when these arrive.
 export function ProductSkeletons({ count = 8, label = 'Loading products…', layout = '' }) {
   return <div className={`product-grid ${layout}`} role="status"><span className="sr-only">{label}</span>{Array.from({ length: count }, (_, i) => <div key={i} className="product-card" aria-hidden="true">
-    <div className="product-image skeleton" /><div className="product-body"><i className="skeleton line short" /><i className="skeleton line" /><div className="product-bottom"><i className="skeleton line price-line" /><i className="skeleton button-line" /></div></div>
+    <div className="product-image"><div className="product-frame skeleton" /></div><div className="product-body"><i className="skeleton line short" /><i className="skeleton line" /><div className="product-bottom"><i className="skeleton line price-line" /><i className="skeleton button-line" /></div></div>
   </div>)}</div>;
 }
 export function StoreGrid({ stores, className = '' }) {
