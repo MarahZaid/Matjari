@@ -25,7 +25,7 @@ DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
 > [!NOTE]
-> **Project status, 28 December 2026.** The application and the T01, T02, T04 and T05 experiments are complete on local datasets of up to 16 million rows. The final dataset of 50 million orders and events is loaded on the shared server and passed the loader's integrity checks, but response times on it have not been measured. See [known limitations and pending integration](#known-limitations-and-pending-integration).
+> **Project status, 29 December 2026.** All work through pull request #27 is merged, except #26. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is implemented in a separate pull request that is not merged yet. Open: the restore test and schedule of the backup, the final ERD and DDL, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
 
 ## Table of Contents
 
@@ -92,7 +92,7 @@ flowchart TB
     end
 
     subgraph Data["Data services"]
-        DB[("MySQL 8.4 / InnoDB<br/>source of truth")]
+        DB[("MySQL / InnoDB<br/>source of truth")]
         RD[("Redis 7.4<br/>sessions · cart cache")]
     end
 
@@ -102,7 +102,7 @@ flowchart TB
         KB["Kibana 9.6"]
     end
 
-    JOB["derived-data.mjs<br/>for proposed migrations 018 and 019"]
+    JOB["derived-data.mjs<br/>daily event totals of migration 018"]
 
     WEB -->|"HTTP, JSON, bearer token"| API
     API --> TX --> DB
@@ -116,10 +116,10 @@ flowchart TB
     KB -.-> ES
     DB -.->|"read-only index sync"| API
     API -.->|"index, metrics"| ES
-    JOB -.->|"daily refresh"| DB
+    JOB -.->|"refresh, started by hand"| DB
 ```
 
-Solid lines are the standard deployment. Dashed lines are optional or proposed.
+Solid lines are the standard deployment. Dashed lines are optional or started by hand.
 
 ### Request flow
 
@@ -143,7 +143,7 @@ Versions come from the lockfiles, container definitions and recorded test runs.
 
 | Technology | Version | Purpose |
 |---|---|---|
-| MySQL, InnoDB | 8.4 (tested on 8.4.13) | Primary database. The team's shared server runs 8.0.46, and the schema was validated on both |
+| MySQL, InnoDB | 8.4 (tested on 8.4.13) | Primary database |
 | Redis | 7.4 | Sessions and cart cache |
 | Node.js | 22.13+ or 24+ | API, tools and tests |
 | Express | 5.3 | REST API |
@@ -172,14 +172,15 @@ Matjari/
 │       ├── public/           Icons, hero images and default store covers
 │       └── tests/            Unit and browser tests
 ├── database/
-│   ├── migrations/           Numbered SQL files, 001–011 and proposals 016–019
+│   ├── migrations/           Numbered SQL files, 001–011 and 016–019
+│   ├── releases/             Reduced 016 as deployed, and proposal 020
 │   ├── schema/               ERD, consolidated DDL and design review
 │   ├── experiments/          Scripts behind the course evidence
 │   ├── generators/           Synthetic data
 │   ├── proposals/            Reviewed data changes, never applied automatically
 │   └── tests/                Offline tests for generators and experiments
 ├── docs/
-│   ├── db102/                Course evidence; final/ holds T01, T02, T04, T05
+│   ├── db102/                Course evidence; final/ holds the evidence matrix, T01, T02, T04, T05
 │   ├── frontend/             Architecture, routes, design system, testing
 │   └── *.md                  API guide, integration guide, deployment runbook
 └── infrastructure/
@@ -232,7 +233,7 @@ Use a private MySQL server, never the shared one.
 <details>
 <summary><strong>1. Create the database</strong></summary>
 
-The consolidated DDL contains migrations 001 to 011. It creates a database named `matjari` and stops if one already exists.
+The consolidated DDL contains migrations 001 to 011. That is enough to run the application; it lacks the later additions of the [shared schema](#deployed-and-proposed-schema). It creates a database named `matjari` and stops if one already exists.
 
 ```bash
 mysql -u root -p < database/schema/ddl/matjari-schema.sql
@@ -267,7 +268,7 @@ for file in database/migrations/0{02,03,04,05,06,07,08,09,10,11}_*.sql; do
 done
 ```
 
-Files 002 to 011 still have `proposed` in their names, but they belong to the current schema. Migrations **016 to 019 are real proposals**. See [migration order](#deployment-and-migration-order).
+Files 002 to 011 still have `proposed` in their names, but they belong to the current schema. Migrations 016 to 019 are optional for local use. The shared server has only 017, 018 and a reduced 016, see [migration order](#deployment-and-migration-order).
 
 </details>
 
@@ -383,12 +384,15 @@ bash apps/api/scripts/verify-shared-deployment.sh
 
 [![Overview of the Matjari schema: 23 tables and 29 foreign keys](database/schema/erd/01-overview.svg)](database/schema/erd/matjari-erd.pdf)
 
+> [!WARNING]
+> **The generated ERD and DDL are historical.** They show migrations 001 to 011, not the schema that is deployed now, and must be generated again before the submission. See [what is missing](database/schema/README.md#differences-from-the-deployed-schema).
+
 | File | Content |
 |---|---|
 | [Full ERD (PDF)](database/schema/erd/matjari-erd.pdf) | All diagrams: overview, complete physical model, tenant isolation, one page per domain |
 | [Editable ERD (draw.io)](database/schema/erd/matjari-erd.drawio) | The same diagrams for diagrams.net |
-| [Consolidated DDL](database/schema/ddl/matjari-schema.sql) | Current schema, migrations 001 to 011 |
-| [DDL with proposals](database/schema/ddl/matjari-schema-with-proposals.sql) | Current schema plus 016 to 019 |
+| [Consolidated DDL](database/schema/ddl/matjari-schema.sql) | Migrations 001 to 011 |
+| [DDL with proposals](database/schema/ddl/matjari-schema-with-proposals.sql) | 001 to 011 plus the original 016 to 019. This combination was never deployed |
 | [Schema guide](database/schema/README.md) · [Design review](database/schema/DESIGN-REVIEW.md) · [Validation](database/schema/validation.json) | Notation, known weaknesses, recorded checks |
 
 ### Tenant isolation in the keys
@@ -410,20 +414,29 @@ Other rules in the schema:
 - **Repeated requests:** the key `(customer_id, idempotency_key)` lets a checkout be repeated without a second order.
 - **Uniqueness:** store addresses are unique on the platform, and SKUs within a store.
 
-### Current and proposed schema
+### Deployed and proposed schema
 
-| Layer | Migrations | Status |
+State of `matjari_shared` as recorded after the release of 28 December 2026 ([schema record](docs/db102/final/evidence/final-50m/release/schema-after.json)):
+
+| Migration | Content | On the shared database |
 |---|---|---|
-| **Current** | 001–011 | 23 tables. Used by the application. On the shared server, 004 (two optional indexes) was missing when last read on 28 December 2026 |
-| **Unused** | 012–015 | Numbers kept free for team coordination. No files were delivered for them |
-| **Proposed** | 016–019 | 28 tables with these. Tested locally, **not applied** to the shared database. They wait for the baseline measurements on the final dataset and the owner's approval |
+| 001–003, 005–011 | The application schema | Applied |
+| [004](database/migrations/004_proposed_db102_query_indexes.sql) | Two optional indexes | Not applied |
+| 012–015 | Numbers never used | No files exist |
+| [016, original](database/migrations/016_proposed_t02_workload_indexes.sql) | Indexes for the home page, price filter, order and event reports | **Not applied.** Tested locally |
+| [016, reduced](database/releases/final-50m/016_reduced_orders_report_indexes.sql) | Two report indexes on `orders`, replacing `ix_orders_store_time` | **Applied** |
+| [017](database/migrations/017_proposed_users_role_lock_index.sql) | Index that stops administrator actions from locking every user | **Applied** |
+| [018](database/migrations/018_proposed_event_daily_counts.sql) | Daily event totals, two tables | **Applied** and filled |
+| [019](database/migrations/019_proposed_product_search_words.sql) | Word index for product search | **Not applied.** Tested locally; no measured need |
+| [020](database/releases/advanced-report-optimization/020_order_report_totals.sql) | Daily order totals | **Not applied.** [Optional proposal](docs/db102/final/evidence/advanced-report-optimization/README.md), tested on private servers |
 
-| Proposal | Content |
-|---|---|
-| [016](database/migrations/016_proposed_t02_workload_indexes.sql) | Indexes for the home page, price filter, order and event reports |
-| [017](database/migrations/017_proposed_users_role_lock_index.sql) | Index that stops administrator actions from locking every user |
-| [018](database/migrations/018_proposed_event_daily_counts.sql) | Daily event totals |
-| [019](database/migrations/019_proposed_product_search_words.sql) | Word index for product search |
+The shared database has 25 application tables, plus `db102_shared_seed_runs`, the record of the bulk loader. Some of the applied files still have `proposed` in their names.
+
+### Tenant-based sharding, in review
+
+Tenant-based horizontal sharding is implemented in [PR #26](https://github.com/MarahZaid/Matjari/pull/26). It awaits review and is **not merged or deployed**: the code and evidence are only in that pull request, and the shared 50M data was not touched.
+
+In an isolated lab, two separate database servers hold the tenants with even and odd IDs. The author reports 34 of 34 query results equal to a single database and 149 of 149 tests passed, including a simulated loss and recovery of one shard. In an independent offline review, 147 of 149 tests passed; the other two stopped with environment-dependent errors ([details](docs/db102/final/EVIDENCE-MATRIX.md#offline-review-of-pr-26)). This is a review observation without an archived log, pending a portable rerun. A real shard outage was not tested, and the benchmark did not finish with a valid result.
 
 ### Proposed event partitioning
 
@@ -433,28 +446,52 @@ The proposal is [events-partition-proposal.sql](database/completion/events-parti
 
 ## Database Course Objectives
 
-**Status:** *Complete (local)* means implemented, executed and recorded on a private server. *Partial* means that final work is outstanding.
+**Status:** *Complete* means implemented, executed and recorded in the environment that is named. *Partial* means that required work is outstanding. Limits and commands for each objective are in the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md).
 
 | Objective | Implementation | How it was verified | Evidence | Status |
 |---|---|---|---|---|
-| **T01** Query Processing | Ten most expensive queries of a mixed workload, with a root cause for each | Ranked from `performance_schema`, run twice; `EXPLAIN ANALYZE` for all nine `SELECT` statements | [T01](docs/db102/final/T01.md) | Complete (local); repeat at 50M |
-| **T02** Indexing and Optimization | New indexes, daily event totals, word index, query changes | Before and after on the same data at 5.55 and 16 million rows; storage and write cost; result equivalence tests | [T02](docs/db102/final/T02.md) | Complete (local); 016–019 are proposals; repeat at 50M |
-| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL checked against the migrations on two MySQL versions; 14 forbidden statements rejected; integrity checks after each local load | [Schema](database/schema/README.md), [bulk loading](docs/db102/feature4/bulk-loading.md), [local dataset](docs/db102/final/evidence/large/dataset.json) | Loaded: 10M orders and 40M events on the shared server, [checks passed](docs/db102/database-completion/evidence/shared-full-verification.json). Response times not measured |
+| **T01** Query Processing | Ten most expensive queries of a mixed workload, with a root cause for each | Ranked from `performance_schema`: a read and write mix locally, a read-only mix on the shared 50M data before and after the release | [T01](docs/db102/final/T01.md) | Complete, local and shared. No writes were ranked at 50M |
+| **T02** Indexing and Optimization | New indexes, daily event totals, query changes | Before and after on the same data at 5.55 and 16 million rows locally, and at 50 million on the shared server; equal answers; write cost on private servers | [T02](docs/db102/final/T02.md) | Complete, local and shared. **Two reports still miss 2 s** |
+| **T03** Database Design and Large-scale Data Generation | Shared schema with composite tenant keys; deterministic, skewed generators; `INSERT` and `LOAD DATA` compared | DDL of 001–011 checked against the migrations; 14 forbidden statements rejected; integrity checks after each load | [Schema](database/schema/README.md), [dataset](docs/db102/final/FINAL-DATASET.md#what-the-dataset-contains), [load check](docs/db102/database-completion/evidence/shared-full-verification.json), [bulk loading](docs/db102/feature4/bulk-loading.md) | Data complete on the shared server. ERD and DDL must be generated again |
 | **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
-| **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local); 017 is a proposal |
-| **T06** Partitioning | Weekly range partitions on an isolated copy of product data | `EXPLAIN` shows one, two or all four partitions, depending on the query | [P17, T06](docs/db102/p17/README.md#t06--show-the-partitions-column) | Complete (local): product data and [800,000 events](docs/db102/database-completion/evidence/t06-partition.json). [Not used by the application](#proposed-event-partitioning) |
-| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: [full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) complete locally. Backup after the final load, schedule and full-size restore are open |
-| **T08** Replication and High Availability *(optional bonus)* | Assigned to a team member | – | None in this repository | Awaiting confirmation |
-| **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented and live on the shared server. [Alert drill](docs/db102/database-completion/evidence/t09-monitor.json) complete locally |
+| **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local). 017 is deployed; its effect was not measured on the shared server |
+| **T06** Partitioning and Sharding | Range partitions on isolated copies of products and events. Tenant-based sharding over two servers in [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | `EXPLAIN` shows only the needed partitions, with equal results. For sharding: 34/34 equal query results and 149/149 tests, author-reported; 147/149 in an independent offline review, with two environment-dependent errors | [Products](docs/db102/p17/README.md#t06--show-the-partitions-column), [800,000 events](docs/db102/database-completion/evidence/t06-partition.json); sharding only in the pull request | Isolated experiments. Partitioning: complete locally, [not used by the application](#proposed-event-partitioning). [Sharding](#tenant-based-sharding-in-review): implemented, **pending review and merge** |
+| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: [full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) complete locally. A [backup after the final load](docs/db102/database-completion/evidence/shared-post-load-backup.txt) exists; its restore and a schedule are unverified |
+| **T08** Replication and High Availability *(optional bonus)* | – | – | None in this repository | Not evidenced |
+| **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented, and [sampled on the shared server](docs/db102/bonus/screenshots/matjari-system.png). [Alert drill](docs/db102/database-completion/evidence/t09-monitor.json) complete locally |
+
+**Bonus.** [Elasticsearch search and Kibana dashboards](docs/db102/bonus/README.md) are complete: 30 of 30 checks passed against the [shared data](docs/db102/bonus/evidence/shared-verification.json) and 43 of 43 on a [private copy](docs/db102/bonus/evidence/verification.json).
 
 The detailed gap analysis for T01, T02, T04 and T05 is in the [checklist](docs/db102/final/CHECKLIST.md). Earlier experiments are indexed in the [DB-102 evidence guide](docs/db102/README.md).
 
 ## Performance and Benchmarking
 
-> [!IMPORTANT]
-> These are **local** results on synthetic data. The final dataset of about 50 million rows has not been measured, and no performance claim is made for it.
+Results from three environments follow. Do not compare times across them: the data, hardware and network differ.
 
-### Test conditions
+### Shared database, 50 million orders and events
+
+Measured on 28 December 2026, read only, before and after 017, reduced 016 and 018. These are **SQL times**: medians of single statements seen by the measuring computer, added up per report. They are not response times.
+
+| Report | 1 client before | 1 client after | 8 clients before | 8 clients after | Target 2 s |
+|---|--:|--:|--:|--:|---|
+| Admin events by type, 90 days | 17,175 ms | 13.6 ms | not run | 16 ms | Met |
+| Admin events by day, 90 days | 3,175 ms | 17.8 ms | 7,560 ms | 19.7 ms | Met |
+| Admin overview, 90 days | 7,754 ms | 4,745 ms | 18,943 ms | 13,481 ms | **Missed** |
+| Sales of the largest store, 90 days | 2,049 ms | 2,340 ms | 5,756 ms | 4,965 ms | **Missed** |
+
+- The home page, searches, price filter and merchant order lists met their targets before and after.
+- All 48 compared answers are identical. The statement time of the T01 workload fell by 89 to 91%.
+- The server was slower during the second run: unchanged queries took about 1.5 times as long with one client. Rows read and plans are therefore the firmer evidence.
+- [Proposal 020](docs/db102/final/evidence/advanced-report-optimization/README.md) brought both slow reports far below 2 s on a **private** server with 3.3 million orders. It is not deployed.
+
+Endpoint times, storage and write cost: [T02](docs/db102/final/T02.md#shared-database-50-million-orders-and-events). All numbers: [comparison](docs/db102/final/evidence/final-50m/comparison.md).
+
+### Local experiments
+
+> [!IMPORTANT]
+> The rest of this section describes **local** runs on private servers with all of the original migrations 016 to 019. That combination was never deployed.
+
+#### Test conditions
 
 | | Small dataset | Large dataset |
 |---|--:|--:|
@@ -466,7 +503,7 @@ The detailed gap analysis for T01, T02, T04 and T05 is in the [checklist](docs/d
 
 Client and server shared one laptop, with MySQL 8.4.13, a 1 GB buffer pool and no Redis. The largest store holds 70,961 of the 400,000 orders. Compare the columns with each other rather than reading the times as absolute.
 
-### Before and after
+#### Before and after
 
 95th percentile in milliseconds with eight clients. "After" is the new code with migrations 016 to 019. The target is 2,000 ms.
 
@@ -482,7 +519,7 @@ Client and server shared one laptop, with MySQL 8.4.13, a 1 GB buffer pool and n
 
 Searches with few matches still miss the target slightly at one million products.
 
-### Rows read, indexes only
+#### Rows read, indexes only
 
 Median of one client on the small dataset, with the code changes and migration 016, but without the tables of 018 and 019.
 
@@ -494,9 +531,9 @@ Median of one client on the small dataset, with the code changes and migration 0
 | Search, rare word | 157 | 253 | 99,507 | 99,507 |
 | Merchant top products, 90 days | 514 | 80.9 | 324,096 | 99,319 |
 
-Rare words are slower with the indexes alone, which is why migration 019 was added.
+Rare words are slower with the indexes alone, which is why migration 019 was written.
 
-**Cost.** Migration 016 adds a net 47.2 MB on the small dataset. Changing the status of 5,000 orders in bulk takes 97.0 ms instead of 31.7 ms, while the median checkout changed from 9.7 to 9.8 ms. All plans, write tests and limitations are in [T02](docs/db102/final/T02.md).
+**Cost.** The original migration 016 adds a net 47.2 MB on the small dataset. Changing the status of 5,000 orders in bulk takes 97.0 ms instead of 31.7 ms, while the median checkout changed from 9.7 to 9.8 ms. All plans, write tests and limitations are in [T02](docs/db102/final/T02.md).
 
 ### Reproduce the benchmarks
 
@@ -520,7 +557,7 @@ node database/experiments/t01-t05/load.mjs --events=10000000 --products=1000000
 node database/experiments/t01-t05/concurrent.mjs --commit=5e379d2 --name=t02-concurrent-large --inplace=yes
 ```
 
-The read-only procedure for the final database is in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md). It needs the database owner's approval.
+The read-only procedure for the shared database is in [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md#after-measurement). It needs the database owner's approval.
 
 </details>
 
@@ -540,7 +577,7 @@ The read-only procedure for the final database is in [FINAL-DATASET.md](docs/db1
 | Browser, connected site | `npm run test:stack --prefix apps/web` | MySQL and Redis programs, Chrome, Playwright |
 | Browser, demo mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
 
-The first seven suites use no database. On 28 December 2026, with Node.js 22.23.5, they passed: 418 API tests, 88 frontend tests, 10 laboratory tests, 2 bulk loader tests, 5 Python tests and 89 harness tests, with a clean lint and build.
+The first seven suites use no database. Latest recorded results: 450 API tests and 89 harness tests ([record](docs/db102/final/evidence/advanced-report-optimization/README.md#correctness)) and 115 frontend tests with a clean lint and build ([record](docs/frontend/TESTING.md#latest-results)) on 29 December 2026; 10 laboratory, 2 bulk loader and 5 Python tests on 28 December.
 
 The integration suites create their own private servers with invented data and never use a shared database.
 
@@ -601,29 +638,30 @@ Database metrics use a separate account that cannot read or change any Matjari t
 
 ### Backup and recovery
 
-Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. A second drill on the full schema with 5,000 orders and events took 36.0 s from the mistake to the checked restore. **For the final database, no backup schedule and no backup after the load are recorded in this repository yet.**
+Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. A second drill on the full schema with 5,000 orders and events took 36.0 s from the mistake to the checked restore. **For the shared database,** a compressed backup of about 1.7 GiB was taken after the load ([record](docs/db102/database-completion/evidence/shared-post-load-backup.txt)). Its gzip check passed, but it has never been restored, and no backup schedule is recorded. It was recorded before the release of 28 December, so it cannot contain 017, reduced 016 or 018.
 
 ### Derived data
 
-The tables of migrations 018 and 019 need a refresh at least once a day, once they are approved and applied. Without it, results stay correct but become slower. The commands take their connection from `DERIVED_DB_*` variables, not from `.env`:
+The daily event totals of migration 018 are in use on the shared database and need a refresh at least once a day. **No schedule is recorded**; the recorded fill covers the days up to 27 December 2026. Without a refresh, results stay correct but become slower. The commands take their connection from `DERIVED_DB_*` variables, not from `.env`:
 
 ```bash
-node apps/api/scripts/derived-data.mjs refresh --approved   # first fill, then daily
-node apps/api/scripts/derived-data.mjs verify --approved    # must report no differences
+node apps/api/scripts/derived-data.mjs refresh --approved events   # first fill, then daily
+node apps/api/scripts/derived-data.mjs verify --approved events    # must report no differences
 ```
 
-Use `rebuild` after a bulk load or manual changes, but never for events after old events were deleted. The variables and rights are listed in [FINAL-DATASET.md](docs/db102/final/FINAL-DATASET.md#5-apply-018-and-decide-on-019).
+Use `rebuild` after a bulk load or manual changes, but never for events after old events were deleted. The variables and rights are listed in [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md#deployment).
 
 ### Deployment and migration order
 
-No migration runs automatically. For the final database the order is:
+No migration runs automatically. On the shared database this was done on 28 December 2026 ([record](docs/db102/final/evidence/final-50m/release/README.md)):
 
-1. Done: load and validate the data. Still needed: a backup, then `ANALYZE TABLE`.
-2. Take the "before" measurement.
-3. Release the current API code. **Never apply 016 before this step:** with the old code it made the home page seven times slower.
-4. Apply the selected release: 017, a reduced 016 and 018, as described in [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md). The original 016 and 019 are not part of it.
-5. Fill and verify the derived tables, and schedule the refresh.
-6. Take the "after" measurement.
+1. The data was loaded and validated, and a backup was taken. Its restore was, and remains, **unverified**.
+2. The "before" measurement.
+3. 017, reduced 016 and 018, following [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md): 1 s, 78 s and 1 s.
+4. The daily totals were filled (379 s) and verified without a difference.
+5. The "after" measurement.
+
+**Never apply the original 016 or 019 to the shared database.** With API code from before T02, the original 016 made the home page seven times slower. Proposal 020 has its own [procedure](database/releases/advanced-report-optimization/DEPLOYMENT.md) and conditions.
 
 ### Runbooks
 
@@ -631,8 +669,9 @@ No migration runs automatically. For the final database the order is:
 |---|---|
 | Start, check and stop the shared site | [Shared deployment runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) |
 | Slow checkout, lock waits, deadlocks | [Deadlock runbook](docs/db102/deadlock-runbook.md), [concurrency runbook](docs/db102/concurrency-runbook.md) |
-| Final migrations and their coordination | [Migration note](docs/db102/final/COORDINATION.md) |
-| Applied product and inventory migrations | [Migration ledger](database/migration-ledger.md) |
+| Release of 017, reduced 016 and 018 | [Release and rollback](docs/db102/final/RELEASE-50M.md) |
+| Migration numbers and open questions | [Migration note](docs/db102/final/COORDINATION.md) |
+| Which migrations are applied | [Migration ledger](database/migration-ledger.md) |
 | Elasticsearch search and Kibana dashboards | [Bonus: design, results, demonstration](docs/db102/bonus/README.md) |
 | Earlier local search index and worker | [Product search](docs/db102/product-search.md) |
 
@@ -668,9 +707,9 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Deliverable | Location | Status |
 |---|---|---|
 | Source code, scripts and tests | This repository | Available; database work merged on 28 December 2026 |
-| ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | Available for migrations 001–011; final version after team integration |
-| DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | Available for migrations 001–011; final version after team integration |
-| Experiments and evidence | [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available for local datasets; load evidence for the final dataset |
+| ERD | [PDF](database/schema/erd/matjari-erd.pdf), [draw.io](database/schema/erd/matjari-erd.drawio) | **Historical**, migrations 001–011. Final version pending |
+| DDL | [matjari-schema.sql](database/schema/ddl/matjari-schema.sql) | **Historical**, migrations 001–011. Final version pending |
+| Experiments and evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available: local experiments, and load, T01 and T02 on the shared dataset |
 | Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
 | Demonstration video (at most 15 minutes) | Not linked yet | Pending |
 | Contribution table | Not in the repository yet | Pending |
@@ -679,18 +718,20 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 
 | Open item | Depends on | Effect |
 |---|---|---|
-| Response times on the final dataset | Baseline measurement and owner's approval | Full-scale response times are unknown |
-| Partitioned analytics copy of `events` (T06) | Team; instructor | Recommended to stay experimental. If accepted, the ERD and DDL gain a table and must be generated again |
-| Backup and recovery of the final database (T07) | Alaa, Shorouq | No backup after the load is recorded, and restore time at full size is unknown |
-| Migrations 012–015 | Team | The merged work contains no such files; confirm that the numbers stay unused |
-| Migrations 016–019 | Baseline measurements, owner's approval | The measured improvements are not active on the shared database |
-| Replication and failover (T08) | Assigned team member | Optional bonus; status awaiting confirmation |
+| Restore test of the post-load backup, backup schedule (T07) | A separate server with enough disk space | The restore is **unverified**: the backup is not proven to be usable, and restore time at full size is unknown |
+| Final ERD and DDL | Team | The generated files lack 017, reduced 016 and 018 |
+| Admin overview and sales of the largest store | Decision on [020](docs/db102/final/evidence/advanced-report-optimization/README.md#recommendation), after a rehearsal on a restored backup | Both miss 2 s at 50 million rows |
+| Daily refresh of the event totals | Database owner and operator | Without a schedule, event reports slow down day by day |
+| Tenant-based sharding (T06), [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | Independent review, then merge | Implemented and tested in a separate lab, **not in this branch**. No real shard outage was tested, and there is no valid benchmark |
+| Partitioned analytics copy of `events` (T06) | Instructor | Recommended to stay experimental. If it must be used by the application, the schema gains a table |
+| Replication and failover (T08) | Evidence from the topic owner | Optional bonus; no evidence in this repository |
+| Final report, video, contribution table | Team | Required for the submission |
 
-**Measurements that need the final dataset:** the T01 ranking, all T02 comparisons, index sizes and build times, browser response times, and `EXPLAIN` on the partitioned copy of `events`, if it is accepted.
+**Not measured on the shared database:** response times in the browser, checkout and other writes, the write cost and exact size of the new indexes, and the locking effect of 017. The API code has also changed since the measurements, among other things in the admin overview; the current version was not measured at 50 million rows.
 
 **Known technical limits**
 
-- Searches with few matches grow with the number of products and are at risk above one million.
+- MySQL searches with few matches grow with the number of products and are at risk above one million. The shared catalogue has 12,002.
 - The admin overview reads every order in the chosen period, so it grows with the number of orders.
 - In the mixed load test, 5 deadlocks remained in stock adjustments. All were retried successfully.
 - The shared server uses `innodb_flush_log_at_trx_commit = 2`. A power failure could lose about the last second of confirmed orders.
@@ -704,7 +745,7 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | API | [API guide](docs/MULTI_TENANCY_API.md), [backend notes](apps/api/docs/final-backend-completion.md), [verified contracts](apps/web/API_CONTRACTS_NEEDED.md) |
 | Frontend | [Developer guide](apps/web/README.md), [architecture](docs/frontend/ARCHITECTURE.md), [user flows](docs/frontend/USER_FLOWS.md), [multi-tenant model](docs/frontend/MULTI_TENANT.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [testing](docs/frontend/TESTING.md) |
 | Database | [Schema guide](database/schema/README.md), [shared database integration](docs/SHARED_DATABASE_INTEGRATION.md), [orders and transactions](docs/db102/orders-transactions.md) |
-| Course evidence | [Final evidence](docs/db102/final/README.md), [all DB-102 documents](docs/db102/README.md) |
+| Course evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [final evidence](docs/db102/final/README.md), [all DB-102 documents](docs/db102/README.md) |
 | All guides | [Documentation index](docs/README.md) |
 
 Some of these documents record an earlier phase of the project. Where they differ, this README describes the current state.

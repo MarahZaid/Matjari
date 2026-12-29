@@ -18,7 +18,9 @@ The site runs in two modes. With `VITE_API_URL` set, it uses the Matjari API wit
 
 ## Course evidence
 
+- [Evidence matrix: every requirement, its result and what is open](db102/final/EVIDENCE-MATRIX.md)
 - [Final evidence for T01, T02, T04 and T05](db102/final/README.md)
+- [Bonus: Elasticsearch and Kibana](db102/bonus/README.md)
 - [Final dataset, partitioning, recovery and monitoring: T03, T06, T07 and T09](db102/database-completion/README.md)
 - [Earlier demonstrations for T06, T07 and T09](db102/p17/README.md)
 - [All DB-102 documents](db102/README.md)

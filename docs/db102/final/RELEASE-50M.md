@@ -1,8 +1,20 @@
 # Release for the 50M dataset: reduced 016, 017 and 018
 
-For Marah, who runs the commands, and Alaa, who owns the server.
+Two roles are used: the **operator** runs the commands with the account `marah`, and the **database administrator** manages the server.
 
-**Status, 28 December 2026: rehearsed on private MySQL 8.0.46 servers. Nothing has been applied to `matjari_shared`, and there are no AFTER results yet.** It must not start before Alaa has confirmed the [five points below](#alaa-confirms-first).
+**Status: carried out on `matjari_shared` on 28 December 2026. Do not run the deployment again.** The instructions below are the ones that were followed; they remain valid for a rollback, a rehearsal or a repeated measurement.
+
+| Step | Recorded result |
+|---|---|
+| 017, reduced 016, 018 | 1 s, 78 s, 1 s, no error ([log](evidence/final-50m/release/apply.txt)) |
+| Fill of the daily totals | 362 days, 40,000,000 events, 379 s ([log](evidence/final-50m/release/derived.txt)) |
+| Verification | 2,530 totals, no difference, 255 s. The first attempt lost its connection and was repeated |
+| Schema | Only the approved objects changed ([record](evidence/final-50m/release/schema-after.json)) |
+| After measurement | Done with 1, 4 and 8 clients ([result](evidence/final-50m/release/README.md), [T02](T02.md#shared-database-50-million-orders-and-events)) |
+
+**Not all [prerequisites](#prerequisites) were met before the release.** The restore of the backup was unverified, free disk space was not measured, open transactions of other accounts were not visible, and the administrator's approval was not obtained ([record](evidence/final-50m/release/prerequisites.md)). The release itself finished without an error.
+
+**Still open:** the restore of the backup, which remains **unverified**, and a schedule for the daily `refresh`. The backup was recorded before this release, so after a restore 017, reduced 016 and 018 would have to be applied and filled again.
 
 ## What is applied
 
@@ -20,20 +32,22 @@ For Marah, who runs the commands, and Alaa, who owns the server.
 ALTER TABLE products DROP INDEX ix_products_active_newest, DROP INDEX ix_products_active_price;
 ```
 
-## Who does what
+## Roles and rights
 
-| Task | Who | Rights |
+| Task | Role | Rights |
 |---|---|---|
-| Apply 016, 017 and 018; roll back 016 and 017; fill and verify the totals; switch them off | Marah | The recorded rights of `marah` are enough: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX |
-| Drop the two tables of 018 | **Alaa** | DROP |
-| Repeat the T01 ranking | Marah | SELECT on `performance_schema.prepared_statements_instances`. `preflight` prints a NOTE if it is missing; then Alaa grants it |
-| Backup, free disk space, open transactions of other accounts | **Alaa** | Not visible to `marah` |
+| Apply 016, 017 and 018; roll back 016 and 017; fill and verify the totals; switch them off | Operator | The recorded rights of `marah` are enough: SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX |
+| Drop the two tables of 018 | Administrator | DROP |
+| Repeat the T01 ranking | Operator | SELECT on `performance_schema.prepared_statements_instances`. `preflight` prints a NOTE if it is missing; then the administrator grants it |
+| Backup, free disk space, open transactions of other accounts | Administrator | Not visible to `marah` |
 
-No other grant is needed while the API uses Marah's account. If it gets its own, Alaa runs only the first two `GRANT` lines of [derived-data-grants.sql](../../../apps/api/docs/derived-data-grants.sql); the other three name tables of 019 and would fail.
+No other grant is needed while the API uses the operator's account. If it gets its own, the administrator runs only the first two `GRANT` lines of [derived-data-grants.sql](../../../apps/api/docs/derived-data-grants.sql); the other three name tables of 019 and would fail.
 
-### Alaa confirms first
+### Prerequisites
 
-1. **The restore of the post-load backup has been tested.** It is still [recorded as pending](../database-completion/evidence/shared-post-load-backup.txt). No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
+To be confirmed by the administrator before a deployment:
+
+1. **The restore of the post-load backup has been tested.** *(Not met: the restore is still unverified.)* It is [recorded as pending](../database-completion/evidence/shared-post-load-backup.txt). No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
 2. **Free space**, on the server: `df -h /var/lib/mysql /tmp`. Needed: 5 GB for the data and 4 GB for `/tmp`, see [disk space](#disk-space). Also check the Windows drive.
 3. **No long transaction**, just before step 016: `SELECT trx_mysql_thread_id, trx_started, trx_query FROM information_schema.innodb_trx ORDER BY trx_started;`
 4. The site is stopped, and no bulk load, backup or experiment runs until the AFTER measurement is finished.
@@ -49,7 +63,7 @@ setting() { (cd apps/api && node -e 'process.stdout.write(require("dotenv").pars
 for v in HOST PORT USER PASSWORD NAME SERVER_PUBLIC_KEY_PATH; do n=FINAL_DB_$v; export "$n=$(setting DB_$v)"; export "DERIVED_DB_$v=${!n}"; done
 R=database/releases/final-50m/release.sh
 E=docs/db102/final/evidence/final-50m
-git diff --stat a141b22 -- apps/api/src        # must print nothing: same API code as the baseline
+git diff --stat a141b22 -- apps/api/src        # had to print nothing: same API code as the baseline. Today it prints later changes
 mkdir -p $E/release
 
 # 1. Read only. Go on only after "No blocking finding."
@@ -136,7 +150,7 @@ Measured with 10 million synthetic orders on MySQL 8.0.46 with the server's defa
 | Disk or `/tmp` full | The `ALTER` should fail and leave the old table. This was not rehearsed | Free space, `$R status`, run the step again |
 | 018 | Creates two empty tables at once. The fill reads `events` one day at a time and `verify` reads all of it, both without locking rows | Both load the disk, so keep other work stopped |
 
-**Build and fill time on the shared server are unknown.** The laptop rehearsal does not predict them. Plan an open-ended window.
+**Measured on the shared server:** 78 s for the build of 016, 379 s for the fill and 255 s for the verification.
 
 The totals need a daily `refresh`, after 01:00 server time. Without it, answers stay correct but become slower each day. After a bulk load or manual changes to `events`, use `rebuild`.
 
@@ -148,7 +162,7 @@ $R rollback 016 --approved    # builds ix_orders_store_time again: same time, sp
 $R rollback 017 --approved    # quick
 ```
 
-Each works alone, with Marah's rights. To remove the two tables of 018 as well, Alaa runs this on the server, in the repository root:
+Each works alone, with the operator's rights. To remove the two tables of 018 as well, the administrator runs this on the server, in the repository root:
 
 ```sh
 sudo mysql matjari_shared < database/releases/final-50m/018_rollback_dba.sql
@@ -186,7 +200,7 @@ Check in the results:
 - Compare rows read and plans first, then times. 016 touches only order queries and 018 only event queries, so one measurement shows both effects.
 - Events by type has no baseline with eight clients, because one client already took 17 s. Compare it with one client only.
 
-**The admin overview may still miss 2 s.** The new index avoids the full scan, but the report still reads every order of the 90 days, twice. If it misses, daily order totals are the next step. No migration contains them yet.
+**The admin overview still misses 2 s**, as was feared here: the new index avoids the full scan, but the report still reads every order of the 90 days, twice. [Proposal 020](evidence/advanced-report-optimization/README.md) with daily order totals was written for it and is not deployed.
 
 ## Rehearsal
 

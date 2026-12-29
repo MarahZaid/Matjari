@@ -120,7 +120,7 @@ Same laptop, same 12,000 products and indexes as the shared server, same API, wa
 - **MySQL was faster inside one store.** Its index leaves only a few products to read, while the Elasticsearch path still makes several calls.
 - Both engines are far below the 2-second goal at this size. The gain today is mostly better matching. A larger catalogue was not measured.
 - Elasticsearch needs more memory: its container held 1,329 MB, the MySQL container 570 MB, file cache included. Processor time per request is in the raw files.
-- **On the shared server the two are about equal:** in one hour with 391 demonstration searches the median was 253 ms with Elasticsearch and 235 ms with MySQL, p95 807 and 1,030 ms. These were not paired tests. Most of that time is the network to the database on another laptop, which both paths need.
+- **No reproducible speed comparison exists for the shared server.** An informal observation of 391 demonstration searches showed similar medians (253 ms with Elasticsearch, 235 ms with MySQL). The searches were not paired and the raw data was not archived, so this is not benchmark evidence. Most of the time is the network to the database, which both paths need.
 - Only Elasticsearch finds `cermic bowl` (345 products). MySQL finds none. This is a difference in meaning, not in speed, and is reported separately under `spelling`.
 
 Raw data: [run 1](evidence/benchmark-run1.json), [run 2](evidence/benchmark-run2.json).

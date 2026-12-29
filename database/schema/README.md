@@ -1,8 +1,26 @@
 # Matjari database schema: ERD and DDL
 
-**Status, 28 December 2026: ready for migrations 001 to 011, not final.** The final dataset is loaded, but 016 to 019 are not decided; see [what is open](#what-is-still-open).
+> [!WARNING]
+> **Historical. The generated ERD and DDL do not show the deployed schema.** They were generated for migrations 001 to 011, before the release of 28 December 2026. Generate them again against the final deployed schema before the submission. Until then, do not present them as final.
 
-## Submission files
+## Differences from the deployed schema
+
+The deployed state is recorded in [schema-after.json](../../docs/db102/final/evidence/final-50m/release/schema-after.json), including the `CREATE TABLE` text of the changed tables.
+
+| Object | `matjari-schema.sql`, pages 01 to 08 | `matjari-schema-with-proposals.sql`, page 09 | Shared database |
+|---|---|---|---|
+| `ix_users_platform_role` (017) | Missing | Yes | **Yes** |
+| `ix_orders_placed_report`, `ix_orders_store_report` (reduced 016) | Missing | Yes | **Yes** |
+| `ix_orders_store_time` | Yes | Removed | **Removed** |
+| `event_daily_counts`, `event_rollup_state` (018) | Missing | Yes | **Yes** |
+| Other indexes of the original 016 | Missing | Yes | **No** |
+| 019: three tables, one index | Missing | Yes | **No** |
+| 004: two indexes | Yes | Yes | **No** |
+| 020 | Missing | Missing | **No**, proposal |
+
+Neither file equals the deployed schema.
+
+## Generated files
 
 | File | Contents |
 |---|---|
@@ -26,8 +44,8 @@ Every page is also a separate PDF and SVG in [erd](erd):
 
 | Layer | Migrations | Where |
 |---|---|---|
-| **Current** | 001 to 011 | `matjari-schema.sql`, pages 01 to 08 |
-| **Proposed**, not approved | 016 to 019 | `matjari-schema-with-proposals.sql`, page 09 |
+| **"Current" when generated** | 001 to 011 | `matjari-schema.sql`, pages 01 to 08 |
+| **"Proposed" when generated** | Original 016 to 019. Of these, 017 and 018 are now deployed | `matjari-schema-with-proposals.sql`, page 09 |
 | **Experimental** | Partitioned copy of `events` ([proposal](../completion/events-partition-proposal.sql)) | Not drawn: recommended to stay outside the application schema |
 
 Numbers 012 to 015 are not used. The generated DDL files still say in their header that no partitioning DDL exists; that was true when they were generated and is corrected at the next build.
@@ -72,8 +90,6 @@ Each run starts private MySQL servers without a network connection and removes t
 | 14 forbidden statements, such as a product in another tenant's store | All rejected | All rejected |
 | API integration suite on a database made from the DDL | 7 of 7 | Not run |
 
-The project specification asks for MySQL 8.4; the shared server runs 8.0.46. The DDL gives the same schema on both.
-
 ## Generate again
 
 Needs Node.js 20, a local MySQL 8.4 server program, `rsvg-convert`, and podman with the `mysql:8.0.46` image. `--api` also needs `npm ci --prefix apps/api` and `redis-server` or the `redis:7.4` image. It takes about a minute.
@@ -88,9 +104,11 @@ Do not edit the generated files by hand. Changes made in draw.io are lost at the
 
 ### After the final integration
 
-1. Put the final migration files in `database/migrations`.
+**The build cannot produce the deployed schema yet.** It reads every numbered file of one folder, and `database/migrations` holds the original 016, while the reduced 016 lies in `database/releases/final-50m`. Setting the last number to 18 or 19 would therefore draw indexes that do not exist on the server. The options `--migrations=DIR --config=FILE --out=DIR` accept another folder: a copy with the reduced 016 in place of the original, and without 019. This was not tried. The team must also decide on 004.
+
+1. Prepare such a folder with the final migration files.
 2. In [schema.config.json](schema.config.json):
-   - `layers`: set `current` to the last approved number. If 016 to 019 are approved, use `"to": 19` and remove `proposed`. If 019 is not approved, use `"to": 18` and keep 019 as `proposed`.
+   - `layers`: set `current` to the last approved number. For the deployed schema this is 18, and only with the reduced 016. 020 cannot be included, because the tools do not support triggers and functions.
    - `pending` and `notDeployed`: remove what is settled.
    - `domains` and `descriptions`: add every new table.
 3. Run the build and the check above.
@@ -114,6 +132,7 @@ This was rehearsed with a made-up partitioning migration for `events` and with 0
 |---|---|---|
 | 012 to 015 stay unused | Team | None; the merged branch has no such files |
 | Partitioned copy of `events` (T06) | Team, instructor | None while it stays experimental. If it is adopted: one more table, and all 29 relationships stay |
-| Approval of 016 to 019 | Shorouq and Alaa | Five tables and the index changes move into the current schema |
-| Migration 004 on the shared server | Alaa and Shorouq | Remove the `*`, or remove the migration |
-| Comparison with the final server | Database owner | Only the migrations were compared, not the server itself |
+| Generate again with 017, reduced 016 and 018 | Team | Two more tables and the index changes; see [differences](#differences-from-the-deployed-schema) |
+| Tenant-based sharding (T06), [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | Reviewer | None for these files. It has its own lab schema and is not merged |
+| Migration 004 on the shared server | Database owner | Remove the `*`, or remove the migration |
+| Comparison with the final server | Database owner | Only the migrations were compared with the DDL. Indexes of the server are recorded, but were not compared with these files by a tool |
