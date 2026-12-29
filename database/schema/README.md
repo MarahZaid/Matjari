@@ -133,6 +133,6 @@ This was rehearsed with a made-up partitioning migration for `events` and with 0
 | 012 to 015 stay unused | Team | None; the merged branch has no such files |
 | Partitioned copy of `events` (T06) | Team, instructor | None while it stays experimental. If it is adopted: one more table, and all 29 relationships stay |
 | Generate again with 017, reduced 016 and 018 | Team | Two more tables and the index changes; see [differences](#differences-from-the-deployed-schema) |
-| Tenant-based sharding (T06), [PR #26](https://github.com/MarahZaid/Matjari/pull/26) | Reviewer | None for these files. It has its own lab schema and is not merged |
+| Tenant-based sharding (T06), a completed [isolated experiment](../../docs/db102/sharding/README.md) | – | None for these files. It has its own lab schema and is not deployed |
 | Migration 004 on the shared server | Database owner | Remove the `*`, or remove the migration |
 | Comparison with the final server | Database owner | Only the migrations were compared with the DDL. Indexes of the server are recorded, but were not compared with these files by a tool |
