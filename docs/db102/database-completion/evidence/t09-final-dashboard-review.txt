@@ -1,0 +1,34 @@
+T09 - Final integrated dashboard review
+
+Date: 2026-12-30
+Environment: latest integrated application with shared MySQL
+and local Redis.
+
+Admin overview:
+Tenants: 200
+Stores: 1000
+Users: 150004
+Memberships: 20001
+
+Monitoring dashboard:
+API: Responding
+MySQL: Reachable
+Redis: Reachable
+API answer time: 23 ms
+Requests per second: 1.4
+API latency p95: 83.3 ms
+Error rate: 0%
+
+Database-specific detailed metrics were not available
+in this session because dedicated monitoring account
+credentials were not configured.
+
+The dashboard displayed the missing-configuration warning
+and warned when sampled figures could be out of date.
+
+Earlier real monitoring experiments remain the evidence
+for database metrics, lock waits, deadlocks, Redis failures
+and alert lifecycle behavior.
+
+No new database privileges were granted.
+No failures were induced on the shared database.
