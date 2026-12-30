@@ -1,12 +1,11 @@
-# Vercel deployment
+# Demo Mode hosting on Vercel
 
 [Documentation index](../README.md)
 
-## Live production URL
+> [!IMPORTANT]
+> This page covers static hosting of the **frontend-only Demo Mode**. The hosted copy uses sample data in browser localStorage. It has no API, MySQL, Redis or Elasticsearch, does not represent the database-backed marketplace, and was not used for the database experiments, the performance validation or the final evaluation. To see the real application, [run the integrated application](../../README.md#run-the-integrated-application).
 
-**[https://matjari-three.vercel.app/](https://matjari-three.vercel.app/)**
-
-The deployed website is a frontend demo using mock data and browser localStorage. No backend or database is connected.
+Address of the hosted demo: <https://matjari-three.vercel.app/>
 
 The frontend builds as static Vite assets. These settings follow the repository configuration and [Vercel's Vite SPA guidance](https://vercel.com/docs/frameworks/frontend/vite#using-vite-to-make-spas).
 
@@ -24,11 +23,11 @@ The frontend builds as static Vite assets. These settings follow the repository 
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
 
-Commands are relative to `apps/web` in Vercel. Use a Node version compatible with the [prerequisites](../../README.md#prerequisites). No environment variables, database, API process or credentials are required. The API skeleton is not part of this frontend deployment.
+Commands are relative to `apps/web` in Vercel. Use a Node version compatible with the [prerequisites](../../README.md#prerequisites). No environment variables, database, API process or credentials are required. The Matjari API and its database are not part of this deployment.
 
 ## Automatic redeployment
 
-With the Vercel GitHub integration connected, pushes or merged changes to the configured production branch can trigger an automatic production redeployment. Vercel builds the new revision using the settings above and updates the live production URL after a successful deployment. Check the project’s Git settings in Vercel for the configured production branch.
+With the Vercel GitHub integration connected, pushes or merged changes to the configured production branch can trigger an automatic production redeployment. Vercel builds the new revision using the settings above and updates the address of the hosted demo after a successful deployment. Check the project’s Git settings in Vercel for the configured production branch.
 
 ## SPA routing and assets
 

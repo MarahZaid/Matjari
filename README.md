@@ -11,18 +11,20 @@
 An-Najah National University · Faculty of Engineering and Information Technology<br>
 DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 
-[![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](https://dev.mysql.com/doc/refman/8.4/en/)
-[![Redis 7.4](https://img.shields.io/badge/Redis-7.4-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+[![MySQL](https://img.shields.io/badge/MySQL-InnoDB-4479A1?logo=mysql&logoColor=white)](https://dev.mysql.com/doc/)
+[![Redis](https://img.shields.io/badge/Redis-sessions%20%C2%B7%20cache-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 [![Node.js 22.13+](https://img.shields.io/badge/Node.js-22.13%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-[Hosted demo](https://matjari-three.vercel.app/) · [Setup](#installation-and-setup) · [ERD](database/schema/erd/matjari-erd.pdf) · [DDL](database/schema/ddl/matjari-schema.sql) · [Course evidence](#database-course-objectives)
+[Run the application](#run-the-integrated-application) · [Architecture](#system-architecture) · [ERD](database/schema/erd/matjari-erd.pdf) · [DDL](database/schema/ddl/matjari-schema.sql) · [Course evidence](#database-course-objectives)
 
 </div>
 
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
+
+The project is the **integrated application**: the React website, the Express API, MySQL and Redis, with Elasticsearch and Kibana as optional services. [Run the integrated application](#run-the-integrated-application) starts it on one computer.
 
 > [!NOTE]
 > **Project status, 30 December 2026.** All work through pull request #33 is merged. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. The backup of the loaded data was fully restored on an isolated server: all 24 table counts matched and all five logical integrity checks passed. A daily backup is scheduled, and one unattended run succeeded. Open: the full-scale performance run, optional replication (T08), off-site backup storage, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
@@ -93,13 +95,13 @@ flowchart TB
 
     subgraph Data["Data services"]
         DB[("MySQL / InnoDB<br/>source of truth")]
-        RD[("Redis 7.4<br/>sessions · cart cache")]
+        RD[("Redis<br/>sessions · cart cache")]
     end
 
     subgraph Optional["Optional search and dashboards, off by default"]
         WRK["Outbox worker"]
-        ES[("Elasticsearch 9.6")]
-        KB["Kibana 9.6"]
+        ES[("Elasticsearch")]
+        KB["Kibana"]
     end
 
     JOB["derived-data.mjs<br/>daily event totals of migration 018"]
@@ -139,12 +141,12 @@ Solid lines are the standard deployment. Dashed lines are optional or started by
 
 ## Technology Stack
 
-Versions come from the lockfiles, container definitions and recorded test runs.
+Versions of the application packages come from the lockfiles. The container images of Redis, Elasticsearch and Kibana are pinned in [infrastructure/](infrastructure/).
 
 | Technology | Version | Purpose |
 |---|---|---|
-| MySQL, InnoDB | 8.4 (tested on 8.4.13) | Primary database |
-| Redis | 7.4 | Sessions and cart cache |
+| MySQL, InnoDB | – | Primary database |
+| Redis | – | Sessions and cart cache |
 | Node.js | 22.13+ or 24+ | API, tools and tests |
 | Express | 5.3 | REST API |
 | mysql2 | 3.26 | Connection pool and hand-written SQL. No ORM is used |
@@ -153,7 +155,7 @@ Versions come from the lockfiles, container definitions and recorded test runs.
 | sharp | 0.35 | Checks uploaded images and converts them to WebP |
 | React, React Router | 19.3, 7.18 | User interface and routing |
 | Vite, ESLint | 8.3, 10.12 | Development server, build and code checks |
-| Elasticsearch, Kibana | 9.6.0 | Optional product search and dashboards |
+| Elasticsearch, Kibana | – | Optional product search and dashboards |
 | Python | 3.12 | Data generators and some experiments |
 | Podman or Docker | – | Redis, Elasticsearch and disposable test servers |
 
@@ -190,22 +192,26 @@ Matjari/
 
 ## Installation and Setup
 
-Matjari runs in three modes. Do not mix their settings.
+The integrated application is the primary way to run Matjari. There are three separate environments; do not mix their settings.
 
-| Mode | Needs | Data | Use it for |
+| | Local integrated application | Shared 50-million-record environment | Frontend-only Demo Mode |
 |---|---|---|---|
-| **Demo** | Node.js only | Sample data in the browser | A quick look at the interface |
-| **Local development** | Node.js, MySQL, Redis | Your own private database | Running the full system |
-| **Shared deployment** | Team access and approval | The team's shared MySQL | The final demonstration, by the designated operator only |
+| **Role** | **Primary setup**, for anyone with this repository | The team's full-scale database | Optional, for interface development and testing |
+| **Runs** | Website, API, MySQL, Redis | The same application on the team's MySQL server; optionally Elasticsearch and Kibana | Website only |
+| **Data** | Your own private database, which starts empty | 10 million orders and 40 million events, plus users, stores and products | Sample data in the browser |
+| **Access** | Open | Team members, over a private network | Open |
+| **Used for** | Every customer, merchant and administrator workflow | Full-scale T01 and T02 measurements, monitoring and search checks, final demonstration | Work on the interface without a server |
+| **Instructions** | [Run the integrated application](#run-the-integrated-application) | [Shared environment](#shared-50-million-record-database-environment) | [Demo Mode](#optional-development-and-testing-demo-mode) |
 
 ### Prerequisites
 
 | Software | Version | Needed for |
 |---|---|---|
-| Git and npm | Any recent version | All modes. npm 10.9 was used for testing |
-| Node.js | 22.13+ on the 22 line, or 24+ | All modes. The demo alone also runs on 20.19+ |
-| MySQL server and client | 8.4 | Local development |
-| Redis | 7.4, or Podman to run the included script | Local development |
+| Git and npm | Any recent version | Everything. npm 10.9 was used for testing |
+| Node.js | 22.13+ on the 22 line, or 24+ | API and website |
+| MySQL server and client | – | The database |
+| Redis, or Podman to run the included script | – | Sessions, sign-out and the cart cache |
+| Podman, about 3.5 GB of disk and 3 GB of memory | – | Only for the optional Elasticsearch and Kibana |
 
 The commands below are for Linux or WSL and run from the repository root. There is no root `package.json`.
 
@@ -218,20 +224,11 @@ npm ci --prefix apps/api
 npm ci --prefix apps/web
 ```
 
-### Option A: demo mode
+### Run the integrated application
 
-```bash
-npm run dev --prefix apps/web
-```
+These steps start the complete application on one computer: MySQL, Redis, the API and the website. Use a private MySQL server, never the shared one.
 
-Make sure that `VITE_API_URL` is not set, then open <http://localhost:5173>. At `/login`, choose a customer, seller or administrator; no password is needed. **Reset Demo Data** restores the sample data. The [hosted demo](https://matjari-three.vercel.app/) is documented as this mode. Details: [demo authentication](docs/frontend/DEMO_AUTH_RBAC.md).
-
-### Option B: local development
-
-Use a private MySQL server, never the shared one.
-
-<details>
-<summary><strong>1. Create the database</strong></summary>
+#### 1. Create the database
 
 The consolidated DDL contains the [deployed schema](#deployed-and-proposed-schema). It creates a database named `matjari` and stops if one already exists.
 
@@ -253,8 +250,6 @@ mysql -u root -p matjari < apps/api/docs/runtime-grants.sql
 
 The only rows in the new database are nine store categories. The daily event totals start empty, and these rights do not cover them; until both change, the API counts events directly.
 
-</details>
-
 <details>
 <summary><strong>Alternative: run the migrations one by one</strong></summary>
 
@@ -272,8 +267,7 @@ Files 002 to 011 still have `proposed` in their names, but they belong to the cu
 
 </details>
 
-<details>
-<summary><strong>2. Start Redis</strong></summary>
+#### 2. Start Redis
 
 With Podman, the included script starts a password-protected Redis on `127.0.0.1:6379`:
 
@@ -283,10 +277,7 @@ infrastructure/redis/start.sh
 
 You can also use your own local Redis at `redis://127.0.0.1:6379`. Without Redis (empty `REDIS_URL`) the site works, but sign-out answers 503 because tokens cannot be revoked.
 
-</details>
-
-<details>
-<summary><strong>3. Configure the environment</strong></summary>
+#### 3. Configure the environment
 
 ```bash
 cp apps/api/.env.example apps/api/.env
@@ -315,12 +306,9 @@ mysql -u root -p --raw --skip-column-names -e "SELECT VARIABLE_VALUE FROM perfor
 
 Alternatively, add `DB_SOCKET_PATH` with the path of the local MySQL socket; no key is needed then.
 
-`apps/web/.env` needs only `VITE_API_URL=http://localhost:5000`. Git ignores `.env` files; never commit them.
+`apps/web/.env` needs only `VITE_API_URL=http://localhost:5000`, which is already in the example file. This value connects the website to the API; without it the website starts in [Demo Mode](#optional-development-and-testing-demo-mode). Git ignores `.env` files; never commit them.
 
-</details>
-
-<details>
-<summary><strong>4. Start the API and the website</strong></summary>
+#### 4. Start the API and the website
 
 Terminal 1, with Redis from the included script:
 
@@ -338,13 +326,12 @@ npm run dev --prefix apps/web
 
 | Address | Content |
 |---|---|
-| <http://localhost:5173> | Website |
+| <http://localhost:5173> | Website, connected to the API |
 | <http://localhost:5000/api/health> | API status. `mysql` and `redis` should be `up` |
 
-</details>
+If the login page offers sample accounts without a password, the website is not connected: check `VITE_API_URL` and restart Vite.
 
-<details>
-<summary><strong>5. Create the first accounts</strong></summary>
+#### 5. Create the first accounts
 
 1. Register at `/register`. Every new account is a customer.
 2. To become a merchant, sign in and open `/sell`. Create the business and store, then add products with stock.
@@ -356,7 +343,7 @@ UPDATE matjari.users SET platform_role = 'platform_admin' WHERE email = '<your-a
 
 The API allows five sign-in attempts per address in 15 minutes, including successful ones. Restarting the API clears the count.
 
-</details>
+To see the application with sample accounts and records already in its database, run the [browser test of the connected site](#testing) with `KEEP=1`. It starts its own private MySQL, Redis, API and website.
 
 <details>
 <summary><strong>Production build of the website</strong></summary>
@@ -366,19 +353,54 @@ npm run build --prefix apps/web
 npm run preview --prefix apps/web
 ```
 
-The build goes to `apps/web/dist`. The preview normally opens at <http://localhost:4173>; to use it with the API, set `CORS_ORIGIN` to that address. Hosting settings are in the [frontend deployment guide](docs/frontend/DEPLOYMENT.md).
+The build goes to `apps/web/dist`. The preview normally opens at <http://localhost:4173>; to use it with the API, set `CORS_ORIGIN` to that address.
 
 </details>
 
-### Option C: shared deployment
+### Optional: Elasticsearch and Kibana
 
-The shared site is started by its designated operator, on the operator's own computer and over a private network. The address, accounts and approvals are not in this repository. Reading and writing are separate modes, and writing needs explicit team approval. Follow the [shared deployment runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md); do not adapt the local steps above.
+The local application needs neither: its search is answered by MySQL. The included script starts both services with Podman, on this computer only. The first start downloads about 1.4 GB.
 
-The same entry point can be tested without the shared server, on a private MySQL 8.0.46 and Redis (needs Podman):
+```bash
+infrastructure/search/stack.sh up       # Elasticsearch on port 19200, Kibana on port 15601
+infrastructure/search/stack.sh status
+infrastructure/search/stack.sh login    # shows the Kibana address and a read-only login
+infrastructure/search/stack.sh down     # the data is kept
+```
+
+Starting the services does not connect them to the local API of the steps above. Ranked search, the index and the dashboard data come from the shared entry point, which the operator starts with `MATJARI_SEARCH=1`; without it, the Kibana dashboards stay empty. Design, results and screenshots are in the [Elasticsearch and Kibana guide](docs/db102/bonus/README.md). The [earlier local search worker](docs/db102/product-search.md) accepts only the development computer for which it was written.
+
+### Shared 50-million-record database environment
+
+This is the same application on the team's shared MySQL server, which holds 10 million orders and 40 million events ([contents](docs/db102/final/FINAL-DATASET.md#what-the-dataset-contains)). The website, the API and Redis run on the computer of the designated operator, and only MySQL runs on the database server. The connection uses a private network, so this environment has no public address. The full-scale results in this README were measured on this database.
+
+The address, accounts and approvals are not in this repository. The operator starts it from the repository root:
+
+```bash
+bash apps/api/scripts/run-shared.sh read                    # sign-in and reading only
+MATJARI_SEARCH=1 bash apps/api/scripts/run-shared.sh read   # also with Elasticsearch and Kibana
+```
+
+Writing is a separate mode and needs explicit team approval. Follow the [shared deployment runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md); do not adapt the local steps above.
+
+The same entry point can be tested without the shared server, on a private MySQL and Redis (needs Podman):
 
 ```bash
 bash apps/api/scripts/verify-shared-deployment.sh
 ```
+
+### Optional development and testing: Demo Mode
+
+> [!IMPORTANT]
+> Demo Mode runs **only the frontend, with sample data** kept in the browser. It has no API, MySQL, Redis or Elasticsearch. It was **not** used for the full-scale database experiments, the performance validation or the final evaluation, and it shows nothing about the database work of this project.
+
+It helps when working on the interface without a server, and the demo browser tests use it. It needs only Node.js and `npm ci --prefix apps/web`:
+
+```bash
+VITE_API_URL= npm run dev --prefix apps/web
+```
+
+The empty `VITE_API_URL` selects Demo Mode even if `apps/web/.env` connects the website to the API. Open <http://localhost:5173> and choose a customer, seller or administrator at `/login`; no password is needed. **Reset Demo Data** restores the sample data. Any copy of the website built without `VITE_API_URL`, including a statically hosted one, is in this mode. Details: [demo authentication](docs/frontend/DEMO_AUTH_RBAC.md).
 
 ## Database Design
 
@@ -527,7 +549,7 @@ Endpoint times, storage and write cost: [T02](docs/db102/final/T02.md#shared-dat
 | Orders | 400,000 | 400,000 |
 | Tenants / stores | 200 / 1,000 | 200 / 1,000 |
 
-Client and server shared one laptop, with MySQL 8.4.13, a 1 GB buffer pool and no Redis. The largest store holds 70,961 of the 400,000 orders. Compare the columns with each other rather than reading the times as absolute.
+Client and server shared one laptop, with a private MySQL server, a 1 GB buffer pool and no Redis. The largest store holds 70,961 of the 400,000 orders. Compare the columns with each other rather than reading the times as absolute.
 
 #### Before and after
 
@@ -566,7 +588,7 @@ Rare words are slower with the indexes alone, which is why migration 019 was wri
 <details>
 <summary><strong>Commands and requirements</strong></summary>
 
-You need Linux, the MySQL 8.4 server programs, Node.js, `npm ci --prefix apps/api`, the full Git history and about 10 GB of free disk space. The recorded run took 26 minutes.
+You need Linux, the MySQL server programs, Node.js, `npm ci --prefix apps/api`, the full Git history and about 10 GB of free disk space. The recorded run took 26 minutes.
 
 ```bash
 export MATJARI_DB102_EVIDENCE=/tmp/matjari-evidence    # keeps the committed evidence unchanged
@@ -603,7 +625,7 @@ The read-only procedure for the shared database is in [RELEASE-50M.md](docs/db10
 | API integration | `bash apps/api/scripts/verify-final-backend.sh` | MySQL and Redis programs, not as root |
 | Shared entry point | `bash apps/api/scripts/verify-shared-deployment.sh` | Podman |
 | Browser, connected site | `npm run test:stack --prefix apps/web` | MySQL and Redis programs, Chrome, Playwright |
-| Browser, demo mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
+| Browser, optional Demo Mode | `npm run test:browser --prefix apps/web` and `test:polish` | A running demo, Chrome, Playwright |
 
 All suites above the API integration use no database. Latest recorded results: 457 API tests, 117 frontend tests with a clean lint and build and 14 measurement tests ([record](docs/frontend/TESTING.md#latest-results)) on 30 December 2026; 89 harness tests ([record](docs/db102/final/evidence/advanced-report-optimization/README.md#correctness)) on 29 December; 219 sharding tests (177 Python, 42 Node.js) on the same day; 10 laboratory, 2 bulk loader and 5 Python tests on 28 December.
 
@@ -620,14 +642,14 @@ PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:stack --prefix apps
 
 Add `KEEP=1` to leave the site running afterwards with sample accounts. The script prints the address and password.
 
-For demo mode, start the site on a fixed port and test it from a second terminal:
+For the optional [Demo Mode](#optional-development-and-testing-demo-mode), start the site on a fixed port and test it from a second terminal:
 
 ```bash
-npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
+VITE_API_URL= npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
 WEB_URL=http://127.0.0.1:5180 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:browser --prefix apps/web
 ```
 
-These database experiments need no loaded dataset, only the MySQL 8.4 server programs and the API dependencies:
+These database experiments need no loaded dataset, only the MySQL server programs and the API dependencies:
 
 ```bash
 export MATJARI_DB102_EVIDENCE=/tmp/matjari-evidence

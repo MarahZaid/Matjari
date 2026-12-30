@@ -1,10 +1,6 @@
 # Matjari frontend developer guide
 
-The React/Vite frontend of the marketplace, customer, merchant and administration areas. With `VITE_API_URL` set it works with the Matjari API; without it, the same site runs as a browser demo on sample data. The verified status of every endpoint, and what the shared deployment still needs, is in [API_CONTRACTS_NEEDED.md](API_CONTRACTS_NEEDED.md). See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
-
-## Live Website
-
-Visit **[Matjari on Vercel](https://matjari-three.vercel.app/)**. The deployed website is a frontend demo using mock data and browser localStorage, with no connected backend or database.
+The React/Vite frontend of the marketplace, customer, merchant and administration areas. It is one part of the integrated application: with `VITE_API_URL` set it works with the Matjari API, MySQL and Redis. Without it, the site runs in an optional Demo Mode on sample data, for interface development only. The verified status of every endpoint, and what the shared deployment still needs, is in [API_CONTRACTS_NEEDED.md](API_CONTRACTS_NEEDED.md). See the [project overview](../../README.md) and [documentation index](../../docs/README.md).
 
 ## Directory structure
 
@@ -34,20 +30,21 @@ apps/web/
 
 ## Install and run
 
-Use the [root prerequisites](../../README.md#prerequisites). Commands here run from the repository root:
+First set up MySQL, Redis and the API as described in [Run the integrated application](../../README.md#run-the-integrated-application). Commands here run from the repository root:
 
 ```bash
 npm ci --prefix apps/web
+cp apps/web/.env.example apps/web/.env     # sets VITE_API_URL=http://localhost:5000
 npm run dev --prefix apps/web
 ```
 
-Vite normally serves `http://localhost:5173` and selects another port if occupied. Open the printed URL. To bind a specific local interface/port:
+Vite normally serves `http://localhost:5173` and selects another port if occupied. Open the printed URL. The API accepts only the address in its `CORS_ORIGIN`, so change that too when the port differs. To bind a specific local interface/port:
 
 ```bash
 npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
 ```
 
-`npm install --prefix apps/web` is available when intentionally updating dependencies. The lockfile install is preferred for a repeatable checkout. The demo needs no `.env` file or API process. For the connected site set `VITE_API_URL`, as in [.env.example](.env.example).
+`npm install --prefix apps/web` is available when intentionally updating dependencies. The lockfile install is preferred for a repeatable checkout.
 
 ## Build, lint and tests
 
@@ -70,7 +67,15 @@ It signs in as `customer@`, `merchant@` and `admin@example.test` (override with 
 
 See [testing](../../docs/frontend/TESTING.md) for exact commands, environment variables, results and limitations.
 
-## Demo login and state reset
+## Optional Demo Mode
+
+Demo Mode is for interface development and the demo browser tests. It uses sample data and no API or database, and is not the environment of the database experiments, the performance validation or the final evaluation. The empty variable overrides `apps/web/.env`:
+
+```bash
+VITE_API_URL= npm run dev --prefix apps/web
+```
+
+### Demo login and state reset
 
 At `/login`, select a customer, a seller for a specific tenant, or Platform Admin Demo. No password is requested. `/register` adds a local customer using fictional contact details. Guests browse publicly, but cart/account/checkout require a customer. Seller/admin branches require their exact role; wrong-role sessions see 403 UI. A guest Add to Cart redirects without changing the bag; after customer login, add explicitly again.
 
@@ -78,7 +83,9 @@ Sign Out clears the session, cart and selected context while preserving orders a
 
 The `matjari-demo-v1` localStorage entry holds the versioned graph and session. **Reset Demo Data** asks for confirmation. Cancel preserves data; confirm restores the seed, removes created profiles/orders/edits and signs out. `matjari-theme` is independent and retained. Invalid saved data is preserved while a seed runs in memory; confirmed reset replaces it. Storage failures allow in-memory use with a notice. Use one active tab on one origin.
 
-## Vercel settings
+### Static hosting of the demo
+
+These settings publish only the frontend in Demo Mode, not the database-backed marketplace.
 
 | Setting | Value |
 | --- | --- |
@@ -103,7 +110,7 @@ The `matjari-demo-v1` localStorage entry holds the versioned graph and session. 
 
 ## Technical guides and reports
 
-[Architecture](../../docs/frontend/ARCHITECTURE.md) · [Routes](../../docs/frontend/PAGES_AND_ROUTES.md) · [User flows](../../docs/frontend/USER_FLOWS.md) · [RBAC](../../docs/frontend/DEMO_AUTH_RBAC.md) · [Multi-tenant model](../../docs/frontend/MULTI_TENANT.md) · [Design system](../../docs/frontend/DESIGN_SYSTEM.md) · [Deployment](../../docs/frontend/DEPLOYMENT.md) · [Testing](../../docs/frontend/TESTING.md)
+[Architecture](../../docs/frontend/ARCHITECTURE.md) · [Routes](../../docs/frontend/PAGES_AND_ROUTES.md) · [User flows](../../docs/frontend/USER_FLOWS.md) · [RBAC](../../docs/frontend/DEMO_AUTH_RBAC.md) · [Multi-tenant model](../../docs/frontend/MULTI_TENANT.md) · [Design system](../../docs/frontend/DESIGN_SYSTEM.md) · [Demo Mode hosting](../../docs/frontend/DEPLOYMENT.md) · [Testing](../../docs/frontend/TESTING.md)
 
 Preserved reports: [Phase 4](PHASE4.md), [Phase 5](PHASE5.md), [RBAC implementation](DEMO_RBAC.md), [Phase 6](PHASE6.md). They record earlier states and test executions; the current guides describe the implemented session-based policies.
 

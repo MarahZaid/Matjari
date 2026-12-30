@@ -1,8 +1,8 @@
 # Matjari documentation
 
-The site runs in two modes. With `VITE_API_URL` set, it uses the Matjari API with MySQL and Redis. Without it, it is a browser demo with sample data. Start with the [project README](../README.md) for setup, architecture and course status.
+Matjari is an integrated application: a React website, an Express API, MySQL and Redis, with optional Elasticsearch and Kibana. Start with the [project README](../README.md) for architecture and course status, and [run the integrated application](../README.md#run-the-integrated-application) for setup.
 
-**[Hosted demo](https://matjari-three.vercel.app/)**: the browser demo, with sample data in localStorage. See the [deployment guide](frontend/DEPLOYMENT.md) for Vercel configuration and automatic redeployment.
+The frontend also has an optional [Demo Mode](../README.md#optional-development-and-testing-demo-mode) for interface development. It uses sample data in the browser and no database, and was not used for any database experiment or measurement.
 
 ## API, database and operations
 
@@ -38,7 +38,7 @@ These guides were written for the browser demo and checked on October 27, 2026. 
 | [Demo authentication and RBAC](frontend/DEMO_AUTH_RBAC.md) | Session model, access matrix and isolation |
 | [Multi-tenant model](frontend/MULTI_TENANT.md) | Tenant/store ownership and visibility |
 | [Design system](frontend/DESIGN_SYSTEM.md) | Themes, tokens, components and accessibility |
-| [Deployment](frontend/DEPLOYMENT.md) | Vercel settings, deep links and troubleshooting |
+| [Demo Mode hosting](frontend/DEPLOYMENT.md) | Static hosting of the frontend-only demo: settings, deep links and troubleshooting |
 | [Testing](frontend/TESTING.md) | Commands, coverage, current results and limits |
 
 See also the [project overview](../README.md) and [frontend developer guide](../apps/web/README.md).
