@@ -54,3 +54,23 @@ The results were transcribed from the server owner's terminal output.
 - A recurring backup schedule remains pending.
 - The previous isolated PITR experiment remains valid.
 - The measured elapsed time is not a production RTO guarantee.
+
+
+## Post-restore logical integrity verification
+
+Completed on 30 December 2026.
+
+- Verified 10,000,000 generated orders.
+- Verified 40,000,000 generated events.
+- Verified 14,001,325 order items.
+- Verified 10,000,000 payments.
+- All five logical integrity error counters were zero.
+- Verification duration: 522.392 seconds.
+- Financial aggregates recorded separately by currency.
+- Original shared database remained untouched.
+
+The generated record counts and error counters match the original
+loading verification. Financial aggregates are a newly recorded
+reference, not a comparison against a previous source aggregate.
+
+Evidence: [Logical verification](t07-restored-logical-verification.txt).

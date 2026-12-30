@@ -1,0 +1,60 @@
+T07 - Recurring database backup deployment
+
+Date: 2026-12-30
+Server: alaadere
+Source: Actual command output provided by Alaa.
+
+Source identity:
+alaadere|3306|/var/lib/mysql/
+
+Database: matjari_shared
+
+Backup started: 2026-12-30T19:59:42+02:00
+Backup completed: 2026-12-30T20:03:04+02:00
+Backup duration: 202 seconds
+Compressed size: approximately 1.7 GiB
+
+Backup directory:
+/var/backups/matjari/daily-20261230T175942Z
+
+Backup file:
+matjari_shared.sql.gz
+
+SHA-256:
+d2f8f7c058b7310086fb06774cde59a17a2b1757f6463ab716c2763d7c2fe963
+
+Gzip integrity: PASS
+SHA-256 verification: PASS
+
+Backup script:
+/usr/local/sbin/matjari-db-backup
+
+Scheduler:
+/etc/cron.d/matjari-db-backup
+
+Installed cron configuration:
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+0 2 * * * root /usr/local/sbin/matjari-db-backup >> /var/log/matjari-db-backup.log 2>&1
+
+Cron service: active
+Schedule: daily at 02:00 server-local time
+Retention policy: 7 days
+Concurrent execution protection: flock
+Backup method: mysqldump + gzip
+Binary log coordinates: --source-data=2
+Storage: local protected Linux directory
+Backup directory permissions: 0700
+Backup file permissions: 0600
+
+RESULT:
+Manual execution of the deployed backup script: PASS.
+Recurring cron configuration installed and active.
+
+Limitations:
+First unattended scheduled execution is pending verification.
+Host and WSL must remain available during scheduled execution.
+Off-site backup storage has not been implemented.
+Retention expiry behavior has not yet been exercised.

@@ -15,7 +15,7 @@ Every result belongs to one environment. **Never compare times across environmen
 | Category | Meaning | Items |
 |---|---|---|
 | **Completed requirement** | Implemented, executed and recorded. The environment is named in each row | T01, T02 (with two missed targets), T04, T05, T09; workflows, tenant isolation, no overselling, dataset size; Elasticsearch and Kibana |
-| **Partly completed requirement** | A required part is missing | T03 (final ERD and DDL), T07 (additional restored-data integrity checks and schedule), response-time targets |
+| **Partly completed requirement** | A required part is missing | T03 (final ERD and DDL), T07 (first unattended backup execution verification), response-time targets |
 | **Isolated experiment** | Shown on private servers, not used by the application | T06 event partitioning; T06 tenant-based sharding, in review and not merged |
 | **Optional proposal** | Tested on private servers, not deployed, not required | 020; the original 016 and 019 |
 | **Not evidenced** | Nothing recorded in this repository | T08, optional |
@@ -48,7 +48,7 @@ Commands run from the repository root and start their own private servers, unles
 | T05 | At most 16 clients. 5 deadlocks remained in the mixed load, all retried. 017 not measured on the shared server | – | `node database/experiments/t01-t05/t05.mjs races`<br>`node database/experiments/t01-t05/t05.mjs deadlocks` |
 | T06 partitioning | Not used by the application | Ask the instructor whether a lab copy is enough | `python3 database/completion/lab.py partition --lab "$HOME/db102-one-million"` |
 | T06 sharding | Shard failure only simulated. Two offline tests need files that not every computer has. The benchmark was tried and has no valid result. No checkout across shards. Shared 50M data untouched; not deployed | Portable rerun of the offline tests; independent review and merge; real shard outage; final benchmark | In a checkout of the pull request: "Offline review" in `docs/db102/sharding/README.md` |
-| T07 | **Full restore completed and all 24 table counts matched.** [Restore evidence](../database-completion/evidence/t07-full-restore.md). The backup was recorded before 017, reduced 016 and 018 | Additional restored-data integrity checks; backup schedule | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
+| T07 | **Full restore completed and all 24 table counts matched.** [Restore evidence](../database-completion/evidence/t07-full-restore.md). The backup was recorded before 017, reduced 016 and 018 | Logical checks passed; daily cron deployed and manually tested. First unattended execution and off-site storage remain unverified. | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
 | T08 | – | Provide evidence, or leave this optional topic out | – |
 | T09 | No alert was provoked on the shared server. History is lost when the API restarts | – | `python3 database/completion/lab.py monitor --lab "$HOME/db102-one-million"` |
 
@@ -79,7 +79,7 @@ Commands run from the repository root and start their own private servers, unles
 | The `orders` size recorded [after the release](evidence/final-50m/release/schema-after.json) is identical to the one [before](evidence/final-50m/before/server-state.json) | Probably a cached value. It says nothing about the size of the new indexes |
 | The search times observed on the shared server ([bonus](../bonus/README.md#speed)) have no archived raw data | Informal observation, not reproducible evidence. The archived benchmark ran on a private copy |
 | The results of PR #26 are author-reported. The [offline review](#offline-review-of-pr-26) has no archived log | Review observation only, not reproducible evidence. A portable rerun is pending |
-| No final backup schedule, refresh schedule or T08 evidence in this record | These remain open |
+| Backup schedule deployed and manually tested; unattended execution, refresh schedule and T08 reconciliation remain open in this record | These remain open |
 | Final report, video and contribution table | Not in the repository |
 
 ## Offline review of PR #26
