@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { imageKey, primaryImageColumn, productImage } from './product-image.js';
+import { closestProducts } from './related.js';
 import { searchCandidates } from './search-words.js';
 import { readRelevanceCursor, relevancePage, SearchUnavailable } from './search/relevance.js';
 
@@ -75,7 +76,7 @@ function decodeCursor(cursor, fingerprint, sort, categories) {
 function pageOptions(query, slug, categories, engine) {
   for (const [key, value] of Object.entries(query)) {
     if (typeof value !== 'string' || (key !== 'limit' && key !== 'cursor'
-      && (categories || !productKeys.has(key)))) return null;
+      && (key !== 'total' || categories || value !== '0') && (categories || !productKeys.has(key)))) return null;
   }
   const sort = categories ? 'name-asc' : query.sort ?? 'newest';
   const q = query.q?.trim() || null;
@@ -104,7 +105,7 @@ function pageOptions(query, slug, categories, engine) {
   const after = query.cursor === undefined ? null : ranked ? readRelevanceCursor(query.cursor, engine.secret, fingerprint)
     : decodeCursor(query.cursor, fingerprint, relevance ? 'newest' : sort, categories);
   if (query.cursor !== undefined && !after) return null;
-  return { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), sort,
+  return { q, categoryId, storeCategoryId, stock, currency, minPrice, maxPrice, limit: Number(limit), sort, total: query.total !== '0',
     order: order ?? productSorts.get('newest'), after, fingerprint, ranked };
 }
 
@@ -319,7 +320,7 @@ function pageResponse(db, categories = false, engine = null, event = null, onSea
     if (slug !== null && !store) return null;
     const { categoryId, currency, minPrice, maxPrice } = options;
     const storeIds = store ? null : await stores(options.storeCategoryId);
-    return relevancePage(engine, { ...options, countable: options.stock === null && !options.after,
+    return relevancePage(engine, { ...options, countable: options.total && options.stock === null && !options.after,
       filters: { categoryId, currency, minPrice, maxPrice, storeIds } }, store, hits => hydrateSearch(db, slug, store, options, hits));
   }
 
@@ -331,8 +332,8 @@ function pageResponse(db, categories = false, engine = null, event = null, onSea
     const nextCursor = last && rows.length > options.limit
       ? encodeCursor(options.fingerprint, last.sortValue, last.id) : null;
     if (categories) return { page, nextCursor };
-    // Later pages keep the total of the first one.
-    const total = options.after ? undefined : !nextCursor ? page.length
+    // Later pages keep the total of the first one. A page that shows none, such as the home page, asks with total=0.
+    const total = options.after || !options.total ? undefined : !nextCursor ? page.length
       : !counted ? await countProducts(db, slug, options) : rows.length <= countLimit ? rows.length : undefined;
     return { products: page, nextCursor, ...(total !== undefined && { total }) };
   }
@@ -403,7 +404,7 @@ function pageResponse(db, categories = false, engine = null, event = null, onSea
 // Cards that one page shows inside another: what a shopper saw before, or more to look at beside a product. Showing a
 // card is no visit, so these routes are never given the event recorder. They take no search text, sorting or paging and
 // return neither descriptions nor galleries; pages that are visited keep using the routes that record it.
-const previewLimit = { ids: 8, store: 5, category: 100 };
+const previewLimit = { ids: 8, store: 5, category: 100, similar: 24 };
 
 function previewIds(value) {
   const ids = typeof value === 'string' ? value.split(',') : [];
@@ -430,14 +431,18 @@ async function previewNewest(db, slug, query) {
 function registerPreviews(app, db, noStore) {
   const invalid = res => res.status(400).json({ error: 'Invalid preview parameters' });
   app.get('/api/product-previews', noStore, async (req, res) => {
-    const { ids, storeCategoryId } = req.query;
-    if (Object.keys(req.query).length !== 1) return invalid(res);
+    const { ids, storeCategoryId, like } = req.query;
+    if (Object.keys(req.query).length !== (like === undefined ? 1 : 2)) return invalid(res);
     if (ids !== undefined) {
       const wanted = previewIds(ids);
-      return wanted ? res.json({ products: await previewById(db, wanted) }) : invalid(res);
+      return wanted && like === undefined ? res.json({ products: await previewById(db, wanted) }) : invalid(res);
     }
-    if (!validId(storeCategoryId)) return invalid(res);
-    res.json({ products: await previewNewest(db, null, { storeCategoryId, availability: 'IN_STOCK', limit: String(previewLimit.category) }) });
+    if (!validId(storeCategoryId) || (like !== undefined && !validId(like))) return invalid(res);
+    const newest = previewNewest(db, null, { storeCategoryId, availability: 'IN_STOCK', limit: String(previewLimit.category) });
+    if (like === undefined) return res.json({ products: await newest });
+    // The products beside one that is being viewed: only those most like it. If it is gone, there is nothing to compare with.
+    const [products, [product]] = await Promise.all([newest, previewById(db, [like])]);
+    res.json({ products: product ? closestProducts(product, products, previewLimit.similar) : products.slice(0, previewLimit.similar) });
   });
   app.get('/api/stores/:slug/product-previews', noStore, async (req, res) => {
     if (Object.keys(req.query).length || !validText(req.params.slug, 190)) return invalid(res);

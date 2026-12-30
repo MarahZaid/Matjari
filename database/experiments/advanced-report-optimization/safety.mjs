@@ -6,7 +6,7 @@ import { applyProposal, proposal, statementsOf } from './arms.mjs';
 import { addOrder, addWhole, answers, authority, change, compared, correct, pending, pick, r, ranges, rollback, same, world } from './world.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyFile, labDir, saveJson, schema, sleep, startApp } from '../t01-t05/lab.mjs';
 import { checkout, fillCart, reporter } from '../t01-t05/fixtures.mjs';
@@ -186,8 +186,16 @@ const parts = {
         const [keys] = await root.query("SELECT table_name AS t, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS c FROM information_schema.statistics WHERE table_schema=? AND index_name='PRIMARY' AND table_name IN ('order_daily_totals','product_daily_sales','order_total_changes') GROUP BY table_name", [schema]); assert.equal(keys.length, 3); for (const k of keys) assert(k.c.startsWith('tenant_id,store_id,order_date'));
         for (const q of [orderTotals({ tenant: 1, store: 1 }), productSales({ tenant: 1, store: 1 })]) assert.equal(q.sql.match(/tenant_id = CAST\(\? AS UNSIGNED\)/g).length, 2); assert.equal((await root.query('SELECT 1 FROM order_total_changes c JOIN orders o ON o.id=c.order_id WHERE o.tenant_id<>c.tenant_id OR o.store_id<>c.store_id'))[0].length, 0); });
       await T.test('The schema tools refuse 020 inside the migrations folder with a clear message, and work without it', async () => {
-        const all = join(labDir, 'safe-migrations'); cpSync(join(repository, 'database/migrations'), all, { recursive: true }); const python = () => spawnSync('python3', ['-c', 'import sys,pathlib;from migrations import baseline;print(len(baseline(pathlib.Path(sys.argv[1]))))', all], { cwd: join(repository, 'database/completion'), encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }), build = () => spawnSync('node', ['build.mjs', '--check', '--no-container', `--migrations=${all}`], { cwd: join(repository, 'database/schema/tools'), encoding: 'utf8' });
-        assert.equal(python().stdout.trim(), '11'); cpSync(join(folder, '020_order_report_totals.sql'), join(all, '020_order_report_totals.sql')); const a = python(), b = build(); rmSync(all, { recursive: true }); assert.notEqual(a.status, 0); assert.match(a.stderr, /unknown \['020'\]/); assert.notEqual(b.status, 0); assert.match(b.stderr, /020_order_report_totals\.sql belongs to no layer/); });
+        // build.mjs reads the files next to itself: a private copy of its folder and of the migrations, everything else linked. Its own server is the installed mysqld.
+        const copy = join(labDir, 'safe-schema'), all = join(copy, 'database/migrations'), sql = '020_order_report_totals.sql'; rmSync(copy, { recursive: true, force: true }); mkdirSync(join(copy, 'database'), { recursive: true });
+        try {
+          for (const d of ['schema', 'migrations']) cpSync(join(repository, 'database', d), join(copy, 'database', d), { recursive: true });
+          for (const d of ['apps', 'docs', 'database/releases', 'database/migration-ledger.md']) symlinkSync(join(repository, d), join(copy, d));
+          const { MYSQLD, ...own } = process.env, python = () => spawnSync('python3', ['-c', 'import sys,pathlib;from migrations import baseline;print(len(baseline(pathlib.Path(sys.argv[1]))))', all], { cwd: join(repository, 'database/completion'), encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+          const build = () => spawnSync('node', ['build.mjs', '--check', '--no-container'], { cwd: join(copy, 'database/schema/tools'), encoding: 'utf8', env: own }), works = () => { const p = python(), b = build(); assert.equal(p.status, 0, p.stderr); assert.equal(p.stdout.trim(), '11'); assert.equal(b.status, 0, b.stderr); assert.match(b.stdout, /All generated files are up to date/); };
+          works(); cpSync(join(folder, sql), join(all, sql)); const a = python(), b = build(); assert.notEqual(a.status, 0); assert.match(a.stderr, /unknown \['020'\]/); assert.notEqual(b.status, 0); assert.match(b.stderr, /020_order_report_totals\.sql is neither deployed nor excluded in deployed-manifest\.json/); assert.doesNotMatch(b.stdout, /Servers:/); // refused before a server starts
+          rmSync(join(all, sql)); works();
+        } finally { rmSync(copy, { recursive: true, force: true }); } });
     } finally { await w.close(); }
   },
 };

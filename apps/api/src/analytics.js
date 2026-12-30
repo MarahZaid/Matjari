@@ -1,5 +1,5 @@
 import { dailyEventTotals, sealedThrough } from './event-rollup.js';
-import { orderTotals, orderTotalsReady } from './order-totals.js';
+import { orderTotals, orderTotalsCheck } from './order-totals.js';
 import { withTransaction } from './transaction.js';
 
 function validDate(value) {
@@ -49,7 +49,7 @@ async function readEvents(db, from, summed, counted) {
 
 // Orders per status and sales per currency, from one read of the daily order totals or, without them, of orders.
 // position is the place of the status in its ENUM, which is how the report has always sorted it.
-async function readOrders(db, totals, counted) {
+async function readOrders(db, totalsReady, totals, counted) {
   const read = async (conn, source) => (await conn.execute(
     `WITH cells AS (${source.sql})
      SELECT 'status' AS part, position, status AS name, SUM(n) AS n, NULL AS amount FROM cells GROUP BY position, status
@@ -58,12 +58,12 @@ async function readOrders(db, totals, counted) {
      ORDER BY position, name`,
     source.params
   ))[0];
-  if (!(await orderTotalsReady(db))) return read(db, counted);
+  if (!(await totalsReady(db))) return read(db, counted);
   // In one snapshot, so that the totals cannot be switched off between the check and the read.
-  return withTransaction(db, async conn => read(conn, await orderTotalsReady(conn) ? totals : counted));
+  return withTransaction(db, async conn => read(conn, await totalsReady(conn) ? totals : counted));
 }
 
-export function registerAnalytics(app, db, auth, admin) {
+export function registerAnalytics(app, db, auth, admin, totalsReady = orderTotalsCheck()) {
   app.get('/api/admin/analytics/trends', auth, admin, validateDateRange, async (req, res) => {
     // Use UTC for calendar arithmetic only. The MySQL DATETIME timezone convention
     // is unverified, so group event_time by its stored date without conversion.
@@ -130,7 +130,7 @@ export function registerAnalytics(app, db, auth, admin) {
       `SELECT COUNT(*) AS totalCustomers FROM customers${customer.sql ? ' WHERE ' + customer.sql : ''}`,
       customer.params
     );
-    const orders = await readOrders(db, orderTotals({ from, to }), {
+    const orders = await readOrders(db, totalsReady, orderTotals({ from, to }), {
       sql: `SELECT status, currency, status + 0 AS position, COUNT(*) AS n, SUM(total_amount) AS amount
         FROM orders${order.sql ? ' WHERE ' + order.sql : ''} GROUP BY status, currency`,
       params: order.params

@@ -11,7 +11,7 @@ Read on 2026-12-28 with the operator's account, before the final load. The data 
 | Server | `alaadere`, MySQL 8.0.46, up to 300 connections, clock on EET |
 | Migrations | Applied: 001, 002, 003, 005 to 011, 017, [reduced 016](../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018. **Not applied:** 004, the original 016, 019 and proposal 020. See the [ledger](../database/migration-ledger.md) |
 | Daily event totals | Filled up to 2026-12-27. **No daily refresh is scheduled**, see [below](#daily-refresh-of-the-event-totals) |
-| Backup | One after the load, restore **unverified** ([record](db102/database-completion/evidence/shared-post-load-backup.txt)). No schedule recorded |
+| Backup | One after the load ([record](db102/database-completion/evidence/shared-post-load-backup.txt)). A full restore with 24 of 24 equal table counts is recorded in draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), **not merged**. Further integrity checks and a schedule are pending |
 | Operator's rights on `matjari_shared` | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES |
 | Missing rights of the operator's account | PROCESS, and SELECT on `performance_schema.data_lock_waits`. The separate monitoring account has them, see [monitoring account](#monitoring-account) |
 | Data | 150,003 users, 1,000 stores, 200 businesses, 12,002 products, 10,000,001 orders and 40,000,005 events. Only 200 stores have generated orders, and 12,000 products are publicly visible ([explanation](db102/final/FINAL-DATASET.md#what-the-dataset-contains)) |
@@ -21,7 +21,7 @@ Read on 2026-12-28 with the operator's account, before the final load. The data 
 ## Before the first start with writes
 
 1. **Agree on a time with the team.** The site adds rows to `users`, `orders`, `events` and other tables, which can change the results of a running experiment, measurement or backup. **Keep the site stopped during any repeated [measurement](db102/final/RELEASE-50M.md#after-measurement).**
-2. **Have a recent backup** of `matjari_shared`. The backup after the final load [exists](db102/database-completion/evidence/shared-post-load-backup.txt), but its restore is unverified, and it was recorded before 017, reduced 016 and 018 were applied. Test a restore before you rely on it.
+2. **Have a recent backup** of `matjari_shared`. The backup after the final load [exists](db102/database-completion/evidence/shared-post-load-backup.txt), but it was recorded before 017, reduced 016 and 018 were applied. Its full restore is [recorded in the unmerged PR #31](../README.md#backup-and-recovery); equal row counts alone do not prove that all content is equal.
 3. **Know the administrator's password**, or agree with the team which account becomes administrator.
 
 ## Start
@@ -59,6 +59,8 @@ curl -s http://127.0.0.1:15000/api/health
 4. With another customer: add an address, fill the cart, check out.
 5. As the merchant, confirm the order and open Sales.
 6. As the administrator, open Overview, Audit logs and Monitoring.
+
+After a rebuild, visitors get the new version at the next page load. Browsers keep only files whose name contains a hash of their content, and photos for an hour. A photo that is replaced under the same name can therefore look old for up to an hour.
 
 The site allows five sign-in attempts per visitor in 15 minutes, successful ones included. Restarting the API clears the count.
 

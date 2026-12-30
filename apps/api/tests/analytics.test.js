@@ -20,6 +20,10 @@ async function analytics(t, endpoint, { authorization, platformRole = 'platform_
         if (sealed instanceof Error) throw sealed;
         return [sealed ? [{ sealed }] : []];
       }
+      if (sql.includes('FROM information_schema.tables')) {
+        steps.push('present');
+        return [totals.length ? [{ present: 1 }] : []];
+      }
       if (sql.includes('FROM order_totals_state')) {
         steps.push('totals');
         const state = totals[Math.min(steps.filter(step => step === 'totals').length, totals.length) - 1];
@@ -301,7 +305,7 @@ test('overview reads the daily order totals and their pending changes in one sta
   assert.match(queries[1].sql, /FROM order_daily_totals WHERE order_date >= \? AND order_date <= \? .*UNION ALL .*FROM order_total_changes WHERE order_date >= \? AND order_date <= \?/);
   assert.doesNotMatch(queries[1].sql, /FROM orders/);
   assert.deepEqual(queries[1].params, ['2026-01-01', '2026-04-02', '2026-01-01', '2026-04-02']);
-  assert.deepEqual(steps, ['totals', 'begin', 'totals', 'commit', 'release']);
+  assert.deepEqual(steps, ['present', 'totals', 'begin', 'totals', 'commit', 'release']);
   assert.deepEqual((await run('')).queries[1].params, []);
   // Switched off between the check and the read.
   assert.match((await run('', [true, false])).queries[1].sql, /FROM orders GROUP BY/);
@@ -310,8 +314,10 @@ test('overview reads the daily order totals and their pending changes in one sta
 test('overview reads orders while the daily order totals are missing or not readable', async t => {
   for (const code of ['ER_NO_SUCH_TABLE', 'ER_TABLEACCESS_DENIED_ERROR']) {
     const { status, queries, steps } = await analytics(t, 'overview', { authorization: `Bearer ${token}`, results: [[{ totalCustomers: 0 }], []], totals: [failure(code)] });
-    assert.equal(status, 200); assert.match(queries[1].sql, /FROM orders GROUP BY/); assert.deepEqual(steps, ['totals']);
+    assert.equal(status, 200); assert.match(queries[1].sql, /FROM orders GROUP BY/); assert.deepEqual(steps, ['present', 'totals']);
   }
+  const absent = await analytics(t, 'overview', { authorization: `Bearer ${token}`, results: [[{ totalCustomers: 0 }], []] });
+  assert.equal(absent.status, 200); assert.match(absent.queries[1].sql, /FROM orders GROUP BY/); assert.deepEqual(absent.steps, ['present'], 'no statement that would fail');
   const other = await analytics(t, 'overview', { authorization: `Bearer ${token}`, results: [[{ totalCustomers: 0 }]], totals: [failure('ER_UNKNOWN')] });
   assert.equal(other.status, 500);
 });

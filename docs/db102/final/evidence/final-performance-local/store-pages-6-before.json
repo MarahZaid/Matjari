@@ -1,0 +1,454 @@
+{
+ "label": "before-6",
+ "startedAt": "2026-12-29T22:59:46.581Z",
+ "commit": "6b2c84474af082aafb32d88930b8df902991e9c0",
+ "computer": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "cores": 8,
+  "memoryGiB": 15
+ },
+ "mysql": "8.4.13",
+ "bufferPoolMiB": 512,
+ "apiConnections": 10,
+ "data": "generated",
+ "databaseMiB": 254,
+ "tables": {
+  "customers": 9799,
+  "events": 111239,
+  "order_items": 189690,
+  "orders": 98853,
+  "products": 19188,
+  "stores": 1000
+ },
+ "finishedAt": "2026-12-29T22:59:55.303Z",
+ "chosen": {
+  "to": "2026-12-28",
+  "admin": "10201",
+  "stores": {
+   "large": {
+    "store": "1",
+    "tenant": "1",
+    "slug": "lab-store-1",
+    "name": "Store 1",
+    "owner": "10001",
+    "orders": "17730"
+   },
+   "medium": {
+    "store": "587",
+    "tenant": "187",
+    "slug": "lab-store-587",
+    "name": "Store 587",
+    "owner": "10187",
+    "orders": "43"
+   },
+   "small": {
+    "store": "887",
+    "tenant": "87",
+    "slug": "lab-store-887",
+    "name": "Store 887",
+    "owner": "10087",
+    "orders": "16"
+   }
+  },
+  "product": "19534",
+  "search": {
+   "common": "Organic",
+   "exact": "Smart Camera 19198",
+   "none": "zzqxjv"
+  },
+  "currency": "ILS",
+  "home": "/api/products?sort=newest&limit=8"
+ },
+ "results": [
+  {
+   "group": "store",
+   "name": "Store page, large store",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 100,
+    "min": 4.72,
+    "median": 5.88,
+    "p95": 9.64,
+    "p99": 12.73,
+    "max": 14.64
+   },
+   "sqlMs": {
+    "n": 100,
+    "min": 3.04,
+    "median": 3.97,
+    "p95": 6.28,
+    "p99": 7.68,
+    "max": 11.35
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 6,
+   "statements": 6,
+   "bytes": 5833,
+   "pagesPerSecond": 151,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store page, large store",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 124,
+    "min": 13.82,
+    "median": 31.53,
+    "p95": 44.55,
+    "p99": 63.61,
+    "max": 77.79
+   },
+   "sqlMs": {
+    "n": 124,
+    "min": 5.69,
+    "median": 17.19,
+    "p95": 23.71,
+    "p99": 28.67,
+    "max": 30.63
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 6,
+   "statements": 6,
+   "bytes": 5833,
+   "pagesPerSecond": 242.6,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store page, medium store",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 116,
+    "min": 3.22,
+    "median": 3.88,
+    "p95": 6.25,
+    "p99": 7.55,
+    "max": 7.75
+   },
+   "sqlMs": {
+    "n": 116,
+    "min": 1.99,
+    "median": 2.45,
+    "p95": 3.97,
+    "p99": 4.93,
+    "max": 5.68
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 5,
+   "statements": 5,
+   "bytes": 4634,
+   "pagesPerSecond": 231.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store page, medium store",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 165,
+    "min": 15.05,
+    "median": 24.34,
+    "p95": 30.62,
+    "p99": 32.11,
+    "max": 43.05
+   },
+   "sqlMs": {
+    "n": 165,
+    "min": 6.85,
+    "median": 10.56,
+    "p95": 14.79,
+    "p99": 17.93,
+    "max": 17.94
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 5,
+   "statements": 5,
+   "bytes": 4634,
+   "pagesPerSecond": 318.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store page, small store",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 124,
+    "min": 3.13,
+    "median": 3.65,
+    "p95": 5.39,
+    "p99": 6.44,
+    "max": 7.62
+   },
+   "sqlMs": {
+    "n": 124,
+    "min": 1.97,
+    "median": 2.4,
+    "p95": 4,
+    "p99": 5.06,
+    "max": 5.31
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 5,
+   "statements": 5,
+   "bytes": 4632,
+   "pagesPerSecond": 246.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store page, small store",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 177,
+    "min": 13.7,
+    "median": 23.03,
+    "p95": 28,
+    "p99": 32.05,
+    "max": 32.8
+   },
+   "sqlMs": {
+    "n": 177,
+    "min": 5.64,
+    "median": 10.29,
+    "p95": 14.17,
+    "p99": 17.09,
+    "max": 20.65
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 5,
+   "statements": 5,
+   "bytes": 4632,
+   "pagesPerSecond": 344.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Product page",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 146,
+    "min": 1.96,
+    "median": 3.47,
+    "p95": 4.48,
+    "p99": 5.27,
+    "max": 7.77
+   },
+   "sqlMs": {
+    "n": 146,
+    "min": 1.33,
+    "median": 2.1,
+    "p95": 2.81,
+    "p99": 3,
+    "max": 3.47
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 2,
+   "statements": 2,
+   "bytes": 487,
+   "pagesPerSecond": 290.7,
+   "failed": 0,
+   "failures": {},
+   "plans": []
+  },
+  {
+   "group": "store",
+   "name": "Product page",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 470,
+    "min": 4.94,
+    "median": 7.51,
+    "p95": 13.09,
+    "p99": 40.14,
+    "max": 43.4
+   },
+   "sqlMs": {
+    "n": 470,
+    "min": 1.61,
+    "median": 4.19,
+    "p95": 7.61,
+    "p99": 36.23,
+    "max": 38.02
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 2,
+   "statements": 2,
+   "bytes": 487,
+   "pagesPerSecond": 930.1,
+   "failed": 0,
+   "failures": {},
+   "plans": []
+  },
+  {
+   "group": "store",
+   "name": "Newest products of the home page",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 100,
+    "min": 16.06,
+    "median": 17.86,
+    "p95": 32.26,
+    "p99": 33.16,
+    "max": 33.21
+   },
+   "sqlMs": {
+    "n": 100,
+    "min": 14.92,
+    "median": 16.51,
+    "p95": 30.22,
+    "p99": 31.34,
+    "max": 31.55
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 2178,
+   "pagesPerSecond": 45.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Newest products of the home page",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 109,
+    "min": 20.67,
+    "median": 37.97,
+    "p95": 45.29,
+    "p99": 47.07,
+    "max": 47.63
+   },
+   "sqlMs": {
+    "n": 109,
+    "min": 19.52,
+    "median": 34.75,
+    "p95": 42.64,
+    "p99": 44.85,
+    "max": 45.34
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 2178,
+   "pagesPerSecond": 206.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "store",
+   "name": "Store directory",
+   "clients": 1,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 100,
+    "min": 5.04,
+    "median": 9.59,
+    "p95": 10.84,
+    "p99": 11.67,
+    "max": 12.45
+   },
+   "sqlMs": {
+    "n": 100,
+    "min": 4.02,
+    "median": 7.81,
+    "p95": 8.81,
+    "p99": 9.48,
+    "max": 9.58
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 3118,
+   "pagesPerSecond": 103.6,
+   "failed": 0,
+   "failures": {},
+   "plans": []
+  },
+  {
+   "group": "store",
+   "name": "Store directory",
+   "clients": 8,
+   "targetMs": 1000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 275,
+    "min": 7.72,
+    "median": 13.85,
+    "p95": 22.76,
+    "p99": 31.22,
+    "max": 32.56
+   },
+   "sqlMs": {
+    "n": 275,
+    "min": 6.14,
+    "median": 10.18,
+    "p95": 17.24,
+    "p99": 24.13,
+    "max": 27.08
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 3118,
+   "pagesPerSecond": 531.6,
+   "failed": 0,
+   "failures": {},
+   "plans": []
+  }
+ ],
+ "apiErrors": [],
+ "code": "commit 6b2c844"
+}

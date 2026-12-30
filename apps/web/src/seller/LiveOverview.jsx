@@ -21,14 +21,14 @@ const tally = (result, field) => result.data ? `${result.data[field].length}${re
 
 function StoreOverview({ scope, storeId, count }) {
   const { token } = useAuth();
-  const waiting = useProductRequest(`${scope}/orders?status=pending&limit=100`, token);
+  const waiting = useProductRequest(`${scope}/orders/count?status=pending`, token);
   const recent = useProductRequest(`${scope}/orders?limit=6`, token);
   const out = useProductRequest(`${scope}/inventory?stockStatus=OUT&limit=100`, token);
   const low = useProductRequest(`${scope}/inventory?stockStatus=LOW&limit=100`, token);
   const restock = [...(out.data?.items || []), ...(low.data?.items || [])];
   return <>
     <Stats items={[
-      { label: 'Orders to confirm', value: tally(waiting, 'orders'), detail: 'Waiting for your answer', icon: ClipboardList, tone: waiting.data?.orders.length ? 'wait' : '' },
+      { label: 'Orders to confirm', value: waiting.data ? `${waiting.data.count}${waiting.data.more ? '+' : ''}` : waiting.error ? '—' : '…', detail: 'Waiting for your answer', icon: ClipboardList, tone: waiting.data?.count ? 'wait' : '' },
       { label: 'Out of stock', value: tally(out, 'items'), detail: 'Cannot be bought now', icon: PackageOpen, tone: out.data?.items.length ? 'bad' : '' },
       { label: 'Low stock', value: tally(low, 'items'), detail: 'Running out soon', icon: Boxes, tone: low.data?.items.length ? 'wait' : '' },
       { label: 'Stores', value: count, detail: 'In this business', icon: Store },

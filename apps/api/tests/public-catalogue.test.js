@@ -411,3 +411,26 @@ test('previews refuse anything that would make them a catalogue without analytic
   assert.equal(calls.length, 0);
   for (const path of ['/api/stores/absent/product-previews', '/api/stores/absent/preview']) assert.deepEqual(await request(path, [], 404), { error: 'Store not found' });
 }));
+
+test('a page that shows no total does not make the server count, and it is still a recorded visit', () => withApi(async ({ counts, events, count, request }) => {
+  count(2); const two = [row, { ...row, id: previous }];
+  assert.equal((await request(`${list}?limit=1`, two)).total, 2); assert.equal(counts.length, 1);
+  const without = await request(`${list}?limit=1&total=0`, two);
+  assert.equal(counts.length, 1); assert.ok(!('total' in without)); assert.equal(without.products.length, 1); assert.ok(without.nextCursor);
+  assert.deepEqual(events.map(event => event[2]), ['page_view', 'page_view']);
+  for (const path of [`${list}?total=1`, `${list}?total=`, `${list}?total=0&total=0`, `${categories}?total=0`]) await request(path, [], 400);
+}));
+
+test('similar products are shortened to the ones most like the product that is viewed', () => withApi(async ({ calls, events, request }) => {
+  const card = (number, name, price, storeSlug = 'other') => ({ ...row, id: String(number), name, price, storeSlug });
+  const viewed = card(1, 'Desk lamp / Model 01', '50.00', 'demo'), many = Array.from({ length: 40 }, (_, i) => card(i + 100, 'Umbrella / Model 02', '50.00'));
+  const near = card(2, 'Desk lamp / Model 09', '51.00'), far = card(3, 'Desk lamp / Model 08', '90.00'), own = card(4, 'Desk lamp / Model 07', '50.00', 'demo');
+  const reply = sql => /p\.id IN/.test(sql) ? [viewed] : [...many, far, own, near, viewed];
+  const { products } = await request('/api/product-previews?storeCategoryId=4&like=1', reply);
+  assert.equal(products.length, 24); assert.deepEqual(products.slice(0, 3).map(product => product.id), ['2', '3', '100']); assert.ok(!products.some(product => ['1', '4'].includes(product.id)));
+  assert.equal(calls.length, 2); assert.deepEqual(events, []); for (const [sql] of calls) eligible(sql);
+  assert.equal((await request('/api/product-previews?storeCategoryId=4&like=1', sql => /p\.id IN/.test(sql) ? [] : many)).products.length, 24, 'the product was withdrawn meanwhile');
+  calls.length = 0;
+  for (const query of ['?like=1', '?ids=1&like=1', '?storeCategoryId=4&like=0', '?storeCategoryId=4&like=x', '?storeCategoryId=4&like=1&like=2', '?storeCategoryId=4&like=1&limit=5']) await request(`/api/product-previews${query}`, [], 400);
+  assert.equal(calls.length, 0);
+}));

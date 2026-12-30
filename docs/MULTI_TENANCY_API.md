@@ -267,6 +267,7 @@ Product images use `Cache-Control: public, max-age=300`.
 | `GET /api/products/:productId/media/:mediaId` | WebP bytes with `Content-Type: image/webp` and `X-Content-Type-Options: nosniff` |
 | `GET /api/product-previews?ids=…` | `{ products }`: up to 8 comma-separated IDs, in the requested order; products that are not visible are left out |
 | `GET /api/product-previews?storeCategoryId=…` | `{ products }`: up to 100 newest products in stock in a marketplace category |
+| `GET /api/product-previews?storeCategoryId=…&like=…` | `{ products }`: the 24 of those that are most like the product with this ID, from other stores. If that product is not visible, the 24 newest |
 | `GET /api/stores/:slug/product-previews` | `{ products }`: the 5 newest products of a store |
 | `GET /api/stores/:slug/preview` | `{ store }` with `id`, `name`, `slug`, `description`, `categoryId` and `category` |
 
@@ -304,6 +305,7 @@ current stock availability. Checkout can still fail as stock changes.
 | `sort` | `newest` (default), `name-asc`, `price-asc`, or `price-desc`. Numeric ID breaks ties in the same direction. |
 | `limit` | Integer 1–100, default 20. |
 | `cursor` | Opaque continuation token issued by the same collection for the same route, normalized filters and sort. |
+| `total` | Only `0`: leaves out `total` and the query that counts it. For pages that show no number of results, such as the home page. |
 
 The category collection accepts only `limit` and `cursor` and sorts by name
 and numeric ID ascending. Collection cursors represent positions in a live

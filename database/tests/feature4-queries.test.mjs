@@ -15,6 +15,7 @@ async function capture(path, query = {}) {
     async execute(sql, params) {
       // Without migrations 018 and 020 the handlers read events and orders, as in this experiment.
       if (/FROM (event_rollup|order_totals)_state/.test(sql)) throw Object.assign(new Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
+      if (/FROM information_schema\.tables/.test(sql)) return [[]];
       calls.push({ sql: sql.replace(/\s+/g, ' ').trim(), params });
       return sql.includes('AS totalCustomers') ? [[{ totalCustomers: 0 }]] : [[]];
     }
