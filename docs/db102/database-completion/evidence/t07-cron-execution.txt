@@ -1,0 +1,39 @@
+T07 - Actual unattended cron backup execution
+
+Date: 2026-12-30
+Source: Actual server output provided by Alaa.
+Server: alaadere
+Database: matjari_shared
+
+BACKUP STARTED: 2026-12-30T20:33:07+02:00
+SOURCE VERIFIED: alaadere|3306|/var/lib/mysql/
+matjari_shared.sql.gz: OK
+BACKUP VERIFIED
+
+Compressed backup size: approximately 1.7 GiB
+
+SHA-256:
+1d54da1d6995478515203604f73a52f5016bf7cde7a8529a673f1b4772aba5da
+
+BACKUP DURATION: 229 seconds
+BACKUP COMPLETED: 2026-12-30T20:36:56+02:00
+
+Backup directory:
+daily-20261230T183307Z
+
+Actual cron journal evidence:
+Dec 30 20:33:07 alaadere CRON[413603]: (root) CMD (/usr/local/sbin/matjari-db-backup >> /var/log/matjari-backup-cron-test.log 2>&1)
+
+Temporary demonstration cron entry removed.
+
+Original daily schedule preserved:
+0 2 * * * root /usr/local/sbin/matjari-db-backup >> /var/log/matjari-db-backup.log 2>&1
+
+RESULT: PASS
+Actual unattended execution via cron verified.
+Gzip and SHA-256 verification passed.
+
+Limitations:
+The normal 02:00 execution time was not separately observed.
+Off-site storage and retention expiry remain unverified.
+Host and WSL availability are required.

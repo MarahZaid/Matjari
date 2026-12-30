@@ -1,0 +1,48 @@
+T09 - Final integrated dashboard verification
+
+Date: 2026-12-30
+Environment: shared MySQL, local API and Redis.
+Dedicated monitoring account configured successfully.
+
+Health:
+API: Responding
+MySQL: Reachable
+Redis: Reachable
+
+API samples:
+Answer time: 71 ms
+Requests per second: 2
+Latency p95: 394.4 ms
+Error rate: 0%
+Checkouts per minute: 0
+
+Database samples:
+Queries per second: 1
+Transactions per second: 0
+Connections: 8
+Connection limit: 300
+Lock waits: 0
+Longest transaction: 0 seconds
+Deadlocks: 0
+Database errors per second: 0
+
+Database monitoring charts displayed historical samples.
+Query latency and buffer pool hits were not measured
+in the current sample.
+
+Alerts:
+No active or recorded alerts in this session.
+
+Result:
+Final integrated dashboard review PASSED.
+Dedicated MySQL monitoring connectivity verified.
+
+Limitations:
+Some samples displayed a stale-data warning.
+These observations are not a controlled benchmark.
+Elasticsearch was not configured in this API session.
+Earlier isolated experiments demonstrate alert firing
+and resolution under actual failure conditions.
+
+No new privileges were granted.
+No failures were induced on the shared database.

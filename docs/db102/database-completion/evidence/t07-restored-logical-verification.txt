@@ -1,0 +1,67 @@
+T07 - Full-scale restored database logical verification
+
+Date: 2026-12-30
+Source: Actual verification output provided by Alaa.
+MySQL version: 8.0.46
+Server ID: 13382
+Networking: disabled
+Database: matjari_shared (isolated restored copy)
+Dataset run: final2026
+Transaction mode: READ ONLY
+
+Verification started: 2026-12-30T19:42:34+02:00
+
+1. ORDER INTEGRITY
+orders cancelled bad_totals
+10000000 400525 0
+
+2. ORDER ITEMS INTEGRITY
+items bad_items
+14001325 0
+
+3. PAYMENT INTEGRITY
+payments distinct_orders bad_payments
+10000000 10000000 0
+
+4. EVENT TENANT ISOLATION
+events purchases cancelled bad_scope
+40000000 10000000 400525 0
+
+5. ORDER SUBTOTAL INTEGRITY
+bad_subtotals
+0
+
+6. FINANCIAL TOTALS BY CURRENCY
+currency order_count subtotal_sum shipping_sum total_order_amount paid_order_amount
+EUR 2621201 1118371886.53 6550780.00 1124922666.53 1034775992.73
+ILS 4906383 2097179193.56 12265400.00 2109444593.56 1940428313.60
+USD 2472416 1052239759.91 6184850.00 1058424609.91 973778585.57
+
+7. PAYMENTS BY CURRENCY AND STATUS
+currency status payment_count payment_amount
+EUR pending 105221 45207097.48
+EUR succeeded 2411452 1034775992.73
+EUR failed 104528 44939576.32
+ILS pending 196765 84441296.60
+ILS succeeded 4512594 1940428313.60
+ILS failed 197024 84574983.36
+USD pending 98627 42360243.07
+USD succeeded 2274816 973778585.57
+USD failed 98973 42285781.27
+
+Verification duration: 522.392 seconds
+Verification finished: 2026-12-30T19:51:17+02:00
+
+RESULT: PASS
+
+Generated row counts and integrity checks match the
+original shared dataset verification.
+
+All five logical integrity error counters are zero.
+All 24 original table counts matched in the previous check.
+
+Financial aggregates are newly recorded reference values
+for this restored backup, not a comparison against
+previously recorded source financial aggregates.
+
+No changes were made to the original shared database.

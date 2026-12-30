@@ -5,4 +5,6 @@ Compressed size: approximately 1.7 GiB
 Gzip integrity: PASSED
 SHA256: cec5edf471079fc61f1fdf9d5cc872bd194e9a9daf38d0a8fe78dab7a5ee452d
 Source data option: 2
-Restore verification of this backup: Pending
+Restore verification: Completed; 24/24 table counts matched. Full-scale logical integrity checks PASSED on 2026-12-30. All five error counters are zero.
+Evidence: t07-restored-logical-verification.txt
+Restore evidence: t07-full-restore.md
