@@ -1,0 +1,216 @@
+{
+ "blocks": 6,
+ "cells": [
+  {
+   "arm": "baseline",
+   "calls": 186,
+   "clients": 1,
+   "daily_year_mean_ns": 5899647.166666667,
+   "mean_call_ns": 5811900.849462366,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 0.0,
+    "bridge_send": 0.0,
+    "business_sql_round_trip": 1025169.1290322581,
+    "identity_sql": 729426.9193548387,
+    "kernel_identity_scan": 3863811.64516129,
+    "rest_of_controller": 188655.1935483871
+   },
+   "median_call_ns": 5913811.0,
+   "operations_per_call": {
+    "business_sql_round_trip": 1.6774193548387097,
+    "identity_sql": 3.3548387096774195,
+    "kernel_identity_scan": 1.6774193548387097,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 702414.9569892474,
+   "server_statements": 312,
+   "unattributed_share": 0.0008324234172093492,
+   "variant": "original"
+  },
+  {
+   "arm": "baseline",
+   "calls": 186,
+   "clients": 8,
+   "daily_year_mean_ns": 22390167.5,
+   "mean_call_ns": 31227450.1344086,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 0.0,
+    "bridge_send": 0.0,
+    "business_sql_round_trip": 1718752.5806451612,
+    "identity_sql": 1396161.0806451612,
+    "kernel_identity_scan": 27884502.97849462,
+    "rest_of_controller": 222205.38709677418
+   },
+   "median_call_ns": 32797876.5,
+   "operations_per_call": {
+    "business_sql_round_trip": 1.6774193548387097,
+    "identity_sql": 3.3548387096774195,
+    "kernel_identity_scan": 1.6774193548387097,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 898430.1397849462,
+   "server_statements": 312,
+   "unattributed_share": 0.00018663411523500706,
+   "variant": "original"
+  },
+  {
+   "arm": "shards",
+   "calls": 186,
+   "clients": 1,
+   "daily_year_mean_ns": 74888796.33333333,
+   "mean_call_ns": 38942587.10215054,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 2946494.7849462368,
+    "bridge_send": 49271.63440860215,
+    "business_sql_round_trip": 1227939.247311828,
+    "identity_sql": 7109081.516129033,
+    "kernel_identity_scan": 26544806.048387095,
+    "rest_of_controller": 1058387.8602150537
+   },
+   "median_call_ns": 36023658.0,
+   "operations_per_call": {
+    "bridge_receive_and_node": 8.838709677419354,
+    "bridge_send": 8.838709677419354,
+    "business_sql_round_trip": 2.129032258064516,
+    "identity_sql": 29.903225806451612,
+    "kernel_identity_scan": 9.96774193548387,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 797077.5806451613,
+   "server_statements": 396,
+   "unattributed_share": 0.00016963461455088424,
+   "variant": "original"
+  },
+  {
+   "arm": "shards",
+   "calls": 186,
+   "clients": 8,
+   "daily_year_mean_ns": 6189268217.666667,
+   "mean_call_ns": 704358998.6236559,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 354838954.7419355,
+    "bridge_send": 946934.8602150538,
+    "business_sql_round_trip": 4029409.14516129,
+    "identity_sql": 21814512.311827958,
+    "kernel_identity_scan": 319519746.9408602,
+    "rest_of_controller": 3193648.290322581
+   },
+   "median_call_ns": 573271566.0,
+   "operations_per_call": {
+    "bridge_receive_and_node": 8.838709677419354,
+    "bridge_send": 8.838709677419354,
+    "business_sql_round_trip": 2.129032258064516,
+    "identity_sql": 29.903225806451612,
+    "kernel_identity_scan": 9.96774193548387,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 2275233.0161290322,
+   "server_statements": 396,
+   "unattributed_share": 2.2420858346694494e-05,
+   "variant": "original"
+  },
+  {
+   "arm": "shards",
+   "calls": 186,
+   "clients": 1,
+   "daily_year_mean_ns": 42690664.333333336,
+   "mean_call_ns": 36704534.44623656,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 1149721.3440860214,
+    "bridge_send": 48780.83870967742,
+    "business_sql_round_trip": 1215769.6344086023,
+    "identity_sql": 7083170.139784946,
+    "kernel_identity_scan": 26118145.166666668,
+    "rest_of_controller": 1082257.2634408602
+   },
+   "median_call_ns": 35132714.5,
+   "operations_per_call": {
+    "bridge_receive_and_node": 8.838709677419354,
+    "bridge_send": 8.838709677419354,
+    "business_sql_round_trip": 2.129032258064516,
+    "identity_sql": 29.903225806451612,
+    "kernel_identity_scan": 9.96774193548387,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 788885.8870967742,
+   "server_statements": 396,
+   "unattributed_share": 0.00018226791977393741,
+   "variant": "buffered-pipe"
+  },
+  {
+   "arm": "shards",
+   "calls": 186,
+   "clients": 8,
+   "daily_year_mean_ns": 250274959.33333334,
+   "mean_call_ns": 241143051.2580645,
+   "mean_part_ns": {
+    "bridge_receive_and_node": 3096572.8870967743,
+    "bridge_send": 1625572.0806451612,
+    "business_sql_round_trip": 2352029.2526881723,
+    "identity_sql": 15042941.123655913,
+    "kernel_identity_scan": 217259950.55376345,
+    "rest_of_controller": 1757066.0268817204
+   },
+   "median_call_ns": 229810098.5,
+   "operations_per_call": {
+    "bridge_receive_and_node": 8.838709677419354,
+    "bridge_send": 8.838709677419354,
+    "business_sql_round_trip": 2.129032258064516,
+    "identity_sql": 29.903225806451612,
+    "kernel_identity_scan": 9.96774193548387,
+    "rest_of_controller": 1.0
+   },
+   "server_execution_ns": 1091403.5215053763,
+   "server_statements": 396,
+   "unattributed_share": 3.698772693971897e-05,
+   "variant": "buffered-pipe"
+  }
+ ],
+ "checkpoint": "S8 overhead",
+ "environment": {
+  "available_bytes": 7612493824,
+  "cpu_affinity_count": 8,
+  "cpu_limit": null,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "disk_free": 11088539648,
+  "disk_total": 37253808128,
+  "filesystem": "xfs",
+  "load_average": [
+   0.947265625,
+   0.7978515625,
+   0.96044921875
+  ],
+  "mysql": "8.0.46",
+  "python": "3.12.16",
+  "rotational_hint": "0"
+ },
+ "image": "6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39",
+ "inherited_limits": {
+  "cpus": null,
+  "levels": 5,
+  "memory_headroom": null
+ },
+ "mysql": "8.0.46",
+ "per_block_from_source": {
+  "baseline_attestations": 52,
+  "baseline_identity_sql": 104,
+  "baseline_statements": 52,
+  "shards_attestations": 309,
+  "shards_identity_sql": 927,
+  "shards_statements": 66
+ },
+ "pipe": {
+  "buffered_ns": 96097,
+  "line_bytes": 120000,
+  "unbuffered_ns": 66546374
+ },
+ "protected_services": {
+  "containers": 4,
+  "listeners": 5,
+  "processes": 2,
+  "unchanged": true,
+  "unverifiable": 1
+ },
+ "status": "PASSED",
+ "subject": "unchanged S7 workers"
+}

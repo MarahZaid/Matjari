@@ -1,5 +1,5 @@
 import { access } from 'node:fs/promises';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 import express from 'express';
@@ -58,9 +58,15 @@ export function createSharedApp({ db, jwtSecret, productSearch = null, webRoot, 
     console.error('Shared API request failed', code);
   } }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
-  app.use(express.static(webRoot, { dotfiles: 'deny' }));
+  // Vite puts a hash of the content into every name in /assets, so a changed file is a new address and the old one never goes
+  // stale. The page that names them must be asked for every time. Photos keep their names, so they are kept for an hour.
+  const assets = join(webRoot, 'assets') + sep, photos = ['product-images', 'store-covers', 'hero'].map(name => join(webRoot, name) + sep);
+  app.use(express.static(webRoot, { dotfiles: 'deny', setHeaders(res, path) {
+    res.set('Cache-Control', path.startsWith(assets) ? 'public, max-age=31536000, immutable'
+      : photos.some(folder => path.startsWith(folder)) ? 'public, max-age=3600' : 'no-cache');
+  } }));
   // With `root`, a dot-folder above the site (run-shared.sh builds under ~/.config) does not make this a 404.
-  app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: webRoot }));
+  app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: webRoot, headers: { 'Cache-Control': 'no-cache' } }));
   return app;
 }
 

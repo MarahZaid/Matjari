@@ -55,6 +55,7 @@ const orderFields = `
 
 // How many products of an order a list shows.
 const PREVIEW_ITEMS = 3;
+const COUNTED_ORDERS = 100;
 
 // The product's present photo, next to the name and price recorded with the order.
 // Every order item has exactly one product, store and tenant, so these joins never repeat an item.
@@ -845,6 +846,50 @@ export function registerOrders(app, db, auth) {
                         paging,
                         true
                     );
+                }
+            );
+
+            if (outcome.error) {
+                return fail(res, outcome.status, outcome.error);
+            }
+
+            res.json(outcome);
+        }
+    );
+
+    // MERCHANT: How many orders have one status. Counting stops after 100, because the dashboard shows "100+" from there.
+
+    app.get(
+        `${sellerPath}/count`,
+        auth,
+        sellerIds,
+        async (req, res) => {
+            const { tenantId, storeId } = req.params;
+            const { status } = req.query;
+
+            if (Object.keys(req.query).length !== 1 || !statuses.has(status)) {
+                return fail(res, 400, 'Invalid order status');
+            }
+
+            const outcome = await withTransaction(
+                db,
+                async conn => {
+                    const scope = await sellerScope(conn, req.user.id, tenantId, storeId);
+
+                    if (scope.error) return scope;
+
+                    const [[{ found }]] = await conn.execute(
+                        `SELECT COUNT(*) AS found FROM (
+               SELECT 1 FROM orders o
+               WHERE o.tenant_id = CAST(? AS UNSIGNED)
+                 AND o.store_id = CAST(? AS UNSIGNED)
+                 AND o.status = ?
+               LIMIT ${COUNTED_ORDERS + 1}
+             ) matches`,
+                        [tenantId, storeId, status]
+                    );
+
+                    return { count: Math.min(Number(found), COUNTED_ORDERS), more: Number(found) > COUNTED_ORDERS };
                 }
             );
 

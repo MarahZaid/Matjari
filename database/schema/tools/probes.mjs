@@ -29,6 +29,8 @@ const probes = [
   ['reject', 3819, 'More stock reserved than on hand', 'UPDATE inventory SET reserved_quantity = 6 WHERE product_id = 1'],
   ['reject', 3819, 'Lower-case SKU', "UPDATE products SET sku = 'abc' WHERE id = 1"],
   ['reject', 3819, 'Event with a store but no tenant', "INSERT INTO events (store_id, event_type) VALUES (1,'x')"],
+  ['reject', 3819, 'A second row of the event rollup state', 'INSERT INTO event_rollup_state (id) VALUES (2)'],
+  ['reject', 1062, 'Two totals for the same day and event type', "INSERT INTO event_daily_counts VALUES ('2026-01-01','x',1),('2026-01-01','x',2)"],
   ['reject', 1452, 'Event with a store of another tenant', "INSERT INTO events (tenant_id, store_id, event_type) VALUES (1,2,'x')", ['events', 'fk_events_store']],
   ['accept', 'D1', 'Event of a tenant that does not exist, without a store', "INSERT INTO events (tenant_id, event_type) VALUES (999,'x')"],
   ['accept', 'D2', 'Order whose total is not subtotal plus shipping', `${order} ('r',1,1,1,'USD',10,5,99)`],
@@ -43,7 +45,7 @@ const probes = [
 // One session for all probes. Every probe is on its own line, so an error's line number names the probe.
 // The fifth value names a foreign key the probe depends on. Partitioning a table removes its foreign keys, and then
 // the same statement is accepted; the report says so.
-export function runProbes(server, database, layer, model) {
+export function runProbes(server, database, model) {
   const setup = ['START TRANSACTION;', ...fixtures.trim().split('\n')], step = setup.length + 2;
   const { error, out } = server.attempt(probes.map(([, , , sql], i) => [...setup, `${sql};`, `ROLLBACK; SELECT 'done ${i}';`].join('\n')).join('\n'), database, ['--force']);
   assert.equal(out.match(/^done \d+$/gm)?.length, probes.length, `Not every probe ran on ${server.version}: ${error}`);
@@ -53,10 +55,10 @@ export function runProbes(server, database, layer, model) {
     const lost = key && !model.tables[key[0]].fks.some(f => f.name === key[1]), expected = lost ? 'accept' : normal;
     const line = i * step + setup.length + 1, hit = errors.get(line), got = hit ? 'reject' : 'accept';
     seen.add(line);
-    assert.equal(got, expected, `${what}: expected ${expected}, got ${got} on ${server.version}, ${layer} (${hit?.text ?? 'no error'})`);
+    assert.equal(got, expected, `${what}: expected ${expected}, got ${got} on ${server.version} (${hit?.text ?? 'no error'})`);
     if (hit) assert.equal(hit.code, code, `${what}: ${hit.text}`);
     return { what, result: hit ? `rejected, error ${code}` : `accepted, not enforced by the database (${lost ? `foreign key ${key[1]} no longer exists` : code})` };
   });
-  for (const [line, e] of errors) assert(seen.has(line), `Fixture failed on ${server.version}, ${layer}: ${e.text}`);
+  for (const [line, e] of errors) assert(seen.has(line), `Fixture failed on ${server.version}: ${e.text}`);
   return results;
 }

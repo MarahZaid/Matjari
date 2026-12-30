@@ -79,3 +79,18 @@ test('photos of ordered products are limited to the buyer', async t => {
   assert.equal((await outsider.get('/tenants/1/stores/10/orders')).status, 403);
   assert.equal(outsider.itemQueries().length, 0);
 });
+
+test('the number of orders with one status is counted in the store of a member, up to 100, without reading the orders', async t => {
+  for (const [found, body] of [['0', { count: 0, more: false }], ['100', { count: 100, more: false }], ['101', { count: 100, more: true }]]) {
+    const { get, queries, itemQueries } = await start(t, { orders: [{ found }] });
+    assert.deepEqual(await get('/tenants/1/stores/10/orders/count?status=pending'), { status: 200, body });
+    const { sql, params } = queries.at(-1);
+    assert.match(sql, /o\.tenant_id = CAST\(\? AS UNSIGNED\)\s+AND o\.store_id = CAST\(\? AS UNSIGNED\)\s+AND o\.status = \?\s+LIMIT 101/);
+    assert.deepEqual(params, ['1', '10', 'pending']); assert.equal(itemQueries().length, 0);
+  }
+  const { get, queries } = await start(t);
+  for (const query of ['', '?status=', '?status=unknown', '?status=pending&status=shipped', '?status=pending&limit=5', '?limit=5']) assert.equal((await get(`/tenants/1/stores/10/orders/count${query}`)).status, 400, query);
+  assert.equal((await get('/tenants/x/stores/10/orders/count?status=pending')).status, 400); assert.equal(queries.length, 0);
+  const outsider = await start(t, { member: false });
+  assert.equal((await outsider.get('/tenants/1/stores/10/orders/count?status=pending')).status, 403); assert.equal(outsider.queries.length, 1);
+});

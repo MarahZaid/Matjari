@@ -190,13 +190,30 @@ async function snapshot(conn, options, work) {
 // True only if the daily rows and the triggers belong together. False also while 020 is missing or this account has no rights
 // on it: reports then read orders. The function reads the data dictionary as of the snapshot of the transaction.
 const unavailable = new Set(['ER_SP_DOES_NOT_EXIST', 'ER_PROCACCESS_DENIED_ERROR', 'ER_NO_SUCH_USER']);
-export async function orderTotalsReady(conn) {
+export async function orderTotalsReady(conn, onAbsent = () => {}) {
   try {
     return (await conn.execute('SELECT id FROM order_totals_state WHERE id = 1 AND fingerprint = order_totals_guard()'))[0].length === 1;
   } catch (error) {
-    if (notDeployed(error) || unavailable.has(error.code)) return false;
+    if (notDeployed(error) || unavailable.has(error.code)) { onAbsent(); return false; }
     throw error;
   }
+}
+
+// The same question for one running API. While 020 is not there, asking for its table would be one failed statement in every
+// report, and the monitoring page would show database errors that are none. So the data dictionary is asked first, and
+// "absent" is remembered for a minute: after a release the reports read orders for up to a minute longer, which is slower
+// but never wrong. "Present" is never enough: then every report checks the fingerprint in its own snapshot, as before.
+export function orderTotalsCheck({ clock = Date.now, keep = 60_000 } = {}) {
+  let present = false, absentUntil = 0;
+  return async conn => {
+    if (!present) {
+      if (clock() < absentUntil) return false;
+      const [found] = await conn.execute("SELECT 1 AS present FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'order_totals_state'");
+      if (!found.length) { absentUntil = clock() + keep; return false; }
+      present = true;
+    }
+    return orderTotalsReady(conn, () => { present = false; absentUntil = clock() + keep; });
+  };
 }
 
 // The rows of one store, or of the platform, within the dates.

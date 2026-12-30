@@ -1,0 +1,120 @@
+{
+ "cells": [
+  {
+   "calls": 136,
+   "calls_per_second": 15.967507467331668,
+   "clients": 1,
+   "mean_net_ns": 54281013.59558824,
+   "server_cpu_us": 7649082,
+   "throttled_us": 0,
+   "variant": "default"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 11.912401372391814,
+   "clients": 1,
+   "mean_net_ns": 75474305.75735295,
+   "server_cpu_us": 10518352,
+   "throttled_us": 0,
+   "variant": "no-adaptive-hash"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 16.46349422529412,
+   "clients": 1,
+   "mean_net_ns": 52401578.23529412,
+   "server_cpu_us": 7387196,
+   "throttled_us": 0,
+   "variant": "no-spin"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 17.11523256709025,
+   "clients": 8,
+   "mean_net_ns": 360642374.2941176,
+   "server_cpu_us": 29345393,
+   "throttled_us": 15108736,
+   "variant": "default"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 12.940624161166857,
+   "clients": 8,
+   "mean_net_ns": 469320994.7058824,
+   "server_cpu_us": 38054555,
+   "throttled_us": 21030637,
+   "variant": "no-adaptive-hash"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 17.69708586515234,
+   "clients": 8,
+   "mean_net_ns": 336712068.63235295,
+   "server_cpu_us": 27934733,
+   "throttled_us": 10629370,
+   "variant": "no-spin"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 16.648693952682898,
+   "clients": 8,
+   "mean_net_ns": 369288629.4338235,
+   "server_cpu_us": 30102486,
+   "throttled_us": 11497317,
+   "variant": "no-spin"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 12.82289365520418,
+   "clients": 8,
+   "mean_net_ns": 479129721.47794116,
+   "server_cpu_us": 38808369,
+   "throttled_us": 16861020,
+   "variant": "no-adaptive-hash"
+  },
+  {
+   "calls": 136,
+   "calls_per_second": 17.43932038098561,
+   "clients": 8,
+   "mean_net_ns": 346403820.50735295,
+   "server_cpu_us": 28309339,
+   "throttled_us": 14522363,
+   "variant": "default"
+  }
+ ],
+ "checkpoint": "S8 contention",
+ "environment": {
+  "available_bytes": 7429767168,
+  "cpu_affinity_count": 8,
+  "cpu_limit": null,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "disk_free": 11087695872,
+  "disk_total": 37253808128,
+  "filesystem": "xfs",
+  "load_average": [
+   2.318359375,
+   3.17529296875,
+   2.97998046875
+  ],
+  "mysql": "8.0.46",
+  "python": "3.12.16",
+  "rotational_hint": "0"
+ },
+ "image": "6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39",
+ "inherited_limits": {
+  "cpus": null,
+  "levels": 5,
+  "memory_headroom": null
+ },
+ "mysql": "8.0.46",
+ "orders": 200000,
+ "protected_services": {
+  "containers": 4,
+  "listeners": 5,
+  "processes": 2,
+  "unchanged": true,
+  "unverifiable": 1
+ },
+ "status": "PASSED",
+ "workload": "local"
+}

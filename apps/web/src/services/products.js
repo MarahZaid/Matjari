@@ -3,6 +3,9 @@ export const storeScope = (tenantId, storeId) => `/tenants/${segment(tenantId)}/
 export const sellerProduct = (scope, id) => `${scope}/products/${segment(id)}`;
 export const publicProduct = id => `/products/${segment(id)}`;
 export const publicStore = slug => `/stores/${segment(slug)}`;
+export const storeProducts = slug => `${publicStore(slug)}/products`;
+export const storeCategories = slug => `${publicStore(slug)}/product-categories`;
+export const relevanceEnabled = import.meta.env?.VITE_PRODUCT_SEARCH_ENABLED === '1';
 export const withQuery = (path, values) => {
   const query = new URLSearchParams(Object.entries(values).filter(([, value]) => value !== '' && value != null));
   return query.size ? `${path}?${query}` : path;
@@ -31,6 +34,14 @@ export function catalogueQuery(params, scoped, relevanceEnabled = false) {
   else if ([minPrice, maxPrice].some(value => value && !validPrice(value))) error = 'Enter a price with up to eleven whole digits and two decimal places.';
   else if (minPrice && maxPrice && cents(minPrice) > cents(maxPrice)) error = 'Minimum price must not exceed maximum price.';
   return { error, filters: { q, categoryId, storeCategoryId, currency, availability, minPrice, maxPrice, sort } };
+}
+
+// The first requests of a store's catalogue. The store page sends them together with its own, instead of after it.
+// Nothing is requested early if the answer would not be used: a page opened from history, or a price filter that has to
+// know the currency of the store first.
+export function firstStoreRequests(slug, search, state) {
+  const { filters, error } = catalogueQuery(new URLSearchParams(search), true, relevanceEnabled);
+  return error || state?.results ? [] : [withQuery(storeProducts(slug), filters), withQuery(storeCategories(slug), { limit: '100' })];
 }
 
 export function cursorHistory(history, scope, direction, next) {

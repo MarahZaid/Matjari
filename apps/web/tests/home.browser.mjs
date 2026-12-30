@@ -108,7 +108,7 @@ const groups = {
   async requests() {
     const { page, state, visit, through, done } = await open({ recent: ['3', '777', '4'] });
     await visit();
-    const first = ['/store-categories', '/products?sort=newest&limit=8', '/store-directory?sort=newest&page=1&pageSize=5'];
+    const first = ['/store-categories', '/products?sort=newest&limit=8&total=0', '/store-directory?sort=newest&page=1&pageSize=5'];
     assert.deepEqual(views(state).sort(), [...first].sort(), 'three requests for the page');
     await through();
     assert.deepEqual(views(state).sort(), [...first, '/product-previews?ids=3,777,4'].sort(), 'scrolling adds only the preview route, which records no visit');

@@ -6,7 +6,7 @@
 - [Final dataset, partitioning, recovery and monitoring](database-completion/README.md): T03, T06, T07 and T09
 - [Bonus: Elasticsearch search and Kibana dashboards](bonus/README.md), verified on the [shared data](bonus/evidence/shared-verification.json)
 - [Proposal 020: daily order totals](final/evidence/advanced-report-optimization/README.md), tested on private servers, not deployed
-- T06, tenant-based sharding: [PR #26](https://github.com/MarahZaid/Matjari/pull/26), isolated experiment, awaiting review. Its files are not in this branch
+- [T06, tenant-based sharding](sharding/README.md): completed isolated experiment on two database servers, not deployed. [Results and limits](sharding/delivery.md), [real outage](sharding/isolated-lab.md#s7c-outage-and-recovery), [fair benchmark](sharding/fair-benchmark.md)
 
 **The documents below record earlier phases.** Where they differ from the ones above, the ones above are current.
 

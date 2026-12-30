@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { invalidateOrderTotals, orderTotalsReady, rebuildOrderTotals, refreshOrderTotals, triggers, verifyOrderTotals } from '../src/order-totals.js';
+import { invalidateOrderTotals, orderTotalsCheck, orderTotalsReady, rebuildOrderTotals, refreshOrderTotals, triggers, verifyOrderTotals } from '../src/order-totals.js';
 
 // The behaviour on a real server is tested by database/experiments/advanced-report-optimization/safety.mjs and correctness.mjs.
 const release = new URL('../../../database/releases/advanced-report-optimization/', import.meta.url), sql = readFileSync(new URL('020_order_report_totals.sql', release), 'utf8').replace(/^--.*$/gm, '');
@@ -77,4 +77,27 @@ test('the API writes order items in one place, with their order, and never chang
   assert.deepEqual(found.sort(), ['checkout.js: INSERT INTO order_items', 'checkout.js: INSERT INTO orders', 'orders.js: UPDATE orders']);
   const grants = readFileSync(new URL('../docs/runtime-grants.sql', import.meta.url), 'utf8');
   assert.match(grants, /^GRANT SELECT, INSERT ON order_items TO/m); assert.match(grants, /^GRANT SELECT, INSERT, UPDATE ON orders TO/m);
+});
+
+test('while 020 is absent a running API asks once a minute, without a failing statement, and then uses it', async () => {
+  let now = 0, deployed = false, ready = true, broken = null; const sent = [];
+  const conn = { async execute(sql) {
+    sent.push(sql.includes('information_schema') ? 'present?' : 'fingerprint');
+    if (sql.includes('information_schema')) return [deployed ? [{ present: 1 }] : []];
+    if (!deployed || broken) throw Object.assign(new Error('x'), { code: broken ?? 'ER_NO_SUCH_TABLE' });
+    return [ready ? [{ id: 1 }] : []];
+  } };
+  const check = orderTotalsCheck({ clock: () => now }), asked = async expected => { sent.length = 0; assert.equal(await check(conn), expected); return [...sent]; };
+  assert.deepEqual(await asked(false), ['present?']); assert.deepEqual(await asked(false), []);
+  now = 60_000; assert.deepEqual(await asked(false), ['present?']);
+  deployed = true; assert.deepEqual(await asked(false), [], 'orders are read a little longer, which is slower but right');
+  now = 120_000; assert.deepEqual(await asked(true), ['present?', 'fingerprint']);
+  // Switching the totals off must be seen by the very next report, and switching them on again too.
+  ready = false; assert.deepEqual(await asked(false), ['fingerprint']); ready = true; assert.deepEqual(await asked(true), ['fingerprint']);
+  // Rolled back while the API runs: one failed statement, then none.
+  deployed = false; assert.deepEqual(await asked(false), ['fingerprint']); assert.deepEqual(await asked(false), []);
+  // Each API has its own memory, and an unknown error is never taken for "absent".
+  deployed = true; now = 180_000; broken = 'ER_LOCK_WAIT_TIMEOUT';
+  await assert.rejects(check(conn)); broken = null; assert.deepEqual(await asked(true), ['fingerprint']);
+  assert.equal(await orderTotalsCheck()(conn), true);
 });

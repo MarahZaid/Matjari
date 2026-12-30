@@ -50,6 +50,8 @@ An object belongs to 020 only if it has the name **and the mark** of 020: the co
 
 Only while all five triggers have existed without a break since the last `rebuild`. The API checks this in the snapshot of each report. Otherwise it reads `orders`, as before 020: correct, but slow.
 
+While 020 is not deployed, each running API asks for its tables at most once a minute and remembers the answer, so that reports cause no failed statements. After `apply` and `rebuild` the reports may therefore read `orders` for up to one more minute. Switching the totals off is never delayed: once the tables exist, every report checks them.
+
 | Situation | What happens |
 |---|---|
 | A trigger is dropped, replaced, or dropped and created again | The next report reads `orders` |

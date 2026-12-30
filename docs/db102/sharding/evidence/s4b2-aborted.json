@@ -1,0 +1,37 @@
+{
+  "checkpoint": "S4B.2",
+  "status": "aborted_before_database_creation",
+  "reference_sha256": "77c2e4789a501ad4bdf775d3b2c642b704aa6c776ad1b30f0b15341bc9284243",
+  "ordered_reference_sha256": "d5e2b25b8188840d667948cb29073e6688dd98bfa59e8f5ad70f1d5df04e1627",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "baseline_started": false,
+  "private_servers_started": 2,
+  "private_sessions_opened": 2,
+  "first_distinct_shards_check": "passed",
+  "second_distinct_shards_check": "incomplete",
+  "blocker": {
+    "location": "shards.py:106 -> smoke.py:153 -> lab.py:186",
+    "operation": "os.readlink during enumeration of child process file descriptors",
+    "error": "FileNotFoundError",
+    "errno": 2,
+    "descriptor": 19,
+    "listener_ownership_reconfirmed": false
+  },
+  "lab_databases_created": 0,
+  "rows_loaded": 0,
+  "business_queries_executed": 0,
+  "scenarios_planned": 34,
+  "scenarios_compared": 0,
+  "contracts_verified": 0,
+  "denials_verified": 0,
+  "answer_matches": null,
+  "routing_correctness": null,
+  "partial_result_accepted": false,
+  "independent_cleanup": {
+    "remaining_lab_servers": 0,
+    "remaining_lab_sockets": 0,
+    "remaining_runtime_roots": 0,
+    "pid_files_and_datadirs_under_removed_roots": true,
+    "preexisting_mysql_process_and_socket_fingerprint_unchanged": true
+  }
+}

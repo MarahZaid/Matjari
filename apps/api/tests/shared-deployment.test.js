@@ -272,3 +272,17 @@ test('page addresses open the website when it is built inside a dot-folder', asy
     assert.equal((await fetch(`${base}/api/unknown`)).status,404);
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); rmSync(folder,{ recursive:true }); }
 });
+
+test('hashed files are kept by the browser for good, while the page that names them is always asked for again', async t => {
+  const folder = mkdtempSync(join(tmpdir(),'matjari-cache-')), webRoot = join(folder,'dist-shared'); t.after(() => rmSync(folder,{ recursive:true }));
+  for (const name of ['assets','product-images']) mkdirSync(join(webRoot,name),{ recursive:true });
+  for (const [name,text] of [['index.html','<title>Site</title>'],['assets/index-Ab12.js','1'],['product-images/lamp-1-400.webp','x'],['favicon.svg','<svg/>']]) writeFileSync(join(webRoot,name),text);
+  const server = createSharedApp({ db:{ query:async () => [[]] }, jwtSecret:'synthetic shared secret'.repeat(3), webRoot }).listen(0,'127.0.0.1');
+  await once(server,'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
+  const cache = async path => { const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`); await response.text(); return [response.status,response.headers.get('cache-control')]; };
+  assert.deepEqual(await cache('/assets/index-Ab12.js'),[200,'public, max-age=31536000, immutable']);
+  assert.deepEqual(await cache('/product-images/lamp-1-400.webp'),[200,'public, max-age=3600']);
+  // The page, also under every address of the site and for a script of an older version, and files without a hash.
+  for (const path of ['/','/index.html','/stores/a-store','/assets/index-Old.js','/favicon.svg']) assert.deepEqual(await cache(path),[200,'no-cache'],path);
+  assert.equal((await cache('/api/unknown'))[1],'no-store');
+});

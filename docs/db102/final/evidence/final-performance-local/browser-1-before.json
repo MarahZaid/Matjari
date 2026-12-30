@@ -1,0 +1,327 @@
+{
+ "label": "before-1",
+ "startedAt": "2026-12-29T23:00:09.519Z",
+ "commit": "6b2c84474af082aafb32d88930b8df902991e9c0",
+ "computer": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "cores": 8,
+  "memoryGiB": 15
+ },
+ "mysql": "8.4.13",
+ "bufferPoolMiB": 512,
+ "apiConnections": 10,
+ "data": "generated",
+ "databaseMiB": 254,
+ "tables": {
+  "customers": 9799,
+  "events": 105106,
+  "order_items": 192676,
+  "orders": 98853,
+  "products": 19147,
+  "stores": 1000
+ },
+ "browser": "158.0.8127.107",
+ "chosen": {
+  "to": "2026-12-28",
+  "admin": "10201",
+  "stores": {
+   "large": {
+    "store": "1",
+    "tenant": "1",
+    "slug": "lab-store-1",
+    "name": "Store 1",
+    "owner": "10001",
+    "orders": "17730"
+   },
+   "medium": {
+    "store": "587",
+    "tenant": "187",
+    "slug": "lab-store-587",
+    "name": "Store 587",
+    "owner": "10187",
+    "orders": "43"
+   },
+   "small": {
+    "store": "887",
+    "tenant": "87",
+    "slug": "lab-store-887",
+    "name": "Store 887",
+    "owner": "10087",
+    "orders": "16"
+   }
+  },
+  "product": "19534",
+  "search": {
+   "common": "Organic",
+   "exact": "Smart Camera 19198",
+   "none": "zzqxjv"
+  },
+  "currency": "ILS"
+ },
+ "finishedAt": "2026-12-29T23:02:33.784Z",
+ "results": [
+  {
+   "page": "home",
+   "name": "Home page",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 502.6,
+    "median": 535.4,
+    "p95": null,
+    "p99": null,
+    "max": 578.8
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 116,
+    "median": 136,
+    "p95": null,
+    "p99": null,
+    "max": 172
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 474.6,
+    "median": 494.45,
+    "p95": null,
+    "p99": null,
+    "max": 513.4
+   },
+   "requests": {
+    "min": 41,
+    "max": 41
+   },
+   "apiRequests": {
+    "min": 5,
+    "max": 5
+   },
+   "kiBFirst": {
+    "min": 101,
+    "max": 579
+   },
+   "layoutShift": 0,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "store",
+   "name": "Store page, large store",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 485.1,
+    "median": 521.3,
+    "p95": null,
+    "p99": null,
+    "max": 589.6
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 104,
+    "median": 140,
+    "p95": null,
+    "p99": null,
+    "max": 212
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 477,
+    "median": 491.15,
+    "p95": null,
+    "p99": null,
+    "max": 511.9
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 10,
+    "max": 10
+   },
+   "kiBFirst": {
+    "min": 440,
+    "max": 574
+   },
+   "layoutShift": 0.4,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "product",
+   "name": "Product page",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 414.7,
+    "median": 442.2,
+    "p95": null,
+    "p99": null,
+    "max": 464.5
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 128,
+    "median": 144,
+    "p95": null,
+    "p99": null,
+    "max": 164
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 406.4,
+    "median": 421.65,
+    "p95": null,
+    "p99": null,
+    "max": 439.4
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 7,
+    "max": 7
+   },
+   "kiBFirst": {
+    "min": 375,
+    "max": 515
+   },
+   "layoutShift": 0.011,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "overview",
+   "name": "Merchant overview, large store",
+   "device": "desktop",
+   "targetMs": 2000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 545.8,
+    "median": 559.3,
+    "p95": null,
+    "p99": null,
+    "max": 612.8
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 84,
+    "median": 96,
+    "p95": null,
+    "p99": null,
+    "max": 124
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 512.2,
+    "median": 536.25,
+    "p95": null,
+    "p99": null,
+    "max": 562.7
+   },
+   "requests": {
+    "min": 33,
+    "max": 33
+   },
+   "apiRequests": {
+    "min": 7,
+    "max": 7
+   },
+   "kiBFirst": {
+    "min": 419,
+    "max": 575
+   },
+   "layoutShift": 0.012,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "sales",
+   "name": "Merchant sales, large store, 30 days",
+   "device": "desktop",
+   "targetMs": 2000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 513.2,
+    "median": 541.85,
+    "p95": null,
+    "p99": null,
+    "max": 556.9
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 88,
+    "median": 102,
+    "p95": null,
+    "p99": null,
+    "max": 124
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 500.1,
+    "median": 507.05,
+    "p95": null,
+    "p99": null,
+    "max": 524.9
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 4,
+    "max": 4
+   },
+   "kiBFirst": {
+    "min": 398,
+    "max": 543
+   },
+   "layoutShift": 0.042,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "checkout",
+   "name": "Checkout: from the press to the confirmation",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 87.8,
+    "median": 105.3,
+    "p95": null,
+    "p99": null,
+    "max": 119.6
+   },
+   "firstPaintMs": null,
+   "repeatVisitMs": null,
+   "requests": {
+    "min": 30,
+    "max": 30
+   },
+   "apiRequests": {
+    "min": 8,
+    "max": 8
+   },
+   "kiBFirst": {
+    "min": 432,
+    "max": 613
+   },
+   "layoutShift": 0.041,
+   "failed": 0,
+   "failures": {}
+  }
+ ],
+ "code": "commit 6b2c844"
+}

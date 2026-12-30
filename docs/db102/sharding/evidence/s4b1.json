@@ -1,0 +1,5550 @@
+{
+  "checkpoint": "S4B.1",
+  "source": "MySQL 8.0.46 unsharded baseline",
+  "schema_sha256": "131ac3c811d4ba4a8e791911965974b72fa56ae15bf2033b1c48eb12692345dd",
+  "evidence_sha256": {
+    "s3a": "faeda4252f219ac8fd630509baaddbdbba37899358c405b5919295f4f5e9c5c8",
+    "s3a2": "90d44fe48d7f8527d353c87b4b7cae923043005c69950974e5bcedd4b28759c3",
+    "s3a3": "087a89be59062994c72cd6ee1cf7534371119dabc08ab44825260f4beddb9414",
+    "s3b": "47d950c1fcea0dda62776ef2f881ea3f28fb046e9b40906e30803fb4022330cc",
+    "s3c1": "46120d9da458530375f1901d086c9a57f1d8d02596337396281b8b3337571156",
+    "s3c2": "94abd6340e052155bbca756cf932f8eddfcc34f308d74ce3ad5480113ca6825d"
+  },
+  "baseline_sha256": "5306cf5b16e6299560d19ae48649859c6d7666b06c3cf4ae0ce8c4076e99797b",
+  "rows": 8785,
+  "snapshot": "REPEATABLE READ, WITH CONSISTENT SNAPSHOT, READ ONLY",
+  "shards_started": false,
+  "oracle": "Independent Python fixture calculations",
+  "runtime_removed": true,
+  "listeners_unchanged": true,
+  "scenarios_sha256": "d5e2b25b8188840d667948cb29073e6688dd98bfa59e8f5ad70f1d5df04e1627",
+  "scenarios": [
+    {
+      "scenario": "odd-first",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "limit": 3
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749480",
+            "customerId": "9007199254741695",
+            "status": "confirmed",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "133.70",
+            "placedAt": "2026-12-25 22:04:49.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749473",
+            "customerId": "9007199254741326",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "185.10",
+            "placedAt": "2026-12-25 13:26:25.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749465",
+            "customerId": "9007199254741611",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "508.37",
+            "placedAt": "2026-12-25 04:48:01.000"
+          }
+        ],
+        "nextCursor": "9007199254749465"
+      },
+      "answer_sha256": "8893fd121994a9c8be0bedb40d5a0f02a19469bcb04e94270cdf6a1e4a9dedfc",
+      "oracle_match": true
+    },
+    {
+      "scenario": "odd-next",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "limit": 3,
+        "cursor": "9007199254749465"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749399",
+            "customerId": "9007199254741302",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "176.42",
+            "placedAt": "2026-12-21 23:02:25.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749391",
+            "customerId": "9007199254741551",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "581.72",
+            "placedAt": "2026-12-21 14:24:01.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254749383",
+            "customerId": "9007199254741296",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "819.77",
+            "placedAt": "2026-12-21 05:45:37.000"
+          }
+        ],
+        "nextCursor": "9007199254749383"
+      },
+      "answer_sha256": "78b5b264328ed7e78658cfbda2fb284f3ccf914fadc594fd67e3c29bcc069a24",
+      "oracle_match": true
+    },
+    {
+      "scenario": "odd-end",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "limit": 3,
+        "cursor": "9007199254742102"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [],
+        "nextCursor": null
+      },
+      "answer_sha256": "158ee3aee35d71a6c5993400c195ca1d065d0fc563fc021755e66e1c7d5e5d74",
+      "oracle_match": true
+    },
+    {
+      "scenario": "even-cancelled",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740994",
+        "storeId": "9007199254741802",
+        "userId": "9007199254741018",
+        "limit": 3,
+        "status": "cancelled"
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254749450",
+            "customerId": "9007199254741776",
+            "status": "cancelled",
+            "paymentStatus": "failed",
+            "currency": "ILS",
+            "total": "71.82",
+            "placedAt": "2026-12-24 11:31:13.000"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254749427",
+            "customerId": "9007199254741452",
+            "status": "cancelled",
+            "paymentStatus": "failed",
+            "currency": "ILS",
+            "total": "430.49",
+            "placedAt": "2026-12-23 09:36:01.000"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254748578",
+            "customerId": "9007199254741470",
+            "status": "cancelled",
+            "paymentStatus": "failed",
+            "currency": "ILS",
+            "total": "246.69",
+            "placedAt": "2026-11-12 08:38:25.000"
+          }
+        ],
+        "nextCursor": "9007199254748578"
+      },
+      "answer_sha256": "3bfdb01f8adea5c9eeed704cf817446566b4665519b275e35283bdd4b43c979d",
+      "oracle_match": true
+    },
+    {
+      "scenario": "same-parity",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740995",
+        "storeId": "9007199254741817",
+        "userId": "9007199254741019",
+        "limit": 2
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740995",
+            "storeId": "9007199254741817",
+            "orderId": "9007199254749406",
+            "customerId": "9007199254741704",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "JOD",
+            "total": "124.36",
+            "placedAt": "2026-12-22 07:40:49.000"
+          },
+          {
+            "tenantId": "9007199254740995",
+            "storeId": "9007199254741817",
+            "orderId": "9007199254749138",
+            "customerId": "9007199254741386",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "JOD",
+            "total": "159.16",
+            "placedAt": "2026-12-09 08:38:25.000"
+          }
+        ],
+        "nextCursor": "9007199254749138"
+      },
+      "answer_sha256": "905c6fd5b65d4753ba4591dcd86afcc80477df93aa792f3c559303e1cd850478",
+      "oracle_match": true
+    },
+    {
+      "scenario": "second-store",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254742087",
+        "userId": "9007199254741017",
+        "limit": 2
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254742087",
+            "orderId": "9007199254748749",
+            "customerId": "9007199254741527",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "JOD",
+            "total": "127.28",
+            "placedAt": "2026-11-20 15:21:37.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254742087",
+            "orderId": "9007199254748644",
+            "customerId": "9007199254741338",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "JOD",
+            "total": "305.12",
+            "placedAt": "2026-11-15 14:24:01.000"
+          }
+        ],
+        "nextCursor": "9007199254748644"
+      },
+      "answer_sha256": "c28c78375680acafea8209cab3d73ae2647e5722cc970f50853ac1595ab6d314",
+      "oracle_match": true
+    },
+    {
+      "scenario": "foreign-store",
+      "contract": "merchantHistory",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741817",
+        "userId": "9007199254741017"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "error": "missing-or-foreign-resource"
+      },
+      "answer_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+      "oracle_match": true
+    },
+    {
+      "scenario": "odd-sales",
+      "contract": "merchantSales",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": [
+        {
+          "currency": "USD",
+          "status": "pending",
+          "n": "18",
+          "gross": "6188.69",
+          "paid": "0.00"
+        },
+        {
+          "currency": "USD",
+          "status": "confirmed",
+          "n": "23",
+          "gross": "6152.41",
+          "paid": "6152.41"
+        },
+        {
+          "currency": "USD",
+          "status": "processing",
+          "n": "22",
+          "gross": "6869.75",
+          "paid": "6869.75"
+        },
+        {
+          "currency": "USD",
+          "status": "shipped",
+          "n": "46",
+          "gross": "14733.54",
+          "paid": "14733.54"
+        },
+        {
+          "currency": "USD",
+          "status": "delivered",
+          "n": "232",
+          "gross": "77495.34",
+          "paid": "77495.34"
+        },
+        {
+          "currency": "USD",
+          "status": "cancelled",
+          "n": "16",
+          "gross": "0.00",
+          "paid": "0.00"
+        }
+      ],
+      "answer_sha256": "4b59d4c9a314566d2c28f8a2de9bb753a02c3eef0b73c3bf43e8eed2a6813b17",
+      "oracle_match": true
+    },
+    {
+      "scenario": "even-sales",
+      "contract": "merchantSales",
+      "input": {
+        "tenantId": "9007199254740994",
+        "storeId": "9007199254741802",
+        "userId": "9007199254741018",
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": [
+        {
+          "currency": "ILS",
+          "status": "pending",
+          "n": "15",
+          "gross": "3130.66",
+          "paid": "0.00"
+        },
+        {
+          "currency": "ILS",
+          "status": "confirmed",
+          "n": "21",
+          "gross": "5179.85",
+          "paid": "5179.85"
+        },
+        {
+          "currency": "ILS",
+          "status": "processing",
+          "n": "16",
+          "gross": "2921.78",
+          "paid": "2921.78"
+        },
+        {
+          "currency": "ILS",
+          "status": "shipped",
+          "n": "14",
+          "gross": "4342.73",
+          "paid": "4342.73"
+        },
+        {
+          "currency": "ILS",
+          "status": "delivered",
+          "n": "256",
+          "gross": "59894.77",
+          "paid": "59894.77"
+        },
+        {
+          "currency": "ILS",
+          "status": "cancelled",
+          "n": "14",
+          "gross": "0.00",
+          "paid": "0.00"
+        }
+      ],
+      "answer_sha256": "8621de03b219cfbd05dc8f0cc67327d73b135264452d3c187890c786ed81d5d3",
+      "oracle_match": true
+    },
+    {
+      "scenario": "single-day",
+      "contract": "merchantSales",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "from": "2026-01-01",
+        "to": "2026-01-01"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": [
+        {
+          "currency": "USD",
+          "status": "processing",
+          "n": "1",
+          "gross": "145.66",
+          "paid": "145.66"
+        }
+      ],
+      "answer_sha256": "4446ae443033da89d6cf69d10045243ed9216b369f59af7556932acf02c0879a",
+      "oracle_match": true
+    },
+    {
+      "scenario": "empty-sales",
+      "contract": "merchantSales",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254742087",
+        "userId": "9007199254741017",
+        "from": "2026-12-31",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": [],
+      "answer_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "oracle_match": true
+    },
+    {
+      "scenario": "inventory-first",
+      "contract": "products",
+      "input": {
+        "tenantId": "9007199254740994",
+        "storeId": "9007199254741802",
+        "userId": "9007199254741018",
+        "limit": 3
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741804",
+            "name": "Item 9007199254741804",
+            "currency": "ILS",
+            "price": "171.47",
+            "active": "1",
+            "onHand": "100",
+            "reserved": "0",
+            "available": "100"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741805",
+            "name": "Item 9007199254741805",
+            "currency": "ILS",
+            "price": "142.21",
+            "active": "1",
+            "onHand": "101",
+            "reserved": "1",
+            "available": "100"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741806",
+            "name": "Item 9007199254741806",
+            "currency": "ILS",
+            "price": "33.41",
+            "active": "1",
+            "onHand": "102",
+            "reserved": "2",
+            "available": "100"
+          }
+        ],
+        "nextCursor": "9007199254741806"
+      },
+      "answer_sha256": "773b7ea1c704ecfa37928e3c47b4c986be3acabbc98f4a55722567fb271ff58b",
+      "oracle_match": true
+    },
+    {
+      "scenario": "inventory-next",
+      "contract": "products",
+      "input": {
+        "tenantId": "9007199254740994",
+        "storeId": "9007199254741802",
+        "userId": "9007199254741018",
+        "cursor": "9007199254741806",
+        "limit": 3
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741807",
+            "name": "Item 9007199254741807",
+            "currency": "ILS",
+            "price": "119.89",
+            "active": "1",
+            "onHand": "103",
+            "reserved": "3",
+            "available": "100"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741808",
+            "name": "Item 9007199254741808",
+            "currency": "ILS",
+            "price": "58.64",
+            "active": "1",
+            "onHand": "104",
+            "reserved": "4",
+            "available": "100"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "productId": "9007199254741809",
+            "name": "Item 9007199254741809",
+            "currency": "ILS",
+            "price": "64.45",
+            "active": "1",
+            "onHand": "105",
+            "reserved": "5",
+            "available": "100"
+          }
+        ],
+        "nextCursor": "9007199254741809"
+      },
+      "answer_sha256": "feee74fd930a161bb13f335c7754d0f1f763e83b9b5e2cef9e842c4c213c0033",
+      "oracle_match": true
+    },
+    {
+      "scenario": "inventory-one",
+      "contract": "products",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254742087",
+        "userId": "9007199254741017",
+        "productId": "9007199254742089"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254742087",
+            "productId": "9007199254742089",
+            "name": "Item 9007199254742089",
+            "currency": "JOD",
+            "price": "44.22",
+            "active": "1",
+            "onHand": "100",
+            "reserved": "0",
+            "available": "100"
+          }
+        ],
+        "nextCursor": null
+      },
+      "answer_sha256": "a28dd971ae5ec21b9314c0990dea5e525b38a32899521975954717fce3e98d64",
+      "oracle_match": true
+    },
+    {
+      "scenario": "foreign-product",
+      "contract": "products",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "productId": "9007199254741819"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "error": "missing-or-foreign-resource"
+      },
+      "answer_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+      "oracle_match": true
+    },
+    {
+      "scenario": "two-lines",
+      "contract": "orderDetail",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "orderId": "9007199254742102"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "order": {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "orderId": "9007199254742102",
+          "customerId": "9007199254741038",
+          "status": "processing",
+          "paymentStatus": "paid",
+          "currency": "USD",
+          "total": "145.66",
+          "placedAt": "2026-01-01 00:00:01.000"
+        },
+        "items": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254742102",
+            "itemId": "9007199254742103",
+            "productId": "9007199254741789",
+            "quantity": "1",
+            "currency": "USD",
+            "price": "107.28",
+            "total": "107.28"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254742102",
+            "itemId": "9007199254742104",
+            "productId": "9007199254741790",
+            "quantity": "3",
+            "currency": "USD",
+            "price": "11.96",
+            "total": "35.88"
+          }
+        ],
+        "payments": [
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254742102",
+            "paymentId": "9007199254742105",
+            "method": "cash_on_delivery",
+            "paymentState": "succeeded",
+            "currency": "USD",
+            "amount": "145.66"
+          }
+        ]
+      },
+      "answer_sha256": "b0372f297c6b62471fcffedd198ee71b696aa5a211d48ecab690e68246838732",
+      "oracle_match": true
+    },
+    {
+      "scenario": "unpaid",
+      "contract": "orderDetail",
+      "input": {
+        "tenantId": "9007199254740994",
+        "storeId": "9007199254741802",
+        "userId": "9007199254741018",
+        "orderId": "9007199254742110"
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": {
+        "order": {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "orderId": "9007199254742110",
+          "customerId": "9007199254741038",
+          "status": "pending",
+          "paymentStatus": "unpaid",
+          "currency": "ILS",
+          "total": "176.47",
+          "placedAt": "2026-01-01 08:38:25.000"
+        },
+        "items": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254742110",
+            "itemId": "9007199254742111",
+            "productId": "9007199254741804",
+            "quantity": "1",
+            "currency": "ILS",
+            "price": "171.47",
+            "total": "171.47"
+          }
+        ],
+        "payments": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254742110",
+            "paymentId": "9007199254742112",
+            "method": "cash_on_delivery",
+            "paymentState": "pending",
+            "currency": "ILS",
+            "amount": "176.47"
+          }
+        ]
+      },
+      "answer_sha256": "adb27fe2be5d114ec84eea95fab24b4b3ee189da5cccfbe966262154ff4d4ae3",
+      "oracle_match": true
+    },
+    {
+      "scenario": "foreign-order",
+      "contract": "orderDetail",
+      "input": {
+        "tenantId": "9007199254740993",
+        "storeId": "9007199254741787",
+        "userId": "9007199254741017",
+        "orderId": "9007199254742176"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": {
+        "error": "missing-or-foreign-resource"
+      },
+      "answer_sha256": "ad3a19129058b116c393cb84af8c436b7ed77b5efdfd0b5d6779f60e6cfe20da",
+      "oracle_match": true
+    },
+    {
+      "scenario": "odd-events",
+      "contract": "tenantEvents",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "tenantId": "9007199254740993",
+        "userId": "9007199254741017"
+      },
+      "expected_shards": [
+        1
+      ],
+      "answer": [
+        {
+          "eventType": "add_to_cart",
+          "n": "366"
+        },
+        {
+          "eventType": "checkout_started",
+          "n": "366"
+        },
+        {
+          "eventType": "order_cancelled",
+          "n": "16"
+        },
+        {
+          "eventType": "product_view",
+          "n": "346"
+        },
+        {
+          "eventType": "purchase",
+          "n": "366"
+        }
+      ],
+      "answer_sha256": "c179678a2d47c2e402274110c95421d81071ec5913661127ed32aaa76ceea6d8",
+      "oracle_match": true
+    },
+    {
+      "scenario": "even-events",
+      "contract": "tenantEvents",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "tenantId": "9007199254740994",
+        "userId": "9007199254741018"
+      },
+      "expected_shards": [
+        0
+      ],
+      "answer": [
+        {
+          "eventType": "add_to_cart",
+          "n": "336"
+        },
+        {
+          "eventType": "checkout_started",
+          "n": "336"
+        },
+        {
+          "eventType": "order_cancelled",
+          "n": "14"
+        },
+        {
+          "eventType": "product_view",
+          "n": "319"
+        },
+        {
+          "eventType": "purchase",
+          "n": "336"
+        }
+      ],
+      "answer_sha256": "3a0d950afa3c69ada1a4e7d5ae9db2523a0686cb0efb46f16be69a8bc7e11589",
+      "oracle_match": true
+    },
+    {
+      "scenario": "orderCounts-year",
+      "contract": "orderCounts",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "total": "1000",
+        "byStatus": [
+          {
+            "status": "pending",
+            "n": "43"
+          },
+          {
+            "status": "confirmed",
+            "n": "59"
+          },
+          {
+            "status": "processing",
+            "n": "57"
+          },
+          {
+            "status": "shipped",
+            "n": "84"
+          },
+          {
+            "status": "delivered",
+            "n": "712"
+          },
+          {
+            "status": "cancelled",
+            "n": "45"
+          }
+        ]
+      },
+      "answer_sha256": "a2b4ee75c8a5ef133846a4dbb9f61b1047fd663e2ef5b05ee4a1ee82bd3d6b79",
+      "oracle_match": true
+    },
+    {
+      "scenario": "revenue-year",
+      "contract": "revenue",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "currency": "ILS",
+          "n": "394",
+          "gross": "100398.72"
+        },
+        {
+          "currency": "JOD",
+          "n": "140",
+          "gross": "37679.89"
+        },
+        {
+          "currency": "USD",
+          "n": "421",
+          "gross": "136409.13"
+        }
+      ],
+      "answer_sha256": "ffe114744049146866401d5ebfbf229a2fc38a738887755b216b341806b79743",
+      "oracle_match": true
+    },
+    {
+      "scenario": "daily-year",
+      "contract": "daily",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "orderDay": "2026-01-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "212.38"
+        },
+        {
+          "orderDay": "2026-01-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "145.66"
+        },
+        {
+          "orderDay": "2026-01-02",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "673.73"
+        },
+        {
+          "orderDay": "2026-01-02",
+          "currency": "USD",
+          "n": "1",
+          "gross": "176.42"
+        },
+        {
+          "orderDay": "2026-01-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "203.04"
+        },
+        {
+          "orderDay": "2026-01-03",
+          "currency": "USD",
+          "n": "2",
+          "gross": "854.57"
+        },
+        {
+          "orderDay": "2026-01-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "459.90"
+        },
+        {
+          "orderDay": "2026-01-04",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "31.85"
+        },
+        {
+          "orderDay": "2026-01-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "787.41"
+        },
+        {
+          "orderDay": "2026-01-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "310.56"
+        },
+        {
+          "orderDay": "2026-01-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "75.62"
+        },
+        {
+          "orderDay": "2026-01-06",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "346.16"
+        },
+        {
+          "orderDay": "2026-01-06",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-01-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "779.15"
+        },
+        {
+          "orderDay": "2026-01-07",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "322.05"
+        },
+        {
+          "orderDay": "2026-01-07",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "81.96"
+        },
+        {
+          "orderDay": "2026-01-08",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "66.02"
+        },
+        {
+          "orderDay": "2026-01-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "129.05"
+        },
+        {
+          "orderDay": "2026-01-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "282.27"
+        },
+        {
+          "orderDay": "2026-01-09",
+          "currency": "USD",
+          "n": "1",
+          "gross": "520.89"
+        },
+        {
+          "orderDay": "2026-01-10",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "289.42"
+        },
+        {
+          "orderDay": "2026-01-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "388.37"
+        },
+        {
+          "orderDay": "2026-01-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "360.22"
+        },
+        {
+          "orderDay": "2026-01-11",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "365.18"
+        },
+        {
+          "orderDay": "2026-01-11",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.23"
+        },
+        {
+          "orderDay": "2026-01-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "557.80"
+        },
+        {
+          "orderDay": "2026-01-12",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "956.08"
+        },
+        {
+          "orderDay": "2026-01-13",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "131.40"
+        },
+        {
+          "orderDay": "2026-01-13",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "38.64"
+        },
+        {
+          "orderDay": "2026-01-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "303.51"
+        },
+        {
+          "orderDay": "2026-01-14",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "271.78"
+        },
+        {
+          "orderDay": "2026-01-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "308.06"
+        },
+        {
+          "orderDay": "2026-01-15",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "353.14"
+        },
+        {
+          "orderDay": "2026-01-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "364.68"
+        },
+        {
+          "orderDay": "2026-01-16",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-01-16",
+          "currency": "USD",
+          "n": "2",
+          "gross": "50.67"
+        },
+        {
+          "orderDay": "2026-01-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "171.47"
+        },
+        {
+          "orderDay": "2026-01-17",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "69.76"
+        },
+        {
+          "orderDay": "2026-01-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "26.42"
+        },
+        {
+          "orderDay": "2026-01-18",
+          "currency": "USD",
+          "n": "2",
+          "gross": "220.98"
+        },
+        {
+          "orderDay": "2026-01-19",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "654.95"
+        },
+        {
+          "orderDay": "2026-01-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "686.86"
+        },
+        {
+          "orderDay": "2026-01-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "205.54"
+        },
+        {
+          "orderDay": "2026-01-20",
+          "currency": "USD",
+          "n": "2",
+          "gross": "339.68"
+        },
+        {
+          "orderDay": "2026-01-21",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "420.59"
+        },
+        {
+          "orderDay": "2026-01-21",
+          "currency": "USD",
+          "n": "1",
+          "gross": "476.91"
+        },
+        {
+          "orderDay": "2026-01-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "226.56"
+        },
+        {
+          "orderDay": "2026-01-22",
+          "currency": "USD",
+          "n": "1",
+          "gross": "36.28"
+        },
+        {
+          "orderDay": "2026-01-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-01-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "191.53"
+        },
+        {
+          "orderDay": "2026-01-24",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "409.79"
+        },
+        {
+          "orderDay": "2026-01-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "572.84"
+        },
+        {
+          "orderDay": "2026-01-25",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "1190.69"
+        },
+        {
+          "orderDay": "2026-01-25",
+          "currency": "USD",
+          "n": "1",
+          "gross": "406.08"
+        },
+        {
+          "orderDay": "2026-01-26",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "656.26"
+        },
+        {
+          "orderDay": "2026-01-26",
+          "currency": "USD",
+          "n": "1",
+          "gross": "813.14"
+        },
+        {
+          "orderDay": "2026-01-27",
+          "currency": "USD",
+          "n": "2",
+          "gross": "807.39"
+        },
+        {
+          "orderDay": "2026-01-28",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "440.73"
+        },
+        {
+          "orderDay": "2026-01-28",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "274.77"
+        },
+        {
+          "orderDay": "2026-01-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "594.04"
+        },
+        {
+          "orderDay": "2026-01-29",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "495.62"
+        },
+        {
+          "orderDay": "2026-01-29",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "371.87"
+        },
+        {
+          "orderDay": "2026-01-30",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "633.36"
+        },
+        {
+          "orderDay": "2026-01-30",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "308.32"
+        },
+        {
+          "orderDay": "2026-01-30",
+          "currency": "USD",
+          "n": "1",
+          "gross": "215.33"
+        },
+        {
+          "orderDay": "2026-01-31",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "269.99"
+        },
+        {
+          "orderDay": "2026-01-31",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "169.29"
+        },
+        {
+          "orderDay": "2026-01-31",
+          "currency": "USD",
+          "n": "1",
+          "gross": "187.60"
+        },
+        {
+          "orderDay": "2026-02-01",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "391.14"
+        },
+        {
+          "orderDay": "2026-02-01",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "121.05"
+        },
+        {
+          "orderDay": "2026-02-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "80.22"
+        },
+        {
+          "orderDay": "2026-02-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "138.39"
+        },
+        {
+          "orderDay": "2026-02-02",
+          "currency": "USD",
+          "n": "1",
+          "gross": "610.26"
+        },
+        {
+          "orderDay": "2026-02-03",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "395.25"
+        },
+        {
+          "orderDay": "2026-02-03",
+          "currency": "USD",
+          "n": "2",
+          "gross": "406.01"
+        },
+        {
+          "orderDay": "2026-02-04",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "521.91"
+        },
+        {
+          "orderDay": "2026-02-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "342.94"
+        },
+        {
+          "orderDay": "2026-02-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "446.72"
+        },
+        {
+          "orderDay": "2026-02-06",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "460.49"
+        },
+        {
+          "orderDay": "2026-02-06",
+          "currency": "USD",
+          "n": "2",
+          "gross": "233.84"
+        },
+        {
+          "orderDay": "2026-02-07",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "401.82"
+        },
+        {
+          "orderDay": "2026-02-07",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "371.03"
+        },
+        {
+          "orderDay": "2026-02-07",
+          "currency": "USD",
+          "n": "1",
+          "gross": "341.98"
+        },
+        {
+          "orderDay": "2026-02-08",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "313.78"
+        },
+        {
+          "orderDay": "2026-02-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "555.30"
+        },
+        {
+          "orderDay": "2026-02-09",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1297.84"
+        },
+        {
+          "orderDay": "2026-02-10",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "144.64"
+        },
+        {
+          "orderDay": "2026-02-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "320.29"
+        },
+        {
+          "orderDay": "2026-02-11",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "449.90"
+        },
+        {
+          "orderDay": "2026-02-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "277.09"
+        },
+        {
+          "orderDay": "2026-02-12",
+          "currency": "USD",
+          "n": "1",
+          "gross": "338.29"
+        },
+        {
+          "orderDay": "2026-02-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "362.17"
+        },
+        {
+          "orderDay": "2026-02-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "601.04"
+        },
+        {
+          "orderDay": "2026-02-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "117.83"
+        },
+        {
+          "orderDay": "2026-02-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "493.60"
+        },
+        {
+          "orderDay": "2026-02-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "190.68"
+        },
+        {
+          "orderDay": "2026-02-15",
+          "currency": "USD",
+          "n": "2",
+          "gross": "800.05"
+        },
+        {
+          "orderDay": "2026-02-16",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "894.35"
+        },
+        {
+          "orderDay": "2026-02-16",
+          "currency": "USD",
+          "n": "1",
+          "gross": "167.94"
+        },
+        {
+          "orderDay": "2026-02-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "101.52"
+        },
+        {
+          "orderDay": "2026-02-17",
+          "currency": "USD",
+          "n": "2",
+          "gross": "968.78"
+        },
+        {
+          "orderDay": "2026-02-18",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "295.66"
+        },
+        {
+          "orderDay": "2026-02-18",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "45.62"
+        },
+        {
+          "orderDay": "2026-02-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "82.75"
+        },
+        {
+          "orderDay": "2026-02-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "112.83"
+        },
+        {
+          "orderDay": "2026-02-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "562.09"
+        },
+        {
+          "orderDay": "2026-02-20",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "321.29"
+        },
+        {
+          "orderDay": "2026-02-20",
+          "currency": "USD",
+          "n": "2",
+          "gross": "555.65"
+        },
+        {
+          "orderDay": "2026-02-21",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "225.79"
+        },
+        {
+          "orderDay": "2026-02-21",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "31.85"
+        },
+        {
+          "orderDay": "2026-02-21",
+          "currency": "USD",
+          "n": "1",
+          "gross": "567.84"
+        },
+        {
+          "orderDay": "2026-02-22",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "347.94"
+        },
+        {
+          "orderDay": "2026-02-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "718.58"
+        },
+        {
+          "orderDay": "2026-02-22",
+          "currency": "USD",
+          "n": "1",
+          "gross": "486.48"
+        },
+        {
+          "orderDay": "2026-02-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "203.04"
+        },
+        {
+          "orderDay": "2026-02-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "337.89"
+        },
+        {
+          "orderDay": "2026-02-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "131.40"
+        },
+        {
+          "orderDay": "2026-02-24",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "258.29"
+        },
+        {
+          "orderDay": "2026-02-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "126.56"
+        },
+        {
+          "orderDay": "2026-02-25",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "275.69"
+        },
+        {
+          "orderDay": "2026-02-25",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "309.43"
+        },
+        {
+          "orderDay": "2026-02-25",
+          "currency": "USD",
+          "n": "1",
+          "gross": "345.34"
+        },
+        {
+          "orderDay": "2026-02-26",
+          "currency": "USD",
+          "n": "3",
+          "gross": "950.32"
+        },
+        {
+          "orderDay": "2026-02-27",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "582.95"
+        },
+        {
+          "orderDay": "2026-02-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "135.44"
+        },
+        {
+          "orderDay": "2026-02-28",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "203.72"
+        },
+        {
+          "orderDay": "2026-02-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "542.13"
+        },
+        {
+          "orderDay": "2026-03-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "406.08"
+        },
+        {
+          "orderDay": "2026-03-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "292.90"
+        },
+        {
+          "orderDay": "2026-03-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "397.10"
+        },
+        {
+          "orderDay": "2026-03-02",
+          "currency": "USD",
+          "n": "2",
+          "gross": "702.88"
+        },
+        {
+          "orderDay": "2026-03-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "287.27"
+        },
+        {
+          "orderDay": "2026-03-03",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "135.89"
+        },
+        {
+          "orderDay": "2026-03-03",
+          "currency": "USD",
+          "n": "1",
+          "gross": "611.84"
+        },
+        {
+          "orderDay": "2026-03-04",
+          "currency": "USD",
+          "n": "2",
+          "gross": "53.50"
+        },
+        {
+          "orderDay": "2026-03-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "362.17"
+        },
+        {
+          "orderDay": "2026-03-05",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "488.25"
+        },
+        {
+          "orderDay": "2026-03-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "186.53"
+        },
+        {
+          "orderDay": "2026-03-06",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "260.19"
+        },
+        {
+          "orderDay": "2026-03-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-03-07",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "459.25"
+        },
+        {
+          "orderDay": "2026-03-07",
+          "currency": "USD",
+          "n": "1",
+          "gross": "887.66"
+        },
+        {
+          "orderDay": "2026-03-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "43.93"
+        },
+        {
+          "orderDay": "2026-03-08",
+          "currency": "USD",
+          "n": "2",
+          "gross": "336.64"
+        },
+        {
+          "orderDay": "2026-03-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "246.18"
+        },
+        {
+          "orderDay": "2026-03-09",
+          "currency": "USD",
+          "n": "1",
+          "gross": "23.92"
+        },
+        {
+          "orderDay": "2026-03-10",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "498.57"
+        },
+        {
+          "orderDay": "2026-03-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "475.12"
+        },
+        {
+          "orderDay": "2026-03-11",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "313.78"
+        },
+        {
+          "orderDay": "2026-03-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "440.47"
+        },
+        {
+          "orderDay": "2026-03-12",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "75.22"
+        },
+        {
+          "orderDay": "2026-03-12",
+          "currency": "USD",
+          "n": "2",
+          "gross": "469.40"
+        },
+        {
+          "orderDay": "2026-03-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "313.27"
+        },
+        {
+          "orderDay": "2026-03-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "66.82"
+        },
+        {
+          "orderDay": "2026-03-14",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "318.98"
+        },
+        {
+          "orderDay": "2026-03-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "239.92"
+        },
+        {
+          "orderDay": "2026-03-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "142.21"
+        },
+        {
+          "orderDay": "2026-03-15",
+          "currency": "USD",
+          "n": "2",
+          "gross": "517.58"
+        },
+        {
+          "orderDay": "2026-03-16",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "34.76"
+        },
+        {
+          "orderDay": "2026-03-16",
+          "currency": "USD",
+          "n": "1",
+          "gross": "881.43"
+        },
+        {
+          "orderDay": "2026-03-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "66.97"
+        },
+        {
+          "orderDay": "2026-03-17",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "162.53"
+        },
+        {
+          "orderDay": "2026-03-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "259.50"
+        },
+        {
+          "orderDay": "2026-03-18",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "438.23"
+        },
+        {
+          "orderDay": "2026-03-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "190.40"
+        },
+        {
+          "orderDay": "2026-03-19",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "180.79"
+        },
+        {
+          "orderDay": "2026-03-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "214.56"
+        },
+        {
+          "orderDay": "2026-03-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "431.63"
+        },
+        {
+          "orderDay": "2026-03-20",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.00"
+        },
+        {
+          "orderDay": "2026-03-20",
+          "currency": "USD",
+          "n": "1",
+          "gross": "150.20"
+        },
+        {
+          "orderDay": "2026-03-21",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "798.99"
+        },
+        {
+          "orderDay": "2026-03-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "201.02"
+        },
+        {
+          "orderDay": "2026-03-23",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "583.17"
+        },
+        {
+          "orderDay": "2026-03-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "342.84"
+        },
+        {
+          "orderDay": "2026-03-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "78.70"
+        },
+        {
+          "orderDay": "2026-03-24",
+          "currency": "USD",
+          "n": "2",
+          "gross": "268.80"
+        },
+        {
+          "orderDay": "2026-03-25",
+          "currency": "USD",
+          "n": "3",
+          "gross": "648.70"
+        },
+        {
+          "orderDay": "2026-03-26",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "1448.95"
+        },
+        {
+          "orderDay": "2026-03-26",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "99.36"
+        },
+        {
+          "orderDay": "2026-03-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "201.57"
+        },
+        {
+          "orderDay": "2026-03-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "38.38"
+        },
+        {
+          "orderDay": "2026-03-28",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "417.20"
+        },
+        {
+          "orderDay": "2026-03-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "409.19"
+        },
+        {
+          "orderDay": "2026-03-29",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "565.02"
+        },
+        {
+          "orderDay": "2026-03-29",
+          "currency": "USD",
+          "n": "1",
+          "gross": "50.67"
+        },
+        {
+          "orderDay": "2026-03-30",
+          "currency": "USD",
+          "n": "3",
+          "gross": "716.66"
+        },
+        {
+          "orderDay": "2026-03-31",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "535.28"
+        },
+        {
+          "orderDay": "2026-03-31",
+          "currency": "USD",
+          "n": "1",
+          "gross": "197.06"
+        },
+        {
+          "orderDay": "2026-04-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "618.49"
+        },
+        {
+          "orderDay": "2026-04-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "449.22"
+        },
+        {
+          "orderDay": "2026-04-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "37.61"
+        },
+        {
+          "orderDay": "2026-04-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "29.76"
+        },
+        {
+          "orderDay": "2026-04-02",
+          "currency": "USD",
+          "n": "1",
+          "gross": "153.86"
+        },
+        {
+          "orderDay": "2026-04-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "299.05"
+        },
+        {
+          "orderDay": "2026-04-03",
+          "currency": "USD",
+          "n": "2",
+          "gross": "601.54"
+        },
+        {
+          "orderDay": "2026-04-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "199.07"
+        },
+        {
+          "orderDay": "2026-04-04",
+          "currency": "USD",
+          "n": "2",
+          "gross": "295.18"
+        },
+        {
+          "orderDay": "2026-04-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "791.01"
+        },
+        {
+          "orderDay": "2026-04-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "91.46"
+        },
+        {
+          "orderDay": "2026-04-06",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "247.87"
+        },
+        {
+          "orderDay": "2026-04-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "43.85"
+        },
+        {
+          "orderDay": "2026-04-07",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "411.84"
+        },
+        {
+          "orderDay": "2026-04-07",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "349.56"
+        },
+        {
+          "orderDay": "2026-04-08",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "809.94"
+        },
+        {
+          "orderDay": "2026-04-08",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "378.52"
+        },
+        {
+          "orderDay": "2026-04-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "239.78"
+        },
+        {
+          "orderDay": "2026-04-09",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "61.20"
+        },
+        {
+          "orderDay": "2026-04-10",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "526.84"
+        },
+        {
+          "orderDay": "2026-04-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "437.97"
+        },
+        {
+          "orderDay": "2026-04-11",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "180.92"
+        },
+        {
+          "orderDay": "2026-04-11",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "163.49"
+        },
+        {
+          "orderDay": "2026-04-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "373.06"
+        },
+        {
+          "orderDay": "2026-04-12",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "188.81"
+        },
+        {
+          "orderDay": "2026-04-12",
+          "currency": "USD",
+          "n": "2",
+          "gross": "707.42"
+        },
+        {
+          "orderDay": "2026-04-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "535.59"
+        },
+        {
+          "orderDay": "2026-04-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "814.38"
+        },
+        {
+          "orderDay": "2026-04-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "226.26"
+        },
+        {
+          "orderDay": "2026-04-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "68.75"
+        },
+        {
+          "orderDay": "2026-04-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "304.56"
+        },
+        {
+          "orderDay": "2026-04-15",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "58.70"
+        },
+        {
+          "orderDay": "2026-04-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "156.24"
+        },
+        {
+          "orderDay": "2026-04-16",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "408.60"
+        },
+        {
+          "orderDay": "2026-04-16",
+          "currency": "USD",
+          "n": "1",
+          "gross": "131.20"
+        },
+        {
+          "orderDay": "2026-04-17",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "531.05"
+        },
+        {
+          "orderDay": "2026-04-17",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "87.93"
+        },
+        {
+          "orderDay": "2026-04-18",
+          "currency": "USD",
+          "n": "2",
+          "gross": "608.34"
+        },
+        {
+          "orderDay": "2026-04-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "348.49"
+        },
+        {
+          "orderDay": "2026-04-19",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1035.15"
+        },
+        {
+          "orderDay": "2026-04-20",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "331.09"
+        },
+        {
+          "orderDay": "2026-04-20",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "198.72"
+        },
+        {
+          "orderDay": "2026-04-21",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "918.72"
+        },
+        {
+          "orderDay": "2026-04-21",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "22.94"
+        },
+        {
+          "orderDay": "2026-04-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "273.96"
+        },
+        {
+          "orderDay": "2026-04-22",
+          "currency": "USD",
+          "n": "1",
+          "gross": "245.62"
+        },
+        {
+          "orderDay": "2026-04-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "44.35"
+        },
+        {
+          "orderDay": "2026-04-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "261.48"
+        },
+        {
+          "orderDay": "2026-04-24",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "578.18"
+        },
+        {
+          "orderDay": "2026-04-24",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "394.67"
+        },
+        {
+          "orderDay": "2026-04-25",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "103.32"
+        },
+        {
+          "orderDay": "2026-04-25",
+          "currency": "USD",
+          "n": "2",
+          "gross": "656.49"
+        },
+        {
+          "orderDay": "2026-04-26",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "104.02"
+        },
+        {
+          "orderDay": "2026-04-26",
+          "currency": "USD",
+          "n": "2",
+          "gross": "489.51"
+        },
+        {
+          "orderDay": "2026-04-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "73.86"
+        },
+        {
+          "orderDay": "2026-04-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "404.19"
+        },
+        {
+          "orderDay": "2026-04-28",
+          "currency": "USD",
+          "n": "3",
+          "gross": "738.87"
+        },
+        {
+          "orderDay": "2026-04-29",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "153.73"
+        },
+        {
+          "orderDay": "2026-04-29",
+          "currency": "USD",
+          "n": "2",
+          "gross": "365.80"
+        },
+        {
+          "orderDay": "2026-04-30",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "738.49"
+        },
+        {
+          "orderDay": "2026-04-30",
+          "currency": "USD",
+          "n": "1",
+          "gross": "39.10"
+        },
+        {
+          "orderDay": "2026-05-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "148.93"
+        },
+        {
+          "orderDay": "2026-05-01",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "36.91"
+        },
+        {
+          "orderDay": "2026-05-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "75.22"
+        },
+        {
+          "orderDay": "2026-05-02",
+          "currency": "USD",
+          "n": "1",
+          "gross": "342.89"
+        },
+        {
+          "orderDay": "2026-05-03",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "592.17"
+        },
+        {
+          "orderDay": "2026-05-03",
+          "currency": "USD",
+          "n": "1",
+          "gross": "226.86"
+        },
+        {
+          "orderDay": "2026-05-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "131.70"
+        },
+        {
+          "orderDay": "2026-05-04",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1241.63"
+        },
+        {
+          "orderDay": "2026-05-05",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.66"
+        },
+        {
+          "orderDay": "2026-05-05",
+          "currency": "USD",
+          "n": "2",
+          "gross": "144.58"
+        },
+        {
+          "orderDay": "2026-05-06",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-05-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "55.67"
+        },
+        {
+          "orderDay": "2026-05-07",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "102.29"
+        },
+        {
+          "orderDay": "2026-05-07",
+          "currency": "USD",
+          "n": "2",
+          "gross": "644.55"
+        },
+        {
+          "orderDay": "2026-05-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "118.75"
+        },
+        {
+          "orderDay": "2026-05-08",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.66"
+        },
+        {
+          "orderDay": "2026-05-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "447.07"
+        },
+        {
+          "orderDay": "2026-05-09",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1044.94"
+        },
+        {
+          "orderDay": "2026-05-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "236.22"
+        },
+        {
+          "orderDay": "2026-05-10",
+          "currency": "USD",
+          "n": "2",
+          "gross": "684.78"
+        },
+        {
+          "orderDay": "2026-05-11",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "284.77"
+        },
+        {
+          "orderDay": "2026-05-11",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "498.73"
+        },
+        {
+          "orderDay": "2026-05-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "544.23"
+        },
+        {
+          "orderDay": "2026-05-12",
+          "currency": "USD",
+          "n": "1",
+          "gross": "219.56"
+        },
+        {
+          "orderDay": "2026-05-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "58.64"
+        },
+        {
+          "orderDay": "2026-05-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "959.25"
+        },
+        {
+          "orderDay": "2026-05-14",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "565.84"
+        },
+        {
+          "orderDay": "2026-05-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "53.17"
+        },
+        {
+          "orderDay": "2026-05-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-05-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "279.60"
+        },
+        {
+          "orderDay": "2026-05-16",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "509.27"
+        },
+        {
+          "orderDay": "2026-05-16",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "639.40"
+        },
+        {
+          "orderDay": "2026-05-17",
+          "currency": "USD",
+          "n": "3",
+          "gross": "905.72"
+        },
+        {
+          "orderDay": "2026-05-18",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "171.47"
+        },
+        {
+          "orderDay": "2026-05-18",
+          "currency": "USD",
+          "n": "2",
+          "gross": "487.26"
+        },
+        {
+          "orderDay": "2026-05-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "589.63"
+        },
+        {
+          "orderDay": "2026-05-19",
+          "currency": "USD",
+          "n": "2",
+          "gross": "772.10"
+        },
+        {
+          "orderDay": "2026-05-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "289.42"
+        },
+        {
+          "orderDay": "2026-05-20",
+          "currency": "USD",
+          "n": "1",
+          "gross": "243.48"
+        },
+        {
+          "orderDay": "2026-05-21",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "618.07"
+        },
+        {
+          "orderDay": "2026-05-21",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-05-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "619.64"
+        },
+        {
+          "orderDay": "2026-05-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "288.99"
+        },
+        {
+          "orderDay": "2026-05-23",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "443.23"
+        },
+        {
+          "orderDay": "2026-05-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "297.98"
+        },
+        {
+          "orderDay": "2026-05-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "204.96"
+        },
+        {
+          "orderDay": "2026-05-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "807.24"
+        },
+        {
+          "orderDay": "2026-05-25",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "106.52"
+        },
+        {
+          "orderDay": "2026-05-25",
+          "currency": "USD",
+          "n": "2",
+          "gross": "148.19"
+        },
+        {
+          "orderDay": "2026-05-26",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "234.80"
+        },
+        {
+          "orderDay": "2026-05-26",
+          "currency": "USD",
+          "n": "2",
+          "gross": "767.04"
+        },
+        {
+          "orderDay": "2026-05-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "511.86"
+        },
+        {
+          "orderDay": "2026-05-27",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.66"
+        },
+        {
+          "orderDay": "2026-05-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "404.19"
+        },
+        {
+          "orderDay": "2026-05-28",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "429.13"
+        },
+        {
+          "orderDay": "2026-05-28",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "42.85"
+        },
+        {
+          "orderDay": "2026-05-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "591.18"
+        },
+        {
+          "orderDay": "2026-05-29",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "142.95"
+        },
+        {
+          "orderDay": "2026-05-29",
+          "currency": "USD",
+          "n": "1",
+          "gross": "493.53"
+        },
+        {
+          "orderDay": "2026-05-30",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "405.72"
+        },
+        {
+          "orderDay": "2026-05-30",
+          "currency": "USD",
+          "n": "1",
+          "gross": "150.69"
+        },
+        {
+          "orderDay": "2026-05-31",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "69.32"
+        },
+        {
+          "orderDay": "2026-05-31",
+          "currency": "USD",
+          "n": "2",
+          "gross": "493.53"
+        },
+        {
+          "orderDay": "2026-06-01",
+          "currency": "USD",
+          "n": "3",
+          "gross": "848.68"
+        },
+        {
+          "orderDay": "2026-06-02",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "380.33"
+        },
+        {
+          "orderDay": "2026-06-03",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "1577.22"
+        },
+        {
+          "orderDay": "2026-06-04",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "638.54"
+        },
+        {
+          "orderDay": "2026-06-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "555.30"
+        },
+        {
+          "orderDay": "2026-06-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "101.52"
+        },
+        {
+          "orderDay": "2026-06-05",
+          "currency": "USD",
+          "n": "2",
+          "gross": "958.73"
+        },
+        {
+          "orderDay": "2026-06-06",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "458.39"
+        },
+        {
+          "orderDay": "2026-06-06",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "473.60"
+        },
+        {
+          "orderDay": "2026-06-07",
+          "currency": "USD",
+          "n": "2",
+          "gross": "38.78"
+        },
+        {
+          "orderDay": "2026-06-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-06-08",
+          "currency": "USD",
+          "n": "2",
+          "gross": "14.46"
+        },
+        {
+          "orderDay": "2026-06-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "362.17"
+        },
+        {
+          "orderDay": "2026-06-09",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1125.15"
+        },
+        {
+          "orderDay": "2026-06-10",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "223.06"
+        },
+        {
+          "orderDay": "2026-06-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "137.89"
+        },
+        {
+          "orderDay": "2026-06-11",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "289.92"
+        },
+        {
+          "orderDay": "2026-06-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "259.50"
+        },
+        {
+          "orderDay": "2026-06-12",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "514.41"
+        },
+        {
+          "orderDay": "2026-06-12",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1522.25"
+        },
+        {
+          "orderDay": "2026-06-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "347.94"
+        },
+        {
+          "orderDay": "2026-06-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "406.84"
+        },
+        {
+          "orderDay": "2026-06-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "941.04"
+        },
+        {
+          "orderDay": "2026-06-14",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "275.37"
+        },
+        {
+          "orderDay": "2026-06-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "515.92"
+        },
+        {
+          "orderDay": "2026-06-15",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "275.69"
+        },
+        {
+          "orderDay": "2026-06-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "296.31"
+        },
+        {
+          "orderDay": "2026-06-16",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "388.92"
+        },
+        {
+          "orderDay": "2026-06-16",
+          "currency": "USD",
+          "n": "1",
+          "gross": "491.83"
+        },
+        {
+          "orderDay": "2026-06-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "345.44"
+        },
+        {
+          "orderDay": "2026-06-17",
+          "currency": "USD",
+          "n": "2",
+          "gross": "140.95"
+        },
+        {
+          "orderDay": "2026-06-18",
+          "currency": "USD",
+          "n": "3",
+          "gross": "722.40"
+        },
+        {
+          "orderDay": "2026-06-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "540.59"
+        },
+        {
+          "orderDay": "2026-06-19",
+          "currency": "USD",
+          "n": "2",
+          "gross": "853.20"
+        },
+        {
+          "orderDay": "2026-06-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "61.14"
+        },
+        {
+          "orderDay": "2026-06-20",
+          "currency": "USD",
+          "n": "1",
+          "gross": "28.92"
+        },
+        {
+          "orderDay": "2026-06-21",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "418.20"
+        },
+        {
+          "orderDay": "2026-06-21",
+          "currency": "USD",
+          "n": "2",
+          "gross": "750.62"
+        },
+        {
+          "orderDay": "2026-06-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "230.03"
+        },
+        {
+          "orderDay": "2026-06-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "160.29"
+        },
+        {
+          "orderDay": "2026-06-23",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "658.31"
+        },
+        {
+          "orderDay": "2026-06-24",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "435.28"
+        },
+        {
+          "orderDay": "2026-06-25",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1026.61"
+        },
+        {
+          "orderDay": "2026-06-26",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "439.42"
+        },
+        {
+          "orderDay": "2026-06-27",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1100.91"
+        },
+        {
+          "orderDay": "2026-06-28",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "41.85"
+        },
+        {
+          "orderDay": "2026-06-28",
+          "currency": "USD",
+          "n": "2",
+          "gross": "445.78"
+        },
+        {
+          "orderDay": "2026-06-29",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-06-29",
+          "currency": "USD",
+          "n": "1",
+          "gross": "139.73"
+        },
+        {
+          "orderDay": "2026-06-30",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "673.45"
+        },
+        {
+          "orderDay": "2026-07-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "436.51"
+        },
+        {
+          "orderDay": "2026-07-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "348.42"
+        },
+        {
+          "orderDay": "2026-07-02",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "365.92"
+        },
+        {
+          "orderDay": "2026-07-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "362.94"
+        },
+        {
+          "orderDay": "2026-07-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "307.44"
+        },
+        {
+          "orderDay": "2026-07-03",
+          "currency": "USD",
+          "n": "2",
+          "gross": "53.17"
+        },
+        {
+          "orderDay": "2026-07-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "119.89"
+        },
+        {
+          "orderDay": "2026-07-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "38.78"
+        },
+        {
+          "orderDay": "2026-07-05",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "778.61"
+        },
+        {
+          "orderDay": "2026-07-06",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "192.54"
+        },
+        {
+          "orderDay": "2026-07-06",
+          "currency": "USD",
+          "n": "2",
+          "gross": "483.49"
+        },
+        {
+          "orderDay": "2026-07-07",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "747.54"
+        },
+        {
+          "orderDay": "2026-07-07",
+          "currency": "USD",
+          "n": "1",
+          "gross": "203.16"
+        },
+        {
+          "orderDay": "2026-07-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "99.09"
+        },
+        {
+          "orderDay": "2026-07-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-07-09",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "374.14"
+        },
+        {
+          "orderDay": "2026-07-09",
+          "currency": "USD",
+          "n": "2",
+          "gross": "615.30"
+        },
+        {
+          "orderDay": "2026-07-10",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "383.38"
+        },
+        {
+          "orderDay": "2026-07-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "364.68"
+        },
+        {
+          "orderDay": "2026-07-11",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "526.31"
+        },
+        {
+          "orderDay": "2026-07-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "53.17"
+        },
+        {
+          "orderDay": "2026-07-12",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "46.43"
+        },
+        {
+          "orderDay": "2026-07-12",
+          "currency": "USD",
+          "n": "2",
+          "gross": "250.23"
+        },
+        {
+          "orderDay": "2026-07-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "191.71"
+        },
+        {
+          "orderDay": "2026-07-13",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-07-14",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "572.13"
+        },
+        {
+          "orderDay": "2026-07-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "364.68"
+        },
+        {
+          "orderDay": "2026-07-15",
+          "currency": "USD",
+          "n": "3",
+          "gross": "279.36"
+        },
+        {
+          "orderDay": "2026-07-16",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "438.46"
+        },
+        {
+          "orderDay": "2026-07-16",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "50.41"
+        },
+        {
+          "orderDay": "2026-07-16",
+          "currency": "USD",
+          "n": "1",
+          "gross": "190.10"
+        },
+        {
+          "orderDay": "2026-07-17",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "312.78"
+        },
+        {
+          "orderDay": "2026-07-18",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "175.92"
+        },
+        {
+          "orderDay": "2026-07-18",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "103.17"
+        },
+        {
+          "orderDay": "2026-07-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-07-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "80.22"
+        },
+        {
+          "orderDay": "2026-07-19",
+          "currency": "USD",
+          "n": "2",
+          "gross": "532.09"
+        },
+        {
+          "orderDay": "2026-07-20",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "409.79"
+        },
+        {
+          "orderDay": "2026-07-20",
+          "currency": "USD",
+          "n": "1",
+          "gross": "375.20"
+        },
+        {
+          "orderDay": "2026-07-21",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "422.48"
+        },
+        {
+          "orderDay": "2026-07-21",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "597.87"
+        },
+        {
+          "orderDay": "2026-07-22",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "296.92"
+        },
+        {
+          "orderDay": "2026-07-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-07-23",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "553.22"
+        },
+        {
+          "orderDay": "2026-07-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "140.44"
+        },
+        {
+          "orderDay": "2026-07-24",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "203.72"
+        },
+        {
+          "orderDay": "2026-07-24",
+          "currency": "USD",
+          "n": "2",
+          "gross": "630.22"
+        },
+        {
+          "orderDay": "2026-07-25",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "598.37"
+        },
+        {
+          "orderDay": "2026-07-25",
+          "currency": "USD",
+          "n": "2",
+          "gross": "626.03"
+        },
+        {
+          "orderDay": "2026-07-26",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "926.71"
+        },
+        {
+          "orderDay": "2026-07-27",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1145.79"
+        },
+        {
+          "orderDay": "2026-07-28",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "383.10"
+        },
+        {
+          "orderDay": "2026-07-28",
+          "currency": "USD",
+          "n": "2",
+          "gross": "469.58"
+        },
+        {
+          "orderDay": "2026-07-29",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "69.32"
+        },
+        {
+          "orderDay": "2026-07-29",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "655.35"
+        },
+        {
+          "orderDay": "2026-07-29",
+          "currency": "USD",
+          "n": "1",
+          "gross": "515.08"
+        },
+        {
+          "orderDay": "2026-07-30",
+          "currency": "USD",
+          "n": "3",
+          "gross": "703.54"
+        },
+        {
+          "orderDay": "2026-07-31",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "332.47"
+        },
+        {
+          "orderDay": "2026-08-01",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "451.55"
+        },
+        {
+          "orderDay": "2026-08-01",
+          "currency": "USD",
+          "n": "2",
+          "gross": "659.57"
+        },
+        {
+          "orderDay": "2026-08-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "294.87"
+        },
+        {
+          "orderDay": "2026-08-02",
+          "currency": "USD",
+          "n": "2",
+          "gross": "642.16"
+        },
+        {
+          "orderDay": "2026-08-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "413.02"
+        },
+        {
+          "orderDay": "2026-08-03",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "445.78"
+        },
+        {
+          "orderDay": "2026-08-03",
+          "currency": "USD",
+          "n": "1",
+          "gross": "197.18"
+        },
+        {
+          "orderDay": "2026-08-04",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-08-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "638.32"
+        },
+        {
+          "orderDay": "2026-08-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "117.83"
+        },
+        {
+          "orderDay": "2026-08-05",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "475.09"
+        },
+        {
+          "orderDay": "2026-08-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "269.44"
+        },
+        {
+          "orderDay": "2026-08-06",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "204.25"
+        },
+        {
+          "orderDay": "2026-08-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "609.85"
+        },
+        {
+          "orderDay": "2026-08-07",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "286.80"
+        },
+        {
+          "orderDay": "2026-08-07",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "156.23"
+        },
+        {
+          "orderDay": "2026-08-07",
+          "currency": "USD",
+          "n": "1",
+          "gross": "203.16"
+        },
+        {
+          "orderDay": "2026-08-08",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "635.96"
+        },
+        {
+          "orderDay": "2026-08-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "85.20"
+        },
+        {
+          "orderDay": "2026-08-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "193.35"
+        },
+        {
+          "orderDay": "2026-08-09",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "206.63"
+        },
+        {
+          "orderDay": "2026-08-10",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "378.48"
+        },
+        {
+          "orderDay": "2026-08-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "350.92"
+        },
+        {
+          "orderDay": "2026-08-11",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "490.85"
+        },
+        {
+          "orderDay": "2026-08-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "496.03"
+        },
+        {
+          "orderDay": "2026-08-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "691.80"
+        },
+        {
+          "orderDay": "2026-08-12",
+          "currency": "USD",
+          "n": "1",
+          "gross": "557.80"
+        },
+        {
+          "orderDay": "2026-08-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "208.04"
+        },
+        {
+          "orderDay": "2026-08-13",
+          "currency": "USD",
+          "n": "1",
+          "gross": "151.24"
+        },
+        {
+          "orderDay": "2026-08-14",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "295.40"
+        },
+        {
+          "orderDay": "2026-08-14",
+          "currency": "USD",
+          "n": "2",
+          "gross": "159.12"
+        },
+        {
+          "orderDay": "2026-08-15",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "160.20"
+        },
+        {
+          "orderDay": "2026-08-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "813.14"
+        },
+        {
+          "orderDay": "2026-08-16",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "639.30"
+        },
+        {
+          "orderDay": "2026-08-16",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "323.93"
+        },
+        {
+          "orderDay": "2026-08-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-08-17",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "315.06"
+        },
+        {
+          "orderDay": "2026-08-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "78.12"
+        },
+        {
+          "orderDay": "2026-08-18",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "271.78"
+        },
+        {
+          "orderDay": "2026-08-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "813.14"
+        },
+        {
+          "orderDay": "2026-08-19",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "1043.77"
+        },
+        {
+          "orderDay": "2026-08-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "447.07"
+        },
+        {
+          "orderDay": "2026-08-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "41.85"
+        },
+        {
+          "orderDay": "2026-08-20",
+          "currency": "USD",
+          "n": "2",
+          "gross": "595.16"
+        },
+        {
+          "orderDay": "2026-08-21",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "739.49"
+        },
+        {
+          "orderDay": "2026-08-21",
+          "currency": "USD",
+          "n": "1",
+          "gross": "107.28"
+        },
+        {
+          "orderDay": "2026-08-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "184.32"
+        },
+        {
+          "orderDay": "2026-08-22",
+          "currency": "USD",
+          "n": "1",
+          "gross": "109.78"
+        },
+        {
+          "orderDay": "2026-08-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "322.83"
+        },
+        {
+          "orderDay": "2026-08-23",
+          "currency": "USD",
+          "n": "2",
+          "gross": "448.53"
+        },
+        {
+          "orderDay": "2026-08-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "207.46"
+        },
+        {
+          "orderDay": "2026-08-24",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "698.20"
+        },
+        {
+          "orderDay": "2026-08-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "202.06"
+        },
+        {
+          "orderDay": "2026-08-25",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "301.18"
+        },
+        {
+          "orderDay": "2026-08-25",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "125.44"
+        },
+        {
+          "orderDay": "2026-08-25",
+          "currency": "USD",
+          "n": "1",
+          "gross": "508.37"
+        },
+        {
+          "orderDay": "2026-08-26",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "204.43"
+        },
+        {
+          "orderDay": "2026-08-26",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "372.62"
+        },
+        {
+          "orderDay": "2026-08-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "81.20"
+        },
+        {
+          "orderDay": "2026-08-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "449.57"
+        },
+        {
+          "orderDay": "2026-08-28",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "168.61"
+        },
+        {
+          "orderDay": "2026-08-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "375.20"
+        },
+        {
+          "orderDay": "2026-08-29",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "352.06"
+        },
+        {
+          "orderDay": "2026-08-29",
+          "currency": "USD",
+          "n": "2",
+          "gross": "787.92"
+        },
+        {
+          "orderDay": "2026-08-30",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "372.29"
+        },
+        {
+          "orderDay": "2026-08-30",
+          "currency": "USD",
+          "n": "1",
+          "gross": "121.56"
+        },
+        {
+          "orderDay": "2026-08-31",
+          "currency": "USD",
+          "n": "2",
+          "gross": "794.91"
+        },
+        {
+          "orderDay": "2026-09-01",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "401.39"
+        },
+        {
+          "orderDay": "2026-09-01",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "332.18"
+        },
+        {
+          "orderDay": "2026-09-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "634.67"
+        },
+        {
+          "orderDay": "2026-09-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "122.39"
+        },
+        {
+          "orderDay": "2026-09-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "872.50"
+        },
+        {
+          "orderDay": "2026-09-02",
+          "currency": "USD",
+          "n": "1",
+          "gross": "409.19"
+        },
+        {
+          "orderDay": "2026-09-03",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "307.06"
+        },
+        {
+          "orderDay": "2026-09-03",
+          "currency": "USD",
+          "n": "2",
+          "gross": "63.11"
+        },
+        {
+          "orderDay": "2026-09-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "105.23"
+        },
+        {
+          "orderDay": "2026-09-04",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "506.27"
+        },
+        {
+          "orderDay": "2026-09-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "375.20"
+        },
+        {
+          "orderDay": "2026-09-05",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "522.00"
+        },
+        {
+          "orderDay": "2026-09-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "38.78"
+        },
+        {
+          "orderDay": "2026-09-06",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1388.28"
+        },
+        {
+          "orderDay": "2026-09-07",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "599.16"
+        },
+        {
+          "orderDay": "2026-09-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "529.36"
+        },
+        {
+          "orderDay": "2026-09-08",
+          "currency": "USD",
+          "n": "2",
+          "gross": "964.31"
+        },
+        {
+          "orderDay": "2026-09-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "213.43"
+        },
+        {
+          "orderDay": "2026-09-09",
+          "currency": "USD",
+          "n": "1",
+          "gross": "513.37"
+        },
+        {
+          "orderDay": "2026-09-10",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "387.25"
+        },
+        {
+          "orderDay": "2026-09-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "34.10"
+        },
+        {
+          "orderDay": "2026-09-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "668.83"
+        },
+        {
+          "orderDay": "2026-09-11",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "88.13"
+        },
+        {
+          "orderDay": "2026-09-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "148.19"
+        },
+        {
+          "orderDay": "2026-09-12",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "42.61"
+        },
+        {
+          "orderDay": "2026-09-12",
+          "currency": "USD",
+          "n": "2",
+          "gross": "832.49"
+        },
+        {
+          "orderDay": "2026-09-13",
+          "currency": "JOD",
+          "n": "3",
+          "gross": "1501.46"
+        },
+        {
+          "orderDay": "2026-09-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "597.16"
+        },
+        {
+          "orderDay": "2026-09-14",
+          "currency": "USD",
+          "n": "1",
+          "gross": "308.76"
+        },
+        {
+          "orderDay": "2026-09-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "638.52"
+        },
+        {
+          "orderDay": "2026-09-15",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "570.14"
+        },
+        {
+          "orderDay": "2026-09-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "135.44"
+        },
+        {
+          "orderDay": "2026-09-16",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "1088.88"
+        },
+        {
+          "orderDay": "2026-09-17",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "416.25"
+        },
+        {
+          "orderDay": "2026-09-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "625.04"
+        },
+        {
+          "orderDay": "2026-09-18",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "514.41"
+        },
+        {
+          "orderDay": "2026-09-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "779.15"
+        },
+        {
+          "orderDay": "2026-09-19",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "253.79"
+        },
+        {
+          "orderDay": "2026-09-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "809.74"
+        },
+        {
+          "orderDay": "2026-09-20",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "239.78"
+        },
+        {
+          "orderDay": "2026-09-20",
+          "currency": "USD",
+          "n": "2",
+          "gross": "776.00"
+        },
+        {
+          "orderDay": "2026-09-21",
+          "currency": "USD",
+          "n": "3",
+          "gross": "526.82"
+        },
+        {
+          "orderDay": "2026-09-22",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "329.52"
+        },
+        {
+          "orderDay": "2026-09-22",
+          "currency": "USD",
+          "n": "1",
+          "gross": "297.73"
+        },
+        {
+          "orderDay": "2026-09-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "347.94"
+        },
+        {
+          "orderDay": "2026-09-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "440.14"
+        },
+        {
+          "orderDay": "2026-09-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "186.18"
+        },
+        {
+          "orderDay": "2026-09-24",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "1122.79"
+        },
+        {
+          "orderDay": "2026-09-25",
+          "currency": "USD",
+          "n": "3",
+          "gross": "609.06"
+        },
+        {
+          "orderDay": "2026-09-26",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1133.23"
+        },
+        {
+          "orderDay": "2026-09-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "136.86"
+        },
+        {
+          "orderDay": "2026-09-27",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "278.40"
+        },
+        {
+          "orderDay": "2026-09-28",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "418.20"
+        },
+        {
+          "orderDay": "2026-09-28",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "298.82"
+        },
+        {
+          "orderDay": "2026-09-28",
+          "currency": "USD",
+          "n": "1",
+          "gross": "297.98"
+        },
+        {
+          "orderDay": "2026-09-29",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "379.88"
+        },
+        {
+          "orderDay": "2026-09-29",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "153.73"
+        },
+        {
+          "orderDay": "2026-09-30",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "30.12"
+        },
+        {
+          "orderDay": "2026-09-30",
+          "currency": "USD",
+          "n": "2",
+          "gross": "307.14"
+        },
+        {
+          "orderDay": "2026-10-01",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1388.04"
+        },
+        {
+          "orderDay": "2026-10-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "180.92"
+        },
+        {
+          "orderDay": "2026-10-02",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "50.41"
+        },
+        {
+          "orderDay": "2026-10-03",
+          "currency": "USD",
+          "n": "3",
+          "gross": "742.11"
+        },
+        {
+          "orderDay": "2026-10-04",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "129.15"
+        },
+        {
+          "orderDay": "2026-10-05",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1505.60"
+        },
+        {
+          "orderDay": "2026-10-06",
+          "currency": "USD",
+          "n": "2",
+          "gross": "173.51"
+        },
+        {
+          "orderDay": "2026-10-07",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-10-07",
+          "currency": "USD",
+          "n": "2",
+          "gross": "153.19"
+        },
+        {
+          "orderDay": "2026-10-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "83.70"
+        },
+        {
+          "orderDay": "2026-10-08",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "316.90"
+        },
+        {
+          "orderDay": "2026-10-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "407.40"
+        },
+        {
+          "orderDay": "2026-10-09",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "798.83"
+        },
+        {
+          "orderDay": "2026-10-09",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "292.90"
+        },
+        {
+          "orderDay": "2026-10-09",
+          "currency": "USD",
+          "n": "1",
+          "gross": "639.20"
+        },
+        {
+          "orderDay": "2026-10-10",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "445.83"
+        },
+        {
+          "orderDay": "2026-10-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "195.78"
+        },
+        {
+          "orderDay": "2026-10-11",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "121.86"
+        },
+        {
+          "orderDay": "2026-10-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "738.08"
+        },
+        {
+          "orderDay": "2026-10-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "608.06"
+        },
+        {
+          "orderDay": "2026-10-12",
+          "currency": "USD",
+          "n": "1",
+          "gross": "776.65"
+        },
+        {
+          "orderDay": "2026-10-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "37.61"
+        },
+        {
+          "orderDay": "2026-10-13",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1015.33"
+        },
+        {
+          "orderDay": "2026-10-14",
+          "currency": "USD",
+          "n": "3",
+          "gross": "495.09"
+        },
+        {
+          "orderDay": "2026-10-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-10-15",
+          "currency": "USD",
+          "n": "1",
+          "gross": "50.67"
+        },
+        {
+          "orderDay": "2026-10-16",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "589.63"
+        },
+        {
+          "orderDay": "2026-10-16",
+          "currency": "USD",
+          "n": "2",
+          "gross": "538.96"
+        },
+        {
+          "orderDay": "2026-10-17",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "204.96"
+        },
+        {
+          "orderDay": "2026-10-17",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "271.42"
+        },
+        {
+          "orderDay": "2026-10-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "110.80"
+        },
+        {
+          "orderDay": "2026-10-18",
+          "currency": "USD",
+          "n": "3",
+          "gross": "560.55"
+        },
+        {
+          "orderDay": "2026-10-19",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-10-19",
+          "currency": "USD",
+          "n": "2",
+          "gross": "345.76"
+        },
+        {
+          "orderDay": "2026-10-20",
+          "currency": "USD",
+          "n": "2",
+          "gross": "763.80"
+        },
+        {
+          "orderDay": "2026-10-21",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "498.12"
+        },
+        {
+          "orderDay": "2026-10-21",
+          "currency": "USD",
+          "n": "2",
+          "gross": "852.13"
+        },
+        {
+          "orderDay": "2026-10-22",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "43.93"
+        },
+        {
+          "orderDay": "2026-10-22",
+          "currency": "USD",
+          "n": "2",
+          "gross": "881.43"
+        },
+        {
+          "orderDay": "2026-10-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "119.78"
+        },
+        {
+          "orderDay": "2026-10-23",
+          "currency": "USD",
+          "n": "2",
+          "gross": "599.64"
+        },
+        {
+          "orderDay": "2026-10-24",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "122.28"
+        },
+        {
+          "orderDay": "2026-10-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "190.10"
+        },
+        {
+          "orderDay": "2026-10-25",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "253.70"
+        },
+        {
+          "orderDay": "2026-10-25",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "193.45"
+        },
+        {
+          "orderDay": "2026-10-25",
+          "currency": "USD",
+          "n": "1",
+          "gross": "245.62"
+        },
+        {
+          "orderDay": "2026-10-26",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "458.27"
+        },
+        {
+          "orderDay": "2026-10-26",
+          "currency": "USD",
+          "n": "2",
+          "gross": "543.60"
+        },
+        {
+          "orderDay": "2026-10-27",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "311.49"
+        },
+        {
+          "orderDay": "2026-10-27",
+          "currency": "USD",
+          "n": "1",
+          "gross": "347.84"
+        },
+        {
+          "orderDay": "2026-10-28",
+          "currency": "USD",
+          "n": "3",
+          "gross": "686.13"
+        },
+        {
+          "orderDay": "2026-10-29",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "124.89"
+        },
+        {
+          "orderDay": "2026-10-29",
+          "currency": "USD",
+          "n": "1",
+          "gross": "375.56"
+        },
+        {
+          "orderDay": "2026-10-30",
+          "currency": "USD",
+          "n": "3",
+          "gross": "714.03"
+        },
+        {
+          "orderDay": "2026-10-31",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "94.09"
+        },
+        {
+          "orderDay": "2026-10-31",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "69.76"
+        },
+        {
+          "orderDay": "2026-10-31",
+          "currency": "USD",
+          "n": "1",
+          "gross": "576.48"
+        },
+        {
+          "orderDay": "2026-11-01",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "133.09"
+        },
+        {
+          "orderDay": "2026-11-01",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "200.60"
+        },
+        {
+          "orderDay": "2026-11-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "671.87"
+        },
+        {
+          "orderDay": "2026-11-02",
+          "currency": "USD",
+          "n": "2",
+          "gross": "309.08"
+        },
+        {
+          "orderDay": "2026-11-03",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "118.05"
+        },
+        {
+          "orderDay": "2026-11-03",
+          "currency": "USD",
+          "n": "1",
+          "gross": "194.93"
+        },
+        {
+          "orderDay": "2026-11-04",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "384.75"
+        },
+        {
+          "orderDay": "2026-11-04",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "104.36"
+        },
+        {
+          "orderDay": "2026-11-04",
+          "currency": "USD",
+          "n": "1",
+          "gross": "176.42"
+        },
+        {
+          "orderDay": "2026-11-05",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "175.92"
+        },
+        {
+          "orderDay": "2026-11-05",
+          "currency": "USD",
+          "n": "2",
+          "gross": "336.09"
+        },
+        {
+          "orderDay": "2026-11-06",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "600.15"
+        },
+        {
+          "orderDay": "2026-11-06",
+          "currency": "USD",
+          "n": "2",
+          "gross": "482.12"
+        },
+        {
+          "orderDay": "2026-11-07",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "204.96"
+        },
+        {
+          "orderDay": "2026-11-07",
+          "currency": "USD",
+          "n": "1",
+          "gross": "195.21"
+        },
+        {
+          "orderDay": "2026-11-08",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "759.19"
+        },
+        {
+          "orderDay": "2026-11-08",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-11-09",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "1532.60"
+        },
+        {
+          "orderDay": "2026-11-10",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "52.91"
+        },
+        {
+          "orderDay": "2026-11-10",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1476.32"
+        },
+        {
+          "orderDay": "2026-11-11",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "214.03"
+        },
+        {
+          "orderDay": "2026-11-11",
+          "currency": "USD",
+          "n": "1",
+          "gross": "50.67"
+        },
+        {
+          "orderDay": "2026-11-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "58.64"
+        },
+        {
+          "orderDay": "2026-11-12",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "302.39"
+        },
+        {
+          "orderDay": "2026-11-13",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "1028.68"
+        },
+        {
+          "orderDay": "2026-11-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "204.96"
+        },
+        {
+          "orderDay": "2026-11-14",
+          "currency": "USD",
+          "n": "2",
+          "gross": "732.98"
+        },
+        {
+          "orderDay": "2026-11-15",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "567.38"
+        },
+        {
+          "orderDay": "2026-11-15",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "305.12"
+        },
+        {
+          "orderDay": "2026-11-16",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "387.45"
+        },
+        {
+          "orderDay": "2026-11-17",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "130.10"
+        },
+        {
+          "orderDay": "2026-11-17",
+          "currency": "USD",
+          "n": "1",
+          "gross": "283.29"
+        },
+        {
+          "orderDay": "2026-11-18",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "856.63"
+        },
+        {
+          "orderDay": "2026-11-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "426.23"
+        },
+        {
+          "orderDay": "2026-11-19",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "664.17"
+        },
+        {
+          "orderDay": "2026-11-19",
+          "currency": "USD",
+          "n": "1",
+          "gross": "156.24"
+        },
+        {
+          "orderDay": "2026-11-20",
+          "currency": "JOD",
+          "n": "2",
+          "gross": "411.05"
+        },
+        {
+          "orderDay": "2026-11-21",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "753.67"
+        },
+        {
+          "orderDay": "2026-11-22",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1043.45"
+        },
+        {
+          "orderDay": "2026-11-23",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "176.47"
+        },
+        {
+          "orderDay": "2026-11-23",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "399.75"
+        },
+        {
+          "orderDay": "2026-11-23",
+          "currency": "USD",
+          "n": "1",
+          "gross": "240.98"
+        },
+        {
+          "orderDay": "2026-11-24",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "680.89"
+        },
+        {
+          "orderDay": "2026-11-24",
+          "currency": "USD",
+          "n": "1",
+          "gross": "189.03"
+        },
+        {
+          "orderDay": "2026-11-25",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "105.23"
+        },
+        {
+          "orderDay": "2026-11-25",
+          "currency": "USD",
+          "n": "1",
+          "gross": "398.64"
+        },
+        {
+          "orderDay": "2026-11-26",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "298.08"
+        },
+        {
+          "orderDay": "2026-11-26",
+          "currency": "USD",
+          "n": "2",
+          "gross": "571.19"
+        },
+        {
+          "orderDay": "2026-11-27",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "455.77"
+        },
+        {
+          "orderDay": "2026-11-27",
+          "currency": "USD",
+          "n": "2",
+          "gross": "822.84"
+        },
+        {
+          "orderDay": "2026-11-28",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1696.70"
+        },
+        {
+          "orderDay": "2026-11-29",
+          "currency": "USD",
+          "n": "2",
+          "gross": "725.95"
+        },
+        {
+          "orderDay": "2026-11-30",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "220.12"
+        },
+        {
+          "orderDay": "2026-11-30",
+          "currency": "USD",
+          "n": "2",
+          "gross": "620.46"
+        },
+        {
+          "orderDay": "2026-12-01",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "674.79"
+        },
+        {
+          "orderDay": "2026-12-01",
+          "currency": "USD",
+          "n": "1",
+          "gross": "361.22"
+        },
+        {
+          "orderDay": "2026-12-02",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "597.54"
+        },
+        {
+          "orderDay": "2026-12-02",
+          "currency": "USD",
+          "n": "2",
+          "gross": "978.89"
+        },
+        {
+          "orderDay": "2026-12-03",
+          "currency": "USD",
+          "n": "3",
+          "gross": "634.73"
+        },
+        {
+          "orderDay": "2026-12-04",
+          "currency": "USD",
+          "n": "2",
+          "gross": "514.54"
+        },
+        {
+          "orderDay": "2026-12-05",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "118.79"
+        },
+        {
+          "orderDay": "2026-12-05",
+          "currency": "USD",
+          "n": "1",
+          "gross": "75.62"
+        },
+        {
+          "orderDay": "2026-12-06",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "423.06"
+        },
+        {
+          "orderDay": "2026-12-06",
+          "currency": "USD",
+          "n": "1",
+          "gross": "243.48"
+        },
+        {
+          "orderDay": "2026-12-07",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "632.36"
+        },
+        {
+          "orderDay": "2026-12-07",
+          "currency": "USD",
+          "n": "2",
+          "gross": "1226.63"
+        },
+        {
+          "orderDay": "2026-12-08",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "359.67"
+        },
+        {
+          "orderDay": "2026-12-08",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "81.24"
+        },
+        {
+          "orderDay": "2026-12-09",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "945.91"
+        },
+        {
+          "orderDay": "2026-12-09",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "159.16"
+        },
+        {
+          "orderDay": "2026-12-10",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "1069.77"
+        },
+        {
+          "orderDay": "2026-12-10",
+          "currency": "USD",
+          "n": "1",
+          "gross": "148.16"
+        },
+        {
+          "orderDay": "2026-12-11",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "1016.03"
+        },
+        {
+          "orderDay": "2026-12-12",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "328.48"
+        },
+        {
+          "orderDay": "2026-12-12",
+          "currency": "USD",
+          "n": "1",
+          "gross": "38.38"
+        },
+        {
+          "orderDay": "2026-12-13",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "300.81"
+        },
+        {
+          "orderDay": "2026-12-13",
+          "currency": "USD",
+          "n": "1",
+          "gross": "245.62"
+        },
+        {
+          "orderDay": "2026-12-14",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "43.93"
+        },
+        {
+          "orderDay": "2026-12-14",
+          "currency": "USD",
+          "n": "2",
+          "gross": "170.63"
+        },
+        {
+          "orderDay": "2026-12-15",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "224.23"
+        },
+        {
+          "orderDay": "2026-12-15",
+          "currency": "USD",
+          "n": "2",
+          "gross": "462.06"
+        },
+        {
+          "orderDay": "2026-12-16",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "102.50"
+        },
+        {
+          "orderDay": "2026-12-16",
+          "currency": "USD",
+          "n": "2",
+          "gross": "979.53"
+        },
+        {
+          "orderDay": "2026-12-17",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "457.29"
+        },
+        {
+          "orderDay": "2026-12-18",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "528.24"
+        },
+        {
+          "orderDay": "2026-12-18",
+          "currency": "USD",
+          "n": "1",
+          "gross": "0.00"
+        },
+        {
+          "orderDay": "2026-12-19",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "229.60"
+        },
+        {
+          "orderDay": "2026-12-19",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "329.16"
+        },
+        {
+          "orderDay": "2026-12-20",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "307.32"
+        },
+        {
+          "orderDay": "2026-12-20",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "317.99"
+        },
+        {
+          "orderDay": "2026-12-21",
+          "currency": "USD",
+          "n": "3",
+          "gross": "1577.91"
+        },
+        {
+          "orderDay": "2026-12-22",
+          "currency": "ILS",
+          "n": "1",
+          "gross": "142.21"
+        },
+        {
+          "orderDay": "2026-12-22",
+          "currency": "JOD",
+          "n": "1",
+          "gross": "124.36"
+        },
+        {
+          "orderDay": "2026-12-23",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "416.30"
+        },
+        {
+          "orderDay": "2026-12-24",
+          "currency": "ILS",
+          "n": "3",
+          "gross": "590.14"
+        },
+        {
+          "orderDay": "2026-12-25",
+          "currency": "USD",
+          "n": "3",
+          "gross": "827.17"
+        },
+        {
+          "orderDay": "2026-12-26",
+          "currency": "ILS",
+          "n": "2",
+          "gross": "473.62"
+        }
+      ],
+      "answer_sha256": "0b9d7d4bdcfa60bb94451ebd0a04ce40e2084e0c6fcffda886c519ab63ab186d",
+      "oracle_match": true
+    },
+    {
+      "scenario": "distinctBuyers-year",
+      "contract": "distinctBuyers",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "count": "247"
+      },
+      "answer_sha256": "225cd18a9cdd02f865ed134d97fe199e6ca679beeb11fbc3e7fbba2b4572c625",
+      "oracle_match": true
+    },
+    {
+      "scenario": "averageOrder-year",
+      "contract": "averageOrder",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "currency": "ILS",
+          "n": "394",
+          "average": "254.82"
+        },
+        {
+          "currency": "JOD",
+          "n": "140",
+          "average": "269.14"
+        },
+        {
+          "currency": "USD",
+          "n": "421",
+          "average": "324.01"
+        }
+      ],
+      "answer_sha256": "f5660acde4b0016589ceff2b65c7d0c04bd72a36262a7bd58a027cac7d1bd174",
+      "oracle_match": true
+    },
+    {
+      "scenario": "eventCounts-year",
+      "contract": "eventCounts",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "ownership": "global",
+          "eventType": "page_view",
+          "n": "10"
+        },
+        {
+          "ownership": "tenant",
+          "eventType": "add_to_cart",
+          "n": "1000"
+        },
+        {
+          "ownership": "tenant",
+          "eventType": "checkout_started",
+          "n": "1000"
+        },
+        {
+          "ownership": "tenant",
+          "eventType": "order_cancelled",
+          "n": "45"
+        },
+        {
+          "ownership": "tenant",
+          "eventType": "product_view",
+          "n": "945"
+        },
+        {
+          "ownership": "tenant",
+          "eventType": "purchase",
+          "n": "1000"
+        }
+      ],
+      "answer_sha256": "f641e6cb1497e544a8e08b0dc5b20b1ee6ed78a9d33a9eafd4d95bf1d846f589",
+      "oracle_match": true
+    },
+    {
+      "scenario": "one-day-count",
+      "contract": "orderCounts",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-01-01"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "total": "3",
+        "byStatus": [
+          {
+            "status": "pending",
+            "n": "1"
+          },
+          {
+            "status": "processing",
+            "n": "1"
+          },
+          {
+            "status": "delivered",
+            "n": "1"
+          }
+        ]
+      },
+      "answer_sha256": "1fece127df4e381de10e73a98f11539356d9cbfbacf50e010671321da5d3e1dc",
+      "oracle_match": true
+    },
+    {
+      "scenario": "empty-revenue",
+      "contract": "revenue",
+      "input": {
+        "from": "2026-12-31",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [],
+      "answer_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "oracle_match": true
+    },
+    {
+      "scenario": "empty-average",
+      "contract": "averageOrder",
+      "input": {
+        "from": "2026-12-31",
+        "to": "2026-12-31"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [],
+      "answer_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "oracle_match": true
+    },
+    {
+      "scenario": "rank-first",
+      "contract": "topProducts",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "limit": 10
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "productId": "9007199254741806",
+          "name": "Item 9007199254741806",
+          "currency": "ILS",
+          "units": "96",
+          "gross": "3207.36"
+        },
+        {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "productId": "9007199254741808",
+          "name": "Item 9007199254741808",
+          "currency": "ILS",
+          "units": "91",
+          "gross": "5336.24"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741789",
+          "name": "Item 9007199254741789",
+          "currency": "USD",
+          "units": "90",
+          "gross": "9655.20"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741801",
+          "name": "Item 9007199254741801",
+          "currency": "USD",
+          "units": "89",
+          "gross": "16601.17"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741793",
+          "name": "Item 9007199254741793",
+          "currency": "USD",
+          "units": "88",
+          "gross": "15084.96"
+        },
+        {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "productId": "9007199254741807",
+          "name": "Item 9007199254741807",
+          "currency": "ILS",
+          "units": "87",
+          "gross": "10430.43"
+        },
+        {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "productId": "9007199254741804",
+          "name": "Item 9007199254741804",
+          "currency": "ILS",
+          "units": "86",
+          "gross": "14746.42"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741797",
+          "name": "Item 9007199254741797",
+          "currency": "USD",
+          "units": "85",
+          "gross": "10332.60"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741800",
+          "name": "Item 9007199254741800",
+          "currency": "USD",
+          "units": "84",
+          "gross": "1418.76"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741794",
+          "name": "Item 9007199254741794",
+          "currency": "USD",
+          "units": "80",
+          "gross": "11719.20"
+        }
+      ],
+      "answer_sha256": "43dece46e9ca76901452ec93674bf2fde9964758ad9592f6b72b13e53e6be219",
+      "oracle_match": true
+    },
+    {
+      "scenario": "rank-next",
+      "contract": "topProducts",
+      "input": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "limit": 3,
+        "offset": 10
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": [
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741796",
+          "name": "Item 9007199254741796",
+          "currency": "USD",
+          "units": "80",
+          "gross": "6049.60"
+        },
+        {
+          "tenantId": "9007199254740994",
+          "storeId": "9007199254741802",
+          "productId": "9007199254741816",
+          "name": "Item 9007199254741816",
+          "currency": "ILS",
+          "units": "80",
+          "gross": "3008.80"
+        },
+        {
+          "tenantId": "9007199254740993",
+          "storeId": "9007199254741787",
+          "productId": "9007199254741798",
+          "name": "Item 9007199254741798",
+          "currency": "USD",
+          "units": "78",
+          "gross": "5282.16"
+        }
+      ],
+      "answer_sha256": "94595b56631fb68ca7eb1968b5bd024ea53bcd02a508cc4e1d91c36ee6e419ba",
+      "oracle_match": true
+    },
+    {
+      "scenario": "customer-first",
+      "contract": "customerHistory",
+      "input": {
+        "customerId": "9007199254741038",
+        "limit": 2
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254741009",
+            "storeId": "9007199254742027",
+            "orderId": "9007199254745803",
+            "customerId": "9007199254741038",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "ILS",
+            "total": "199.95",
+            "placedAt": "2026-06-30 08:38:25.000"
+          },
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254742381",
+            "customerId": "9007199254741038",
+            "status": "delivered",
+            "paymentStatus": "paid",
+            "currency": "ILS",
+            "total": "303.51",
+            "placedAt": "2026-01-14 16:19:13.000"
+          }
+        ],
+        "nextCursor": "9007199254742381"
+      },
+      "answer_sha256": "b6f15c2db1803cf14c75b7a61864178886a167ed94ff44b87f47aac4d7ec7a27",
+      "oracle_match": true
+    },
+    {
+      "scenario": "customer-last",
+      "contract": "customerHistory",
+      "input": {
+        "customerId": "9007199254741038",
+        "limit": 2,
+        "cursor": "9007199254742381"
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254742110",
+            "customerId": "9007199254741038",
+            "status": "pending",
+            "paymentStatus": "unpaid",
+            "currency": "ILS",
+            "total": "176.47",
+            "placedAt": "2026-01-01 08:38:25.000"
+          },
+          {
+            "tenantId": "9007199254740993",
+            "storeId": "9007199254741787",
+            "orderId": "9007199254742102",
+            "customerId": "9007199254741038",
+            "status": "processing",
+            "paymentStatus": "paid",
+            "currency": "USD",
+            "total": "145.66",
+            "placedAt": "2026-01-01 00:00:01.000"
+          }
+        ],
+        "nextCursor": null
+      },
+      "answer_sha256": "1a2aa9de92a53d273fb4d010791a6a81f44eab902cf3d03a6085eed068deb649",
+      "oracle_match": true
+    },
+    {
+      "scenario": "customer-pending",
+      "contract": "customerHistory",
+      "input": {
+        "customerId": "9007199254741038",
+        "status": "pending",
+        "limit": 2
+      },
+      "expected_shards": [
+        0,
+        1
+      ],
+      "answer": {
+        "rows": [
+          {
+            "tenantId": "9007199254740994",
+            "storeId": "9007199254741802",
+            "orderId": "9007199254742110",
+            "customerId": "9007199254741038",
+            "status": "pending",
+            "paymentStatus": "unpaid",
+            "currency": "ILS",
+            "total": "176.47",
+            "placedAt": "2026-01-01 08:38:25.000"
+          }
+        ],
+        "nextCursor": null
+      },
+      "answer_sha256": "94b9c958121b066cb8e6f16cd987a9a4d6c82eee2461a2c64d4814f9ead816e5",
+      "oracle_match": true
+    }
+  ]
+}

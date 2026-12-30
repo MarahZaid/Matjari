@@ -236,7 +236,8 @@ async function customer() {
   await page.button('Place order').click();
   await page.waitForURL('**/checkout/confirmation/**');
   await page.heading('Thank you, your order is placed');
-  assert.equal(await number(), 0);
+  await page.waitForFunction(() => Number(document.querySelector('.cart-link .count').textContent) === 0); // the cart is read again after the confirmation is shown
+  await page.locator('.order-row').first().waitFor();
   assert.equal(await stock(), stocked - bought, 'checkout takes exactly the bought quantity');
   await page.visit('/account/orders');
   const label = await page.locator('.order-row').first().getAttribute('aria-label');
@@ -732,6 +733,8 @@ async function previews() {
   assert.ok((await call(`/stores/${store.slug}/product-previews`)).products.every(entry => entry.store.slug === store.slug));
   const similar = (await call(`/product-previews?storeCategoryId=${shown.categoryId}`)).products;
   assert.ok(similar.length && similar.every(entry => entry.availability === 'IN_STOCK'));
+  const alike = (await call(`/product-previews?storeCategoryId=${shown.categoryId}&like=${main.id}`)).products;
+  assert.ok(alike.length && alike.length <= 24 && alike.every(entry => entry.id !== main.id && similar.some(other => other.id === entry.id)), 'the products beside one come from the same list, without itself');
   await recorded({}, 'previews record nothing');
   await call(`/products/${main.id}?preview=1`); await recorded({ product_view: 1 }, 'a parameter does not hide a visit');
 

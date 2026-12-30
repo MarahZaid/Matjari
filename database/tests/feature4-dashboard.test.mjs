@@ -192,6 +192,7 @@ test('the exact four analytics statements pass the adapter with bound applicatio
   const db = restrictedDb({ async execute(sql, params) {
     // Migrations 018 and 020 are not part of this schema, so the reports read events and orders.
     if (/FROM (event_rollup|order_totals)_state/.test(sql)) throw Object.assign(Error('missing'), { code: 'ER_NO_SUCH_TABLE' });
+    if (/FROM information_schema\.tables/.test(sql)) return [[]];
     calls.push(sql);
     assert.deepEqual(params.slice(-2), [query.from, query.to]);
     return [sql.includes('totalCustomers') ? [{ totalCustomers: '0' }] : []];

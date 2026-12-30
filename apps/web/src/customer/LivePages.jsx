@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Banknote, ChevronRight, CircleCheck, Info, LogOut, Package, ShoppingBag, Trash2, UserRound } from 'lucide-react';
 
 import { useAuth } from '../auth/context';
@@ -144,6 +144,7 @@ export function LiveCheckout() {
         if (lock.current || !addressId) return;
         if (!pending && !cart?.canCheckout) return;
 
+        let placed = false;
         lock.current = true;
         setBusy(true);
         setError('');
@@ -160,11 +161,12 @@ export function LiveCheckout() {
             const result = await shoppingApi.checkout(token, intent.addressId, intent.key);
 
             sessionStorage.removeItem(storageKey);
-            setPending(null);
 
-            await refresh();
-
-            navigate(`/checkout/confirmation/${result.checkoutReference}`, { replace: true });
+            // The answer means the order is saved, so the shopper sees that now. The cart, which is empty on the server, is
+            // read again meanwhile. The button stays locked until this page is gone: the order must not be sent twice.
+            placed = true;
+            navigate(`/checkout/confirmation/${result.checkoutReference}`, { replace: true, state: { placedOrders: result.orders.length } });
+            refresh();
         } catch (e) {
             setError(e.message);
 
@@ -176,8 +178,10 @@ export function LiveCheckout() {
             }
             // For unknown outcomes, keep the same key.
         } finally {
-            lock.current = false;
-            setBusy(false);
+            if (!placed) {
+                lock.current = false;
+                setBusy(false);
+            }
         }
     }
 
@@ -335,13 +339,16 @@ export function LiveConfirmation() {
     const [revision, setRevision] = useState(0);
     const result = useRemote(`/customer/checkouts/${encodeURIComponent(reference)}`, token, revision);
     const orders = result.data?.orders;
+    // Checkout has just told how many orders it saved. Opened later or elsewhere, the page asks the server first.
+    const { state } = useLocation(), count = orders?.length ?? ([403, 404].includes(result.status) ? 0 : state?.placedOrders ?? 0);
     return <div className="container page customer-page">
-        {!orders && <><h1>Order confirmation</h1><RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} /></>}
-        {orders && <>
-            <div className="confirmation-head"><CircleCheck size={44} strokeWidth={1.6} aria-hidden="true" /><h1>Thank you, your order is placed</h1><p>{orders.length > 1 ? `You bought from ${orders.length} stores or currencies, so there are ${orders.length} orders to follow.` : 'The store will confirm it soon.'} Pay in cash when each delivery arrives.</p></div>
-            <OrderRows orders={orders} />
+        {!count && <h1>Order confirmation</h1>}
+        {count > 0 && <>
+            <div className="confirmation-head"><CircleCheck size={44} strokeWidth={1.6} aria-hidden="true" /><h1>Thank you, your order is placed</h1><p>{count > 1 ? `You bought from ${count} stores or currencies, so there are ${count} orders to follow.` : 'The store will confirm it soon.'} Pay in cash when each delivery arrives.</p></div>
+            {orders ? <OrderRows orders={orders} /> : <RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} />}
             <p style={{ marginTop: 14, fontSize: 14 }}>Checkout reference: {reference}</p>
         </>}
+        {!count && <RemoteStatus result={result} onRetry={() => setRevision(n => n + 1)} />}
         <div className="button-row"><Link className="button" to="/account/orders">View my orders</Link><Link className="button secondary" to="/products"><ShoppingBag size={17} />Continue shopping</Link></div>
     </div>;
 }

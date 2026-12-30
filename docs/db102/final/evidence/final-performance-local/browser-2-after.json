@@ -1,0 +1,336 @@
+{
+ "label": "after-2",
+ "startedAt": "2026-12-29T23:02:34.552Z",
+ "commit": "6b2c84474af082aafb32d88930b8df902991e9c0",
+ "uncommittedApiFiles": [
+  "apps/api/src/analytics.js",
+  "apps/api/src/merchant.js",
+  "apps/api/src/order-totals.js",
+  "apps/api/src/orders.js",
+  "apps/api/src/public-catalogue.js",
+  "apps/api/src/store-directory.js",
+  "apps/api/src/related.js"
+ ],
+ "computer": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "cores": 8,
+  "memoryGiB": 15
+ },
+ "mysql": "8.4.13",
+ "bufferPoolMiB": 512,
+ "apiConnections": 10,
+ "data": "generated",
+ "databaseMiB": 254,
+ "tables": {
+  "customers": 9799,
+  "events": 105106,
+  "order_items": 192676,
+  "orders": 98853,
+  "products": 19147,
+  "stores": 1000
+ },
+ "browser": "158.0.8127.107",
+ "chosen": {
+  "to": "2026-12-30",
+  "admin": "10201",
+  "stores": {
+   "large": {
+    "store": "1",
+    "tenant": "1",
+    "slug": "lab-store-1",
+    "name": "Store 1",
+    "owner": "10001",
+    "orders": "17740"
+   },
+   "medium": {
+    "store": "587",
+    "tenant": "187",
+    "slug": "lab-store-587",
+    "name": "Store 587",
+    "owner": "10187",
+    "orders": "43"
+   },
+   "small": {
+    "store": "887",
+    "tenant": "87",
+    "slug": "lab-store-887",
+    "name": "Store 887",
+    "owner": "10087",
+    "orders": "16"
+   }
+  },
+  "product": "19534",
+  "search": {
+   "common": "Organic",
+   "exact": "Smart Camera 19198",
+   "none": "zzqxjv"
+  },
+  "currency": "ILS"
+ },
+ "finishedAt": "2026-12-29T23:04:50.095Z",
+ "results": [
+  {
+   "page": "home",
+   "name": "Home page",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 492.4,
+    "median": 529.9,
+    "p95": null,
+    "p99": null,
+    "max": 574.1
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 112,
+    "median": 136,
+    "p95": null,
+    "p99": null,
+    "max": 160
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 452.7,
+    "median": 471.05,
+    "p95": null,
+    "p99": null,
+    "max": 494.1
+   },
+   "requests": {
+    "min": 41,
+    "max": 41
+   },
+   "apiRequests": {
+    "min": 5,
+    "max": 5
+   },
+   "kiBFirst": {
+    "min": 398,
+    "max": 588
+   },
+   "layoutShift": 0,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "store",
+   "name": "Store page, large store",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 500.8,
+    "median": 512.7,
+    "p95": null,
+    "p99": null,
+    "max": 531.6
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 132,
+    "median": 134,
+    "p95": null,
+    "p99": null,
+    "max": 148
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 458,
+    "median": 467.75,
+    "p95": null,
+    "p99": null,
+    "max": 479.6
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 10,
+    "max": 10
+   },
+   "kiBFirst": {
+    "min": 456,
+    "max": 619
+   },
+   "layoutShift": 0.4,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "product",
+   "name": "Product page",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 422.8,
+    "median": 436.5,
+    "p95": null,
+    "p99": null,
+    "max": 457.1
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 120,
+    "median": 132,
+    "p95": null,
+    "p99": null,
+    "max": 156
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 394.5,
+    "median": 402.2,
+    "p95": null,
+    "p99": null,
+    "max": 409.7
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 7,
+    "max": 7
+   },
+   "kiBFirst": {
+    "min": 304,
+    "max": 475
+   },
+   "layoutShift": 0.011,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "overview",
+   "name": "Merchant overview, large store",
+   "device": "desktop",
+   "targetMs": 2000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 510,
+    "median": 539.55,
+    "p95": null,
+    "p99": null,
+    "max": 573.6
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 84,
+    "median": 92,
+    "p95": null,
+    "p99": null,
+    "max": 124
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 166.3,
+    "median": 177.95,
+    "p95": null,
+    "p99": null,
+    "max": 211.9
+   },
+   "requests": {
+    "min": 33,
+    "max": 33
+   },
+   "apiRequests": {
+    "min": 7,
+    "max": 7
+   },
+   "kiBFirst": {
+    "min": 427,
+    "max": 552
+   },
+   "layoutShift": 0.012,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "sales",
+   "name": "Merchant sales, large store, 30 days",
+   "device": "desktop",
+   "targetMs": 2000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 496,
+    "median": 528.95,
+    "p95": null,
+    "p99": null,
+    "max": 546.3
+   },
+   "firstPaintMs": {
+    "n": 10,
+    "min": 84,
+    "median": 100,
+    "p95": null,
+    "p99": null,
+    "max": 120
+   },
+   "repeatVisitMs": {
+    "n": 10,
+    "min": 155.4,
+    "median": 159.95,
+    "p95": null,
+    "p99": null,
+    "max": 176.5
+   },
+   "requests": {
+    "min": 31,
+    "max": 31
+   },
+   "apiRequests": {
+    "min": 4,
+    "max": 4
+   },
+   "kiBFirst": {
+    "min": 446,
+    "max": 541
+   },
+   "layoutShift": 0.042,
+   "failed": 0,
+   "failures": {}
+  },
+  {
+   "page": "checkout",
+   "name": "Checkout: from the press to the confirmation",
+   "device": "desktop",
+   "targetMs": 1000,
+   "verdict": "too few samples",
+   "firstVisitMs": {
+    "n": 10,
+    "min": 75.9,
+    "median": 86.4,
+    "p95": null,
+    "p99": null,
+    "max": 128.6
+   },
+   "firstPaintMs": null,
+   "repeatVisitMs": null,
+   "requests": {
+    "min": 30,
+    "max": 30
+   },
+   "apiRequests": {
+    "min": 8,
+    "max": 8
+   },
+   "kiBFirst": {
+    "min": 470,
+    "max": 650
+   },
+   "layoutShift": 0.041,
+   "failed": 0,
+   "failures": {}
+  }
+ ],
+ "code": "the changes of this round on top of commit 6b2c844"
+}

@@ -33,6 +33,8 @@ A visitor can therefore open stores that have no products, and a search never sh
 
 **Uneven sizes.** The largest store has 350,706 orders and the smallest of the 200 has 6,941 ([parameters](evidence/final-50m/before/parameters.json)). Orders are placed from 1 January to 27 December 2026.
 
+**Not part of this dataset.** The [partitioning](../database-completion/evidence/t06-partition.json) and [sharding](../sharding/README.md) experiments (T06) used their own generated data on private servers: 800,000 events, and up to 1,481,176 logical rows. Their results do not describe the shared database.
+
 ---
 
 # Earlier measurement plan (historical)

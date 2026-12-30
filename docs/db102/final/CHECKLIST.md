@@ -32,4 +32,24 @@ Checked on 29 December 2026. "Complete" means implemented, executed and recorded
 
 Reused earlier evidence: [orders and transactions](../orders-transactions.md), [catalogue transactions](../transactions-concurrency-experiments.md), [authorization review](../authorization-review.md), [deadlock runbook](../deadlock-runbook.md), [P17](../p17) and [P18](../p18).
 
-T03, T06, T07 and T09: see [database completion](../database-completion/README.md). Tenant-based sharding for T06 is an isolated experiment in [PR #26](https://github.com/MarahZaid/Matjari/pull/26), which awaits review.
+T03, T06, T07 and T09: see [database completion](../database-completion/README.md).
+
+T03, final ERD and DDL ([schema guide](../../../database/schema/README.md)). **Completed — live schema verified; triggers, routines and scheduled events not visible.**
+
+| Requirement | Now | Status | Still missing |
+|---|---|---|---|
+| **T03** List of deployed migrations | [Manifest](../../../database/schema/deployed-manifest.json) of 14 steps with hashes and evidence; the result equals 6 of 6 recorded states | Complete | |
+| T03 Final DDL | [One file](../../../database/schema/ddl/matjari-schema.sql): 26 tables, 197 columns, 29 foreign keys. Executed on MySQL 8.0.46 and 8.4.13 without differences | Complete | |
+| T03 Final ERD | [Nine pages](../../../database/schema/erd/matjari-erd.pdf): conceptual, physical, tenant isolation, six domains. Equal to the executed DDL | Complete | |
+| T03 Integrity and tenant rules in the database | 16 of 16 forbidden statements rejected | Complete | [Rules that only the API enforces](../../../database/schema/DESIGN-REVIEW.md#missing-rules) |
+| T03 Direct comparison with the shared server | [Read-only comparison](../../../database/schema/live-verification.json) on 30 December, approved by the owner: 347 of 347 objects equal, 0 differences | Complete, as far as visible | Triggers, routines and scheduled events: not visible to the account, so [not confirmed](../../../database/schema/README.md#live-verification) |
+
+T06 has two separate isolated experiments, neither used by the application:
+
+| Requirement | Now | Status | Limits |
+|---|---|---|---|
+| **T06** Partitioning | [800,000 events](../database-completion/evidence/t06-partition.json) in monthly partitions: pruning shown, equal results | Complete (isolated) | No speedup for date ranges. Whether a lab copy is enough is a question for the instructor |
+| **T06** Tenant-based sharding | [Two database servers](../sharding/README.md) on one machine: 34 of 34 query cases equal | Complete (isolated) | Generated data; not run on the shared database |
+| T06 Real shard outage | [Six cycles](../sharding/isolated-lab.md#s7c-outage-and-recovery), all recovered and verified | Complete (isolated) | Manual restart. No failover or replica |
+| T06 Sharding performance | [Fair benchmark](../sharding/fair-benchmark.md): 56,544 calls on 8,785 and 1,481,176 logical rows | Complete (isolated) | Mixed: slower for small queries across shards, faster for some large reports |
+| T06 Offline tests | 219 of 219 pass: 177 Python, 42 Node.js | Complete | |
