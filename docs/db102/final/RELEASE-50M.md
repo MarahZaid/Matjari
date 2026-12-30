@@ -14,7 +14,9 @@ Two roles are used: the **operator** runs the commands with the account `marah`,
 
 **Not all [prerequisites](#prerequisites) were met before the release.** The restore of the backup was unverified, free disk space was not measured, open transactions of other accounts were not visible, and the administrator's approval was not obtained ([record](evidence/final-50m/release/prerequisites.md)). The release itself finished without an error.
 
-**Still open:** further integrity checks of the restored backup, a backup schedule, and a schedule for the daily `refresh`. The full restore itself was done on 29 December, after this release: 24 of 24 table counts matched. This is recorded in draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), which is **not merged** ([details](../../../README.md#backup-and-recovery)). The backup was recorded before this release, so after a restore 017, reduced 016 and 018 would have to be applied and filled again.
+**Verified after the release:** the backup was fully restored on an isolated server on 29 December, and all 24 table counts matched ([record](../database-completion/evidence/t07-full-restore.md)). On 30 December all five logical integrity checks of the restored data passed ([record](../database-completion/evidence/t07-restored-logical-verification.txt)), and an unattended scheduled backup succeeded ([record](../database-completion/evidence/t07-cron-execution.txt)). These results are merged with [PR #31](https://github.com/MarahZaid/Matjari/pull/31). They were not known at the time of the release.
+
+**Still open:** a schedule for the daily `refresh`. The backup was recorded before this release, so after a restore 017, reduced 016 and 018 would have to be applied and filled again.
 
 ## What is applied
 
@@ -47,7 +49,7 @@ No other grant is needed while the API uses the operator's account. If it gets i
 
 To be confirmed by the administrator before a deployment:
 
-1. **The restore of the post-load backup has been tested.** *(Not met at the release: the restore was tested one day later, see draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), not merged.)* The merged record still [names it as pending](../database-completion/evidence/shared-post-load-backup.txt). No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
+1. **The restore of the post-load backup has been tested.** *(Not met at the release. The restore [succeeded one day later](../database-completion/evidence/t07-full-restore.md).)* No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
 2. **Free space**, on the server: `df -h /var/lib/mysql /tmp`. Needed: 5 GB for the data and 4 GB for `/tmp`, see [disk space](#disk-space). Also check the Windows drive.
 3. **No long transaction**, just before step 016: `SELECT trx_mysql_thread_id, trx_started, trx_query FROM information_schema.innodb_trx ORDER BY trx_started;`
 4. The site is stopped, and no bulk load, backup or experiment runs until the AFTER measurement is finished.

@@ -25,7 +25,7 @@ DB-102 Advanced Database Systems (10636415) · Fall 2026 · **Group 04**
 Matjari is a marketplace in which independent businesses run their own stores on one shared MySQL database. Shoppers buy from several stores with one cart, merchants manage only their own data, and administrators oversee the platform. Tenant isolation is enforced both by the API and by composite foreign keys in the schema.
 
 > [!NOTE]
-> **Project status, 29 December 2026.** All work through pull request #28 is merged, and so is the extended validation of the sharding experiment. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. A full restore of the backup is recorded in draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), which is **not merged**. Open: further integrity checks of the restored data, a backup schedule, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
+> **Project status, 30 December 2026.** All work through pull request #33 is merged. The shared database holds 10 million orders and 40 million events. Migrations 017, a reduced 016 and 018 were applied to it on 28 December, and T01 and T02 were measured before and after. Event reports now take under 20 ms (median), but the admin overview and the sales report of the largest store still miss the 2-second target. Elasticsearch and Kibana were verified against the shared data. Tenant-based sharding (T06) is complete as an [isolated experiment](#tenant-based-sharding), not deployed. The backup of the loaded data was fully restored on an isolated server: all 24 table counts matched and all five logical integrity checks passed. A daily backup is scheduled, and one unattended run succeeded. Open: the full-scale performance run, optional replication (T08), off-site backup storage, the report and the video. See the [evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md) and [known limitations](#known-limitations-and-pending-integration).
 
 ## Table of Contents
 
@@ -482,7 +482,7 @@ The proposal is [events-partition-proposal.sql](database/completion/events-parti
 | **T04** Transactions and ACID | Atomic checkout, cancellation, stock, onboarding and administration | 126 injected failures left no trace; 3 server kills lost no confirmed order; 2 anomalies reproduced | [T04](docs/db102/final/T04.md) | Complete (local) |
 | **T05** Concurrency Control | Row locks in a fixed order, guarded updates, deadlock retry | 12 buyers for the last 100 units; 150 cross-tenant attempts under load; deadlock reproduced and removed | [T05](docs/db102/final/T05.md), [runbook](docs/db102/deadlock-runbook.md) | Complete (local). 017 is deployed; its effect was not measured on the shared server |
 | **T06** Partitioning and Sharding | Range partitions on isolated copies of products and events. Separately, tenant-based horizontal sharding over two isolated database servers | `EXPLAIN` shows only the needed partitions, with equal results. For sharding: 34/34 query cases equal to one server, six real outage and recovery cycles, and a fair benchmark of 56,544 calls with mixed results | [Products](docs/db102/p17/README.md#t06--show-the-partitions-column), [800,000 events](docs/db102/database-completion/evidence/t06-partition.json), [sharding](docs/db102/sharding/README.md) | Isolated experiments. Partitioning: complete locally, [not used by the application](#proposed-event-partitioning). [Sharding](#tenant-based-sharding): complete in a container lab, **not deployed** |
-| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Partial: [full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) complete locally. A [backup after the final load](docs/db102/database-completion/evidence/shared-post-load-backup.txt) exists. Its full restore is recorded only in the unmerged draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31). Further integrity checks and a schedule are pending |
+| **T07** Backup and Recovery | Timed `mysqldump` snapshots and point-in-time recovery from the binary log | A wrong price was committed, then removed by restore and replay without losing the valid changes | [P17, T07](docs/db102/p17/README.md#t07--show-scheduled-snapshots-mistake-and-replay), [restore rehearsal](docs/db102/shared-products-rehearsal.md) | Completed. [Full-schema recovery drill](docs/db102/database-completion/evidence/t07-recovery.json) passed locally. A [backup after the final load](docs/db102/database-completion/evidence/shared-post-load-backup.txt) exists. Its [full isolated restore](docs/db102/database-completion/evidence/t07-full-restore.md) matched all 24 table counts and passed all five [logical integrity checks](docs/db102/database-completion/evidence/t07-restored-logical-verification.txt). A daily backup is scheduled, and an [unattended run](docs/db102/database-completion/evidence/t07-cron-execution.txt) succeeded. Operational limitations: off-site storage and expiry of old backups are not verified |
 | **T08** Replication and High Availability *(optional bonus)* | – | – | None in this repository | Not evidenced |
 | **T09** Monitoring and Operations | Health endpoint, live metrics, six alert rules, admin dashboard | A lock-wait alert fired and cleared in a lab; integration checks of the dashboard; live check on the shared server with its dedicated monitoring account | [P17, T09](docs/db102/p17/README.md#t09--show-the-alert-clearing), [backend notes](apps/api/docs/final-backend-completion.md), [runbook](docs/SHARED_DEPLOYMENT_RUNBOOK.md) | Implemented, and [sampled on the shared server](docs/db102/bonus/screenshots/matjari-system.png). [Alert drill](docs/db102/database-completion/evidence/t09-monitor.json) complete locally |
 
@@ -668,11 +668,12 @@ Database metrics use a separate account that cannot read or change any Matjari t
 
 Point-in-time recovery was demonstrated on a small isolated dataset: restore a dump, then replay the binary log up to the wrong transaction. The proposed targets are an RPO of 5 minutes, which needs the binary log copied off the server at least that often, and an RTO of 30 minutes. A second drill on the full schema with 5,000 orders and events took 36.0 s from the mistake to the checked restore. **For the shared database,** a compressed backup of about 1.7 GiB was taken after the load ([record](docs/db102/database-completion/evidence/shared-post-load-backup.txt)). Its gzip check passed. It was recorded before the release of 28 December, so it cannot contain 017, reduced 016 or 018.
 
-| Source | Status of the full restore |
+| Check of the shared backup | Result |
 |---|---|
-| Merged repository (`main`) | The backup record still says that the restore is pending |
-| Draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), **not merged** | Restored on 29 December 2026 on a separate server without network access. All 24 table counts matched. Recorded duration: 2,863.683 s, which includes a suspension, so it is not a clean measurement of the restore time ([record](https://github.com/MarahZaid/Matjari/blob/e2ef0270c2b01f479941daaa8012fe3d6057356e/docs/db102/database-completion/evidence/t07-full-restore.md)) |
-| Pending in both | Further integrity checks of the restored data, such as amounts and references, because equal row counts do not prove equal content; a recurring backup schedule |
+| Full restore, 29 December 2026 | Completed on an isolated server without network access. All 24 table counts matched. Recorded duration: 2,863.683 s, which includes a suspension, so it is not a clean measurement of the restore time ([record](docs/db102/database-completion/evidence/t07-full-restore.md)) |
+| Logical integrity of the restored data, 30 December 2026 | All five checks passed with zero errors: order totals, order items, payments, event scope and order subtotals ([record](docs/db102/database-completion/evidence/t07-restored-logical-verification.txt)) |
+| Scheduled backup | Daily at 02:00. An unattended run started by cron on 30 December completed in 229 s, and its gzip and SHA-256 checks passed ([record](docs/db102/database-completion/evidence/t07-cron-execution.txt)). The run at 02:00 itself was not observed separately |
+| Not verified | Off-site storage and the automatic removal of old backups |
 
 ### Derived data
 
@@ -689,7 +690,7 @@ Use `rebuild` after a bulk load or manual changes, but never for events after ol
 
 No migration runs automatically. On the shared database this was done on 28 December 2026 ([record](docs/db102/final/evidence/final-50m/release/README.md)):
 
-1. The data was loaded and validated, and a backup was taken. Its restore was not yet tested at that time; for the later test see [Backup and recovery](#backup-and-recovery).
+1. The data was loaded and validated, and a backup was taken. Its restore was not yet tested at that time. It succeeded one day later, see [Backup and recovery](#backup-and-recovery).
 2. The "before" measurement.
 3. 017, reduced 016 and 018, following [RELEASE-50M.md](docs/db102/final/RELEASE-50M.md): 1 s, 78 s and 1 s.
 4. The daily totals were filled (379 s) and verified without a difference.
@@ -736,6 +737,8 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 - Marah Zaid
 - Shorouq Derieh
 
+What each member built, tested and documented is recorded in [Team Contributions](CONTRIBUTIONS.md).
+
 ## Project Deliverables
 
 | Deliverable | Location | Status |
@@ -746,19 +749,19 @@ Before any public use, the platform would still need HTTPS, an attempt limit sha
 | Experiments and evidence | [Evidence matrix](docs/db102/final/EVIDENCE-MATRIX.md), [T01, T02, T04, T05](docs/db102/final/README.md), [T03, T06, T07, T09](docs/db102/database-completion/README.md), [T06 sharding](docs/db102/sharding/README.md), [earlier demonstrations](docs/db102/p17/README.md) | Available: local experiments, and load, T01 and T02 on the shared dataset |
 | Final report (PDF, at most 10 pages) | Not in the repository yet | Pending |
 | Demonstration video (at most 15 minutes) | Not linked yet | Pending |
-| Contribution table | Not in the repository yet | Pending |
+| Contribution table | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | Available. The full-scale performance run and T08 are listed there as pending |
 
 ## Known Limitations and Pending Integration
 
 | Open item | Depends on | Effect |
 |---|---|---|
-| Integrity checks of the restored backup, backup schedule (T07) | Review and merge of draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31); database owner | The full restore with 24 of 24 equal table counts is recorded only in that pull request. The content is not yet proven equal, and no recurring backup exists |
+| Off-site backup storage and removal of old backups (T07) | Database owner | The restore, its integrity checks and an unattended backup succeeded, but backups are kept only on the database server's computer |
 | Triggers, routines and scheduled events on the shared server | An account that may see them | The [live verification](database/schema/README.md#live-verification) found no differences, but could not confirm that there are none of these |
 | Admin overview and sales of the largest store | Decision on [020](docs/db102/final/evidence/advanced-report-optimization/README.md#recommendation), after a rehearsal on a restored backup | Both miss 2 s at 50 million rows |
 | Daily refresh of the event totals | Database owner and operator | Without a schedule, event reports slow down day by day |
 | Partitioned analytics copy of `events` (T06) | Instructor | Recommended to stay experimental. If it must be used by the application, the schema gains a table |
 | Replication and failover (T08) | Evidence from the topic owner | Optional bonus; no evidence in this repository |
-| Final report, video, contribution table | Team | Required for the submission |
+| Final report and video | Team | Required for the submission |
 
 **Not measured on the shared database:** response times in the browser, checkout and other writes, the write cost and exact size of the new indexes, and the locking effect of 017. The API code has also changed since the measurements, among other things in the admin overview; the current version was not measured at 50 million rows. A [validation suite](database/experiments/final-performance/README.md) for all four time targets is ready and tested on small servers; the full-size run on a disposable copy is still open ([record](docs/db102/final/PERFORMANCE.md)).
 
