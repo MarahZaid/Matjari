@@ -43,7 +43,7 @@ The exact commands are in [FINAL-DATASET.md](FINAL-DATASET.md). Migrations 018 a
 
 ## Decisions and open points
 
-State on 29 December 2026.
+State on 30 December 2026.
 
 | Point | State |
 |---|---|
@@ -51,6 +51,6 @@ State on 29 December 2026.
 | Partitioned copy of `events` | Stays experimental, as recommended. Whether the course expects its use in the application is to be confirmed |
 | Index builds | Done on 28 December 2026. Prerequisites that were not met: [release](RELEASE-50M.md#prerequisites) |
 | Free disk space on the server | Not measured since the load |
-| Restore of the post-load backup | **Unverified** |
+| Restore of the post-load backup | Unverified at the release of 28 December. **Verified since:** [full isolated restore](../database-completion/evidence/t07-full-restore.md) on 29 December with 24 of 24 equal table counts, and all five [logical integrity checks](../database-completion/evidence/t07-restored-logical-verification.txt) passed on 30 December |
 | Daily refresh of the totals of 018 | **Open:** no schedule, responsible person or computer is recorded |
 | Proposal 020 | **Open:** needs a rehearsal on a restored backup, then a decision |

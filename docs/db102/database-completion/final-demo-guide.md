@@ -10,7 +10,7 @@
 - Store order counts range from 6,941 to 350,706.
 - Recorded loading time: 16,320.082 seconds.
 - Zero violations in the loader's integrity checks.
-- Current deployed ERD and DDL reconciliation is a team task.
+- The final ERD and DDL are complete. All 347 expected schema objects matched the live metadata. Triggers, routines and scheduled events remain unconfirmed.
 
 Evidence: evidence/shared-full-verification.json
 and evidence/shared-final-counts.txt.
@@ -54,11 +54,20 @@ and evidence/t06-tested-projection.sql.
 - Local incident-to-validated-restore time: 36.014 seconds.
 
 Local PITR measurements are not production guarantees.
-Additional restored-data integrity checks and an actual
-recurring backup schedule remain pending.
+Verified on 30 December 2026, after the restore:
 
-Evidence: evidence/t07-full-restore.md
-and evidence/t07-recovery.json.
+- All five logical integrity checks of the restored data passed.
+- A daily backup is scheduled at 02:00 server time.
+- An unattended run started by cron completed in 229 seconds.
+  Its gzip and SHA-256 checks passed.
+
+Operational limitations: off-site storage is not set up,
+and the removal of old backups has not been tested.
+
+Evidence: [full restore](evidence/t07-full-restore.md),
+[logical checks](evidence/t07-restored-logical-verification.txt),
+[scheduled run](evidence/t07-cron-execution.txt)
+and [recovery drill](evidence/t07-recovery.json).
 
 ## T09 — Monitoring and alerts
 
