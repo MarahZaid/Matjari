@@ -203,6 +203,7 @@ const groups = {
     assert.ok(!(await names('More from Ember Audio')).includes('Headphones / Model 01')); assert.equal(await section('Recently viewed').count(), 0);
     assert.equal(new Set(state.calls).size, state.calls.length, `repeated: ${state.calls}`);
     assert.ok(state.calls.length <= 5, `${state.calls}`);
+    assert.ok(state.calls.includes('GET /product-previews?storeCategoryId=4&like=1'), 'only the products most like this one are asked for');
     // Following a link keeps what is known in memory.
     await page.evaluate(() => window.scrollTo(0, 0)); state.calls.length = 0;
     await section('More from Ember Audio').locator('.product-name').first().click(); await page.getByRole('heading', { level: 1, name: 'Glazed bowl' }).waitFor(); await bottom(); await section('Recently viewed').waitFor();

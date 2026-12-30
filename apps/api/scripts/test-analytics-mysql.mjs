@@ -166,6 +166,7 @@ const range = column => column + bounds + column + ' < DATE_ADD(?, INTERVAL 1 DA
 // Migrations 018 and 020 are not part of this schema: the API asks for the daily totals and then reads events and orders.
 const dailyTotals = "SELECT DATE_FORMAT(sealed_through, '%Y-%m-%d') AS sealed FROM event_rollup_state WHERE id = 1";
 const orderTotals = "SELECT id FROM order_totals_state WHERE id = 1 AND fingerprint = order_totals_guard()";
+const orderTotalsPresent = "SELECT 1 AS present FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'order_totals_state'";
 const reads = new Set([
   'SELECT id, full_name AS fullName, email, password_hash AS passwordHash, platform_role AS platformRole, status FROM users WHERE email = ?',
   'SELECT id, full_name AS fullName, email, platform_role AS platformRole, status FROM users WHERE id = ?',
@@ -175,6 +176,7 @@ const reads = new Set([
   'SELECT event_type AS eventType, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY event_type ORDER BY event_type',
   'SELECT CAST(day AS CHAR) AS eventDate, count FROM ( SELECT DATE(event_time) AS day, COUNT(*) AS count FROM events WHERE ' + range('event_time') + ' GROUP BY day) daily ORDER BY day ASC',
   dailyTotals,
+  orderTotalsPresent,
   orderTotals
 ]);
 

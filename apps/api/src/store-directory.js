@@ -19,8 +19,7 @@ export function registerStoreDirectory(app, db, event = null) {
     const clause=conditions.join(' AND '), order=sort==='newest' ? 's.created_at DESC, s.id DESC' : 's.name ASC, s.id ASC';
     const from='FROM stores s JOIN tenants t ON t.id=s.tenant_id';
     try {
-      const [total] = await db.execute(`SELECT COUNT(*) AS total ${from} WHERE ${clause}`,params);
-      const [stores] = await storesWithCategories(db,`SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt /* category columns */ ${from} /* category join */ WHERE ${clause} ORDER BY ${order} LIMIT ? OFFSET ?`,[...params,Number(pageSize),(Number(page)-1)*Number(pageSize)]);
+      const [[total],[stores]] = await Promise.all([db.execute(`SELECT COUNT(*) AS total ${from} WHERE ${clause}`,params), storesWithCategories(db,`SELECT s.id, s.tenant_id AS tenantId, s.name, s.slug, s.description, s.currency, s.status, s.created_at AS createdAt /* category columns */ ${from} /* category join */ WHERE ${clause} ORDER BY ${order} LIMIT ? OFFSET ?`,[...params,Number(pageSize),(Number(page)-1)*Number(pageSize)])]);
       if (req.method === 'GET' && page === '1') await event?.(search.trim() ? 'search' : 'page_view');
       res.json({stores,total:total[0].total,page:Number(page),pageSize:Number(pageSize)});
     } catch(e) { if (category && absent(e)) return res.status(503).json({error:'Store categories are not available until the migration is applied.'}); throw e; }

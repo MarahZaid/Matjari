@@ -25,6 +25,7 @@ Use existing API client, JSON errors, and exact endpoints below.
 | C-11 | GET /admin/analytics/events, /trends | Existing response; new real event types, see below. |
 | C-12 | GET /products/:productId/media/:mediaId | Successful visible WebP returns Cache-Control: public, max-age=300. JSON and errors no-store. |
 | C-13 | GET /customer/orders, /customer/checkouts/:reference, /tenants/:tenantId/stores/:storeId/orders | Every order also has itemCount and itemPreview, its first 3 items as {productId,name,primaryImage}, read in one query per page. In the details of an order every item also has primaryImage: {id,url} or null. Names and prices stay the recorded ones; the image is the product's present first one. For a product that is no longer public the url is GET /customer/orders/:orderId/products/:productId/media/:mediaId for its buyer (bearer, private, no-store) and the store's own media address for its merchant. |
+| C-14 | GET /tenants/:tenantId/stores/:storeId/orders/count?status=pending | Owner or seller of the store; `status` is required, one order status. Returns {count,more}: the exact number up to 100, or 100 with more=true. The overview asks for this number instead of loading 100 orders. |
 
 Sales response (shape, not fixture data):
 

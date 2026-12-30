@@ -90,16 +90,20 @@ try {
     const out = {}; for (const level of ['READ COMMITTED', 'REPEATABLE READ']) out[level] = await pair(level, async (a, b) => { await setStock(pool, hot, 100); await a.beginTransaction(); const first = await read(a, hot); await setStock(b, hot, 90); const second = await read(a, hot); await a.commit(); return [first, second]; });
     assert.deepEqual(out, { 'READ COMMITTED': [100, 90], 'REPEATABLE READ': [100, 100] }); return out;
   });
-  await test('Real sales dashboard: an order placed between its queries splits the report under READ COMMITTED, not under REPEATABLE READ', async () => {
+  await test('Real sales dashboard: an order placed between its queries splits top products from the order figures under READ COMMITTED, not under REPEATABLE READ', async () => {
     const out = {}; let c = 3;
     for (const level of ['READ COMMITTED', 'REPEATABLE READ']) {
       const shopper = world.customers[++c]; await fillCart(pool, shopper, [[A.stores[1].products[1], 1]]); let placed = false;
+      const [[{ today }]] = await pool.query('SELECT CAST(CURDATE() AS CHAR) AS today'); // The day of this server, which is not always the UTC day.
+      const [[{ units }]] = await pool.execute("SELECT COALESCE(SUM(i.quantity),0) AS units FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.store_id=? AND o.status<>'cancelled'", [A.stores[1].id]);
       h.hooks.before = async (sql, _p, conn, n) => { if (/tenant_memberships m\s+JOIN tenants/.test(sql) && n === 1) { await conn.query('COMMIT'); await conn.query(`SET SESSION TRANSACTION ISOLATION LEVEL ${level}`); await conn.query('START TRANSACTION'); } };
       h.hooks.after = async sql => { if (/AS cancelledOrders/.test(sql) && !placed) { placed = true; h.hooks.before = null; assert.equal((await checkout(app, shopper, `dash-${c}`)).status, 201); } };
-      const r = await app.request(`/api/tenants/${A.id}/stores/${A.stores[1].id}/analytics/sales`, { user: own }); h.reset(); assert.equal(r.status, 200);
-      out[level] = { totals: r.body.totals.reduce((n, t) => n + t.orders, 0), byStatus: r.body.ordersByStatus.reduce((n, t) => n + t.count, 0), daily: r.body.daily.reduce((n, t) => n + t.orders, 0) };
+      const r = await app.request(`/api/tenants/${A.id}/stores/${A.stores[1].id}/analytics/sales?from=${today}&to=${today}`, { user: own }); h.reset(); assert.equal(r.status, 200);
+      out[level] = { totals: r.body.totals.reduce((n, t) => n + t.orders, 0), byStatus: r.body.ordersByStatus.reduce((n, t) => n + t.count, 0), daily: r.body.daily.reduce((n, t) => n + t.orders, 0), unitsBefore: Number(units), units: r.body.topProducts.reduce((n, t) => n + t.units, 0) };
     }
-    assert.notEqual(out['READ COMMITTED'].totals, out['READ COMMITTED'].byStatus); assert.equal(out['REPEATABLE READ'].totals, out['REPEATABLE READ'].byStatus); assert.equal(out['REPEATABLE READ'].totals, out['REPEATABLE READ'].daily); return out;
+    // Totals, statuses and days come from one statement, so they agree at any level. The top products are a second statement.
+    for (const x of Object.values(out)) { assert.equal(x.totals, x.byStatus); assert.equal(x.totals, x.daily); }
+    assert.equal(out['READ COMMITTED'].units, out['READ COMMITTED'].unitsBefore + 1); assert.equal(out['REPEATABLE READ'].units, out['REPEATABLE READ'].unitsBefore); return out;
   });
   await test('All business invariants hold after every scenario above', () => reconcile(pool, 'after atomicity tests'));
 

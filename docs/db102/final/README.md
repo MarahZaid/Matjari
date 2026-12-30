@@ -13,6 +13,7 @@
 
 | Document | Purpose |
 |---|---|
+| [Final performance work](PERFORMANCE.md) | Changes of 30 December, local comparison, and the full-size validation that is still open |
 | [Checklist and gap analysis](CHECKLIST.md) | T01, T02, T04 and T05 point by point |
 | [Dataset](FINAL-DATASET.md) | What the 50M dataset contains, and the earlier measurement plan |
 | [Release of 28 December](RELEASE-50M.md) | Commands, risks and rollback; [recorded result](evidence/final-50m/release/README.md) |

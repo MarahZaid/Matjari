@@ -3,9 +3,13 @@
 // and every session is also SET SESSION TRANSACTION READ ONLY (checked by reading @@session.transaction_read_only).
 //
 //   FINAL_DB_HOST=... (see docs/db102/final/FINAL-DATASET.md) node database/experiments/t01-t05/measure-readonly.mjs \
-//     --approved --group=catalogue|merchant|events|orders --parameters=<parameters.json> --out=<directory> [--original=<API source of the old commit>] [--clients=8]
+//     --approved --group=catalogue|merchant|events|orders --parameters=<parameters.json> --out=<new directory> [--original=<API source of the old commit>] [--clients=4|8]
 //
 // - Statements are captured from the real API code, called in this process with event logging off. Then each one is timed alone.
+// - ../final-performance/statements.mjs knows which statements belong to each page, for the old and the current code, with and
+//   without the optional tables. A missing or unknown statement, a failed request or an impossible answer stops the run. Until
+//   December 2026 unknown statements were skipped: after the overview got new SQL, only its customer count was measured.
+// - Results are never overwritten: the run stops at the start if they exist.
 // - --original adds the SQL of the code before the T02 changes. Identical statements are measured once.
 // - Times come from this computer's monotonic clock and include one network round trip, which is recorded.
 // - max_execution_time bounds every statement, EXPLAIN ANALYZE included. A stopped EXPLAIN ANALYZE returns a partial tree
@@ -13,17 +17,21 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dbTarget } from '../../../apps/api/src/db-target.js';
+import { valid } from '../final-performance/answers.mjs';
+import { complete } from '../final-performance/statements.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..'), require = createRequire(join(root, 'apps/api/package.json'));
 const mysql = require('mysql2/promise'), jwt = require('jsonwebtoken');
 const args = process.argv.slice(2), opt = Object.fromEntries(args.map(a => /^--([a-z]+)(?:=(.+))?$/.exec(a).slice(1).map(v => v ?? true)));
 assert(opt.approved, 'The database owner must approve this run. Add --approved afterwards.');
 assert(opt.group && opt.parameters && opt.out, 'Give --group, --parameters and --out');
-const P = JSON.parse(readFileSync(opt.parameters)), clients = Number(opt.clients ?? 1); assert([1, 8].includes(clients));
+const P = JSON.parse(readFileSync(opt.parameters)), clients = Number(opt.clients ?? 1); assert([1, 4, 8].includes(clients), 'Use 1, 4 or 8 clients');
+const resultName = `${opt.group}-${clients}-client${clients > 1 ? 's' : ''}`, files = [`${resultName}.json`, ...(clients > 1 ? [] : [`plans-${opt.group}.txt`])].map(f => join(opt.out, f));
+for (const f of files) assert(!existsSync(f), `${f} exists. Results are never overwritten; choose another --out`);
 const env = process.env, config = { ...dbTarget(env, 'FINAL_DB'), user: env.FINAL_DB_USER, password: env.FINAL_DB_PASSWORD, database: env.FINAL_DB_NAME, supportBigNumbers: true, bigNumberStrings: true, dateStrings: true, connectTimeout: 10000 };
 const round = (n, d = 1) => Number(Number(n).toFixed(d)), sleep = ms => new Promise(r => setTimeout(r, ms));
 const LIMIT = clients > 1 ? 60000 : 90000;
@@ -58,17 +66,15 @@ const watchdog = (async () => { while (polling) { const t = performance.now(); c
 const go = () => { if (stopReason) throw new Error(`Stopped to protect the server: ${stopReason}`); };
 
 const range = `from=${P.from}&to=${P.to}`, range30 = `from=${P.from30}&to=${P.to}`, shop = s => `/api/tenants/${s.tenant}/stores/${s.store}`, q = s => `/api/products?q=${encodeURIComponent(s)}&limit=20`;
-const page = [['page', /^WITH page/], ['total', /AS total FROM/]], search = [['word lookup', /FROM search_words/], ...page];
-const sales = [['totals', /AS cancelledOrders/], ['by status', /SELECT o\.status, COUNT/], ['daily', /AS date, o\.currency/], ['top products', /AS productId/]];
 const groups = {
-  catalogue: [['Marketplace newest products', '/api/products?limit=20', null, page, 1000], ['Search, common word', q(P.search.common), null, search, 2000], ['Search, two words', q(P.search.twoWords), null, search, 2000],
-    ['Search, few matches', q(P.search.few), null, search, 2000], ['Search, no match', q(P.search.none), null, search, 2000],
-    ['Price filter', `/api/products?currency=${P.price.currency}&minPrice=${P.price.min}&maxPrice=${P.price.max}&sort=price-asc&limit=20`, null, page, 2000]],
-  merchant: [['Merchant sales, largest store, 90 days', `${shop(P.largeStore)}/analytics/sales?${range}`, 'large', sales, 2000], ['Merchant sales, smallest store, 90 days', `${shop(P.smallStore)}/analytics/sales?${range}`, 'small', sales, 2000],
-    ...['confirmed', 'cancelled'].flatMap(s => [['largest', 'large'], ['smallest', 'small']].map(([n, k]) => [`Merchant orders, ${s}, ${n} store`, `${shop(P[`${k}Store`])}/orders?status=${s}&limit=20`, k, [['orders', /FROM orders o/]], 2000]))],
-  events: [['Admin events by day, 90 days', `/api/admin/analytics/trends?${range}`, 'admin', [['events', /AS eventDate/]], 2000], ['Admin events by type, 90 days', `/api/admin/analytics/events?${range}`, 'admin', [['events', /AS eventType/]], 2000],
-    ['Admin events by day, 30 days', `/api/admin/analytics/trends?${range30}`, 'admin', [['events', /AS eventDate/]], 2000]],
-  orders: [['Admin overview, 90 days', `/api/admin/analytics/overview?${range}`, 'admin', [['customers', /AS totalCustomers/], ['orders by status', /SELECT status, COUNT/], ['sales by currency', /AS totalSales/]], 2000]],
+  catalogue: [['Marketplace newest products', '/api/products?limit=20', null, 'catalogue', 1000], ['Search, common word', q(P.search.common), null, 'search', 2000], ['Search, two words', q(P.search.twoWords), null, 'search', 2000],
+    ['Search, few matches', q(P.search.few), null, 'search', 2000], ['Search, no match', q(P.search.none), null, 'search', 2000],
+    ['Price filter', `/api/products?currency=${P.price.currency}&minPrice=${P.price.min}&maxPrice=${P.price.max}&sort=price-asc&limit=20`, null, 'catalogue', 2000]],
+  merchant: [['Merchant sales, largest store, 90 days', `${shop(P.largeStore)}/analytics/sales?${range}`, 'large', 'sales', 2000], ['Merchant sales, smallest store, 90 days', `${shop(P.smallStore)}/analytics/sales?${range}`, 'small', 'sales', 2000],
+    ...['confirmed', 'cancelled'].flatMap(s => [['largest', 'large'], ['smallest', 'small']].map(([n, k]) => [`Merchant orders, ${s}, ${n} store`, `${shop(P[`${k}Store`])}/orders?status=${s}&limit=20`, k, 'orders', 2000]))],
+  events: [['Admin events by day, 90 days', `/api/admin/analytics/trends?${range}`, 'admin', 'events by day', 2000], ['Admin events by type, 90 days', `/api/admin/analytics/events?${range}`, 'admin', 'events by type', 2000],
+    ['Admin events by day, 30 days', `/api/admin/analytics/trends?${range30}`, 'admin', 'events by day', 2000]],
+  orders: [['Admin overview, 90 days', `/api/admin/analytics/overview?${range}`, 'admin', 'overview', 2000]],
 };
 assert(groups[opt.group], 'Unknown group');
 const servers = [], out = { group: opt.group, clients, limitMs: LIMIT, startedAt: new Date().toISOString(), statements: [] }, plans = [];
@@ -87,14 +93,14 @@ try {
     const db = { execute: run, query: (s, p) => conn.query(s, p), getConnection: async () => ({ execute: run, query: (s, p) => conn.query(s, p), beginTransaction: () => conn.query('START TRANSACTION READ ONLY'), commit: () => conn.query('ROLLBACK'), rollback: () => conn.query('ROLLBACK'), release() {} }) };
     const { createApp } = await import(pathToFileURL(join(source, 'app.js'))), secret = 'local-process-only-'.repeat(3);
     const server = createApp({ db, jwtSecret: secret, publicEventsEnabled: false, logError: () => {} }).listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r)); servers.push(server);
-    for (const [name, path, user, wanted, target] of groups[opt.group]) {
+    for (const [name, path, user, report, target] of groups[opt.group]) {
       seen = []; const t = performance.now(), r = await fetch(`http://127.0.0.1:${server.address().port}${path}`, { headers: user ? { authorization: `Bearer ${jwt.sign({}, secret, { subject: String(users[user]), expiresIn: '1h' })}` } : {} }); const body = await r.text();
-      const pageMs = round(performance.now() - t); go(); const count = {};
-      for (const e of seen) { const hit = wanted.find(([, x]) => x.test(e.sql.trim())); if (!hit) continue; count[hit[0]] = (count[hit[0]] ?? 0) + 1; const part = hit[0] + (count[hit[0]] > 1 ? ', second attempt' : '');
+      const pageMs = round(performance.now() - t); go(); valid(report, r.status, body); const checked = complete(report, seen.map(e => ({ ...e, entry: e }))), count = {};
+      for (const { entry: e, name: statement } of checked.business) { count[statement] = (count[statement] ?? 0) + 1; const part = statement + (count[statement] > 1 ? ', second attempt' : '');
         const key = JSON.stringify([e.sql, e.params]), old = found.get(key), use = { version, query: name, part, firstMs: e.ms, firstError: e.error ?? null };
         if (old) old.uses.push(use); else found.set(key, { uses: [use], targetMs: target, sql: e.sql, params: e.params }); }
-      (out.pages ??= []).push({ version, query: name, status: r.status, targetMs: target, firstCallMs: pageMs, statements: seen.length, answerSha256: createHash('sha256').update(body).digest('hex') });
-      console.log(`${version} | ${name}: HTTP ${r.status}, first call ${pageMs} ms`); if (r.status === 403 || r.status === 400) throw new Error(`${name}: ${body.slice(0, 200)}`);
+      (out.pages ??= []).push({ version, query: name, status: r.status, targetMs: target, firstCallMs: pageMs, statements: seen.length, plan: checked.plan, sources: checked.sources, fallback: checked.fallback, readiness: checked.other.filter(o => o.kind === 'readiness').map(o => ({ name: o.name, error: o.error ?? null })), answerSha256: createHash('sha256').update(body).digest('hex') });
+      console.log(`${version} | ${name}: HTTP ${r.status}, first call ${pageMs} ms, ${checked.business.length} statements to measure (${checked.plan}${checked.fallback ? ', fallback to the original tables' : ''})`);
     }
   }
   // 2. Each statement alone, warm: one execution was made above.
@@ -117,10 +123,11 @@ try {
     }
     out.statements.push(s); const w = s.concurrent ?? s.single; console.log(`${s.uses.map(u => u.version).join('+')} | ${s.uses[0].query} / ${s.uses[0].part}: ${w.skipped ?? `median ${w.median} ms, p95 ${w.p95 ?? '-'}, max ${w.max}, n ${w.n}, timeouts ${w.timeouts}`}, rows read ${s.rowsRead}, disk ${s.diskReadMiB} MiB`);
   }
+  assert.equal(out.statements.length, found.size, 'Not every statement was measured');
   const statusAfter = await status(observer); out.serverDuringRun = Object.fromEntries(Object.keys(statusAfter).filter(k => k !== 'Threads_running').map(k => [k, statusAfter[k] - statusBefore[k]]));
-} catch (e) { out.failed = e.message; console.error('FAILED', e.message); process.exitCode = 1; } finally {
+} catch (e) { out.failed = e.message; out.incomplete = true; console.error('FAILED', e.message); process.exitCode = 1; } finally {
   polling = false; await watchdog; Object.assign(out, { finishedAt: new Date().toISOString(), worstStatusQueryMs: round(worstPing), mostThreadsRunning: mostRunning, stopReason });
   for (const s of servers) { s.closeAllConnections(); s.close(); } for (const c of [...workers, conn, observer]) await c.end().catch(() => c.destroy());
-  const name = `${opt.group}-${clients}-client${clients > 1 ? 's' : ''}`; mkdirSync(opt.out, { recursive: true });
-  writeFileSync(join(opt.out, `${name}.json`), JSON.stringify(out, null, 1) + '\n'); if (plans.length) writeFileSync(join(opt.out, `plans-${opt.group}.txt`), plans.join(`\n\n${'='.repeat(100)}\n`) + '\n'); console.log(`Saved ${name}.json`);
+  mkdirSync(opt.out, { recursive: true });
+  writeFileSync(files[0], JSON.stringify(out, null, 1) + '\n', { flag: 'wx' }); if (plans.length) writeFileSync(files[1], plans.join(`\n\n${'='.repeat(100)}\n`) + '\n', { flag: 'wx' }); console.log(`Saved ${files[0]}${out.failed ? ' (INCOMPLETE)' : ''}`);
 }

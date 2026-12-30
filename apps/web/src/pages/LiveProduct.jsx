@@ -152,10 +152,10 @@ function MoreFromStore({ product }) {
   return <div ref={ref}>{products?.length > 0 && <section className="section discovery"><SectionHeading title={`More from ${product.store.name}`} to={store} action="Visit store" /><ProductGrid products={products} inStore wide /></section>}</div>;
 }
 
-// One page of the store's marketplace category is enough to choose from. No category, or nothing suitable: no section.
+// The server sends the products of the store's marketplace category that are most like this one. No category, or nothing suitable: no section.
 function Related({ product, store }) {
   const [ref, near] = useNearView(), category = store?.categoryId;
-  const { data } = useProductRequest(near && category ? withQuery('/product-previews', { storeCategoryId: category }) : null);
+  const { data } = useProductRequest(near && category ? withQuery('/product-previews', { storeCategoryId: category, like: product.id }) : null);
   const products = data ? pickRelated(product, data.products, shown) : [];
   return <div ref={ref}>{products.length > 0 && <section className="section discovery"><SectionHeading title="Similar products from other stores" to={withQuery('/products', { storeCategoryId: category })} action={`All ${store.category}`} /><ProductGrid products={products} wide /></section>}</div>;
 }

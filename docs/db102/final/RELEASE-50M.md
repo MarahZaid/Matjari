@@ -14,7 +14,7 @@ Two roles are used: the **operator** runs the commands with the account `marah`,
 
 **Not all [prerequisites](#prerequisites) were met before the release.** The restore of the backup was unverified, free disk space was not measured, open transactions of other accounts were not visible, and the administrator's approval was not obtained ([record](evidence/final-50m/release/prerequisites.md)). The release itself finished without an error.
 
-**Still open:** the restore of the backup, which remains **unverified**, and a schedule for the daily `refresh`. The backup was recorded before this release, so after a restore 017, reduced 016 and 018 would have to be applied and filled again.
+**Still open:** further integrity checks of the restored backup, a backup schedule, and a schedule for the daily `refresh`. The full restore itself was done on 29 December, after this release: 24 of 24 table counts matched. This is recorded in draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), which is **not merged** ([details](../../../README.md#backup-and-recovery)). The backup was recorded before this release, so after a restore 017, reduced 016 and 018 would have to be applied and filled again.
 
 ## What is applied
 
@@ -47,7 +47,7 @@ No other grant is needed while the API uses the operator's account. If it gets i
 
 To be confirmed by the administrator before a deployment:
 
-1. **The restore of the post-load backup has been tested.** *(Not met: the restore is still unverified.)* It is [recorded as pending](../database-completion/evidence/shared-post-load-backup.txt). No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
+1. **The restore of the post-load backup has been tested.** *(Not met at the release: the restore was tested one day later, see draft [PR #31](https://github.com/MarahZaid/Matjari/pull/31), not merged.)* The merged record still [names it as pending](../database-completion/evidence/shared-post-load-backup.txt). No step changes orders or events, but this backup is the only protection if the disk fills up or the server fails.
 2. **Free space**, on the server: `df -h /var/lib/mysql /tmp`. Needed: 5 GB for the data and 4 GB for `/tmp`, see [disk space](#disk-space). Also check the Windows drive.
 3. **No long transaction**, just before step 016: `SELECT trx_mysql_thread_id, trx_started, trx_query FROM information_schema.innodb_trx ORDER BY trx_started;`
 4. The site is stopped, and no bulk load, backup or experiment runs until the AFTER measurement is finished.
@@ -173,6 +173,8 @@ The current API works with and without each part.
 ## AFTER measurement
 
 In the same terminal, with the site still stopped. Never run two lines at once.
+
+Since 30 December 2026 the script never overwrites results. These commands were run on 28 December; to measure again, give another folder in `--out`. For the complete targets, use a disposable copy and the [final performance validation](../../../database/experiments/final-performance/README.md).
 
 ```sh
 OLD=$(mktemp -d); git archive 5e379d2 apps/api/src apps/api/package.json | tar -x -C "$OLD"; ln -s "$PWD/apps/api/node_modules" "$OLD/apps/api/node_modules"

@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Coins, Tag } from 'lucide-react';
-import { apiMode } from '../services/api';
-import { publicStore } from '../services/products.js';
+import { apiMode, apiRequest } from '../services/api';
+import { requestEarly } from '../services/early.js';
+import { firstStoreRequests, publicStore } from '../services/products.js';
 import { getStoreBySlug } from '../services/catalog';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useMarketplace } from '../platform/useMarketplace';
@@ -21,7 +22,9 @@ function DemoStorefront() {
   return store ? <Catalog key={slug} store={store} /> : <NotFound />;
 }
 function LiveStorefront() {
-  const { slug } = useParams(), [revision, setRevision] = useState(0);
+  const { slug } = useParams(), { search, state } = useLocation(), [revision, setRevision] = useState(0);
+  const [first] = useState({ search, state });
+  useEffect(() => requestEarly(firstStoreRequests(slug, first.search, first.state), path => apiRequest(path)), [slug, first]);
   const result = useProductRequest(publicStore(slug), undefined, revision);
   if (result.loading) return <div className="container page" role="status"><span className="sr-only">Loading store…</span><div className="skeleton public-store-cover" /></div>;
   if (result.error?.status === 404) return <NotFound />;

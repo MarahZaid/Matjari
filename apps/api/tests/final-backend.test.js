@@ -45,17 +45,19 @@ test('C-01 validates inclusive calendar dates, default 30 days and maximum 366',
 
 test('C-01 aggregates with tenant/store/date bounds, exact decimals and authorization',async t=>{
   const data=[
-    [{currency:'ILS',orders:'2',cancelledOrders:'1',grossSales:'12.50',paidSales:'0.00',averageOrder:'12.50'}],
-    [{status:'cancelled',count:'1'},{status:'pending',count:'1'}],
-    [{date:'2026-12-01',currency:'ILS',orders:'2',grossSales:'12.50'}],
+    [{part:'daily',position:0,date:'2026-12-01',status:null,currency:'ILS',orders:'2',cancelledOrders:null,grossSales:'12.50',paidSales:null,averageOrder:null},
+      {part:'status',position:1,date:null,status:'pending',currency:null,orders:'1',cancelledOrders:null,grossSales:null,paidSales:null,averageOrder:null},
+      {part:'status',position:6,date:null,status:'cancelled',currency:null,orders:'1',cancelledOrders:null,grossSales:null,paidSales:null,averageOrder:null},
+      {part:'totals',position:0,date:null,status:null,currency:'ILS',orders:'2',cancelledOrders:'1',grossSales:'12.50',paidSales:'0.00',averageOrder:'12.50'}],
     [{productId:'90',name:'Notebook',currency:'ILS',units:'2',grossSales:'12.50'}]
   ];
   let store=true,member=true,aggregate=0,totals=false;
   const conn=transaction(async(sql,params)=>{
+    if(sql.includes('FROM information_schema.tables')) return [[{present:1}]];
     if(sql.includes('FROM order_totals_state')) return [totals?[{id:1}]:[]];
     if(totals&&sql.includes('FROM order_total_changes')) {
       // Every table of the totals carries the scope and the dates; orders is not read at all.
-      const products=aggregate===3, scoped=(table,p='')=>new RegExp(`FROM ${table}(?: c)?(?: FORCE INDEX \\(PRIMARY\\))?(?: (?:STRAIGHT_)?JOIN .*)? WHERE ${p}tenant_id = CAST\\(\\? AS UNSIGNED\\) AND ${p}store_id = CAST\\(\\? AS UNSIGNED\\) AND ${p}order_date >= \\? AND ${p}order_date <= \\?`);
+      const products=aggregate===1, scoped=(table,p='')=>new RegExp(`FROM ${table}(?: c)?(?: FORCE INDEX \\(PRIMARY\\))?(?: (?:STRAIGHT_)?JOIN .*)? WHERE ${p}tenant_id = CAST\\(\\? AS UNSIGNED\\) AND ${p}store_id = CAST\\(\\? AS UNSIGNED\\) AND ${p}order_date >= \\? AND ${p}order_date <= \\?`);
       assert.match(sql,scoped(products?'product_daily_sales':'order_daily_totals')); assert.match(sql,scoped('order_total_changes',products?'c\\.':''));
       assert.doesNotMatch(sql,/FROM orders/); const scope=['10','11','2026-12-01','2026-12-31'];
       if(products) {assert.match(sql,/i\.tenant_id = c\.tenant_id AND i\.store_id = c\.store_id AND i\.order_id = c\.order_id/);assert.match(sql,/c\.status <> 'cancelled'/);assert.match(sql,/LIMIT 10/);}
@@ -67,9 +69,9 @@ test('C-01 aggregates with tenant/store/date bounds, exact decimals and authoriz
     assert.match(sql,/o.tenant_id=CAST\(\? AS UNSIGNED\) AND o.store_id=CAST\(\? AS UNSIGNED\)/);
     assert.match(sql,/o.placed_at >= \?.*o.placed_at < DATE_ADD\(\?, INTERVAL 1 DAY\)/s);
     // The top products query also scopes its product names to the same tenant and store.
-    assert.deepEqual(params,['10','11','2026-12-01','2026-12-31',...(aggregate===3 ? ['10','11'] : [])]);
-    if(aggregate===0) {assert.match(sql,/status <> 'cancelled'/); assert.match(sql,/payment_status='paid'/);}
-    if(aggregate===3) {assert.match(sql,/i.tenant_id=o.tenant_id AND i.store_id=o.store_id/);assert.match(sql,/p.tenant_id=CAST\(\? AS UNSIGNED\) AND p.store_id=CAST\(\? AS UNSIGNED\)/);assert.match(sql,/LIMIT 10/);}
+    assert.deepEqual(params,['10','11','2026-12-01','2026-12-31',...(aggregate===1 ? ['10','11'] : [])]);
+    if(aggregate===0) {assert.equal(sql.match(/FROM orders/g).length,1,'the orders are read once for all three figures');assert.match(sql,/status <> 'cancelled'/); assert.match(sql,/payment_status='paid'/);}
+    if(aggregate===1) {assert.match(sql,/i.tenant_id=o.tenant_id AND i.store_id=o.store_id/);assert.match(sql,/p.tenant_id=CAST\(\? AS UNSIGNED\) AND p.store_id=CAST\(\? AS UNSIGNED\)/);assert.match(sql,/LIMIT 10/);}
     return [data[aggregate++]];
   });
   const request=await setup(t,{conn});
@@ -78,16 +80,18 @@ test('C-01 aggregates with tenant/store/date bounds, exact decimals and authoriz
   assert.equal((await request(path+'&foo=x')).status,400);
   const {status,body}=await request(path);
   assert.equal(status,200);
-  assert.equal(body.totals[0].grossSales,'12.50');
-  assert.equal(body.totals[0].orders,2);
-  assert.equal(body.topProducts[0].units,2);
+  assert.deepEqual(body,{from:'2026-12-01',to:'2026-12-31',
+    totals:[{currency:'ILS',orders:2,cancelledOrders:1,grossSales:'12.50',paidSales:'0.00',averageOrder:'12.50'}],
+    ordersByStatus:[{status:'pending',count:1},{status:'cancelled',count:1}],
+    daily:[{date:'2026-12-01',currency:'ILS',orders:2,grossSales:'12.50'}],
+    topProducts:[{productId:'90',name:'Notebook',currency:'ILS',units:2,grossSales:'12.50'}]});
   assert.deepEqual(conn.calls,['begin','commit','release']);
   store=false; assert.equal((await request(path)).status,404);
   member=false; assert.equal((await request(path)).status,403);
-  assert.equal(aggregate,4);
+  assert.equal(aggregate,2);
   store=member=totals=true; aggregate=0;
-  assert.deepEqual((await request(path)).body,body); assert.equal(aggregate,4);
-  store=false; assert.equal((await request(path)).status,404); member=false; assert.equal((await request(path)).status,403); assert.equal(aggregate,4);
+  assert.deepEqual((await request(path)).body,body); assert.equal(aggregate,2);
+  store=false; assert.equal((await request(path)).status,404); member=false; assert.equal((await request(path)).status,403); assert.equal(aggregate,2);
 });
 
 test('C-02 onboarding creates owner and store plus audit rows atomically, rejects escalation and duplicate ownership',async t=>{

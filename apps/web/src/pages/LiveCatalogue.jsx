@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../services/api.js';
-import { catalogueQuery, loadCurrent, publicProduct, publicStore, withQuery } from '../services/products.js';
+import { catalogueQuery, loadCurrent, publicProduct, publicStore, relevanceEnabled, storeCategories as storeCategoriesPath, storeProducts, withQuery } from '../services/products.js';
+import { takeEarly } from '../services/early.js';
 import { useProductRequest } from '../services/useProductRequest.js';
 import { useDebounced } from '../services/useDebounced.js';
 import { useResultPages, useSavedProducts } from '../services/useResultPages.js';
@@ -15,7 +16,6 @@ import Reveal from '../components/Reveal.jsx';
 import { EmptyState, ProductSkeletons, SearchBar } from '../components/Marketplace.jsx';
 import { Price } from '../ui/kit.jsx';
 import { useCart } from '../context/CartContext.js';
-const relevanceEnabled = import.meta.env.VITE_PRODUCT_SEARCH_ENABLED === '1';
 const availability = { IN_STOCK: 'In stock', OUT_OF_STOCK: 'Out of stock', UNKNOWN: 'Availability unknown' };
 const currencies = ['USD', 'EUR', 'ILS', 'JOD', 'GBP', 'AED', 'EGP', 'SAR', 'TRY'];
 // Said only when it explains the results: the usual ranked search needs no note.
@@ -63,7 +63,7 @@ function ProductResults({ result, retry, canContinue, inStore, filtered, childre
 
 export function NewestProducts() {
   const [revision, setRevision] = useState(0);
-  const result = useProductRequest('/products?sort=newest&limit=8', undefined, revision);
+  const result = useProductRequest('/products?sort=newest&limit=8&total=0', undefined, revision);
   const products = result.data?.products;
   if (result.loading) return <ProductSkeletons count={7} layout="showcase" />;
   return products?.length ? <ProductGrid products={products.slice(0, products.length >= 7 ? 7 : 4)} showcase /> : <ProductResults result={result} retry={() => setRevision(value => value + 1)} />;
@@ -74,7 +74,8 @@ async function loadCategories(path, signal) {
   const seen = new Set();
   let cursor;
   do {
-    const page = await apiRequest(withQuery(path, { limit: '100', cursor }), { signal });
+    const request = withQuery(path, { limit: '100', cursor });
+    const page = await (takeEarly(request) ?? apiRequest(request, { signal }));
     categories.push(...page.categories);
     cursor = page.nextCursor;
     if (cursor && seen.has(cursor)) throw new Error('Repeated category cursor');
@@ -102,7 +103,7 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
   const effective = new URLSearchParams(params);
   if (storeCurrency && !params.get('currency') && (params.get('minPrice') || params.get('maxPrice') || params.get('sort')?.startsWith('price-'))) effective.set('currency', storeCurrency);
   const { filters, error } = catalogueQuery(effective, Boolean(slug), relevanceEnabled);
-  const path = slug ? `${publicStore(slug)}/products` : '/products';
+  const path = slug ? storeProducts(slug) : '/products';
   const queryKey = withQuery(path, filters);
   // Typed values settle before a request; choices are requested at once.
   const typed = JSON.stringify([filters.q, filters.minPrice, filters.maxPrice]);
@@ -110,7 +111,7 @@ export default function LiveCatalogue({ slug, storeCurrency }) {
   const waiting = !error && settled !== typed;
   const page = useResultPages(queryKey);
   const answer = useProductRequest(waiting || error ? null : withQuery(path, { ...filters, cursor: page.cursor }), undefined, revision);
-  const categories = useCategories(slug ? `${publicStore(slug)}/product-categories` : null, revision);
+  const categories = useCategories(slug ? storeCategoriesPath(slug) : null, revision);
   const storeCategories = useStoreCategories();
   const retry = () => setRevision(value => value + 1);
   // A later page whose search has ended shows the products it had. Without them the shopper is asked to start again.
