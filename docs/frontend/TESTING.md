@@ -62,7 +62,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs npm run test:home --pre
 The scripts require a running frontend, an installed Playwright module and Google Chrome. Neither Playwright nor Chrome is installed by the frontend package. Supply them through your environment. In one terminal:
 
 ```bash
-npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
+VITE_API_URL= npm run dev --prefix apps/web -- --host 127.0.0.1 --port 5180
 ```
 
 In another terminal, use the actual URL printed by Vite:
