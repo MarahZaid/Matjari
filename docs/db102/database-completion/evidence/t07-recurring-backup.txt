@@ -54,7 +54,10 @@ Manual execution of the deployed backup script: PASS.
 Recurring cron configuration installed and active.
 
 Limitations:
-First unattended scheduled execution is pending verification.
+Unattended cron execution verified on 2026-12-30 in 229 seconds.
 Host and WSL must remain available during scheduled execution.
 Off-site backup storage has not been implemented.
 Retention expiry behavior has not yet been exercised.
+
+UPDATE: Actual unattended cron test PASSED in 229 seconds.
+Evidence: t07-cron-execution.txt

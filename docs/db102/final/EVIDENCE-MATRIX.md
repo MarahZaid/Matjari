@@ -15,7 +15,7 @@ Every result belongs to one environment. **Never compare times across environmen
 | Category | Meaning | Items |
 |---|---|---|
 | **Completed requirement** | Implemented, executed and recorded. The environment is named in each row | T01, T02 (with two missed targets), T03 (live schema verified, with a visibility limit), T04, T05, T09; workflows, tenant isolation, no overselling, dataset size; Elasticsearch and Kibana |
-| **Partly completed requirement** | A required part is missing | T07 (first unattended backup execution verification), response-time targets |
+| **Partly completed requirement** | A required part is missing | T07 (off-site storage and retention expiry verification), response-time targets |
 | **Isolated experiment** | Shown on private servers, not used by the application | T06 event partitioning; T06 tenant-based sharding. Both are completed as experiments |
 | **Optional proposal** | Tested on private servers, not deployed, not required | 020; the original 016 and 019 |
 | **Not evidenced** | Nothing recorded in this repository | T08, optional |
@@ -48,7 +48,7 @@ Commands run from the repository root and start their own private servers, unles
 | T05 | At most 16 clients. 5 deadlocks remained in the mixed load, all retried. 017 not measured on the shared server | – | `node database/experiments/t01-t05/t05.mjs races`<br>`node database/experiments/t01-t05/t05.mjs deadlocks` |
 | T06 partitioning | Not used by the application | Ask the instructor whether a lab copy is enough | `python3 database/completion/lab.py partition --lab "$HOME/db102-one-million"` |
 | T06 sharding | One laptop, generated read-only data that fits in memory. Restart after an outage is manual; no replica or failover. No checkout across shards. Shared 50M data untouched; not deployed | – | [Offline tests](../sharding/README.md#offline-review); live, in private containers: [equivalence and outage](../sharding/isolated-lab.md#reproduce), [benchmark](../sharding/fair-benchmark.md#reproduce) |
-| T07 | **Full restore and logical integrity verification passed.** The backup was recorded before 017, reduced 016 and 018 | First unattended backup execution and off-site storage remain unverified | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
+| T07 | **Full restore and logical integrity verification passed.** The backup was recorded before 017, reduced 016 and 018 | Unattended cron execution passed; off-site storage and retention expiry remain unverified | `python3 database/completion/lab.py rehearse --records 5000 --lab "$HOME/db102-recovery"`<br>`python3 database/completion/lab.py recovery --lab "$HOME/db102-recovery"` |
 | T08 | – | Provide evidence, or leave this optional topic out | – |
 | T09 | No alert was provoked on the shared server. History is lost when the API restarts | – | `python3 database/completion/lab.py monitor --lab "$HOME/db102-one-million"` |
 
@@ -80,7 +80,7 @@ Commands run from the repository root and start their own private servers, unles
 | The search times observed on the shared server ([bonus](../bonus/README.md#speed)) have no archived raw data | Informal observation, not reproducible evidence. The archived benchmark ran on a private copy |
 | Part of the sharding gain with 8 clients [has no identified cause](../sharding/fair-benchmark.md#interpretation) | It may reflect avoidable contention in the single server. It is **not** cited as a general benefit of sharding |
 | Triggers, routines and scheduled events of the shared server were [not visible](../../../database/schema/README.md#live-verification) to the account used for the schema comparison | Their absence is assumed, not verified. All other parts of the schema are verified on the server |
-| Full restore and backup schedule recorded; first unattended execution, off-site storage, refresh schedule and T08 remain open | These remain open |
+| Full restore and backup schedule recorded; off-site storage, retention expiry, refresh schedule and T08 remain open | These remain open |
 | Final report, video and contribution table | Not in the repository |
 
 ## Sharding experiment (T06)
