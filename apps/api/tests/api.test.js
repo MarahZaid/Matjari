@@ -221,3 +221,51 @@ test('store creation and its audit commit or roll back together', async () => {
     failAudit=true;events=[];assert.equal((await create()).status,500);assert.deepEqual(persisted,['store','audit']);assert.deepEqual(events,['begin','store','audit','rollback','release']);
   });
 });
+const mediaError = (code, message) => Object.assign(new Error(message), { code });
+const storePaths = ['/store-directory', '/stores', '/stores/olive', '/tenants/3/stores'];
+// Answers the store queries of every path above; fail(sql) may return an error for one of them.
+const coverDb = (stores, fail = () => null) => {
+  const reads = [];
+  return { reads, execute: async sql => {
+    if (sql.includes('FROM users WHERE id')) return [[{ id: '2', status: 'active', platformRole: 'customer' }]];
+    if (sql.includes('FROM tenant_memberships m JOIN tenants')) return [[{ role: 'seller', status: 'active' }]];
+    if (sql.includes('COUNT(*)')) return [[{ total: stores.length }]];
+    if (!sql.includes('FROM stores s')) return [[]];
+    reads.push(sql); const error = fail(sql); if (error) throw error;
+    return [stores.map(store => ({ ...store }))];
+  } };
+};
+const storesOf = async (base, path) => { const res = await call(base, path, { token: token('2') }); assert.equal(res.status, 200, path); const body = await res.json(); return body.stores ?? [body.store]; };
+test('store lists and details say whether a cover exists, in one query that never reads an image', async () => {
+  // The pool returns 64-bit numbers as text, and the text "0" must not look like a cover.
+  for (const [value, expected] of [[1, true], ['1', true], [0, false], ['0', false]]) {
+    const db = coverDb(Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), tenantId: '3', name: 'Olive', slug: 'olive', hasCover: value })));
+    await run(db, async base => { for (const path of storePaths) {
+      db.reads.length = 0;
+      for (const store of await storesOf(base, path)) assert.strictEqual(store.hasCover, expected, path);
+      assert.equal(db.reads.length, 1, `${path} is one query for all stores`);
+      assert.match(db.reads[0], /EXISTS \(SELECT 1 FROM store_media sm WHERE sm\.tenant_id = s\.tenant_id AND sm\.store_id = s\.id\) AS hasCover/);
+      assert.doesNotMatch(db.reads[0], /image_data|JOIN store_media/);
+    } });
+  }
+});
+test('stores keep their categories when store_media is absent, and covers when categories are absent', async () => {
+  const noMedia = mediaError('ER_NO_SUCH_TABLE', "Table 'matjari.store_media' doesn't exist"), noCategories = mediaError('ER_NO_SUCH_TABLE', "Table 'matjari.store_categories' doesn't exist"), noColumn = mediaError('ER_BAD_FIELD_ERROR', "Unknown column 's.store_category_id' in 'field list'");
+  for (const [missing, hasCover, categories, attempts] of [[[['store_media', noMedia]], false, true, 2], [[['store_categories', noCategories]], true, false, 2], [[['store_category_id', noColumn]], true, false, 2],
+    [[['store_categories', noCategories], ['store_media', noMedia]], false, false, 3], [[['store_media', noMedia], ['store_categories', noCategories]], false, false, 3]]) {
+    const db = coverDb([{ id: '1', tenantId: '3', name: 'Olive', slug: 'olive', hasCover: '1' }], sql => missing.find(([name]) => sql.includes(name))?.[1]);
+    await run(db, async base => { for (const path of storePaths) {
+      db.reads.length = 0;
+      assert.strictEqual((await storesOf(base, path))[0].hasCover, hasCover, path);
+      assert.equal(db.reads.length, attempts, path); assert.equal(db.reads.at(-1).includes('store_categories'), categories, path);
+      assert.doesNotMatch(db.reads.at(-1), /\/\*/);
+    } });
+  }
+});
+test('an account that may not read store_media still gets its stores, without a claim about covers', async () => {
+  const denied = table => mediaError('ER_TABLEACCESS_DENIED_ERROR', `SELECT command denied to user 'app'@'localhost' for table '${table}'`);
+  const db = coverDb([{ id: '1', name: 'Olive', slug: 'olive' }], sql => sql.includes('store_media') ? denied('store_media') : null);
+  await run(db, async base => { for (const path of storePaths) assert.ok(!('hasCover' in (await storesOf(base, path))[0]), path); });
+  const error = console.error; console.error = () => {};
+  try { await run(coverDb([], () => denied('stores')), async base => assert.equal((await call(base, '/store-directory')).status, 500)); } finally { console.error = error; }
+});
