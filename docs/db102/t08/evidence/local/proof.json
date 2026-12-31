@@ -1,0 +1,87 @@
+{
+  "localOnly": true,
+  "recorded": "2026-12-28T14:39:22.633Z",
+  "setup": {
+    "files": [
+      "001_create_matjari.sql",
+      "002_proposed_store_media.sql",
+      "003_proposed_store_categories.sql",
+      "004_proposed_db102_query_indexes.sql",
+      "005_proposed_product_media.sql",
+      "006_proposed_inventory_movement_delta.sql",
+      "007_proposed_product_constraints.sql",
+      "008_proposed_inventory_adjustment_requests.sql",
+      "009_proposed_product_search_outbox.sql",
+      "010_proposed_products_store_newest_index.sql",
+      "011_proposed_checkout_requests.sql"
+    ],
+    "versions": [
+      "8.0.46-0ubuntu0.24.04.6",
+      "8.0.46-0ubuntu0.24.04.6"
+    ],
+    "snapshot": "6d00b355-02cc-11f2-91cf-00155db73c5e:1-61",
+    "dumpBytes": 1792238,
+    "health": {
+      "Replica_IO_Running": "Yes",
+      "Replica_SQL_Running": "Yes",
+      "Source_Server_Id": 8101,
+      "Seconds_Behind_Source": 0,
+      "Auto_Position": 1,
+      "Retrieved_Gtid_Set": "",
+      "Executed_Gtid_Set": "6d00b355-02cc-11f2-91cf-00155db73c5e:1-61",
+      "Last_IO_Errno": 0,
+      "Last_SQL_Errno": 0,
+      "Source_SSL_Allowed": "Yes"
+    }
+  },
+  "changes": [
+    {
+      "operation": "INSERT",
+      "actual": "one"
+    },
+    {
+      "operation": "UPDATE",
+      "actual": "two"
+    },
+    {
+      "operation": "DELETE",
+      "actual": null
+    }
+  ],
+  "checks": [
+    [
+      {
+        "Table": "matjari_shared.orders",
+        "Checksum": 2925000794
+      },
+      {
+        "Table": "matjari_shared.products",
+        "Checksum": 2010289614
+      }
+    ],
+    [
+      {
+        "Table": "matjari_shared.orders",
+        "Checksum": 2925000794
+      },
+      {
+        "Table": "matjari_shared.products",
+        "Checksum": 2010289614
+      }
+    ]
+  ],
+  "writeRejected": true,
+  "interruptionRecovered": true,
+  "health": {
+    "Replica_IO_Running": "Yes",
+    "Replica_SQL_Running": "Yes",
+    "Source_Server_Id": 8101,
+    "Seconds_Behind_Source": 0,
+    "Auto_Position": 1,
+    "Retrieved_Gtid_Set": "6d00b355-02cc-11f2-91cf-00155db73c5e:62-65",
+    "Executed_Gtid_Set": "6d00b355-02cc-11f2-91cf-00155db73c5e:1-65",
+    "Last_IO_Errno": 0,
+    "Last_SQL_Errno": 0,
+    "Source_SSL_Allowed": "Yes"
+  }
+}

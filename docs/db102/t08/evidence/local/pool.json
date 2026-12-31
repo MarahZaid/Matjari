@@ -1,0 +1,34 @@
+{
+  "localOnly": true,
+  "recorded": "2026-12-28T14:42:11.614Z",
+  "results": [
+    {
+      "poolSize": 0,
+      "concurrent": 8,
+      "requests": 200,
+      "ms": 640.1697920000006,
+      "rps": 312.4171157391941
+    },
+    {
+      "poolSize": 1,
+      "concurrent": 8,
+      "requests": 200,
+      "ms": 430.6750310000025,
+      "rps": 464.3872655807595
+    },
+    {
+      "poolSize": 4,
+      "concurrent": 8,
+      "requests": 200,
+      "ms": 370.70226399999956,
+      "rps": 539.5165323295685
+    },
+    {
+      "poolSize": 8,
+      "concurrent": 8,
+      "requests": 200,
+      "ms": 309.6436870000034,
+      "rps": 645.9036899402306
+    }
+  ]
+}

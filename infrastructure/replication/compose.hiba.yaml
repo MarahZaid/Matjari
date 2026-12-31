@@ -1,0 +1,40 @@
+# Quarantine only. No route to any source, no external ports, no auto-init.
+name: matjari-t08-hiba
+services:
+  replica:
+    image: mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    pull_policy: never
+    user: mysql
+    entrypoint: ["mysqld"]
+    command: ["--defaults-file=/etc/hiba.cnf"]
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 2560m
+    pids_limit: 256
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,mode=1777
+      - /var/run/mysqld:rw,noexec,nosuid,size=8m,mode=1777
+    volumes:
+      - type: bind
+        source: ./hiba-replica.cnf.example
+        target: /etc/hiba.cnf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: data
+        target: /var/lib/mysql
+        volume:
+          nocopy: true
+    networks: [quarantine]
+volumes:
+  data:
+    external: true
+    name: matjari-t08-hiba-data
+networks:
+  quarantine:
+    external: true
+    name: matjari-t08-hiba-quarantine

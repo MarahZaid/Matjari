@@ -1,0 +1,29 @@
+# Phase 2 proposal only. MySQL 8.0.46, dedicated Linux container.
+# Mount a new persistent volume at /var/lib/mysql. No lab paths.
+# Review server ID across topology. Configure after offline initialization.
+[mysqld]
+server-id=8202
+datadir=/var/lib/mysql
+mysqlx=OFF
+skip-networking=ON
+skip-replica-start=ON
+read-only=ON
+super-read-only=ON
+gtid-mode=ON
+enforce-gtid-consistency=ON
+log-bin=hiba-bin
+binlog-format=ROW
+binlog-row-image=FULL
+log-replica-updates=ON
+relay-log=hiba-relay
+relay-log-recovery=ON
+sync-binlog=1
+innodb-flush-log-at-trx-commit=1
+binlog-expire-logs-seconds=604800
+innodb-buffer-pool-size=1G
+max-connections=32
+local-infile=OFF
+socket=/var/run/mysqld/hiba.sock
+pid-file=/var/run/mysqld/hiba.pid
+secure-file-priv=NULL
+event-scheduler=OFF
