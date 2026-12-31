@@ -13,7 +13,7 @@
 | [017](migrations/017_proposed_users_role_lock_index.sql) | Applied, 28 December, 1 s | Same log |
 | [018](migrations/018_proposed_event_daily_counts.sql) | Applied, 28 December, 1 s; totals filled and verified | Same log, [fill](../docs/db102/final/evidence/final-50m/release/derived.txt) |
 | [019](migrations/019_proposed_product_search_words.sql) | **Not applied**, deferred | Status after the release |
-| [020](releases/advanced-report-optimization/020_order_report_totals.sql) | **Not applied**, optional proposal | [Tested on private servers](../docs/db102/final/evidence/advanced-report-optimization/README.md) |
+| [020](releases/advanced-report-optimization/020_order_report_totals.sql) | **Not applied**, optional proposal | [Tested on private servers](../docs/db102/final/evidence/advanced-report-optimization/README.md); [evaluated](../docs/db102/final/evidence/full-scale-migration-020/README.md) on a disposable full-scale database, 31 December |
 
 ## Migrations 005 to 010
 
@@ -35,7 +35,7 @@
 | [Reduced 016](releases/final-50m/016_reduced_orders_report_indexes.sql) | Applied. Kept outside `migrations/`. Never apply the original 016 as well |
 | [Original 016](migrations/016_proposed_t02_workload_indexes.sql) | Kept as the file behind the local experiments |
 | [019](migrations/019_proposed_product_search_words.sql) | Deferred: every search meets its target at 12,002 products |
-| [020](releases/advanced-report-optimization/020_order_report_totals.sql) | Daily order totals for the reports: four tables, five triggers, one function. Tested on private servers only. Kept outside `migrations/`. Procedure: [DEPLOYMENT.md](releases/advanced-report-optimization/DEPLOYMENT.md) |
+| [020](releases/advanced-report-optimization/020_order_report_totals.sql) | Daily order totals for the reports: four tables, five triggers, one function. Tested on private servers and on a disposable full-scale database, never on `matjari_shared`. It corrected the largest store's report but not the administrator page. Kept outside `migrations/`. Procedure: [DEPLOYMENT.md](releases/advanced-report-optimization/DEPLOYMENT.md) |
 
 Commands and rollback of the release: [RELEASE-50M.md](../docs/db102/final/RELEASE-50M.md).
 

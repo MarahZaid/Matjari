@@ -2,9 +2,22 @@
 
 Group 04 · Advanced Database Systems (DB102) · 30 December 2026
 
+This report covers one experiment: the deployed database configuration on a disposable full-scale copy, without Migration 020. The [later comparison with Migration 020](#separate-comparison-with-migration-020) is a different experiment.
+
 ## Findings
 
 **94 of 102 cases passed.** All store, catalogue, search and checkout API cases met their targets. The main bottleneck was admin analytics. At eight clients, the 90-day report took 12.98 seconds at the median and 14.78 seconds at P95. SQL occupied 12.98 seconds at the median. The largest store also missed its 90-day sales target at eight clients. The large-store mobile page passed at 857 ms P95 but recorded a maximum layout shift of 0.723. Review visual stability independently of speed. The desktop browser passed all eight cases. Mobile emulation exposed additional first-visit cost.
+
+| Group | Passed | Target, P95 |
+|---|--:|---|
+| Store and catalogue API | 18 of 18 | 1,000 ms |
+| Search API | 12 of 12 | 2,000 ms |
+| Checkout API | 11 of 11 | 1,000 ms |
+| Administrator and merchant dashboards API | 38 of 45 | 2,000 ms |
+| Browser, desktop and emulated mobile | 15 of 16 | 1,000 or 2,000 ms, by page |
+| **Total** | **94 of 102** | |
+
+All eight missed cases exceeded a latency threshold. No failed request or visit was recorded in any case.
 
 The table below includes every case that did not pass. Each verdict applies to one workload and load level. The number of passing cases is not a request success rate.
 
@@ -41,7 +54,13 @@ The driver targeted 100 API or 200 checkout samples and at least ten seconds per
 
 ## Reproduction and decision
 
-Follow the [evidence instructions](evidence/final-performance/README.md). Sequential browsing and checkout writes change the lab during the experiment. For any future comparison, restore the same approved initial dataset and preserve the group order, resource limits and cache treatment. Historical shared-server and smaller rehearsal measurements are excluded. The results support investigating long-range reporting and mobile first visits. Migration 020 was neither applied nor evaluated. Its benefit, build cost, storage and write overhead remain unknown.
+Follow the [evidence instructions](evidence/final-performance/README.md). Sequential browsing and checkout writes change the lab during the experiment. For any future comparison, restore the same approved initial dataset and preserve the group order, resource limits and cache treatment. Historical shared-server and smaller rehearsal measurements are excluded. The results support investigating long-range reporting and mobile first visits. Migration 020 was not part of this baseline.
+
+## Separate comparison with Migration 020
+
+On 31 December 2026 the dashboard cases were measured again on the disposable database, without and with Migration 020 ([report and data](evidence/full-scale-migration-020/README.md)). With 020, 39 of 45 dashboard cases passed, compared with 37 of 45 in the run immediately before it. The largest store's 90-day sales report met its target. Six administrator analytics cases still missed theirs.
+
+The figures of that comparison must not be mixed with the tables on this page. It used about 30 samples per slow case instead of up to 100 and ran on another day. Its own run without 020 passed 37 cases, not 38, which shows how much results near the target vary between runs. Migration 020 has not been deployed to the shared database.
 
 ## All cases
 

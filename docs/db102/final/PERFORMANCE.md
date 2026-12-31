@@ -1,14 +1,25 @@
-# Final performance work, 30 December 2026
+# Final performance work
 
-What was changed after the measurements on the shared database, what was measured since, and what is still open. Three kinds of results must be kept apart:
+This page describes the application changes of 30 December 2026 and explains how the project's performance results relate to each other. Four kinds of results exist, and times must not be compared across them:
 
 | Kind | Where | What it shows |
 |---|---|---|
 | **Historical** | [T01](T01.md), [T02](T02.md), [release of 28 December](evidence/final-50m/release/README.md) | The shared database with 50 million rows, with the API of commit `a141b22`. Unchanged by this work |
-| **New, local** | This page, [files](evidence/final-performance-local/README.md) | Old and new code on the same small dataset on one laptop. Shows the effect of the changes, **not** the times at full size |
-| **Pending** | [Final performance validation](../../../database/experiments/final-performance/README.md) | The four time targets at full size |
+| **Reduced scale, isolated** | This page ([files](evidence/final-performance-local/README.md)), the local part of [T02](T02.md) and the [design tests of Migration 020](evidence/advanced-report-optimization/README.md) | Old and new versions on the same smaller datasets on private servers. Shows the effect of a change, **not** the times at full size |
+| **Full-scale baseline** | [Full-scale performance](FULL-SCALE-PERFORMANCE.md) | The deployed configuration on a disposable copy with 50 million orders and events, 30 December. Tests the four time targets |
+| **Full-scale comparison of Migration 020** | [Evaluation](evidence/full-scale-migration-020/README.md) | Dashboards without and with 020 on the disposable database, 31 December |
 
-**The time targets are not proven at full size.** By the historical SQL times, the admin overview and the sales of the largest store miss 2 seconds. Nothing on this page changes that statement: the full-size run has not taken place.
+## Full-scale results
+
+**Most time targets are met at full scale, but not all.** In the baseline, 94 of 102 cases passed: store and catalogue 18 of 18, search 12 of 12, checkout 11 of 11, dashboards 38 of 45 and browser 15 of 16. The eight missed cases concern latency only; no request or visit failed.
+
+| Missed target in the baseline | Cases |
+|---|---|
+| Administrator analytics, 2 s | 7 days with 8 clients; 30 days with 4 and 8 clients; 90 days with 1, 4 and 8 clients |
+| Sales of the largest store, 2 s | 90 days with 8 clients |
+| Home page on emulated mobile, 1 s | First visit: P95 1,023.70 ms |
+
+In the separate comparison, Migration 020 raised the dashboard result from 37 to 39 of 45 cases. The 90-day sales report of the largest store at eight clients fell from 3,025.67 to 49.27 ms (P95). The 90-day administrator analytics page at eight clients fell from 17,941.35 to 11,052.21 ms and still misses the target, as do five other administrator cases. Migration 020 is not deployed to the shared database.
 
 ## A defect in the measurement
 
@@ -48,7 +59,7 @@ Left alone on purpose, because the risk was greater than the benefit: the statem
 | 90 days | 1 | 65.7 / 65.4 | 47.1 / 47.0 | −28% |
 | 90 days | 8 | 185.8 / 176.0 | 124.1 / 126.4 | −31% |
 
-For stores with a few dozen orders the difference is 2 to 4 ms with eight clients. The admin analytics page did not become faster.
+For stores with a few dozen orders the difference is 2 to 4 ms with eight clients. The administrator analytics page did not become faster.
 
 **In Chrome, production build, desktop.** Median in ms of two runs with 10 visits each:
 
@@ -74,6 +85,11 @@ For stores with a few dozen orders the difference is 2 to 4 ms with eight client
 
 One T04 test was adapted: it showed that the old sales report could contradict itself under READ COMMITTED. Totals, statuses and days are now one statement and always agree; the test now shows the same effect between these figures and the top products. All test suites: [testing record](../../frontend/TESTING.md#latest-results).
 
-## Still open
+## Remaining limitations
 
-The full-size run on a disposable copy, with the owner's approval: [commands](../../../database/experiments/final-performance/README.md#full-size-run-on-a-disposable-copy). It shows whether the deployed schema meets the targets, and what 020 would change.
+- Administrator analytics misses 2 seconds under concurrent load, with and without Migration 020.
+- Checkout was not measured without and with Migration 020 on identical data, so its write overhead at full scale is not quantified.
+- The full-scale runs used one host for database, API and clients. Host contention and caching affect the times. A physical phone and an external network were not measured.
+- Checkout and browser times were not measured on the shared database itself.
+
+Measurement method and commands: [final performance validation](../../../database/experiments/final-performance/README.md).

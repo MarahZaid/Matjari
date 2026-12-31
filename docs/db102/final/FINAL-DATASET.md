@@ -1,6 +1,6 @@
 # The final 50-million-row dataset
 
-**Status, 29 December 2026: loaded, released and measured.** The results are in [T01](T01.md#shared-50m-ranking) and [T02](T02.md#shared-database-50-million-orders-and-events).
+**Status, 31 December 2026: loaded, released and measured.** The results are in [T01](T01.md#shared-50m-ranking), [T02](T02.md#shared-database-50-million-orders-and-events) and the [full-scale performance report](FULL-SCALE-PERFORMANCE.md).
 
 - [What the dataset contains](#what-the-dataset-contains) describes the present data.
 - Everything after it is the **earlier measurement plan, kept as history. Do not follow it**: it applies the original 016. The release that was carried out is in [RELEASE-50M.md](RELEASE-50M.md), and the evidence is in [evidence/final-50m](evidence/final-50m). The folder `evidence/50m` that the plan names was never created.
@@ -20,6 +20,8 @@
 
 The other rows existed before the load or come from use of the site. `users` has 150,003 rows: 50,000 generated shoppers, the rest from earlier test data.
 
+**Physical size.** All 24 tables together held **74,308,796 rows** at that time ([complete inventory](../t08/evidence/physical-restore.md#data-checks)). This total includes order items, payments, users and other supporting rows, and must not be confused with the 50 million generated orders and events.
+
 **Stores and products: four different numbers.**
 
 | Term | Number | Meaning |
@@ -32,6 +34,14 @@ The other rows existed before the load or come from use of the site. `users` has
 A visitor can therefore open stores that have no products, and a search never shows more than 12,000 products. The course asks for about 200 stores with uneven sizes; the 200 stores with orders meet that, not the 1,000.
 
 **Uneven sizes.** The largest store has 350,706 orders and the smallest of the 200 has 6,941 ([parameters](evidence/final-50m/before/parameters.json)). Orders are placed from 1 January to 27 December 2026.
+
+**Copies of this dataset.** Several experiments used copies, never the shared database itself:
+
+| Copy | Used for | Changed by experiments |
+|---|---|---|
+| Restored reference | [Backup verification](../database-completion/evidence/t07-full-restore.md) (T07) | No |
+| Disposable copy of the reference | [Full-scale performance](FULL-SCALE-PERFORMANCE.md) and the [evaluation of Migration 020](evidence/full-scale-migration-020/README.md) | Yes: migrations and test orders |
+| Dedicated source and replica | [Replication and failover](../t08/T08_FINAL_REPORT.md) (T08) | Temporary test rows, removed afterwards |
 
 **Not part of this dataset.** The [partitioning](../database-completion/evidence/t06-partition.json) and [sharding](../sharding/README.md) experiments (T06) used their own generated data on private servers: 800,000 events, and up to 1,481,176 logical rows. Their results do not describe the shared database.
 

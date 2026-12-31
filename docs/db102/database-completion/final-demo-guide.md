@@ -1,11 +1,18 @@
 # Matjari — Database completion and demonstration guide
 
+This guide lists verified results and commands for the demonstration.
+Every figure comes from a recorded evidence file. Name the environment
+of each result when presenting it.
+
 ## T03 — Large-scale dataset
 
 - 10,000,000 generated orders.
 - 40,000,000 generated events.
 - 14,001,325 generated order items.
 - 10,000,000 generated payments.
+- 74,308,796 physical rows in all 24 tables after the load.
+  This total includes supporting rows and is not the "50 million",
+  which counts generated orders and events only.
 - 200 stores with generated orders.
 - Store order counts range from 6,941 to 350,706.
 - Recorded loading time: 16,320.082 seconds.
@@ -14,6 +21,38 @@
 
 Evidence: evidence/shared-full-verification.json
 and evidence/shared-final-counts.txt.
+
+## T01 and T02 — Performance at full scale
+
+Baseline on a disposable copy with the deployed schema:
+
+| Group | Passed |
+|---|---:|
+| Store and catalogue API | 18 of 18 |
+| Search API | 12 of 12 |
+| Checkout API | 11 of 11 |
+| Dashboard API | 38 of 45 |
+| Browser | 15 of 16 |
+| Total | 94 of 102 |
+
+The eight missed cases exceeded a latency target. No request or
+visit failed. Administrator analytics is the main bottleneck.
+
+Separate comparison without and with Migration 020, on the
+disposable database:
+
+| Measure | Without 020 | With 020 |
+|---|---:|---:|
+| Dashboard cases passed | 37 of 45 | 39 of 45 |
+| Largest store, 90 days, 8 clients, P95 | 3,025.67 ms | 49.27 ms |
+| Admin analytics, 90 days, 8 clients, P95 | 17,941.35 ms | 11,052.21 ms |
+
+Six administrator cases still miss the target with 020.
+Migration 020 is not deployed to the shared database.
+Do not merge the two experiments into one comparison.
+
+Evidence: [baseline](../final/FULL-SCALE-PERFORMANCE.md)
+and [Migration 020](../final/evidence/full-scale-migration-020/README.md).
 
 ## T06 — Partitioning
 
@@ -69,6 +108,26 @@ Evidence: [full restore](evidence/t07-full-restore.md),
 [scheduled run](evidence/t07-cron-execution.txt)
 and [recovery drill](evidence/t07-recovery.json).
 
+## T08 — Replication and high availability (optional)
+
+Isolated experiment between two computers. The shared application
+was not moved to the replicated pair.
+
+- Physical restore: 74,308,796 rows in 24 tables, all counts equal.
+- Replication with GTIDs over encrypted, authenticated connections.
+- 61 live commits with 12,021 experimental rows applied and verified.
+- Planned manual failover: writer recovery time 161.774 seconds,
+  including operator coordination.
+- No acknowledged transaction lost in this drill.
+- Reverse replication verified; failback in 28.071 seconds.
+- Final reported lag: zero seconds.
+
+Failover was not automatic. Apply times could be matched for only
+20 of 60 workload transactions.
+
+Evidence: [final report](../t08/T08_FINAL_REPORT.md)
+and [failover record](../t08/evidence/batch-f-live.md).
+
 ## T09 — Monitoring and alerts
 
 | Alert | Threshold | Severity | Operator response |
@@ -102,6 +161,19 @@ Read existing verified results:
     cat docs/db102/database-completion/evidence/t07-full-restore.md
     cat docs/db102/database-completion/evidence/t07-recovery.json
     grep 'PASS:' docs/db102/database-completion/evidence/t09-console.txt
+    cat docs/db102/final/evidence/full-scale-migration-020/SUMMARY.md
+
+Check the recorded replication evidence offline:
+
+    python3 -B database/experiments/t08/verify.py
+    python3 -B database/experiments/t08/verify_submission.py
+    python3 -B infrastructure/replication/test_g2_offline.py -v
+
+Show the sharding tests and the recorded T06, T07 and T09 results
+without a database:
+
+    (cd database/experiments/sharding && python3 -E -s -B -m unittest discover -s tests)
+    python3 -B database/experiments/p17/show.py
 
 For the final live dashboard, use the agreed shared deployment
 configuration in read mode with administrator authorization.
@@ -109,7 +181,10 @@ configuration in read mode with administrator authorization.
 Never induce deadlocks, outages or destructive failures
 on the original shared database.
 
-## Contributions
+## Scope of the database completion work
+
+The contributions of all four members are recorded in
+[Team Contributions](../../../CONTRIBUTIONS.md). This part covered:
 
 - Customer profiles and shipping addresses.
 - Transactional shopping cart and checkout.

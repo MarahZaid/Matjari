@@ -9,7 +9,7 @@ Measures the four time targets of the project on a **disposable** copy, through 
 | Search below 2 s | `api.mjs`, `browser.mjs` |
 | Dashboards below 2 s | `api.mjs` (three store sizes; 7, 30 and 90 days), `browser.mjs` |
 
-**Status, 30 December 2026: tested on small private servers. The full-size run is still to be done.** Results so far, and what they do and do not show: [final performance record](../../../docs/db102/final/PERFORMANCE.md).
+**Status, 31 December 2026: the full-size run is complete.** The deployed configuration passed 94 of 102 cases ([report](../../../docs/db102/final/FULL-SCALE-PERFORMANCE.md)). The dashboards were then compared without and with Migration 020 ([evaluation](../../../docs/db102/final/evidence/full-scale-migration-020/README.md)). An overview of all performance results is in the [performance record](../../../docs/db102/final/PERFORMANCE.md).
 
 ## What counts as passed
 

@@ -8,7 +8,7 @@
 
 The controlled cross-machine switch measured 161.774 s writer RTO including coordination, zero observed acknowledged transaction loss, 2.198 s recovery, 2.450 s reverse catch-up and 28.071 s failback. The separate local application experiments below use different timing boundaries.
 
-**Phase 1 completed locally on 2026-12-28 at base 1bd4dc7.** No shared deployment. The final submission rubric offers +5 for replication and HA and calls for replica lag and GTID evidence. The table covers the additional T08 lecture exercises on slides 50–51. The grade and acceptance of a small local demonstration remain with the instructor.
+**Phase 1 completed locally on 2026-12-28 at base 1bd4dc7.** No shared deployment. The final submission rubric lists replication and high availability as an optional bonus and asks for replica lag and GTID evidence. The table covers the additional T08 lecture exercises on slides 50–51. The [cross-machine experiment](T08_FINAL_REPORT.md) followed on 30 and 31 December.
 
 [Operator and demo guide](RUNBOOK.md) · [Alaa's checklist](FOR_ALAA.md) · [T07 and persistent replica](SHARED_DEPLOYMENT.md) · [Experiment source](../../../database/experiments/t08/)
 

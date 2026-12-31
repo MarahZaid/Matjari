@@ -1,6 +1,6 @@
 # Deploying proposal 020: daily order totals
 
-**Status: proposal. Tested on private MySQL 8.0.46 servers only, never on `matjari_shared`.** Results and the recommendation are in the [evidence](../../../docs/db102/final/evidence/advanced-report-optimization/README.md).
+**Status: proposal. Tested on private servers and on a disposable full-scale database, never on `matjari_shared`.** Design and reduced-scale results are in the [evidence](../../../docs/db102/final/evidence/advanced-report-optimization/README.md), and the full-scale results in the [evaluation](../../../docs/db102/final/evidence/full-scale-migration-020/README.md).
 
 020 adds four small tables, three triggers on `orders`, two on `order_items`, and one function. It changes no existing table, row or index. The API answers the same with and without it, so code and schema can be deployed in either order.
 
@@ -9,7 +9,7 @@
 | | Role |
 |---|---|
 | An administrator account for `apply` and `rollback`. With binary logging, MySQL lets only such an account create triggers. It becomes their `DEFINER`: **if it is ever deleted, no order can be written** | Administrator |
-| A rehearsal of all steps on a restored copy of the complete backup. The duration of the first fill and the storage at 50M are not known yet | Operator, administrator |
+| A rehearsal of all steps on a restored copy of the complete backup. On the [disposable full-scale database](../../../docs/db102/final/evidence/full-scale-migration-020/README.md) the first fill took 213.472 s. The storage and the write overhead at that size are not quantified | Operator, administrator |
 | A tested backup, free disk space, and no long open transaction | Administrator |
 | An account for the maintenance, with the rights in [020_grants.sql](020_grants.sql) | Administrator grants, operator runs |
 | Migrations 017, reduced 016 and 018 in place. The script checks the index it needs | |

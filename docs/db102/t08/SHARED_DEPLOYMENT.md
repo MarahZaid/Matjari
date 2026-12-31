@@ -1,6 +1,6 @@
 # Matjari shared deployment proposal · no application cutover
 
-**Current checkpoint** · [Batch F passed on the isolated pair](evidence/batch-f-live.md). The dedicated Alaa → Hiba channel is live. The shared application and mixed server remain separate from the exercise.
+**Current checkpoint** · [Batch F passed on the isolated pair](evidence/batch-f-live.md). The dedicated Alaa → Hiba channel was last verified on 31 December 2026. The shared application and mixed server remain separate from the exercise.
 
 Alaa confirmed one mixed MySQL instance with unfiltered binary logs and GTID OFF. **Do not attach Hiba to that instance, including with replica filters.** Read [Alaa's decision sheet](FOR_ALAA.md). The diagram is a proposal, not the present live topology.
 
