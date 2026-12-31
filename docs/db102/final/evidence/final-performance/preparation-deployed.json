@@ -1,0 +1,35 @@
+{
+  "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+  "method": "Shared host, isolated disposable copy",
+  "date": "2026-12-30",
+  "reference": {
+    "cleanExit": true,
+    "offlineCopySeconds": 39,
+    "shutdownRequestToVerifiedRestartSeconds": 50,
+    "identityVerified": true
+  },
+  "lab": {
+    "database": "matjari_final_lab",
+    "initialTables": 24,
+    "foreignKeys": 29,
+    "wrongForeignKeySchemas": 0,
+    "protectedIdentitiesRejected": 3,
+    "networkingDisabled": true,
+    "eventSchedulerDisabled": true,
+    "replicationSources": 0
+  },
+  "limits": {
+    "cpuQuotaPercent": 400,
+    "memoryHighGiB": 5,
+    "memoryMaxGiB": 6,
+    "swapMaxGiB": 0,
+    "windowsReserveGiB": 20
+  },
+  "windowsFreeBytesAtPostCopyCheck": 53493551104,
+  "initialReleasePreflight": {
+    "exitCode": 1,
+    "reason": "Release preflight requires matjari_shared. The disposable database is matjari_final_lab.",
+    "appliedMigrations": [],
+    "benchmarkGroupsCompleted": []
+  }
+}
