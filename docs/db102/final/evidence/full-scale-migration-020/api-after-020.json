@@ -1,0 +1,1572 @@
+{
+ "label": "after-020",
+ "startedAt": "2026-12-31T10:43:22.814Z",
+ "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+ "uncommittedApiFiles": [],
+ "computer": {
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "cores": 12,
+  "memoryGiB": 19
+ },
+ "mysql": "8.0.46-0ubuntu0.24.04.6",
+ "bufferPoolMiB": 1024,
+ "apiConnections": 10,
+ "data": "copy",
+ "databaseMiB": 20019,
+ "tables": {
+  "customers": 48236,
+  "event_daily_counts": 2531,
+  "events": 39046485,
+  "order_daily_totals": 369673,
+  "order_items": 13856630,
+  "orders": 9509690,
+  "products": 11926,
+  "stores": 1000
+ },
+ "source": "<local-path>/Matjari-Final-Performance/apps/api/src",
+ "finishedAt": "2026-12-31T10:49:58.288Z",
+ "chosen": {
+  "to": "2026-12-30",
+  "admin": "109999",
+  "stores": {
+   "large": {
+    "store": "1",
+    "tenant": "1",
+    "slug": "form-and-function",
+    "name": "Form & Function",
+    "owner": "1",
+    "orders": "354384"
+   },
+   "medium": {
+    "store": "1960",
+    "tenant": "1184",
+    "slug": "lab-store-1960",
+    "name": "Laurel Beck Market",
+    "owner": "10184",
+    "orders": "7190"
+   },
+   "small": {
+    "store": "1957",
+    "tenant": "1187",
+    "slug": "lab-store-1957",
+    "name": "Aspen Haven Bookshop",
+    "owner": "10187",
+    "orders": "6941"
+   }
+  },
+  "product": "12002",
+  "search": {
+   "common": "Model",
+   "exact": "Yoga mat / Model 01",
+   "none": "zzqxjv"
+  },
+  "currency": "ILS",
+  "home": "/api/products?sort=newest&limit=8&total=0"
+ },
+ "results": [
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 7 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 30,
+    "min": 522.47,
+    "median": 586.22,
+    "p95": 759.4,
+    "p99": null,
+    "max": 768.43
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 519.81,
+    "median": 582.49,
+    "p95": 753.11,
+    "p99": null,
+    "max": 765.73
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1095,
+   "pagesPerSecond": 1.6,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 7 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 721.49,
+    "median": 2359.84,
+    "p95": 2587.25,
+    "p99": null,
+    "max": 2655.14
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 716.18,
+    "median": 2338.41,
+    "p95": 2552.98,
+    "p99": null,
+    "max": 2650.39
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1095,
+   "pagesPerSecond": 1.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 7 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 2790.88,
+    "median": 4862.79,
+    "p95": 6602.68,
+    "p99": null,
+    "max": 6727.06
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 2765.39,
+    "median": 3852.8,
+    "p95": 6573.67,
+    "p99": null,
+    "max": 6584
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1095,
+   "pagesPerSecond": 1.6,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 7 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1243,
+    "min": 3.02,
+    "median": 3.75,
+    "p95": 4.94,
+    "p99": 6.16,
+    "max": 11.42
+   },
+   "sqlMs": {
+    "n": 1243,
+    "min": 2.02,
+    "median": 2.5,
+    "p95": 3.2,
+    "p99": 4.33,
+    "max": 8.89
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1880,
+   "pagesPerSecond": 248.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 7 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2556,
+    "min": 4.73,
+    "median": 7.57,
+    "p95": 9.58,
+    "p99": 11.69,
+    "max": 18.22
+   },
+   "sqlMs": {
+    "n": 2556,
+    "min": 2.73,
+    "median": 4.5,
+    "p95": 5.92,
+    "p99": 7.58,
+    "max": 12.11
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1880,
+   "pagesPerSecond": 511,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 7 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3070,
+    "min": 6.13,
+    "median": 12.53,
+    "p95": 16.67,
+    "p99": 21.86,
+    "max": 35.95
+   },
+   "sqlMs": {
+    "n": 3070,
+    "min": 3.56,
+    "median": 6.61,
+    "p95": 9.57,
+    "p99": 11.94,
+    "max": 17.91
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1880,
+   "pagesPerSecond": 613.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 7 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1435,
+    "min": 2.78,
+    "median": 3.26,
+    "p95": 4.17,
+    "p99": 5.4,
+    "max": 8.73
+   },
+   "sqlMs": {
+    "n": 1435,
+    "min": 1.76,
+    "median": 2.15,
+    "p95": 2.71,
+    "p99": 3.39,
+    "max": 4.71
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1741,
+   "pagesPerSecond": 286.9,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 7 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2851,
+    "min": 4.09,
+    "median": 6.85,
+    "p95": 8.55,
+    "p99": 9.94,
+    "max": 12.21
+   },
+   "sqlMs": {
+    "n": 2851,
+    "min": 2.52,
+    "median": 3.99,
+    "p95": 5.13,
+    "p99": 6.13,
+    "max": 8.09
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1741,
+   "pagesPerSecond": 569.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 7 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3635,
+    "min": 5.5,
+    "median": 10.77,
+    "p95": 13.69,
+    "p99": 15.44,
+    "max": 20.8
+   },
+   "sqlMs": {
+    "n": 3635,
+    "min": 3.42,
+    "median": 5.64,
+    "p95": 7.61,
+    "p99": 9.17,
+    "max": 15.17
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1741,
+   "pagesPerSecond": 726.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 7 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1498,
+    "min": 2.56,
+    "median": 3.13,
+    "p95": 3.97,
+    "p99": 5.3,
+    "max": 12.52
+   },
+   "sqlMs": {
+    "n": 1498,
+    "min": 1.73,
+    "median": 2.1,
+    "p95": 2.61,
+    "p99": 3.12,
+    "max": 4.68
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1745,
+   "pagesPerSecond": 299.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 7 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2865,
+    "min": 4.11,
+    "median": 6.74,
+    "p95": 8.62,
+    "p99": 9.9,
+    "max": 18.76
+   },
+   "sqlMs": {
+    "n": 2865,
+    "min": 2.53,
+    "median": 4.11,
+    "p95": 5.35,
+    "p99": 6.38,
+    "max": 12.55
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1745,
+   "pagesPerSecond": 572.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 7 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3609,
+    "min": 6.73,
+    "median": 10.81,
+    "p95": 14,
+    "p99": 15.85,
+    "max": 24.98
+   },
+   "sqlMs": {
+    "n": 3609,
+    "min": 3.55,
+    "median": 5.88,
+    "p95": 7.62,
+    "p99": 9.47,
+    "max": 12.69
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 1745,
+   "pagesPerSecond": 721,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 30 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 30,
+    "min": 480.66,
+    "median": 575.14,
+    "p95": 606.77,
+    "p99": null,
+    "max": 621.75
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 478.53,
+    "median": 572.26,
+    "p95": 603.68,
+    "p99": null,
+    "max": 619.48
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1956,
+   "pagesPerSecond": 1.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 30 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 981.12,
+    "median": 2180.43,
+    "p95": 2361.79,
+    "p99": null,
+    "max": 2410
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 977.75,
+    "median": 2170.07,
+    "p95": 2329.44,
+    "p99": null,
+    "max": 2406.35
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1956,
+   "pagesPerSecond": 1.9,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 30 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 3262.24,
+    "median": 6254.87,
+    "p95": 7747.03,
+    "p99": null,
+    "max": 8187.98
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 3232.43,
+    "median": 4641.54,
+    "p95": 7395.03,
+    "p99": null,
+    "max": 7442.65
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 1956,
+   "pagesPerSecond": 1.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 30 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 743,
+    "min": 4.97,
+    "median": 6.29,
+    "p95": 8.21,
+    "p99": 11.57,
+    "max": 21.19
+   },
+   "sqlMs": {
+    "n": 743,
+    "min": 3.86,
+    "median": 4.74,
+    "p95": 6.17,
+    "p99": 9.06,
+    "max": 14.78
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3677,
+   "pagesPerSecond": 148.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 30 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1620,
+    "min": 7.66,
+    "median": 11.9,
+    "p95": 15.29,
+    "p99": 17.72,
+    "max": 22.26
+   },
+   "sqlMs": {
+    "n": 1620,
+    "min": 5.7,
+    "median": 8.72,
+    "p95": 11.27,
+    "p99": 13.68,
+    "max": 18.42
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3677,
+   "pagesPerSecond": 323.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 30 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2153,
+    "min": 10.86,
+    "median": 18.01,
+    "p95": 23.5,
+    "p99": 29.35,
+    "max": 38.17
+   },
+   "sqlMs": {
+    "n": 2153,
+    "min": 6.49,
+    "median": 11.96,
+    "p95": 15.85,
+    "p99": 19.42,
+    "max": 26.81
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3677,
+   "pagesPerSecond": 429.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 30 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1164,
+    "min": 3.42,
+    "median": 4.06,
+    "p95": 5.01,
+    "p99": 6.31,
+    "max": 8.59
+   },
+   "sqlMs": {
+    "n": 1164,
+    "min": 2.51,
+    "median": 2.96,
+    "p95": 3.55,
+    "p99": 4.23,
+    "max": 6.83
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3472,
+   "pagesPerSecond": 232.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 30 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2559,
+    "min": 5.18,
+    "median": 7.58,
+    "p95": 9.55,
+    "p99": 11.28,
+    "max": 13.63
+   },
+   "sqlMs": {
+    "n": 2559,
+    "min": 3.04,
+    "median": 5.12,
+    "p95": 6.45,
+    "p99": 7.88,
+    "max": 10.58
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3472,
+   "pagesPerSecond": 511.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 30 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2970,
+    "min": 7.85,
+    "median": 13.2,
+    "p95": 16.63,
+    "p99": 19.13,
+    "max": 23.09
+   },
+   "sqlMs": {
+    "n": 2970,
+    "min": 4.53,
+    "median": 8.21,
+    "p95": 10.75,
+    "p99": 12.32,
+    "max": 16.14
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3472,
+   "pagesPerSecond": 592.9,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 30 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1032,
+    "min": 3.61,
+    "median": 4.53,
+    "p95": 6.08,
+    "p99": 7.81,
+    "max": 12.34
+   },
+   "sqlMs": {
+    "n": 1032,
+    "min": 2.7,
+    "median": 3.35,
+    "p95": 4.29,
+    "p99": 5.54,
+    "max": 8.06
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3469,
+   "pagesPerSecond": 206.2,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 30 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2291,
+    "min": 5.14,
+    "median": 8.35,
+    "p95": 11.18,
+    "p99": 13.91,
+    "max": 23.44
+   },
+   "sqlMs": {
+    "n": 2291,
+    "min": 3.48,
+    "median": 5.71,
+    "p95": 7.61,
+    "p99": 9,
+    "max": 16.18
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3469,
+   "pagesPerSecond": 457.6,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 30 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2445,
+    "min": 8.35,
+    "median": 15.51,
+    "p95": 22.59,
+    "p99": 35.45,
+    "max": 45.44
+   },
+   "sqlMs": {
+    "n": 2445,
+    "min": 4.79,
+    "median": 9.56,
+    "p95": 13.98,
+    "p99": 21.46,
+    "max": 30.62
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 3469,
+   "pagesPerSecond": 488,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 90 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 30,
+    "min": 528.69,
+    "median": 659.18,
+    "p95": 900.72,
+    "p99": null,
+    "max": 1012.5
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 526.3,
+    "median": 656.28,
+    "p95": 896.14,
+    "p99": null,
+    "max": 1009.17
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 4187,
+   "pagesPerSecond": 1.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 90 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 1211.42,
+    "median": 3554.41,
+    "p95": 4757.68,
+    "p99": null,
+    "max": 4770.64
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 1203.18,
+    "median": 3546.48,
+    "p95": 4751.44,
+    "p99": null,
+    "max": 4767.39
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 4187,
+   "pagesPerSecond": 1.1,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Admin analytics page, 90 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "failed",
+   "responseMs": {
+    "n": 30,
+    "min": 4124.46,
+    "median": 7356.16,
+    "p95": 11052.21,
+    "p99": null,
+    "max": 11167.25
+   },
+   "sqlMs": {
+    "n": 30,
+    "min": 3687.43,
+    "median": 6132.55,
+    "p95": 10821.91,
+    "p99": null,
+    "max": 10839.11
+   },
+   "requestsPerPage": 3,
+   "databaseRoundTrips": 19,
+   "statements": 13,
+   "bytes": 4187,
+   "pagesPerSecond": 1,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "overview: current, order totals (020)",
+    "events by type: current, event totals (018)",
+    "events by day: current, event totals (018)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 90 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 514,
+    "min": 7.87,
+    "median": 9.53,
+    "p95": 10.93,
+    "p99": 12.9,
+    "max": 15.17
+   },
+   "sqlMs": {
+    "n": 514,
+    "min": 6.59,
+    "median": 8.05,
+    "p95": 9.12,
+    "p99": 10.52,
+    "max": 12.7
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 8301,
+   "pagesPerSecond": 102.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 90 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1187,
+    "min": 9.31,
+    "median": 16.06,
+    "p95": 21.9,
+    "p99": 27.73,
+    "max": 36.96
+   },
+   "sqlMs": {
+    "n": 1187,
+    "min": 7.52,
+    "median": 13.35,
+    "p95": 18.43,
+    "p99": 22.79,
+    "max": 32.54
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 8301,
+   "pagesPerSecond": 237,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, large store, 90 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1196,
+    "min": 12.94,
+    "median": 32.76,
+    "p95": 49.27,
+    "p99": 53.11,
+    "max": 63.55
+   },
+   "sqlMs": {
+    "n": 1196,
+    "min": 10.68,
+    "median": 25.48,
+    "p95": 43.67,
+    "p99": 47.57,
+    "max": 52.83
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 8301,
+   "pagesPerSecond": 238.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 90 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 727,
+    "min": 5.72,
+    "median": 6.55,
+    "p95": 7.88,
+    "p99": 9.1,
+    "max": 11.35
+   },
+   "sqlMs": {
+    "n": 727,
+    "min": 4.66,
+    "median": 5.24,
+    "p95": 6.25,
+    "p99": 7.35,
+    "max": 9.17
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7947,
+   "pagesPerSecond": 145.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 90 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1536,
+    "min": 7.53,
+    "median": 12.39,
+    "p95": 17.5,
+    "p99": 21.59,
+    "max": 28.68
+   },
+   "sqlMs": {
+    "n": 1536,
+    "min": 5.74,
+    "median": 9.66,
+    "p95": 13.31,
+    "p99": 15.83,
+    "max": 20.77
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7947,
+   "pagesPerSecond": 306.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, medium store, 90 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1877,
+    "min": 10.55,
+    "median": 20.36,
+    "p95": 29.89,
+    "p99": 35.1,
+    "max": 43.3
+   },
+   "sqlMs": {
+    "n": 1877,
+    "min": 7.28,
+    "median": 15,
+    "p95": 23.37,
+    "p99": 28.68,
+    "max": 37.71
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7947,
+   "pagesPerSecond": 374.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 90 days",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 838,
+    "min": 5.1,
+    "median": 5.71,
+    "p95": 6.74,
+    "p99": 7.44,
+    "max": 8.47
+   },
+   "sqlMs": {
+    "n": 838,
+    "min": 4.13,
+    "median": 4.57,
+    "p95": 5.22,
+    "p99": 5.62,
+    "max": 6.69
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7940,
+   "pagesPerSecond": 167.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 90 days",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1834,
+    "min": 6.74,
+    "median": 10.59,
+    "p95": 13.28,
+    "p99": 14.91,
+    "max": 20.68
+   },
+   "sqlMs": {
+    "n": 1834,
+    "min": 5.2,
+    "median": 8.29,
+    "p95": 10.71,
+    "p99": 11.84,
+    "max": 17.13
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7940,
+   "pagesPerSecond": 366.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant sales, small store, 90 days",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1726,
+    "min": 12,
+    "median": 22.59,
+    "p95": 30.45,
+    "p99": 34.41,
+    "max": 39.08
+   },
+   "sqlMs": {
+    "n": 1726,
+    "min": 8.66,
+    "median": 16.8,
+    "p95": 23.12,
+    "p99": 26.94,
+    "max": 30.62
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 8,
+   "statements": 6,
+   "bytes": 7940,
+   "pagesPerSecond": 344.2,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "sales: current, order totals (020)"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, large store",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1513,
+    "min": 2.16,
+    "median": 2.98,
+    "p95": 4.49,
+    "p99": 6.12,
+    "max": 8.92
+   },
+   "sqlMs": {
+    "n": 1513,
+    "min": 1.27,
+    "median": 1.73,
+    "p95": 2.65,
+    "p99": 3.77,
+    "max": 6.41
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 10216,
+   "pagesPerSecond": 302.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, large store",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2540,
+    "min": 4.54,
+    "median": 7.51,
+    "p95": 10.26,
+    "p99": 12.81,
+    "max": 25.23
+   },
+   "sqlMs": {
+    "n": 2540,
+    "min": 1.95,
+    "median": 3.74,
+    "p95": 5.37,
+    "p99": 7.21,
+    "max": 15.24
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 10216,
+   "pagesPerSecond": 507.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, large store",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2960,
+    "min": 6.84,
+    "median": 12.58,
+    "p95": 19.16,
+    "p99": 28.74,
+    "max": 69.1
+   },
+   "sqlMs": {
+    "n": 2960,
+    "min": 2.24,
+    "median": 5.76,
+    "p95": 9.43,
+    "p99": 14.18,
+    "max": 36.42
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 10216,
+   "pagesPerSecond": 591,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, medium store",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1484,
+    "min": 1.97,
+    "median": 2.97,
+    "p95": 4.98,
+    "p99": 6.64,
+    "max": 11.27
+   },
+   "sqlMs": {
+    "n": 1484,
+    "min": 1.18,
+    "median": 1.74,
+    "p95": 2.94,
+    "p99": 4.11,
+    "max": 6.9
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11034,
+   "pagesPerSecond": 296.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, medium store",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3440,
+    "min": 3.39,
+    "median": 5.43,
+    "p95": 8.04,
+    "p99": 9.32,
+    "max": 18.91
+   },
+   "sqlMs": {
+    "n": 3440,
+    "min": 1.51,
+    "median": 2.74,
+    "p95": 3.97,
+    "p99": 5.18,
+    "max": 11.26
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11034,
+   "pagesPerSecond": 687.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, medium store",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3609,
+    "min": 4.68,
+    "median": 10.6,
+    "p95": 15.3,
+    "p99": 18.81,
+    "max": 37.69
+   },
+   "sqlMs": {
+    "n": 3609,
+    "min": 1.83,
+    "median": 4.91,
+    "p95": 7.66,
+    "p99": 9.98,
+    "max": 25.97
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11034,
+   "pagesPerSecond": 720.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, small store",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1576,
+    "min": 2.1,
+    "median": 2.81,
+    "p95": 4.41,
+    "p99": 5.49,
+    "max": 13.08
+   },
+   "sqlMs": {
+    "n": 1576,
+    "min": 1.23,
+    "median": 1.67,
+    "p95": 2.59,
+    "p99": 3.54,
+    "max": 8.77
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11437,
+   "pagesPerSecond": 314.9,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, small store",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 2662,
+    "min": 4.65,
+    "median": 7.18,
+    "p95": 9.76,
+    "p99": 11.11,
+    "max": 14.99
+   },
+   "sqlMs": {
+    "n": 2662,
+    "min": 2,
+    "median": 3.72,
+    "p95": 5.29,
+    "p99": 6.29,
+    "max": 8.66
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11437,
+   "pagesPerSecond": 531.9,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  },
+  {
+   "group": "dashboard",
+   "name": "Merchant orders, small store",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 3780,
+    "min": 5.53,
+    "median": 10.08,
+    "p95": 13.8,
+    "p99": 20.31,
+    "max": 43.24
+   },
+   "sqlMs": {
+    "n": 3780,
+    "min": 2.18,
+    "median": 4.65,
+    "p95": 6.96,
+    "p99": 9.36,
+    "max": 27.58
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 6,
+   "statements": 4,
+   "bytes": 11437,
+   "pagesPerSecond": 755.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "orders: current, original tables"
+   ]
+  }
+ ],
+ "apiErrors": []
+}

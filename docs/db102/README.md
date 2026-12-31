@@ -1,14 +1,16 @@
-# DB-102: multi-tenancy and administration
+# DB-102 course evidence
 
 - **[Evidence matrix](final/EVIDENCE-MATRIX.md): start here.** Every requirement and bonus with its evidence, environment, result, limits and open work
 - [Final evidence for T01, T02, T04 and T05](final/README.md), local and on the shared 50M database
+- [Full-scale performance](final/FULL-SCALE-PERFORMANCE.md): the deployed configuration on a disposable 50M copy, 94 of 102 cases within their target. [How all performance results relate](final/PERFORMANCE.md)
 - [What the 50M dataset contains](final/FINAL-DATASET.md#what-the-dataset-contains)
 - [Final dataset, partitioning, recovery and monitoring](database-completion/README.md): T03, T06, T07 and T09
 - [Bonus: Elasticsearch search and Kibana dashboards](bonus/README.md), verified on the [shared data](bonus/evidence/shared-verification.json)
-- [Proposal 020: daily order totals](final/evidence/advanced-report-optimization/README.md), tested on private servers, not deployed
+- [Proposal 020: daily order totals](final/evidence/advanced-report-optimization/README.md), tested on private servers and [evaluated at full scale](final/evidence/full-scale-migration-020/README.md) on a disposable database, not deployed
 - [T06, tenant-based sharding](sharding/README.md): completed isolated experiment on two database servers, not deployed. [Results and limits](sharding/delivery.md), [real outage](sharding/isolated-lab.md#s7c-outage-and-recovery), [fair benchmark](sharding/fair-benchmark.md)
+- [T08, replication and high availability](t08/T08_FINAL_REPORT.md): completed isolated experiment between two computers with manual failover and failback, not deployed. [Local experiments](t08/README.md), [failover record](t08/evidence/batch-f-live.md)
 
-**The documents below record earlier phases.** Where they differ from the ones above, the ones above are current.
+**The documents below record earlier phases**, mainly multi-tenancy, administration, products and inventory. Where they differ from the ones above, the ones above are current.
 
 - [Requirement checklist and exclusions](checklist.md)
 - [Measured queries, loading and cold reads](results.md) with [raw MySQL evidence](evidence/run.json)

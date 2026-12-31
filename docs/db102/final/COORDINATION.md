@@ -1,6 +1,6 @@
 # Migrations 012 to 020: numbers, decisions and dependencies
 
-**Status, 29 December 2026: settled for 016 to 019.** On 28 December, 017, a [reduced 016](../../../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018 were applied to `matjari_shared` ([record](evidence/final-50m/release/README.md)). The original 016 and 019 were not applied. Proposal 020 is new and not deployed. The sections "Effects on other work" and "Order" describe the plan before the release.
+**Status, 31 December 2026: settled for 016 to 019.** On 28 December, 017, a [reduced 016](../../../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018 were applied to `matjari_shared` ([record](evidence/final-50m/release/README.md)). The original 016 and 019 were not applied. Proposal 020 was evaluated on a disposable full-scale database and is not deployed. The sections "Effects on other work" and "Order" describe the plan before the release.
 
 ## Numbers
 
@@ -43,7 +43,7 @@ The exact commands are in [FINAL-DATASET.md](FINAL-DATASET.md). Migrations 018 a
 
 ## Decisions and open points
 
-State on 30 December 2026.
+State on 31 December 2026.
 
 | Point | State |
 |---|---|
@@ -53,4 +53,4 @@ State on 30 December 2026.
 | Free disk space on the server | Not measured since the load |
 | Restore of the post-load backup | Unverified at the release of 28 December. **Verified since:** [full isolated restore](../database-completion/evidence/t07-full-restore.md) on 29 December with 24 of 24 equal table counts, and all five [logical integrity checks](../database-completion/evidence/t07-restored-logical-verification.txt) passed on 30 December |
 | Daily refresh of the totals of 018 | **Open:** no schedule, responsible person or computer is recorded |
-| Proposal 020 | **Open:** needs a rehearsal on a restored backup, then a decision |
+| Proposal 020 | **Evaluated, not deployed.** On a disposable full-scale copy it brought merchant sales under the target, but six administrator analytics cases still miss it ([evaluation](evidence/full-scale-migration-020/README.md)). A deployment would need the owner's approval, a trigger account and a refresh schedule |

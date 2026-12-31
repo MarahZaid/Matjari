@@ -204,7 +204,7 @@ Check in the results:
 - Compare rows read and plans first, then times. 016 touches only order queries and 018 only event queries, so one measurement shows both effects.
 - Events by type has no baseline with eight clients, because one client already took 17 s. Compare it with one client only.
 
-**The admin overview still misses 2 s**, as was feared here: the new index avoids the full scan, but the report still reads every order of the 90 days, twice. [Proposal 020](evidence/advanced-report-optimization/README.md) with daily order totals was written for it and is not deployed.
+**The admin overview still misses 2 s**, as was feared here: the new index avoids the full scan, but the report still reads every order of the 90 days, twice. [Proposal 020](evidence/advanced-report-optimization/README.md) with daily order totals was written for it and is not deployed. Its [full-scale evaluation](evidence/full-scale-migration-020/README.md) on a disposable copy reduced the time of this page but did not reach the target with several clients.
 
 ## Rehearsal
 

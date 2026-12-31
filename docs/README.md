@@ -20,9 +20,11 @@ The frontend also has an optional [Demo Mode](../README.md#optional-development-
 
 - [Evidence matrix: every requirement, its result and what is open](db102/final/EVIDENCE-MATRIX.md)
 - [Final evidence for T01, T02, T04 and T05](db102/final/README.md)
+- [Performance results: historical, reduced-scale and full-scale](db102/final/PERFORMANCE.md)
 - [Bonus: Elasticsearch and Kibana](db102/bonus/README.md)
 - [Final dataset, partitioning, recovery and monitoring: T03, T06, T07 and T09](db102/database-completion/README.md)
 - [Tenant-based sharding, isolated experiment: T06](db102/sharding/README.md)
+- [Replication and controlled failover, isolated experiment: T08](db102/t08/T08_FINAL_REPORT.md)
 - [Earlier demonstrations for T06, T07 and T09](db102/p17/README.md)
 - [All DB-102 documents](db102/README.md)
 

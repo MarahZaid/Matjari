@@ -4,12 +4,12 @@ How to run the full Matjari website on `matjari_shared`. The website, API and Re
 
 ## State of the shared server
 
-Read on 2026-12-28 with the operator's account, before the final load. The data row comes from the [counts taken after the load](db102/database-completion/evidence/shared-final-counts.txt), and the migrations from the [record after the release](db102/final/evidence/final-50m/release/schema-after.json) of the same evening. The present state was not read again.
+Read on 2026-12-28 with the operator's account, before the final load. The data row comes from the [counts taken after the load](db102/database-completion/evidence/shared-final-counts.txt), and the migrations from the [record after the release](db102/final/evidence/final-50m/release/schema-after.json) of the same evening. The present state was not read again. The [full-scale performance runs](db102/final/PERFORMANCE.md) and the [replication experiment](db102/t08/T08_FINAL_REPORT.md) of 30 and 31 December used separate copies and changed nothing on this server.
 
 | Item | Found |
 | --- | --- |
 | Server | `alaadere`, MySQL 8.0.46, up to 300 connections, clock on EET |
-| Migrations | Applied: 001, 002, 003, 005 to 011, 017, [reduced 016](../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018. **Not applied:** 004, the original 016, 019 and proposal 020. See the [ledger](../database/migration-ledger.md) |
+| Migrations | Applied: 001, 002, 003, 005 to 011, 017, [reduced 016](../database/releases/final-50m/016_reduced_orders_report_indexes.sql) and 018. **Not applied:** 004, the original 016, 019 and proposal 020, which was [evaluated](db102/final/evidence/full-scale-migration-020/README.md) only on a disposable database. See the [ledger](../database/migration-ledger.md) |
 | Daily event totals | Filled up to 2026-12-27. **No daily refresh is scheduled**, see [below](#daily-refresh-of-the-event-totals) |
 | Backup | One after the load ([record](db102/database-completion/evidence/shared-post-load-backup.txt)). Its [full isolated restore](db102/database-completion/evidence/t07-full-restore.md) matched all 24 table counts and passed all five [logical integrity checks](db102/database-completion/evidence/t07-restored-logical-verification.txt). A [daily backup](db102/database-completion/evidence/t07-recurring-backup.txt) is scheduled at 02:00 server time, and an [unattended run](db102/database-completion/evidence/t07-cron-execution.txt) succeeded on 30 December 2026. Off-site storage is not set up |
 | Operator's rights on `matjari_shared` | SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES |
@@ -120,6 +120,8 @@ mysql -h <address> -u marah -p matjari_shared < database/migrations/004_proposed
 | Times are one hour off after a clock change | | Restart the API. It reads the EET offset at the start |
 
 **Go back to read-only:** Ctrl+C, then `run-shared.sh read`. Rows already written stay.
+
+**No replica:** the site has no standby server. The [replicated pair of T08](db102/t08/T08_FINAL_REPORT.md) is a separate experiment and must not be used as a fallback for this site.
 
 **Durability:** the shared server runs with `innodb_flush_log_at_trx_commit = 2`. If the database server loses power, about the last second of orders can be lost. This is a decision of the database owner.
 
