@@ -1,0 +1,122 @@
+{
+  "localOnly": true,
+  "recorded": "2026-12-28T14:43:27.419Z",
+  "semi": true,
+  "before": {
+    "status": "ON",
+    "clients": "1",
+    "yes_tx": "0",
+    "no_tx": "0",
+    "no_times": "0"
+  },
+  "last": {
+    "status": "ON",
+    "clients": "1",
+    "yes_tx": "40",
+    "no_tx": "0",
+    "no_times": "0"
+  },
+  "refs": [
+    "4135b3c8-e3fa-437f-a499-85a77e89b647",
+    "f8b50076-6739-48ee-8d7d-c068c77ba6b0",
+    "5939ac27-1568-4bfb-89cd-07d438f39c2f",
+    "0660caa9-6b43-4ee1-8ffb-708c3df48c04",
+    "ddbeaee2-60d8-4035-b230-4ca578bd4b26",
+    "f54d3a2e-b793-4831-8b86-953cd0606511",
+    "b82529e6-7adc-43bf-a93d-e3f6f79a202d",
+    "8e9736f6-2e91-4719-a23a-271623854144",
+    "52aeedcd-c6b9-40b2-b5da-8603233243d7",
+    "444b0c98-abbc-4f3d-a495-e39a7ff2966d",
+    "6d706156-d7cb-44f4-bc8a-49cec9ab01bf",
+    "25e81f41-f97b-404c-bb49-ed09d7b7b011",
+    "3ec0622a-0bd2-47f4-9b3a-bfa0f6a193de",
+    "18b15876-65a9-402b-bf61-5f3d6e139498",
+    "5ab6d0e0-04c1-488e-9aff-d8b648f69bff",
+    "44695a31-62b7-4dcf-a4f1-45346f29bb15",
+    "9b07b8ea-96f9-4597-b045-bd3a8d3a8329",
+    "b01df204-240d-44e8-b7b0-f86337f587c4",
+    "09d878dd-8dd6-4fb9-b604-36b159d304c0",
+    "efb64c63-d478-44e8-9f44-0536ab06aa79"
+  ],
+  "checkoutMs": [
+    123.00084100000095,
+    92.70184600000357,
+    78.44103400000313,
+    89.49567299999762,
+    83.85971900000004,
+    90.39373899999919,
+    82.34515599999577,
+    94.5889559999996,
+    88.81880800000363,
+    101.59247499999765,
+    58.34779800000251,
+    63.33368400000472,
+    51.278753999999026,
+    52.71711800000048,
+    41.886122000003525,
+    45.40282500000467,
+    45.356746999997995,
+    50.18281500000012,
+    55.22823100000096,
+    67.28175600000395
+  ],
+  "missing": [],
+  "newOrder": "6db70de4-db12-4b74-b420-3c6758253f2d",
+  "received": "d315d2a7-02cc-11f2-8e9e-00155db73c5e:1-45",
+  "executed": "cf3367de-02cc-11f2-86ab-00155db73c5e:1-111,\nd315d2a7-02cc-11f2-8e9e-00155db73c5e:1-45",
+  "oldSet": "cf3367de-02cc-11f2-86ab-00155db73c5e:1-111,\nd315d2a7-02cc-11f2-8e9e-00155db73c5e:1-45",
+  "divergence": "",
+  "timelineMs": {
+    "kill": 0,
+    "fenced": 100.46993300000031,
+    "detected": 305.5751290000044,
+    "drained": 311.9716810000027,
+    "approved": 40432.25002,
+    "promoted": 40437.78581200001,
+    "firstOrder": 41013.13574400001
+  },
+  "manualMs": 40120.278339,
+  "checks": [
+    [
+      {
+        "Table": "matjari_shared.orders",
+        "Checksum": 4127344273
+      },
+      {
+        "Table": "matjari_shared.products",
+        "Checksum": 493988071
+      },
+      {
+        "Table": "matjari_shared.inventory",
+        "Checksum": 2994688140
+      }
+    ],
+    [
+      {
+        "Table": "matjari_shared.orders",
+        "Checksum": 4127344273
+      },
+      {
+        "Table": "matjari_shared.products",
+        "Checksum": 493988071
+      },
+      {
+        "Table": "matjari_shared.inventory",
+        "Checksum": 2994688140
+      }
+    ]
+  ],
+  "rejoined": true,
+  "health": {
+    "Replica_IO_Running": "Yes",
+    "Replica_SQL_Running": "Yes",
+    "Source_Server_Id": 8101,
+    "Seconds_Behind_Source": 2,
+    "Auto_Position": 1,
+    "Retrieved_Gtid_Set": "cf3367de-02cc-11f2-86ab-00155db73c5e:112-114",
+    "Executed_Gtid_Set": "cf3367de-02cc-11f2-86ab-00155db73c5e:1-114,\nd315d2a7-02cc-11f2-8e9e-00155db73c5e:1-45",
+    "Last_IO_Errno": 0,
+    "Last_SQL_Errno": 0,
+    "Source_SSL_Allowed": "Yes"
+  }
+}

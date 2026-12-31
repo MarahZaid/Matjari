@@ -1,0 +1,14 @@
+Tue Dec 29 17:19:44 UTC 2026
+hiba-replica.cnf.example: OK
+ca.pem: OK
+client-cert.pem: OK
+sha256:c20bdf9720e300a0bf4995b28f795e45ff76ad1ad154a659e8e5f4e8e91e9ef6
+
+2dd61afe-0391-11f2-b226-00155d801291	8201	1	ON	2dd61afe-0391-11f2-b226-00155d801291:1-10972	1
+Ssl_cipher	TLS_AES_256_GCM_SHA384
+t08_stream@localhost
+GRANT REPLICATION SLAVE ON *.* TO `t08_stream`@`localhost`
+Correct password without client certificate rejected (1045)
+Valid client certificate with incorrect password rejected (1045)
+TLS identity, source UUID, authenticated account and replication grant verified
+Tue Dec 29 17:20:55 UTC 2026

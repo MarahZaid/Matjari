@@ -1,0 +1,19 @@
+{
+  "localOnly": true,
+  "recorded": "2026-12-28T14:42:09.690Z",
+  "routes": {
+    "primary": 13,
+    "replica": 2,
+    "fallback": 1,
+    "transactions": 6
+  },
+  "reference": "f5f3f75b-c361-4af8-a1b3-24c14fe22b7f",
+  "guestOrders": 401,
+  "ownStore": 200,
+  "otherTenant": 403,
+  "staleStockRejected": 409,
+  "immediateOrderVisible": true,
+  "detailParity": true,
+  "lagFallback": true,
+  "checkout": 201
+}
