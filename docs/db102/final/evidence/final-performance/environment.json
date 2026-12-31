@@ -1,0 +1,29 @@
+{
+  "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+  "host": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": 12,
+    "memoryGiB": 19
+  },
+  "isolation": "WSL shared host, rootless Podman database, private Unix socket, network namespaces, combined user slice",
+  "nativeAIO": false,
+  "bufferPoolMiB": 1024,
+  "apiConnections": 10,
+  "cpuQuota": 4,
+  "memoryHighGiB": 5,
+  "memoryMaxGiB": 6,
+  "swapMax": 0,
+  "windowsReserveGiB": 20,
+  "monitorSamples": 703,
+  "monitorStart": "2026-12-30T22:43:30+02:00",
+  "monitorEnd": "2026-12-30T23:46:48+02:00",
+  "minimumWindowsFreeBytes": 50088284160,
+  "minimumLinuxAvailableKiB": 10953712,
+  "migrationMs": {
+    "017": 357.581,
+    "reduced016": 48832,
+    "018": 33.321
+  },
+  "searchEngine": "MySQL",
+  "externalServices": false
+}

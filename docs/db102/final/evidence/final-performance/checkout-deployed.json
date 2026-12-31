@@ -1,0 +1,356 @@
+{
+  "label": "deployed",
+  "startedAt": "2026-12-30T20:58:37.369Z",
+  "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+  "uncommittedApiFiles": [],
+  "computer": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": 12,
+    "memoryGiB": 19
+  },
+  "mysql": "8.0.46-0ubuntu0.24.04.6",
+  "bufferPoolMiB": 1024,
+  "apiConnections": 10,
+  "data": "copy",
+  "databaseMiB": 19656,
+  "tables": {
+    "customers": 48236,
+    "event_daily_counts": 2531,
+    "events": 39046485,
+    "order_items": 13856630,
+    "orders": 9509690,
+    "products": 11926,
+    "stores": 1000
+  },
+  "source": "apps/api/src",
+  "finishedAt": "2026-12-30T21:03:41.310Z",
+  "results": [
+    {
+      "name": "1 item",
+      "clients": 1,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 903,
+        "min": 5.11,
+        "median": 7.98,
+        "p95": 11.5,
+        "p99": 15.52,
+        "max": 55.73
+      },
+      "sqlMs": {
+        "n": 903,
+        "min": 2.67,
+        "median": 4.39,
+        "p95": 7.06,
+        "p99": 9.8,
+        "max": 44.14
+      },
+      "databaseRoundTrips": {
+        "min": 25,
+        "max": 25
+      },
+      "checkoutsPerSecond": 90.3,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "1 item",
+      "clients": 4,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 1804,
+        "min": 9.12,
+        "median": 15.41,
+        "p95": 21.94,
+        "p99": 32.86,
+        "max": 180.71
+      },
+      "sqlMs": {
+        "n": 1804,
+        "min": 3.65,
+        "median": 9.1,
+        "p95": 13.39,
+        "p99": 19.11,
+        "max": 58.91
+      },
+      "databaseRoundTrips": {
+        "min": 25,
+        "max": 25
+      },
+      "checkoutsPerSecond": 180.2,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "1 item",
+      "clients": 8,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 2246,
+        "min": 11.76,
+        "median": 25.5,
+        "p95": 38.48,
+        "p99": 47.42,
+        "max": 179.07
+      },
+      "sqlMs": {
+        "n": 2246,
+        "min": 5.98,
+        "median": 15.77,
+        "p95": 25.71,
+        "p99": 32.88,
+        "max": 77.08
+      },
+      "databaseRoundTrips": {
+        "min": 25,
+        "max": 25
+      },
+      "checkoutsPerSecond": 224.4,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "3 items from 3 stores",
+      "clients": 1,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 544,
+        "min": 8.73,
+        "median": 11.93,
+        "p95": 16.3,
+        "p99": 23.21,
+        "max": 29.99
+      },
+      "sqlMs": {
+        "n": 544,
+        "min": 5.44,
+        "median": 8.25,
+        "p95": 11.97,
+        "p99": 16.82,
+        "max": 25.69
+      },
+      "databaseRoundTrips": {
+        "min": 48,
+        "max": 49
+      },
+      "checkoutsPerSecond": 53.7,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "3 items from 3 stores",
+      "clients": 4,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 700,
+        "min": 14.37,
+        "median": 26.91,
+        "p95": 140.52,
+        "p99": 305.36,
+        "max": 725.51
+      },
+      "sqlMs": {
+        "n": 700,
+        "min": 8.55,
+        "median": 21.07,
+        "p95": 126.27,
+        "p99": 300.89,
+        "max": 720.79
+      },
+      "databaseRoundTrips": {
+        "min": 48,
+        "max": 67
+      },
+      "checkoutsPerSecond": 69.7,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "3 items from 3 stores",
+      "clients": 8,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 1042,
+        "min": 17.51,
+        "median": 53.28,
+        "p95": 135.43,
+        "p99": 212.38,
+        "max": 365.8
+      },
+      "sqlMs": {
+        "n": 1042,
+        "min": 12.13,
+        "median": 44.85,
+        "p95": 118.64,
+        "p99": 194.75,
+        "max": 359.96
+      },
+      "databaseRoundTrips": {
+        "min": 48,
+        "max": 49
+      },
+      "checkoutsPerSecond": 103.8,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "10 items",
+      "clients": 1,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 283,
+        "min": 15.28,
+        "median": 19.86,
+        "p95": 29.77,
+        "p99": 40.83,
+        "max": 158.37
+      },
+      "sqlMs": {
+        "n": 283,
+        "min": 11.98,
+        "median": 16.05,
+        "p95": 24.14,
+        "p99": 32.09,
+        "max": 35.5
+      },
+      "databaseRoundTrips": {
+        "min": 103,
+        "max": 103
+      },
+      "checkoutsPerSecond": 28.3,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "10 items",
+      "clients": 4,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 336,
+        "min": 28.34,
+        "median": 93.8,
+        "p95": 151.25,
+        "p99": 212.38,
+        "max": 312.42
+      },
+      "sqlMs": {
+        "n": 336,
+        "min": 23.03,
+        "median": 87.67,
+        "p95": 128.49,
+        "p99": 205.25,
+        "max": 292.64
+      },
+      "databaseRoundTrips": {
+        "min": 103,
+        "max": 165
+      },
+      "checkoutsPerSecond": 33.3,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "10 items",
+      "clients": 8,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 335,
+        "min": 32.47,
+        "median": 189.79,
+        "p95": 538.89,
+        "p99": 716.39,
+        "max": 846.45
+      },
+      "sqlMs": {
+        "n": 335,
+        "min": 27.89,
+        "median": 182.83,
+        "p95": 511.79,
+        "p99": 707.97,
+        "max": 833.18
+      },
+      "databaseRoundTrips": {
+        "min": 103,
+        "max": 103
+      },
+      "checkoutsPerSecond": 33,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "3 items, all clients the same products",
+      "clients": 4,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 669,
+        "min": 14.33,
+        "median": 28.92,
+        "p95": 152.13,
+        "p99": 303,
+        "max": 597.02
+      },
+      "sqlMs": {
+        "n": 669,
+        "min": 9.08,
+        "median": 23.38,
+        "p95": 144.8,
+        "p99": 295.96,
+        "max": 592.35
+      },
+      "databaseRoundTrips": {
+        "min": 48,
+        "max": 57
+      },
+      "checkoutsPerSecond": 66.6,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "name": "3 items, all clients the same products",
+      "clients": 8,
+      "targetMs": 1000,
+      "verdict": "passed",
+      "responseMs": {
+        "n": 693,
+        "min": 19.74,
+        "median": 100.4,
+        "p95": 200.79,
+        "p99": 224.49,
+        "max": 343.85
+      },
+      "sqlMs": {
+        "n": 693,
+        "min": 13.99,
+        "median": 95.44,
+        "p95": 195.46,
+        "p99": 217.02,
+        "max": 225.68
+      },
+      "databaseRoundTrips": {
+        "min": 48,
+        "max": 48
+      },
+      "checkoutsPerSecond": 68.8,
+      "failed": 0,
+      "failures": {}
+    }
+  ],
+  "checks": {
+    "orders": 21622,
+    "unitsSold": 33856,
+    "equalRequests": 8,
+    "purchaseEventsChecked": 2000,
+    "otherCustomer": 404,
+    "otherTenant": 403
+  }
+}

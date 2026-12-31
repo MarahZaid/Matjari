@@ -1,0 +1,775 @@
+{
+  "label": "deployed",
+  "tree": ".",
+  "startedAt": "2026-12-30T21:23:10.170Z",
+  "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+  "uncommittedApiFiles": [],
+  "computer": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": 12,
+    "memoryGiB": 19
+  },
+  "mysql": "8.0.46-0ubuntu0.24.04.6",
+  "bufferPoolMiB": 1024,
+  "apiConnections": 10,
+  "data": "copy",
+  "databaseMiB": 19656,
+  "tables": {
+    "customers": 48236,
+    "event_daily_counts": 2531,
+    "events": 39046485,
+    "order_items": 13856630,
+    "orders": 9509690,
+    "products": 11926,
+    "stores": 1000
+  },
+  "browser": "160.0.8195.19",
+  "chosen": {
+    "to": "2026-12-30",
+    "admin": "109999",
+    "stores": {
+      "large": {
+        "store": "1",
+        "tenant": "1",
+        "slug": "form-and-function",
+        "name": "Form & Function",
+        "owner": "1",
+        "orders": "354324"
+      },
+      "medium": {
+        "store": "1960",
+        "tenant": "1184",
+        "slug": "lab-store-1960",
+        "name": "Laurel Beck Market",
+        "owner": "10184",
+        "orders": "7190"
+      },
+      "small": {
+        "store": "1957",
+        "tenant": "1187",
+        "slug": "lab-store-1957",
+        "name": "Aspen Haven Bookshop",
+        "owner": "10187",
+        "orders": "6941"
+      }
+    },
+    "product": "12002",
+    "search": {
+      "common": "Model",
+      "exact": "Yoga mat / Model 01",
+      "none": "zzqxjv"
+    },
+    "currency": "ILS"
+  },
+  "finishedAt": "2026-12-30T21:46:40.905Z",
+  "results": [
+    {
+      "page": "home",
+      "name": "Home page",
+      "device": "desktop",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 456.3,
+        "median": 480.9,
+        "p95": 554.1,
+        "p99": null,
+        "max": 558.2
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 132,
+        "median": 144,
+        "p95": 200,
+        "p99": null,
+        "max": 260
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 372.1,
+        "median": 380.75,
+        "p95": 389,
+        "p99": null,
+        "max": 404.1
+      },
+      "requests": {
+        "min": 56,
+        "max": 56
+      },
+      "apiRequests": {
+        "min": 3,
+        "max": 3
+      },
+      "kiBFirst": {
+        "min": 345,
+        "max": 858
+      },
+      "layoutShift": 0.002,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "store",
+      "name": "Store page, large store",
+      "device": "desktop",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 443.4,
+        "median": 456.35,
+        "p95": 486.6,
+        "p99": null,
+        "max": 489.9
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 132,
+        "median": 144,
+        "p95": 168,
+        "p99": null,
+        "max": 180
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 367.1,
+        "median": 376.6,
+        "p95": 389.9,
+        "p99": null,
+        "max": 410.4
+      },
+      "requests": {
+        "min": 44,
+        "max": 44
+      },
+      "apiRequests": {
+        "min": 5,
+        "max": 5
+      },
+      "kiBFirst": {
+        "min": 521,
+        "max": 637
+      },
+      "layoutShift": 0.4,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "product",
+      "name": "Product page",
+      "device": "desktop",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 416.7,
+        "median": 436.9,
+        "p95": 514.7,
+        "p99": null,
+        "max": 533.1
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 140,
+        "median": 160,
+        "p95": 288,
+        "p99": null,
+        "max": 304
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 347.4,
+        "median": 356.15,
+        "p95": 395.1,
+        "p99": null,
+        "max": 429.1
+      },
+      "requests": {
+        "min": 38,
+        "max": 38
+      },
+      "apiRequests": {
+        "min": 5,
+        "max": 5
+      },
+      "kiBFirst": {
+        "min": 380,
+        "max": 614
+      },
+      "layoutShift": 0.018,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "search",
+      "name": "Search, common word",
+      "device": "desktop",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 437.2,
+        "median": 445.8,
+        "p95": 483.5,
+        "p99": null,
+        "max": 484.1
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 132,
+        "median": 144,
+        "p95": 180,
+        "p99": null,
+        "max": 180
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 367.3,
+        "median": 376.8,
+        "p95": 392,
+        "p99": null,
+        "max": 403
+      },
+      "requests": {
+        "min": 40,
+        "max": 40
+      },
+      "apiRequests": {
+        "min": 2,
+        "max": 2
+      },
+      "kiBFirst": {
+        "min": 382,
+        "max": 618
+      },
+      "layoutShift": 0.011,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "overview",
+      "name": "Merchant overview, large store",
+      "device": "desktop",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 455.8,
+        "median": 480.4,
+        "p95": 730.7,
+        "p99": null,
+        "max": 776.2
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 100,
+        "median": 114,
+        "p95": 248,
+        "p99": null,
+        "max": 268
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 90.8,
+        "median": 117.55,
+        "p95": 230.3,
+        "p99": null,
+        "max": 246.4
+      },
+      "requests": {
+        "min": 33,
+        "max": 33
+      },
+      "apiRequests": {
+        "min": 7,
+        "max": 7
+      },
+      "kiBFirst": {
+        "min": 452,
+        "max": 545
+      },
+      "layoutShift": 0.011,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "sales",
+      "name": "Merchant sales, large store, 30 days",
+      "device": "desktop",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 585,
+        "median": 600.95,
+        "p95": 733.6,
+        "p99": null,
+        "max": 737.8
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 92,
+        "median": 104,
+        "p95": 136,
+        "p99": null,
+        "max": 176
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 239.1,
+        "median": 256.3,
+        "p95": 288.4,
+        "p99": null,
+        "max": 290.1
+      },
+      "requests": {
+        "min": 31,
+        "max": 31
+      },
+      "apiRequests": {
+        "min": 4,
+        "max": 4
+      },
+      "kiBFirst": {
+        "min": 395,
+        "max": 555
+      },
+      "layoutShift": 0.042,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "analytics",
+      "name": "Admin analytics, 30 days",
+      "device": "desktop",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 1172.7,
+        "median": 1211.25,
+        "p95": 1361.8,
+        "p99": null,
+        "max": 1370.9
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 96,
+        "median": 104,
+        "p95": 124,
+        "p99": null,
+        "max": 128
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 1085.7,
+        "median": 1128.3,
+        "p95": 1230.7,
+        "p99": null,
+        "max": 1323.9
+      },
+      "requests": {
+        "min": 27,
+        "max": 27
+      },
+      "apiRequests": {
+        "min": 4,
+        "max": 4
+      },
+      "kiBFirst": {
+        "min": 392,
+        "max": 587
+      },
+      "layoutShift": 0.104,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "checkout",
+      "name": "Checkout: from the press to the confirmation",
+      "device": "desktop",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 42.8,
+        "median": 46.3,
+        "p95": 74.1,
+        "p99": null,
+        "max": 75.7
+      },
+      "firstPaintMs": null,
+      "repeatVisitMs": null,
+      "requests": {
+        "min": 30,
+        "max": 30
+      },
+      "apiRequests": {
+        "min": 6,
+        "max": 6
+      },
+      "kiBFirst": {
+        "min": 446,
+        "max": 625
+      },
+      "layoutShift": 0.043,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "home",
+      "name": "Home page",
+      "device": "mobile",
+      "targetMs": 1000,
+      "verdict": "failed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 861.5,
+        "median": 889.65,
+        "p95": 1023.7,
+        "p99": null,
+        "max": 1084.6
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 372,
+        "median": 394,
+        "p95": 468,
+        "p99": null,
+        "max": 592
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 674.3,
+        "median": 702.35,
+        "p95": 770.5,
+        "p99": null,
+        "max": 837
+      },
+      "requests": {
+        "min": 52,
+        "max": 52
+      },
+      "apiRequests": {
+        "min": 3,
+        "max": 3
+      },
+      "kiBFirst": {
+        "min": 1041,
+        "max": 1247
+      },
+      "layoutShift": 0,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "store",
+      "name": "Store page, large store",
+      "device": "mobile",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 789.2,
+        "median": 810.4,
+        "p95": 857,
+        "p99": null,
+        "max": 914.3
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 376,
+        "median": 384,
+        "p95": 432,
+        "p99": null,
+        "max": 452
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 638.9,
+        "median": 663.1,
+        "p95": 732.5,
+        "p99": null,
+        "max": 733.7
+      },
+      "requests": {
+        "min": 44,
+        "max": 44
+      },
+      "apiRequests": {
+        "min": 5,
+        "max": 5
+      },
+      "kiBFirst": {
+        "min": 707,
+        "max": 838
+      },
+      "layoutShift": 0.723,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "product",
+      "name": "Product page",
+      "device": "mobile",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 636.5,
+        "median": 655.45,
+        "p95": 680.9,
+        "p99": null,
+        "max": 792.4
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 380,
+        "median": 398,
+        "p95": 440,
+        "p99": null,
+        "max": 540
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 502.9,
+        "median": 521.85,
+        "p95": 598.3,
+        "p99": null,
+        "max": 658.7
+      },
+      "requests": {
+        "min": 28,
+        "max": 28
+      },
+      "apiRequests": {
+        "min": 3,
+        "max": 3
+      },
+      "kiBFirst": {
+        "min": 551,
+        "max": 614
+      },
+      "layoutShift": 0.062,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "search",
+      "name": "Search, common word",
+      "device": "mobile",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 767.8,
+        "median": 789.05,
+        "p95": 966.4,
+        "p99": null,
+        "max": 973.6
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 364,
+        "median": 388,
+        "p95": 536,
+        "p99": null,
+        "max": 572
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 631.1,
+        "median": 662.35,
+        "p95": 694,
+        "p99": null,
+        "max": 697.9
+      },
+      "requests": {
+        "min": 40,
+        "max": 40
+      },
+      "apiRequests": {
+        "min": 2,
+        "max": 2
+      },
+      "kiBFirst": {
+        "min": 497,
+        "max": 703
+      },
+      "layoutShift": 0,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "overview",
+      "name": "Merchant overview, large store",
+      "device": "mobile",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 772.1,
+        "median": 822.25,
+        "p95": 941.7,
+        "p99": null,
+        "max": 943.6
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 272,
+        "median": 296,
+        "p95": 352,
+        "p99": null,
+        "max": 364
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 359.5,
+        "median": 440.55,
+        "p95": 636.2,
+        "p99": null,
+        "max": 642.1
+      },
+      "requests": {
+        "min": 33,
+        "max": 33
+      },
+      "apiRequests": {
+        "min": 7,
+        "max": 7
+      },
+      "kiBFirst": {
+        "min": 508,
+        "max": 565
+      },
+      "layoutShift": 0.079,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "sales",
+      "name": "Merchant sales, large store, 30 days",
+      "device": "mobile",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 950,
+        "median": 995.6,
+        "p95": 1064.9,
+        "p99": null,
+        "max": 1067.4
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 268,
+        "median": 288,
+        "p95": 328,
+        "p99": null,
+        "max": 336
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 547.4,
+        "median": 609.05,
+        "p95": 814.7,
+        "p99": null,
+        "max": 867.8
+      },
+      "requests": {
+        "min": 31,
+        "max": 31
+      },
+      "apiRequests": {
+        "min": 4,
+        "max": 4
+      },
+      "kiBFirst": {
+        "min": 524,
+        "max": 567
+      },
+      "layoutShift": 0.152,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "analytics",
+      "name": "Admin analytics, 30 days",
+      "device": "mobile",
+      "targetMs": 2000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 1539.7,
+        "median": 1601.45,
+        "p95": 1861.3,
+        "p99": null,
+        "max": 1926.2
+      },
+      "firstPaintMs": {
+        "n": 30,
+        "min": 272,
+        "median": 284,
+        "p95": 412,
+        "p99": null,
+        "max": 456
+      },
+      "repeatVisitMs": {
+        "n": 30,
+        "min": 1396.6,
+        "median": 1470.85,
+        "p95": 1761.3,
+        "p99": null,
+        "max": 2054.2
+      },
+      "requests": {
+        "min": 27,
+        "max": 27
+      },
+      "apiRequests": {
+        "min": 4,
+        "max": 4
+      },
+      "kiBFirst": {
+        "min": 513,
+        "max": 595
+      },
+      "layoutShift": 0.28,
+      "failed": 0,
+      "failures": {}
+    },
+    {
+      "page": "checkout",
+      "name": "Checkout: from the press to the confirmation",
+      "device": "mobile",
+      "targetMs": 1000,
+      "verdict": "passed",
+      "firstVisitMs": {
+        "n": 30,
+        "min": 149.7,
+        "median": 166.1,
+        "p95": 254.4,
+        "p99": null,
+        "max": 273.4
+      },
+      "firstPaintMs": null,
+      "repeatVisitMs": null,
+      "requests": {
+        "min": 30,
+        "max": 30
+      },
+      "apiRequests": {
+        "min": 6,
+        "max": 6
+      },
+      "kiBFirst": {
+        "min": 609,
+        "max": 679
+      },
+      "layoutShift": 0.059,
+      "failed": 0,
+      "failures": {}
+    }
+  ]
+}

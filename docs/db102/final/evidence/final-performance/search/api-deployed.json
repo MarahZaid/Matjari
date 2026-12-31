@@ -1,0 +1,476 @@
+{
+ "label": "deployed",
+ "startedAt": "2026-12-30T20:56:25.348Z",
+ "commit": "459847d592e4726a93b2a55ec0d264c2d3ecded6",
+ "uncommittedApiFiles": [],
+ "computer": {
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "cores": 12,
+  "memoryGiB": 19
+ },
+ "mysql": "8.0.46-0ubuntu0.24.04.6",
+ "bufferPoolMiB": 1024,
+ "apiConnections": 10,
+ "data": "copy",
+ "databaseMiB": 19656,
+ "tables": {
+  "customers": 48236,
+  "event_daily_counts": 2531,
+  "events": 39046485,
+  "order_items": 13856630,
+  "orders": 9509690,
+  "products": 11926,
+  "stores": 1000
+ },
+ "source": "apps/api/src",
+ "finishedAt": "2026-12-30T20:58:36.913Z",
+ "chosen": {
+  "to": "2026-12-27",
+  "admin": "109999",
+  "stores": {
+   "large": {
+    "store": "1033",
+    "tenant": "1010",
+    "slug": "lab-store-1033",
+    "name": "Sage Alley Market",
+    "owner": "10010",
+    "orders": "350706"
+   },
+   "medium": {
+    "store": "1864",
+    "tenant": "1172",
+    "slug": "lab-store-1864",
+    "name": "Silver Beck Home",
+    "owner": "10172",
+    "orders": "7186"
+   },
+   "small": {
+    "store": "1957",
+    "tenant": "1187",
+    "slug": "lab-store-1957",
+    "name": "Aspen Haven Bookshop",
+    "owner": "10187",
+    "orders": "6941"
+   }
+  },
+  "product": "12002",
+  "search": {
+   "common": "Model",
+   "exact": "Yoga mat / Model 01",
+   "none": "zzqxjv"
+  },
+  "currency": "ILS",
+  "home": "/api/products?sort=newest&limit=8&total=0"
+ },
+ "results": [
+  {
+   "group": "search",
+   "name": "Search, common word",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 581,
+    "min": 14.87,
+    "median": 16.63,
+    "p95": 19.37,
+    "p99": 23.28,
+    "max": 53.32
+   },
+   "sqlMs": {
+    "n": 581,
+    "min": 13.85,
+    "median": 15.42,
+    "p95": 17.98,
+    "p99": 19.96,
+    "max": 50.92
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5263,
+   "pagesPerSecond": 58,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, common word",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1124,
+    "min": 23.64,
+    "median": 34.38,
+    "p95": 46.72,
+    "p99": 56.64,
+    "max": 91.11
+   },
+   "sqlMs": {
+    "n": 1124,
+    "min": 21.54,
+    "median": 32.26,
+    "p95": 44.32,
+    "p99": 55.19,
+    "max": 89.04
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5263,
+   "pagesPerSecond": 112.2,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, common word",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1031,
+    "min": 18.39,
+    "median": 85.89,
+    "p95": 101.94,
+    "p99": 163.68,
+    "max": 298.35
+   },
+   "sqlMs": {
+    "n": 1031,
+    "min": 16.75,
+    "median": 83.18,
+    "p95": 99.26,
+    "p99": 155.37,
+    "max": 295.14
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": {
+    "min": 3,
+    "max": 4
+   },
+   "statements": {
+    "min": 3,
+    "max": 4
+   },
+   "bytes": 5263,
+   "pagesPerSecond": 102.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, exact name",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 424,
+    "min": 21.16,
+    "median": 23.17,
+    "p95": 26.01,
+    "p99": 28.44,
+    "max": 31.82
+   },
+   "sqlMs": {
+    "n": 424,
+    "min": 20.31,
+    "median": 22.21,
+    "p95": 24.8,
+    "p99": 27.39,
+    "max": 30.78
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5211,
+   "pagesPerSecond": 42.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, exact name",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 824,
+    "min": 27.01,
+    "median": 47.39,
+    "p95": 62.85,
+    "p99": 67.99,
+    "max": 75.96
+   },
+   "sqlMs": {
+    "n": 824,
+    "min": 24.81,
+    "median": 45.58,
+    "p95": 61.16,
+    "p99": 66.36,
+    "max": 74.24
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5211,
+   "pagesPerSecond": 82.1,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, exact name",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 621,
+    "min": 31.73,
+    "median": 110.01,
+    "p95": 214.12,
+    "p99": 270.83,
+    "max": 288.06
+   },
+   "sqlMs": {
+    "n": 621,
+    "min": 30.55,
+    "median": 108.14,
+    "p95": 209.38,
+    "p99": 265.54,
+    "max": 282.89
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": {
+    "min": 3,
+    "max": 4
+   },
+   "statements": {
+    "min": 3,
+    "max": 4
+   },
+   "bytes": 5211,
+   "pagesPerSecond": 61.8,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, no match",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 763,
+    "min": 10.98,
+    "median": 12.7,
+    "p95": 15.23,
+    "p99": 16.19,
+    "max": 25.43
+   },
+   "sqlMs": {
+    "n": 763,
+    "min": 10.31,
+    "median": 11.87,
+    "p95": 14.14,
+    "p99": 15.06,
+    "max": 24.15
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 2,
+   "statements": 2,
+   "bytes": 62,
+   "pagesPerSecond": 76.3,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, no match",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1517,
+    "min": 17.03,
+    "median": 25.14,
+    "p95": 36.83,
+    "p99": 44.09,
+    "max": 70.92
+   },
+   "sqlMs": {
+    "n": 1517,
+    "min": 15.27,
+    "median": 23.63,
+    "p95": 35.14,
+    "p99": 42.66,
+    "max": 69.04
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 2,
+   "statements": 2,
+   "bytes": 62,
+   "pagesPerSecond": 151.4,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Search, no match",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1350,
+    "min": 12.51,
+    "median": 73.12,
+    "p95": 90.93,
+    "p99": 95.75,
+    "max": 106.01
+   },
+   "sqlMs": {
+    "n": 1350,
+    "min": 11.32,
+    "median": 70.11,
+    "p95": 88.86,
+    "p99": 93.98,
+    "max": 102.8
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 2,
+   "statements": 2,
+   "bytes": 62,
+   "pagesPerSecond": 134.7,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "search: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Filter by price",
+   "clients": 1,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 743,
+    "min": 11.7,
+    "median": 13.12,
+    "p95": 15.1,
+    "p99": 16.3,
+    "max": 20.18
+   },
+   "sqlMs": {
+    "n": 743,
+    "min": 10.96,
+    "median": 12.22,
+    "p95": 13.94,
+    "p99": 15.23,
+    "max": 18.92
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5209,
+   "pagesPerSecond": 74.2,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Filter by price",
+   "clients": 4,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1579,
+    "min": 11.38,
+    "median": 24.39,
+    "p95": 30.55,
+    "p99": 35.74,
+    "max": 157.62
+   },
+   "sqlMs": {
+    "n": 1579,
+    "min": 10.23,
+    "median": 22.82,
+    "p95": 28.85,
+    "p99": 32.89,
+    "max": 156.36
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5209,
+   "pagesPerSecond": 157.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  },
+  {
+   "group": "search",
+   "name": "Filter by price",
+   "clients": 8,
+   "targetMs": 2000,
+   "verdict": "passed",
+   "responseMs": {
+    "n": 1541,
+    "min": 15.29,
+    "median": 61.75,
+    "p95": 83.11,
+    "p99": 88.07,
+    "max": 133.61
+   },
+   "sqlMs": {
+    "n": 1541,
+    "min": 14.22,
+    "median": 42.74,
+    "p95": 80.66,
+    "p99": 86.13,
+    "max": 130.27
+   },
+   "requestsPerPage": 1,
+   "databaseRoundTrips": 3,
+   "statements": 3,
+   "bytes": 5209,
+   "pagesPerSecond": 153.5,
+   "failed": 0,
+   "failures": {},
+   "plans": [
+    "catalogue: current, original tables"
+   ]
+  }
+ ],
+ "apiErrors": []
+}
