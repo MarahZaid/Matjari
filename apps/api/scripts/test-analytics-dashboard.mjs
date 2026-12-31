@@ -112,6 +112,11 @@ const filter = "WHERE s.status = 'active' AND t.status = 'active' ORDER BY s.nam
 const stores = 'FROM stores s JOIN tenants t ON t.id = s.tenant_id';
 const categories = `SELECT ${fields} , s.store_category_id AS categoryId, sc.name AS category, sc.slug AS categorySlug ${stores} LEFT JOIN store_categories sc ON sc.id=s.store_category_id ${filter}`;
 reads.add(categories);
+// The same reads with hasCover. store_media is not part of migration 001 either.
+const hasCover = ', EXISTS (SELECT 1 FROM store_media sm WHERE sm.tenant_id = s.tenant_id AND sm.store_id = s.id) AS hasCover';
+const covers = categories.replace(' AS categorySlug', match => match + hasCover);
+const coversOnly = `SELECT ${fields} ${hasCover} ${stores} ${filter}`;
+reads.add(covers); reads.add(coversOnly);
 const categoryList = 'SELECT id, name, slug FROM store_categories ORDER BY name, id';
 reads.add(categoryList);
 reads.add(`SELECT ${fields} ${stores} ${filter}`);
@@ -224,7 +229,7 @@ export function restrictedDb(conn, accounts, signal = new AbortController().sign
         return await conn.execute(query, params);
       } catch (error) {
         const safe = Error('Dashboard query failed');
-        if ([categories, categoryList, dailyTotals, orderTotals].includes(query) && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
+        if ([categories, covers, coversOnly, categoryList, dailyTotals, orderTotals].includes(query) && ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'].includes(error.code)) {
           safe.code = error.code;
         }
         throw safe;

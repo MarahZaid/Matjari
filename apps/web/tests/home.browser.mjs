@@ -45,7 +45,8 @@ async function open({ customer, width = 1366, height = 768, theme = 'light', rec
     if (path === '/cart/items') { if (state.fail) return reply({ error: 'Insufficient available stock' }, 409); state.cart = [...state.cart, { ...request.postDataJSON(), name: 'x' }]; return reply({}, 201); }
     if (path === '/product-previews') return reply({ products: products.filter(product => (url.searchParams.get('ids') || '').split(',').includes(product.id)) });
     if (path === '/products') return reply({ products: products.slice(0, Number(url.searchParams.get('limit')) || 24), nextCursor: null });
-    if (path === '/store-directory') { const size = Number(url.searchParams.get('pageSize')); return reply({ stores: stores.slice(0, size), total: 30 }); }
+    if (path === '/store-directory') { const size = Number(url.searchParams.get('pageSize')); return reply({ stores: (state.stores || stores).slice(0, size), total: 30 }); }
+    if (state.cover && /^\/stores\/[^/]+\/cover$/.test(path)) return route.fulfill({ contentType: 'image/png', body: state.cover });
     const product = path.match(/^\/products\/(\d+)$/) && products.find(item => item.id === path.split('/')[2]);
     return product ? reply({ product }) : reply({ error: 'Not found' }, 404);
   });
@@ -118,6 +119,22 @@ const groups = {
     await page.getByRole('button', { name: 'Clear', exact: true }).click(); await page.locator('.recent').waitFor({ state: 'hidden' });
     await done();
     const guest = await open(); await guest.visit(); await guest.through(); assert.equal(views(guest.state).length, 3); assert.equal(await guest.page.locator('.recent').count(), 0); await guest.done();
+  },
+  // Twelve stores on one page. Only a cover that may exist is asked for, so the console stays free of expected 404s.
+  async covers() {
+    const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const covers = state => state.calls.filter(call => call.endsWith('/cover')).sort();
+    for (const [hasCover, asked, shown] of [[() => false, 0, 0], [i => i === 0, 1, 1], [() => undefined, 12, 0]]) {
+      const { page, state, visit, through, done } = await open(), missing = [];
+      page.on('console', message => { if (/404/.test(message.text())) missing.push(message.text()); });
+      state.stores = stores.map((store, i) => ({ ...store, hasCover: hasCover(i) })); if (shown) state.cover = pixel;
+      await visit('/stores'); await through();
+      assert.equal(await page.locator('.store-card').count(), 12); assert.equal(covers(state).length, asked); if (asked === 1) assert.deepEqual(covers(state), ['/stores/store-1/cover']);
+      assert.equal(missing.length, shown ? 0 : asked, 'one console error for each cover that is not there');
+      await until(async () => await page.locator('.store-card .store-cover img[src^="blob:"]').count() === shown, 'the uploaded cover is shown');
+      assert.equal(await page.locator('.store-card .store-cover img[src^="/store-covers/"]').count(), 12 - shown);
+      await done();
+    }
   },
   async links() {
     const { page, visit, done } = await open();
